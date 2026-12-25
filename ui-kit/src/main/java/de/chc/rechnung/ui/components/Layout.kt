@@ -15,10 +15,14 @@ import androidx.compose.material3.CardColors
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.layout.layout
+import androidx.compose.ui.text.TextMeasurer
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Density
@@ -105,6 +109,10 @@ fun EqualRow(modifier: Modifier = Modifier, content: @Composable RowScope.() -> 
  * One choice out of a few options as equal-width parts that fill the row. Up to [maxPerRow] options share
  * one row; more options wrap, and every row has the same number of columns, so the parts line up.
  * [extraLabel]/[onExtra] add one more part at the end (e.g. "+ eigene") in the same grid.
+ *
+ * No label is cut (large text): one that does not fit on its line, even shrunk by [FitText], takes a second line; where
+ * a word is too wide for that, fewer parts share a row. Every label is measured in bold, as the chosen part shows it,
+ * so choosing another part moves nothing.
  */
 @Composable
 fun <T> ChoiceRow(
@@ -119,18 +127,73 @@ fun <T> ChoiceRow(
     onExtra: () -> Unit = {}
 ) {
     val items: List<Any?> = options + (if (extraLabel != null) listOf(ExtraItem) else emptyList())
-    val perRow = items.size.coerceIn(1, maxPerRow)
-    Column(modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(Gap.xs)) {
-        items.chunked(perRow).forEach { row ->
-            EqualRow {
-                row.forEach { o ->
-                    @Suppress("UNCHECKED_CAST")
-                    if (o === ExtraItem) Segment(extraLabel!!, false, enabled, Modifier.weight(1f)) { onExtra() }
-                    else Segment(label(o as T), selected == o, enabled, Modifier.weight(1f)) { onSelect(o) }
-                }
-                repeat(perRow - row.size) { Spacer(Modifier.weight(1f)) }
+    @Suppress("UNCHECKED_CAST")
+    val labels = items.map { if (it === ExtraItem) extraLabel!! else label(it as T) }
+    val measurer = rememberTextMeasurer(cacheSize = 0)
+    val typography = MaterialTheme.typography
+    val fit = remember(labels, measurer, typography) { SegmentFit(labels, measurer, typography.labelLarge.copy(fontWeight = FontWeight.Bold), typography.labelSmall) }
+    Layout({
+        items.forEachIndexed { i, o ->
+            @Suppress("UNCHECKED_CAST")
+            if (o === ExtraItem) Segment(labels[i], false, enabled, Modifier, wrap = true) { onExtra() }
+            else Segment(labels[i], selected == o, enabled, Modifier, wrap = true) { onSelect(o as T) }
+        }
+    }, modifier.fillMaxWidth()) { parts, constraints ->
+        val gap = Gap.s.roundToPx()
+        val between = Gap.xs.roundToPx()
+        val sides = SegmentPadding.roundToPx() * 2
+        val most = parts.size.coerceIn(1, maxPerRow.coerceAtLeast(1))
+        val width = if (constraints.hasBoundedWidth) constraints.maxWidth
+            else (parts.maxOfOrNull { it.maxIntrinsicWidth(Constraints.Infinity) } ?: 0) * most + gap * (most - 1)
+        /** The parts of one row with [n] columns; odd pixels go to the first ones, as in a Row with equal weights. */
+        fun columns(n: Int): List<Int> {
+            val room = (width - gap * (n - 1)).coerceAtLeast(0)
+            val each = (room.toFloat() / n).roundToInt()
+            val rest = room - each * n
+            return List(n) { each + if (it < kotlin.math.abs(rest)) rest.compareTo(0) else 0 }
+        }
+        val perRow = (most downTo 2).firstOrNull { n -> fit.whole(columns(n).min() - sides) } ?: 1
+        val widths = columns(perRow)
+        val heights = parts.indices.chunked(perRow).map { row ->
+            maxOf(SegmentHeight.roundToPx(), row.maxOf { fit.height(it, widths.min() - sides) } + Gap.xs.roundToPx())
+        }
+        val placed = parts.mapIndexed { i, part -> part.measure(Constraints.fixed(widths[i % perRow], heights[i / perRow])) }
+        layout(width, heights.sum() + between * (heights.size - 1).coerceAtLeast(0)) {
+            var y = 0
+            placed.chunked(perRow).forEachIndexed { r, row ->
+                var x = 0
+                row.forEachIndexed { c, p -> p.placeRelative(x, y); x += widths[c] + gap }
+                y += heights[r] + between
             }
         }
+    }
+}
+
+private val SegmentHeight = 44.dp
+private val SegmentPadding = 6.dp
+
+/** How much room the labels of a [ChoiceRow] need, drawn the way [Segment] does it; [main] in bold, the widest it gets. */
+private class SegmentFit(private val labels: List<String>, private val measurer: TextMeasurer, private val main: TextStyle, private val sub: TextStyle) {
+    private val byWidth = HashMap<Pair<Int, Int>, Pair<Boolean, Int>>()
+
+    /** No label is cut when each part has [room] pixels for it. */
+    fun whole(room: Int): Boolean = labels.indices.all { measured(it, room).first }
+
+    /** Height of the text of part [i]. */
+    fun height(i: Int, room: Int): Int = measured(i, room).second
+
+    private fun small(style: TextStyle) = style.copy(fontSize = style.fontSize * FIT_TEXT_MIN_SCALE)
+    private fun line(text: String, style: TextStyle) = measurer.measure(text, style, softWrap = false, maxLines = 1).size
+
+    private fun measured(i: Int, room: Int): Pair<Boolean, Int> = byWidth.getOrPut(i to room) {
+        val lines = labels[i].split('\n', limit = 2)
+        if (lines.size == 2) return@getOrPut (line(lines[0], small(main)).width <= room && line(lines[1], small(sub)).width <= room) to
+            line(lines[0], main).height + line(lines[1], sub).height
+        val text = lines[0]
+        if (line(text, small(main)).width <= room || ' ' !in text.trim()) return@getOrPut (line(text, small(main)).width <= room) to line(text, main).height
+        val r = measurer.measure(text, small(main), maxLines = 3, constraints = Constraints(maxWidth = room.coerceAtLeast(0)))
+        val brokenWord = (0 until r.lineCount - 1).any { l -> r.getLineEnd(l).let { it in 1 until text.length && text[it - 1].isLetterOrDigit() && text[it].isLetterOrDigit() } }
+        (r.lineCount <= 2 && !brokenWord && !r.hasVisualOverflow) to r.size.height
     }
 }
 
@@ -153,7 +216,7 @@ fun <T> ToggleGrid(
     Column(modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(Gap.xs)) {
         options.chunked(perRow).forEach { row ->
             EqualRow {
-                row.forEach { o -> Segment(label(o), isSelected(o), enabled, Modifier.weight(1f)) { onToggle(o) } }
+                row.forEach { o -> Segment(label(o), isSelected(o), enabled, Modifier.weight(1f).height(SegmentHeight)) { onToggle(o) } }
                 repeat(perRow - row.size) { Spacer(Modifier.weight(1f)) }
             }
         }
@@ -165,7 +228,7 @@ fun <T> ToggleGrid(
  * so a label like "Überweisung" fits a third of a phone row (725; filled vs. outlined reads without colour).
  */
 @Composable
-private fun Segment(text: String, selected: Boolean, enabled: Boolean, modifier: Modifier, onClick: () -> Unit) {
+private fun Segment(text: String, selected: Boolean, enabled: Boolean, modifier: Modifier, wrap: Boolean = false, onClick: () -> Unit) {
     val shape = androidx.compose.foundation.shape.RoundedCornerShape(8.dp)
     val cs = MaterialTheme.colorScheme
     val container = when { selected && enabled -> cs.primary; selected -> cs.primary.copy(alpha = 0.45f); else -> androidx.compose.ui.graphics.Color.Transparent }
@@ -176,9 +239,9 @@ private fun Segment(text: String, selected: Boolean, enabled: Boolean, modifier:
         color = container,
         contentColor = if (selected) cs.onPrimary else cs.onSurface,
         border = if (selected) null else androidx.compose.foundation.BorderStroke(1.5.dp, if (enabled) cs.outline else cs.outlineVariant),
-        modifier = modifier.height(44.dp).focusFrame(shape).androidxSelectable(selected)
+        modifier = modifier.focusFrame(shape).androidxSelectable(selected)
     ) {
-        androidx.compose.foundation.layout.Box(Modifier.fillMaxWidth().padding(horizontal = 6.dp), contentAlignment = androidx.compose.ui.Alignment.Center) {
+        androidx.compose.foundation.layout.Box(Modifier.fillMaxWidth().padding(horizontal = SegmentPadding), contentAlignment = androidx.compose.ui.Alignment.Center) {
             val main = MaterialTheme.typography.labelLarge.copy(fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium)
             // 741: "Word\nsubline" shows as two lines (word at full size, subline small) instead of one shrunk, cut line.
             val lines = text.split('\n', limit = 2)
@@ -188,7 +251,7 @@ private fun Segment(text: String, selected: Boolean, enabled: Boolean, modifier:
                     FitText(lines[1], style = MaterialTheme.typography.labelSmall, textAlign = TextAlign.Center, wrap = false)
                 }
             } else {
-                FitText(text, style = main, textAlign = TextAlign.Center, wrap = false)
+                FitText(text, style = main, textAlign = TextAlign.Center, wrap = wrap)
             }
         }
     }
