@@ -6,6 +6,12 @@ es prüfen. Auch als Vorlage für die „Neuigkeiten“ im Play Store gedacht. �
 **Zusammen gehören:** Kontor 0.9.55 (Build 771) und die am selben Tag übergebenen Zusatz-Apps. Bitte alle Apps darüber
 installieren, nicht vorher deinstallieren.
 
+## Bitte nach dem Aktualisieren einmal ansehen
+
+- **Aufgeteilte Belege:** In älteren Versionen konnte ein Beleg mit zwei Steuersätzen seine Aufteilung verlieren, wenn Sie ihn in
+  „Belege & Ausgaben“ geöffnet und gespeichert haben, während Kontor gerade nicht antwortete. Das war selten. Sehen Sie bitte bei Belegen
+  nach, die Sie aufgeteilt und später noch einmal geändert haben: Stehen beide Steuersätze noch da? Wenn nicht, teilen Sie den Beleg neu auf.
+
 ## Kontoauszug
 
 - Kontor schlägt bei den Dateien der üblichen Banken gleich die richtigen Spalten vor, zum Beispiel bei Sparkasse,
@@ -78,10 +84,8 @@ installieren, nicht vorher deinstallieren.
   die falsche bleibt stehen. Mit „Ignorieren“ nehmen Sie die falsche aus der Liste.
 - Sehr große verschlüsselte Datensicherungen (über 16 MB) kann eine ältere Kontor-Version und das PC-Programm noch nicht
   öffnen.
+- Meldet „Zeiten & Projekte“, dass etwas nicht geklappt hat, sehen Sie bitte zuerst in der Liste nach, bevor Sie die Stunden ändern und neu
+  speichern. Manchmal ist der Eintrag schon da und stünde dann zweimal in der Liste.
+- Wird die Seite einer Rechnung genau in dem Augenblick neu aufgebaut, in dem eine Mahnung entsteht, und Sie tippen noch einmal, können zwei
+  Mahnstufen entstehen. Beide sehen Sie bei der Rechnung.
 - Scans der App „Scanner“ sind in keiner Datensicherung.
-
-## Bitte nach dem Aktualisieren einmal ansehen
-
-- **Aufgeteilte Belege:** In älteren Versionen konnte ein Beleg mit zwei Steuersätzen seine Aufteilung verlieren, wenn Sie ihn in
-  „Belege & Ausgaben“ geöffnet und gespeichert haben, während Kontor gerade nicht antwortete. Das war selten. Sehen Sie bitte bei Belegen
-  nach, die Sie aufgeteilt und später noch einmal geändert haben: Stehen beide Steuersätze noch da? Wenn nicht, teilen Sie den Beleg neu auf.

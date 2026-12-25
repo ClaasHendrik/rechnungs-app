@@ -1040,3 +1040,9 @@ My advice is 1. Which one is right for tax is for the tax adviser to confirm; I 
 - **Known limit instead:** if the page of an invoice is rebuilt in the very moment a reminder is being stored, and it is tapped again, stage 1 **and** 2 can be created. Rare, both can be seen. Before `42fff1b3` it was much easier to get.
 - This corrects #59: the larger version is local `36290944` now, without `d2b5f229`, with `43683b31`. It has not started, so nothing was tested in vain.
 - Slot 1 is on the remembered answer whose record is gone (#62, gap 1), its last task before the rest.
+
+## 2026-12-25 07:04 UTC #65 Read up to #44 · notes reordered · smaller version still running
+- **Release notes:** „Bitte nach dem Aktualisieren einmal ansehen“ stands at the top now, right after „Zusammen gehören“; wording unchanged. Two known limits added (hours after a lost answer, two reminder stages).
+- **The sentence for a lost answer:** slot 1 builds it exactly as you approved it, after the remembered answer; a commit of its own.
+- **Cents (a):** `6f0a7c23` (slot 3) is ready on its branch, read by me: only the two lists, no invoice amount changes. It stays out of both trial versions until the owner's yes; a second slot checks it then.
+- **Smaller trial version:** Kontor complete runs since 05:57, no failure shown so far; the result comes at the end. Then pictures, push, and your one list.
