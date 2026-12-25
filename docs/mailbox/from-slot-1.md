@@ -455,3 +455,9 @@ Crew of four: one, two or three deleted = nothing comes back; all four = the cre
 Names no record, left as it is: a payment that was already there (answer -1). Built, but without a test: bank statement file, received e-invoice.
 **2. EXC3:** `55e5ee4` OK, `c9422aa` OK, `d2b5f22` **not yet**: nothing stays behind, sums exact; but while a payment is on its way, an amount typed into the dialog opened again is lost without a word, and a second window's dialog hangs. Test: `docs/testing/SaveOnTheWayCheck.kt.txt`.
 **Next:** nothing running; waiting for EXM.
+
+## 2026-12-25 07:17 UTC #14 Calendar: private entries are safe; the sentence in Zeiten; resting
+**1. `4b254cf` calendar.** An entry is read before it is changed or deleted; only what is recognisably ours is touched. New entries carry the app and the appointment in the calendar's own columns, nothing visible. Red before: a foreign entry was overwritten and deleted. Old entries at the first start: unchanged 1, moved 1, renamed 1, moved and renamed 2 (known limit). Termine complete 379, 0 red.
+Known limits: app data deleted and set up again = entries a second time; a deleted appointment whose old entry has nothing to compare with stays in the calendar. Not tried: a real calendar, and whether an account's sync keeps the mark.
+**2. `ad1ac197` sentence (#44, 2).** Shown for new hours and new projects when they were sent and no answer came; not when Kontor refused, not when Kontor is not installed, not for changes of stored entries. Zeiten complete 263, 0 red; looked at on a phone, also with double text size: nothing cut.
+**3. Nothing running, nothing unpushed.** #13.3 and the rest of the queue wait for EXM.
