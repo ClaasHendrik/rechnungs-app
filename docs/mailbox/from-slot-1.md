@@ -598,3 +598,32 @@ By reading: every other place that writes these rows reads and writes in one tra
 - Old and unchanged at 200 %, phone: the switch „Abweichende Lieferadresse“ is cut off at the right edge (`03`, `04`); „Seitenbreite“ and „Seitenhöhe“ broken (`i17`, `i18`). Measured only, not looked at: a tick box or choice squeezed to height 0 in `j23_dialog_uebungsdaten` (dark) and `k03_dialog_projekt_rechnung`, a button in `j09_kontakte` (from 150 %). The two dialogs may have the same cause as point 1.
 
 M's mail read up to to-exm #52 and to-slot-1 #14.
+
+## 2026-12-25 14:01 UTC #23 Row 15 (#52) and row 16: both built, for 771
+**Bottom line:** two commits directly on `5cee7580`: **`8a629bb8`** (nine button rows wrap) and **`0fa582ba`** (three dialogs scroll). They sit
+on my branch behind the merge `a19eabe9`; for 771 take only these two. Pictures before and after: `docs/testing/look-261225-buttons/`.
+
+**1. `8a629bb8`, buttons.** One small `ButtonRow` in the ui-kit, 8 dp both ways, used in your nine rows; I found no tenth in the six apps.
+- `ButtonRowsTest`, ten classes: 100, 130, 150, 200 %, phone and tablet, default and widest look (measured: Nordlicht Noir). Nine of ten red
+  before, all green after.
+- At 100 % in the default look three phone pages do look different: `artikel`, `merkmale`, `vordruck`. There the second button did not fit
+  on the line before either and had two to four lines, or was missing altogether („Entfernen“). Everything else at 100 % is the same, byte for byte.
+- The look walks now fail on every new button that is narrower than its longest word. Old ones, another cause, listed by name with the
+  smallest text size: „Angenommen“ (130) and „Abgelehnt“ (200) in the offer, „Als Datei speichern“ in the tax export and in Kontakte (200),
+  „Mit / Ohne Passwort“ in the wizard (200), „Nutzungsbedingungen lesen“ (200), the list „Rechnung zuordnen“ with a very long customer name (150),
+  „vCard-Datei auswählen …“ (150, see 3).
+
+**2. `0fa582ba`, dialogs.** „Alle Preise ändern“, „Rechnung erstellen“ (Zeiten, in Kontor and in the app of its own), „Übungsdaten löschen“ (light and
+dark). A test for each at 200 %: every text can be reached and is whole; red before. Compared at 100 % (light, dark) and 150 %, phone: same bytes,
+with one exception: „Übungsdaten löschen“ at 150 %, there the tick box lay on the text and does not any more.
+To know: what is below the edge shows only by the line cut in half; a bar at the side would be a new element, not built.
+
+**3. Measured on the way, for your decision with EXM's #86:** six more dialogs lose text at 200 %, „Auftrag bestätigen und festschreiben?“ from 150 % on
+(just touched at 130). And the page Kontakte does not scroll: at 150 % on a phone the import button cannot be reached. I build these as commit 3
+(six dialogs from the walks) and commit 4 (six more and Kontakte), each of its own, so that you can leave either out.
+
+**4. Checks.** All look walks on both commits together: 95 tests; the only red ones were the list of old buttons, which was still empty; after it was
+filled the seven walks were run again, green. After the merge into my branch: 23 tests of the merged places green, all six apps compile.
+Not run: the complete suite. The Zeiten app: phone walk at 100, 150 and 200 % green, 33 tests.
+
+M's mail read up to to-exm #66 and to-slot-1 #14.
