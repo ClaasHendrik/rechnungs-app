@@ -1,6 +1,6 @@
 # Backup, plan for 772
 
-Read in `fb6ce78`. „Measured“ = run with the real code in a throwaway test, the rest is read. No code yet. **M decides** D1 to D6 at the end.
+Read in `fb6ce78`. „Measured“ = run with the real code in a throwaway test, the rest is read. No code yet. Decisions at the end.
 
 **Bottom line:** three things are wrong today, all old: backups by hand push out the older days; „nur wenn sich etwas geändert hat“ is never true; and with a wrong clock the backup just written can be deleted at once.
 
@@ -81,12 +81,27 @@ kB does not show every change: a few letters more can give the same size. The wi
 
 **Order, one commit each:** clock and same minute · which copies stay · comparison with the check that the copy is there · texts. The first two and the third get EXC3's check.
 
-## Decisions for M
-| | Question | My advice |
-|---|---|---|
-| D1 | Over 500 MB: newest two of any kind (today), or newest + newest of another day? | the second |
-| D2 | Same rule for the folder: ten newest + newest of the last five days, new file always stays? | yes; otherwise at least „new file always stays“ |
-| D3 | Leave out the whole log (as ordered), or only the lines about backups? | only those lines: a day with only an export is then saved too, and the log is there after losing the phone |
-| D4 | New line „Zuletzt geprüft …“? Without it „Letzte Sicherung“ looks old after quiet days | yes |
-| D5 | A new backup after 30 days even without a change? | yes, a fresh, checked copy; the text then needs „spätestens alle 30 Tage“ |
-| D6 | Wrong clock: decided, goes into 771 (`8c8803ce`, M #74). Same minute: 772? | yes, first commit |
+## Decided (M #91)
+| | Decision |
+|---|---|
+| D1 | over 500 MB: the newest and the newest of another day stay |
+| D2 | same rule for the folder; texts say „mindestens zehn“. **Most it can be: 14 files** (ten newest + the newest of four more days), today 10 |
+| D3 | leave out only the log lines about backups |
+| D4 | line „Zuletzt geprüft …“, picture for the owner first |
+| D5 | a new backup after 30 days, „spätestens alle 30 Tage“ in the text |
+| D6 | same minute: `_2`, first commit |
+
+„Unchanged“ only when the last copy is still there, on the phone and at the target. If in doubt, a new copy.
+
+## Open: half a file at a single-file target
+**It concerns** Google Drive, Dropbox and „Andere Cloud-App“ (`BackupWizardScreen.kt:58-63`). Kontor gets the right to this one file only: it cannot see the folder, make a second file or rename. The whole copy on the phone stays in every case. The half file stays until the next run: a day, **with weekly backups up to a week**.
+
+| | What is possible | Helps when | Costs |
+|---|---|---|---|
+| 1 | Tell the cloud app that writing failed (`closeWithError`) instead of closing as if all was well. It *can* then keep its old version | the cloud app listens to it: **unknown, needs a real phone** | small, nothing visible |
+| 2 | Try once more at once, with the same whole copy | the fault was short | small |
+| 3 | After a failure try again after an hour, then every few hours, instead of only at the next planned time | storage or connection comes back | small, scheduling |
+| 4 | Read the file at the target again and compare it | finds half a file nobody reported | the cloud may load it again over the mobile network; so size only |
+| 5 | Two files in turn: one is always whole | **always** | the user chooses two files; wizard and page change |
+
+**My advice:** 1, 2 and 3 in 772, one commit after „comparison“, two checks. 5 is the only full protection; decide after a test with a real cloud whether it is worth the second file. Not 4, except for the size.
