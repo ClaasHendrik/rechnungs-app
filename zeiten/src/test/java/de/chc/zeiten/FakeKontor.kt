@@ -39,7 +39,7 @@ class FakeKontor(private val app: RechnungApp, private val others: (String, Stri
                     VerbundPaging.request(extras)?.let { ZeitenDaoCalls.page(db.zeitenPageDao(), request, it) }
                         ?: json(ZeitenDaoCalls.run(db.projectDao(), db.timeEntryDao(), request))
                 }.also { bus.tryEmit(Unit) }
-                C.HANDBACK -> handback(JSONObject(arg!!))?.let { json(JSONObject().put("ok", it)) }
+                C.HANDBACK -> handback(JSONObject(arg!!))?.let { json(if (it.has("error")) it else JSONObject().put("ok", it)) }
                 else -> others(method, arg)
             }
         }

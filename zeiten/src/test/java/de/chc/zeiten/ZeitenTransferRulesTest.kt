@@ -54,22 +54,30 @@ class ZeitenTransferRulesTest {
     }
 
     /** The copy was made before the first hand-back, so no number was noted yet: it still gets the one the old phone used. */
-    @Test fun twoPhonesHaveTheSameNumber(): Unit = runBlocking(Dispatchers.IO) {
+    @Test fun twoPhonesSayTheSameAboutTheSameData(): Unit = runBlocking(Dispatchers.IO) {
         val kontor = FakeKontor(app).install()
         try {
             app.localDatabase.projectDao().upsert(Project(id = 4, name = "TEST Altbau")); for (i in 1L..2L) app.localDatabase.timeEntryDao().upsert(TimeEntry(id = i, projectId = 4, date = LocalDate.of(2026, 12, 2), minutes = 60))
-            val sent = mutableListOf<String>()
-            kontor.handback = { sent += it.getString("batchId"); null }
-            runCatching { KontorHandback.run(app) }
-            app.getSharedPreferences("kontor_handback", 0).edit().clear().commit()
-            runCatching { KontorHandback.run(app) }
-            assertEquals(2, sent.size); assertEquals(1, sent.distinct().size)
-            app.getSharedPreferences("kontor_handback", 0).edit().clear().commit(); app.localDatabase.timeEntryDao().upsert(TimeEntry(id = 3, projectId = 4, date = LocalDate.of(2026, 12, 3), minutes = 60))
-            runCatching { KontorHandback.run(app) }
-            assertEquals("other data, other number", 2, sent.distinct().size)
-            app.getSharedPreferences("kontor_handback", 0).edit().putString("batchId", "TEST-noted-by-771").commit()
-            runCatching { KontorHandback.run(app) }
-            assertEquals("TEST-noted-by-771", sent.last())
+            val sent = mutableListOf<org.json.JSONObject>()
+            fun other(phone: Boolean = true) { if (phone) app.getSharedPreferences("kontor_handback", 0).edit().clear().commit(); runCatching { KontorHandback.run(app) } }
+            fun values(key: String) = sent.map { it.getString(key) }.distinct().size
+            fun sql(q: String) = app.localDatabase.openHelper.writableDatabase.execSQL(q)
+            kontor.handback = { sent += it; null }
+            other(); other(); assertEquals(2, sent.size)
+            for (k in listOf("batchId", "records", "fingerprint")) assertEquals("same data: $k", 1, values(k))
+            // One value differs: the same records in another version, and another number for a Kontor that knows only that.
+            sql("UPDATE time_entries SET description = 'TEST anders' WHERE id = 1"); other()
+            assertEquals(listOf(2, 1, 2), listOf(values("batchId"), values("records"), values("fingerprint")))
+            app.localDatabase.timeEntryDao().upsert(TimeEntry(id = 3, projectId = 4, date = LocalDate.of(2026, 12, 3), minutes = 60)); other()
+            assertEquals("other records", 2, values("records"))
+            // Noted once, all stay: a number of 771, and the values it was sent with.
+            app.getSharedPreferences("kontor_handback", 0).edit().clear().putString("batchId", "TEST-noted-by-771").commit()
+            other(false); other(false); assertEquals(listOf("TEST-noted-by-771", "TEST-noted-by-771"), sent.takeLast(2).map { it.getString("batchId") })
+            assertEquals(1, sent.takeLast(2).map { it.getString("fingerprint") }.distinct().size)
+            // Kontor refuses another version: its sentence is said, and everything stays here.
+            kontor.handback = { org.json.JSONObject().put("error", "TEST Diese Daten sind schon da.") }
+            assertEquals("TEST Diese Daten sind schon da.", runCatching { KontorHandback.run(app) }.exceptionOrNull()?.message)
+            assertEquals(3, app.localDatabase.timeEntryDao().getAll().size)
         } finally { kontor.uninstall() }
     }
 }

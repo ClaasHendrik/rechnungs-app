@@ -211,7 +211,9 @@ Belege and Zeiten compile some Kontor sources by copying them at build time (`sy
 Belege and Zeiten used to keep their own database. They now use remote DAOs (`belege.dao`, `zeiten.dao`) that run on
 Kontor's tables. Data still in an old database goes to Kontor with „Daten an Kontor zurückgeben“: one call with a batch
 id, one transaction, the id stored in `handback_batches`, so a retry cannot import twice. The app empties its old
-database only after comparing Kontor's result with its own. If data had been taken over from Kontor earlier
+database only after comparing Kontor's result with its own. The request also says which records these are and a
+fingerprint of all their values (`verbund/HandbackContent`); Kontor keeps both with its answer. So the same data from a second
+phone are not imported again, and another version of them is refused: the app then deletes nothing and says why. If data had been taken over from Kontor earlier
 (`BelegeMoved`/`ZeitenMoved`), Kontor refreshes its copy from the app once and makes the area normal again.
 
 ### 12.4 Contacts, Einkauf and Lager
