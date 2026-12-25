@@ -90,14 +90,14 @@ class BankPendingTest {
 
     @Test fun onlyNotedDownIsSaidCalmlyWithoutAQuestion() {
         show(file(sparkasse + "DE00TEST;06.12.26;TEST-2;TEST Bernd;;22,50;Umsatz vorgemerkt\n"))
-        waitFor("In dieser Datei stehen nur vorgemerkte Buchungen.")
+        waitFor("In dieser Datei steht keine gebuchte Zahlung. 1 Zahlung ist bei der Bank noch nicht gebucht. Sie kommt mit einem späteren Auszug.")
         assertTrue("no question about columns", !there("Spalten der CSV-Datei"))
         assertEquals(emptyList<Double>(), amounts())
     }
 
     @Test fun theResultSaysHowMany() {
         show(camt("08", entry("22.50", "PDNG", "TESTREF2"), entry("5.00", "PDNG", "TESTREF3"), entry("11.50", "BOOK", "TESTREF1")))
-        waitFor("1 neue Buchung eingelesen. 2 vorgemerkte Buchungen kommen mit dem nächsten Auszug.")
+        waitFor("1 neue Buchung eingelesen. 2 Zahlungen sind bei der Bank noch nicht gebucht. Sie kommen mit einem späteren Auszug.")
         assertEquals(listOf(11.5), amounts())
     }
 }

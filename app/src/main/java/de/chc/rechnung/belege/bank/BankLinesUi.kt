@@ -59,7 +59,7 @@ private val dmy = DateTimeFormatter.ofPattern("dd.MM.yyyy")
 private fun resultText(r: BankImport.Result) =
     (if (r.added == 1) "1 neue Buchung eingelesen" else "${r.added} neue Buchungen eingelesen") +
         (if (r.skipped == 1) ", 1 war schon da" else if (r.skipped > 1) ", ${r.skipped} waren schon da" else "") + "." +
-        (if (r.pending == 1) " 1 vorgemerkte Buchung kommt mit dem nächsten Auszug." else if (r.pending > 1) " ${r.pending} vorgemerkte Buchungen kommen mit dem nächsten Auszug." else "")
+        BankImport.leftOut(r.pending, r.info).let { if (it.isEmpty()) "" else " $it" }
 
 private fun failure(e: Throwable): String =
     (e as? BankImport.NotReadable)?.message ?: de.chc.rechnung.belege.BelegeHost.refusal(e) ?: "Die Datei konnte nicht gelesen werden."
@@ -259,6 +259,9 @@ fun BankLinesReview(onClose: () -> Unit, notice: String? = null, imported: BankI
     var bookError by remember { mutableStateOf<String?>(null) }
     val snackbar = remember { androidx.compose.material3.SnackbarHostState() }
     val known = imported?.known.orEmpty()
+    // Two that look alike stand below each other, as long as both are open.
+    val alike = remember(imported, lines) { imported?.alike.orEmpty().filter { (new, old) -> lines.any { it.id == new } && lines.any { it.id == old } } }
+    val shown = remember(alike, lines) { lines.filter { l -> alike.none { it.second == l.id } }.flatMap { l -> listOf(l) + alike.filter { it.first == l.id }.mapNotNull { p -> lines.find { it.id == p.second } } } }
     var showKnown by remember { mutableStateOf(false) }
     var addedAnyway by remember(imported) { mutableStateOf(setOf<Int>()) }
     fun addAnyway(i: Int) {
@@ -291,8 +294,10 @@ fun BankLinesReview(onClose: () -> Unit, notice: String? = null, imported: BankI
                 notice?.let { item { Text(it, style = MaterialTheme.typography.bodySmall) } }
                 bookError?.let { item { Text(it, color = MaterialTheme.colorScheme.error, fontWeight = FontWeight.Bold) } }
                 if (lines.isEmpty()) item { Text("Alle eingelesenen Zahlungen sind erledigt.") }
-                items(lines, key = { it.id }) { line ->
+                items(shown, key = { it.id }) { line ->
                     val match = BankImport.suggest(line, openInvoices)
+                    if (alike.any { it.first == line.id }) Text("Diese beiden Zahlungen sehen gleich aus. Bitte prüfen Sie, ob es dieselbe ist.",
+                        Modifier.padding(top = 8.dp, bottom = 4.dp), style = MaterialTheme.typography.bodySmall)
                     Card(Modifier.fillMaxWidth()) {
                         Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                             Text("${line.bookingDate.format(dmy)} · ${eur.format(line.amount)}", fontWeight = FontWeight.Bold)
