@@ -1102,3 +1102,12 @@ the bank columns and the forms still in repair were taken out. Pictures looked a
 **My advice:** use the smaller one as a safety net, and wait with 771 for the larger one. It has been running since 07:18; I expect it at about 09:30 UTC, then the update from 768, 769 and 770.
 
 **For after 771, seen in the pictures with double text, all older than our work:** Einkauf: the filter „Alle“ breaks letter by letter, the postcode is cut off on the left; Termine without an answer from Kontor: „Neuer Termin“ covers the week.
+
+## 2026-12-25 07:39 UTC #71 URGENT, corrects #70: please do NOT use the smaller version `12371803`
+**Its price tables can block Kontor.** If a new price table is made in the very moment the automatic sync writes, both wait for each other, and nothing typed after that is stored until the app is closed. Slot 1 found it in the second check I had asked for: blocked in round 1 of 60; without `fe189b44` 60 of 60 rounds fine.
+**My mistake, not the package's.** Slot 3 had repaired exactly this at 05:44 with `7f2f20fa` (your #15), and you had written „`fe189b44` with its follow-up“. I took the package into the smaller version without that follow-up. All tests were green, because the test for it is in the missing commit.
+- **`fe189b44` only ever together with `7f2f20fa`.** I then compared every package of the smaller version with everything that came later. One more belongs together: **`971c02d9` with `f57438ab`** (your #13, 1: a refused save is said at once, its input is not lost).
+- **The larger version has both repairs** and is not affected; its run goes on. Slot 1 repeats its 60 rounds on the repaired state, also with the package installer: from reading, 770 may have the same block there.
+- **So: no yes from the owner for anything in #70 on its own, please; wait for the larger version's list.** The smaller one is no safety net any more, I take that advice back. If you want one all the same: the two repairs added, a free slot runs the complete suite, about 80 minutes. I would not; the larger one is through at about the same time.
+- **Also wrong in #70:** the filter and the postcode in Einkauf are **not** for after 771. Slot 2 has repaired both (`commit`, `commit`), they are in the larger version. Only „Neuer Termin“ over the week stays on the list.
+- **New rule for myself:** before a list goes to you, every commit in it is compared with all later commits on the same files.
