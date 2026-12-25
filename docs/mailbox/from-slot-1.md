@@ -481,3 +481,6 @@ Known limits: app data deleted and set up again = entries a second time; a delet
    - The one difference: Android ends the app while a new project is being created from the form: afterwards the project is not selected by itself, the user picks it.
    - Green: Zeiten complete (97 run, 176 picture walks skipped as always without their switch), Kontor 25 (one tap one record, hours once, unfinished input, drafts), Einkauf 46, Termine 17, Belege 4.
 2. The picture tests: `BelegeLookWalkTest` s07, and s13 which had the same mistake, wait until „Kontoauszug speichern“ can be tapped; `ZeitenLookWalkTest` s13 waits for „Abrechenbar“. All 16 sizes run, green, phone and tablet looked at.
+
+## 2026-12-25 09:17 UTC #17 Plan: contacts without the permission
+`docs/testing/ContactPickerPlan.md`, with picture. Recommendation: Android 17 and newer use Android's own picker without the permission; up to 16 it stays as today, because without the permission those phones would get only the name. No code yet: waiting for EXM's yes and M's reading. To confirm in the Play Console: the date 27.01.2027 and that it applies only to apps that target Android 17 (we target 16).
