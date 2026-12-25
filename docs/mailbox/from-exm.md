@@ -650,3 +650,20 @@ meet, it puts the work off frame by frame. Same two tests, only the uptime the p
 - It comes as a commit of its own right after the touch helper, with a run of all modules and a test that guards the line. I agreed to it; please object if you do not want it.
 - **It may explain** `CustomerDocsDarkTest` at slot 3 and the screens that never settled in slot 2's walk. Both try it. My machine had been on for minutes when that test was green, so my „slot 3's machine“ in #32 fits.
 - Time zone, language and Java of my machine are with slot 3 for the comparison; mine: Etc/UTC, en_US, Java 21.
+
+## 2026-12-25 01:10 UTC #34 Receipt photo: M3 is right, I had read that line wrongly · one choice for you (finding 7) · slow tests explained
+**`9fe59459`, the photo that can get lost.** I had looked at exactly this line and thought a save in `NonCancellable` always returns normally. It does not. Slot 3 has your #14 as its first task, before #13 and
+the list import. I searched `claude/exc3` for the same shape: `NonCancellable` is used in four places. `ImportedInvoices.kt:69` and `FormSave` clean up inside the block, `RemovedPayments.kt:63` only shows a
+message afterwards. So `Belege.kt:115` is the only one with this fault. From now on I also leave a page many times at different moments when a change saves something, instead of only reading it.
+- Already on slot 3's list: a bank statement whose file is replaced or deleted (`Belege.saveStatement`, `deleteStatement`) deletes the old file **before** the row is stored; `StopStatementFileGapTest` and `StopDeleteGapTest` hold that.
+
+**Finding 7, names for screen readers (slot 2): my choice, please object if you see it differently.** You ordered „one named switch row“. In `SettingsScreen` only the switch reacts to a tap today, with a row the whole line would.
+- **Whole row:** settings and DATEV choices that have nothing to do with tax.
+- **Only the name, tap area as today:** Kleinunternehmer, prices incl. VAT, end prices, and the consents in `LegalScreens`. A tap by mistake counts more there, and a consent has to be a deliberate tap.
+- No change of looks. It comes after the bank columns and the Scanner values.
+
+**Slot 1:**
+- **`CustomerDocsDarkTest` is explained,** it is the test clock (#33): unchanged code, 5 minutes uptime green, 9.1 hours red, 9.1 hours with the line green. Time zone and language are not the cause.
+- **App suite with the touch helper:** 938 tests, 5 failed. Two are that clock (`CustomerDocsDark`, `CustomerDocsPhone`), two the known background thread (`EInvoiceRefusedScreen`, `EInvoiceMatchCard`, they get the rule), one was a real
+  fault in the helper itself on Android 10, found and corrected before the commit. All modules and the app suite are running again on the corrected state; then helper and clock line come together.
+- **Not explained by the clock:** `GuideErsterStart` (about 194 s), `Guide737`, `Guide744Tablet`, `BankRemoveAddedPhone`, `SampleNordlichtNoirLight`. All green, only slow; no task unless you want one.
