@@ -135,11 +135,11 @@ class TermineApp : Application(), UiChoiceSource {
 
     suspend fun removeFromCalendar(terminId: Long) = calendarLock.withLock { remove(terminId) }
 
-    /** Deleted here, but the calendar may not be touched just now: the entry stays known and goes with a later catch-up. */
+    /** The calendar may not be touched just now, or refuses: the entry stays known and goes with a later catch-up. */
     private suspend fun remove(terminId: Long) {
-        if (!calendarAllowed()) return
-        eventId(terminId)?.let { event -> inCalendar { calendarStore.delete(event); setEventId(terminId, null) } }
-        later(terminId, false)
+        val event = eventId(terminId)
+        val done = event == null || calendarAllowed() && inCalendar { calendarStore.delete(event).also { if (it) setEventId(terminId, null) } }
+        later(terminId, !done)
     }
 
     /**

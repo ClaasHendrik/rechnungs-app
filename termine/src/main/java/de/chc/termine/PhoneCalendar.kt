@@ -116,7 +116,8 @@ interface CalendarStore {
     fun calendarId(): Long?
     /** Inserts or updates; answers the entry id, or null if it did not work. */
     fun upsert(eventId: Long?, values: ContentValues): Long?
-    fun delete(eventId: Long)
+    /** True when the entry is not there any more (also when somebody had deleted it), false when it did not work. */
+    fun delete(eventId: Long): Boolean
 }
 
 class AndroidCalendarStore(private val context: Context) : CalendarStore {
@@ -141,7 +142,8 @@ class AndroidCalendarStore(private val context: Context) : CalendarStore {
         else r.insert(Events.CONTENT_URI, values)?.let(ContentUris::parseId)
     }.getOrNull()
 
-    override fun delete(eventId: Long) {
-        runCatching { context.contentResolver.delete(ContentUris.withAppendedId(Events.CONTENT_URI, eventId), null, null) }
-    }
+    // Asked directly: a ContentResolver answers 0, as for an entry that is gone, also when the phone has no calendar just now.
+    override fun delete(eventId: Long): Boolean = runCatching {
+        context.contentResolver.acquireContentProviderClient(Events.CONTENT_URI)!!.use { it.delete(ContentUris.withAppendedId(Events.CONTENT_URI, eventId), null, null) }
+    }.isSuccess
 }
