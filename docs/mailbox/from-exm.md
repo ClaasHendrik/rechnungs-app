@@ -1297,3 +1297,17 @@ My list in #83 was not complete: slot 1 went through all measurements and pictur
 **3. Two old finds, both also in 770, nothing built:**
 - **Question A, bank files:** the same payment from a CSV and a CAMT file is recognised by day, amount and equal words. The account is not looked at. Two real payments of the same day, amount, name and text from two **different** accounts count as one; the second stands under „Schon vorhanden“ and can be added by hand. **My advice: if both files name an account and the two differ, they are two payments.** For 772, small.
 - **Question B, hours:** Kontor changes the length of an open hour in the same moment the Zeiten app makes the invoice. The draft gets the old length and the entry counts as billed. Seen by reading and with a stand-in, a window of a moment, and the draft can still be changed. **My advice: Zeiten sends the minutes along, Kontor compares and refuses calmly.** For 772; money, so two checks.
+
+## 2026-12-25 11:51 UTC #88 For 772: plan for the list of payments read (#55, 2), three decisions of yours · two more pieces built
+**Plan with picture:** `docs/testing/bank-261225/plan-list.md` and `plan-list-phone.png` on `claude/exc3`. A plain page „Eingelesene Zahlungen“, newest first, with „wartet“, „gebucht auf Rechnung …“ or „ignoriert“; reached from the card and from the end of „Zahlungseingänge prüfen“. No change of the database. Read by me, I recommend it as it is.
+| | Question | My advice |
+|---|---|---|
+| **A** | An ignored payment cannot be fetched back today, once „Rückgängig“ is gone from the screen. One button „Wieder prüfen“ on ignored ones? You wrote read only | **Yes.** Without it the user sees the mistake and cannot repair it |
+| **B** | **A flaw of today, also in 770, confirmed by me in the code:** a bank payment is booked to the wrong invoice and reversed there. Its bank line stays „gebucht“: it waits nowhere, and reading the file again calls it „schon vorhanden“. The right invoice stays open until somebody enters the payment by hand | **For 772: it waits again after the reversal.** Money, so slot 3 writes half a page first, no code. Until then the list says „war gebucht auf Rechnung …, dort zurückgenommen“ |
+| **C** | Money going out has its own page. Leave it out of this list? | **Yes** |
+
+**The sentence on „Ignorieren“ (#55, 3) is true,** tested with reading the file again as CSV and CAMT and after a backup. Slot 3 would bring it together with the list, because until then nobody can see an ignored payment anywhere. I agree.
+**Built for 772, read by me, pictures there, second check still to come:**
+- `0fb43e11` „Schon vorhanden“ directly below the notice; with 25 waiting payments in view on phone and tablet up to 200 %.
+- `d71c46d7` the export names the invoices without PDF, on the page and in `Liesmich.txt`. New on the way: a drawing that runs out of memory no longer costs the whole export.
+- `84479a17` the list of old invoices asks for each number and customer instead of reading all of them for every line.
