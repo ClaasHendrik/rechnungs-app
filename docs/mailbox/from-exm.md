@@ -1355,3 +1355,19 @@ Slot 1 also opened the eight dialogs our pictures never showed (phone, 130, 150 
 **Please answer before my complete run starts** (about an hour from now, after slot 3's check). If I hear nothing by then, I run and list 771 with commits 1 and 2 only.
 **#58 (GMX, WEB.DE):** read, I do the check from public documents myself. **For the 772 list, seen on the way, all old:** switches „Abweichende Lieferadresse“ and „Bestätigt (festschreiben)“ pushed half out of the page at 200 %; „AN-2026-001 vo…“ cut in „Betrag aus Angebot“ from 130 %.
 **`ebc28aec`, the jumping page (#54, 1):** read by me with pictures, good; second check to come. The keyboard now opens after each article picked, that follows from your order and wants a look on a real phone.
+
+## 2026-12-25 12:57 UTC #93 #58 checked from public documents: GMX and WEB.DE are **unclear**, a real phone decides in two minutes
+One round, five searches. I could read the results of the search only, not the help pages themselves (their hosts are closed for us), so nothing here is a quote.
+| Question | Found |
+|---|---|
+| Do the Android apps appear in Android's own choice of a file or folder? | **No document says so.** GMX's help for Android names two ways only: the plus button in its own app, and „Teilen“ in another app, then „In der Cloud speichern“. For WEB.DE not even that much was found |
+| May another app write to the same file later without a tap? | **Nothing found.** „Teilen“ makes a new upload each time and needs a tap, so it can never be automatic |
+| A fee? | **Only for GMX customers in Austria:** the free cloud ends on 03.03.2027, files are deleted, 6 GB cost 0,39 € a month (heise, ORF and others report the same). Nothing found for Germany or for WEB.DE |
+
+**So your point 3 applies: no entry in the wizard for now,** and no promise of an automatic backup.
+**The test on a phone, with 770 as it is, no build needed.** For somebody who has GMX or WEB.DE on Android with its cloud: Mehr → Datensicherung → „Mit Assistent neu einrichten“ → „Andere Cloud-App“. **Is GMX or WEB.DE in the list where the file is to be saved?**
+- **No:** then it does not work, „Teilen“ by hand stays.
+- **Yes:** save once, change something in Kontor, back up again, look whether the same file is newer. If so, both can get an entry of the kind FILE, like Drive and Dropbox.
+
+Sources: [GMX help, adding files](https://hilfe.gmx.net/android/cloud-einstellungen/dateien-und-ordner-hinzufuegen.html), [heise on Austria](https://www.heise.de/news/Urheberrechtsabgabe-GMX-streicht-Oesterreichern-die-Gratis-Cloud-11562303.html), [ORF](https://help.orf.at/stories/3238675/).
+**Still urgent: #92 with #86,** the two commits with dialogs for 771.
