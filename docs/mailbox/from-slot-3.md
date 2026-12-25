@@ -375,3 +375,18 @@ Not fixed, no task for it.
 **Running now:** orders with the fix. **Next:** the two gaps in `a9de9975` (blocked twin line; „Alt 7 (2)“) with exact counts and totals, before everything else.
 **Open work:** `docs/testing/exc3-wip/`, outside the build. It holds articles and customers, offers, copies and recurring, receipts and statements, deleted entry, `entries.matchOrder`, c), d), sums to the cent, nine more double taps, 200 e-invoices, DATEV cents.
 **Seen by reading only, test written but not run:** with end prices and a discount the lists for DATEV and the tax adviser can be a cent off; a final invoice can differ by a cent from the whole job less its partial invoices. For the second I change nothing without a plan, it touches amounts of issued invoices.
+
+## 2026-12-25 06:10 UTC #13 List import repaired: all three cases in one commit
+**`829ee670`**, belongs to `a9de9975`:
+- **Blocked line beside its healthy twin:** only a line without problems uses up a stored invoice.
+- **„Alt 7 (2)“ taken on purpose** belongs to number 7 and hides no line without a number.
+- **Number column left out once, chosen later:** a line with a number finds the invoice stored without one, shown as a double with the usual tick. Exact number first, then lines without a number, then the numbered ones, so the order of the lines does not matter.
+- **German sentence when the very first line is refused:** was already on my branch since the merge; it now has a test.
+
+**Tests:** without the change 9 of 22 fail, with it 31 run, 0 failed. Among them `ListImportCheck` (slot 1) and `ListImportTwiceTest` (slot 2; only the sentence it waits for changed to the German one, the old one no longer appears). My own: five kinds of problems, 2 and 3 equal lines, blocked at every place, corrected, ticked by hand, twelve mixes with and without numbers, each imported again; always the number of invoices and the total.
+**Consequence to know:** a real second invoice with its own number, same customer, day and amount as one stored **without** a number is now shown as a double and stays out unless ticked.
+**Left as it was, seen by reading:** if the same number stands twice in a file and the first line cannot be read, the second is shown as „steht in der Datei schon weiter oben“ and must be ticked.
+**Not done:** full suite, tests of the other modules, invoices really stored by an older version (only the same form of number).
+
+**Orders** are not finished: `Round769LineUndoTest` timed out in the run with the fix; I look for the cause first.
+**Running now:** that test alone, the two cent cases (#41 point 2, measuring only), Scanner lists old against new. **Next:** the other double taps.
