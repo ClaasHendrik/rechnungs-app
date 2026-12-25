@@ -172,7 +172,7 @@ fun TerminScreen(id: Long, day: LocalDate, reload: Int, onBack: () -> Unit, onEd
             if (askDelete) LoudConfirmDialog(
                 title = if (x.isSeries) "Ganze Reihe löschen?" else "Termin löschen?",
                 confirmLabel = if (x.isSeries) "Reihe löschen" else "Termin löschen",
-                onConfirm = { askDelete = false; scope.launch { apply(app.source.delete(x.id)) { app.removeFromCalendar(x.id); onDeleted() } } },
+                onConfirm = { askDelete = false; scope.launch { apply(app.source.delete(x.id)) { app.calendarForgets(x.id); onDeleted() } } },
                 onDismiss = { askDelete = false },
             ) { Text(if (x.isSeries) "Alle Termine dieser Reihe werden gelöscht. Das lässt sich nicht rückgängig machen."
                      else "Der Termin wird gelöscht. Das lässt sich nicht rückgängig machen.") }

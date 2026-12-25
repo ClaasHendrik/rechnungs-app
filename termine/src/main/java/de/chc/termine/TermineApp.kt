@@ -98,30 +98,47 @@ class TermineApp : Application(), UiChoiceSource {
     /**
      * „Immer“: after a change, the calendar entry follows (written, updated or removed). Quiet when it cannot.
      * Nothing in the phone's calendar is removed or replaced without Kontor's answer; [catchUpCalendar] does it later.
+     * True only when the entry was really written: the phone may have no calendar any more, or refuse.
      */
-    suspend fun syncCalendar(terminId: Long): Unit = calendarLock.withLock {
-        if (calendarMode != PhoneCalendar.ALWAYS || !calendarAllowed()) return@withLock
+    suspend fun syncCalendar(terminId: Long): Boolean = calendarLock.withLock {
+        if (calendarMode != PhoneCalendar.ALWAYS || !calendarAllowed()) return@withLock false
         val t = when (val found = source.find(terminId)) {
-            Found.NoAnswer -> return@withLock later(terminId, true)
-            Found.Gone -> return@withLock removeFromCalendar(terminId)
+            Found.NoAnswer -> { later(terminId, true); return@withLock false }
+            Found.Gone -> { remove(terminId); return@withLock false }
             is Found.There -> found.termin
         }
-        val skips = readSkips(t) ?: return@withLock later(terminId, true)
-        later(terminId, false)
-        val cal = calendarStore.calendarId() ?: return@withLock
-        val id = calendarStore.upsert(eventId(terminId), PhoneCalendar.values(PhoneCalendar.entry(t, skips), cal)) ?: return@withLock
-        setEventId(terminId, id)
-        val last = if (t.isSeries) t.until ?: java.time.LocalDate.MAX else t.lastDay ?: t.day
-        eventPrefs.edit().putLong("d$terminId", last.toEpochDay()).apply()
+        val skips = readSkips(t)
+        later(terminId, skips == null)
+        if (skips == null) return@withLock false
+        inCalendar {
+            val cal = calendarStore.calendarId() ?: return@inCalendar false
+            val id = calendarStore.upsert(eventId(terminId), PhoneCalendar.values(PhoneCalendar.entry(t, skips), cal)) ?: return@inCalendar false
+            setEventId(terminId, id)
+            val last = if (t.isSeries) t.until ?: java.time.LocalDate.MAX else t.lastDay ?: t.day
+            eventPrefs.edit().putLong("d$terminId", last.toEpochDay()).apply()
+            true
+        }
     }
+
+    /** Off the main thread, and to the end even when the page goes: an entry written but not remembered would come a second time. */
+    private suspend fun <T> inCalendar(block: () -> T): T =
+        kotlinx.coroutines.withContext(kotlinx.coroutines.NonCancellable + calendarThread) { block() }
+    /** Replaced in tests. */
+    @Volatile var calendarThread: kotlinx.coroutines.CoroutineDispatcher = kotlinx.coroutines.Dispatchers.IO
 
     private val appScope = kotlinx.coroutines.MainScope()
     /** [syncCalendar] after a save whose page closes at once: goes on without the page. */
     fun calendarFollows(terminId: Long) { appScope.launch { syncCalendar(terminId) } }
 
-    fun removeFromCalendar(terminId: Long) {
-        eventId(terminId)?.let { calendarStore.delete(it) }
-        setEventId(terminId, null)
+    /** [removeFromCalendar] after a delete whose page closes at once. */
+    fun calendarForgets(terminId: Long) { appScope.launch { removeFromCalendar(terminId) } }
+
+    suspend fun removeFromCalendar(terminId: Long) = calendarLock.withLock { remove(terminId) }
+
+    /** Deleted here, but the calendar may not be touched just now: the entry stays known and goes with a later catch-up. */
+    private suspend fun remove(terminId: Long) {
+        if (!calendarAllowed()) return
+        eventId(terminId)?.let { event -> inCalendar { calendarStore.delete(event); setEventId(terminId, null) } }
         later(terminId, false)
     }
 
@@ -152,8 +169,8 @@ class TermineApp : Application(), UiChoiceSource {
             val skips = week.skips.filter { it.id == t.id && it.skipped }.map { java.time.LocalDate.parse(it.date) }.sorted()
             val now = PhoneCalendar.entry(t, skips).toString()
             if (!all && eventPrefs.getString("w${t.id}", null) == now) continue
-            syncCalendar(t.id)
-            if (eventId(t.id) != null && t.id.toString() !in pending()) eventPrefs.edit().putString("w${t.id}", now).apply()
+            // Not written (no calendar, refused): stays different, so the next pass tries again.
+            if (syncCalendar(t.id)) eventPrefs.edit().putString("w${t.id}", now).apply()
         }
         // In the calendar for a day to come, but not among them: deleted, or moved further away or back. Kontor is asked about each.
         val ids = coming.map { it.id }.toSet()

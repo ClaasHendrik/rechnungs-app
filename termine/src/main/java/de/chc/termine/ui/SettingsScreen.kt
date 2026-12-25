@@ -59,7 +59,7 @@ fun SettingsScreen(onBack: () -> Unit, extra: @Composable () -> Unit = {}) {
     LaunchedEffect(retries) { if (waiting) putUpcoming() }
 
     fun always() = scope.launch {
-        if (app.calendarStore.calendarId() == null) {
+        if (kotlinx.coroutines.withContext(app.calendarThread) { app.calendarStore.calendarId() } == null) {
             note = "Auf diesem Telefon gibt es keinen Kalender, in den „Termine“ schreiben darf. Mit „bei jedem Termin fragen“ geht es trotzdem."
             return@launch
         }
