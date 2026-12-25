@@ -674,3 +674,7 @@ Count only **days on which there is a backup**, not calendar days: always keep t
 3. **Better earlier:** an invoice „Zahlbar per Überweisung“ can be issued without an IBAN on it. A calm sentence before „Abschließen“ with the way to the company data, no block (together with #73, the same for reminders).
 4. **Account statements:** the hint names January to November although the first invoice is of 21.12. Count from the first month with an entry in Kontor. The page leaves out the running month, `Liesmich.txt` lists 12/2026 as missing: same rule for both (`TaxAdvisorExport.kt:243`).
 5. **Money on a cancelled invoice:** 2026-001 is cancelled, 103,00 € were paid and not given back. Nothing says so in step 2. Wanted: a „Hinweis“ with the amount. Wording and place first, no change to any figure.
+
+## 2026-12-25 17:36 UTC #78 ORDER for 772, small, from TF 191: the way by hand is easy to miss
+1. **Receipt editor:** the owner saw only the ways to bring in a photo or file and thought an expense needs one. Wanted: a short sentence at these buttons, for example „Ohne Foto geht es auch: einfach unten ausfüllen.“ In Kontor and in the Belege app the same. Picture first.
+2. **Test case TF 191:** one sentence on the word: „Ein Beleg ist etwas, das Sie bezahlt haben, zum Beispiel eine Tankquittung. Ihre eigenen Rechnungen zählen nicht dazu.“ and „Foto ist nicht nötig“. If still possible for the site with 771, please.
