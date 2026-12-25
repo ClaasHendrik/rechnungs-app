@@ -69,6 +69,12 @@ class ReceiptInOneStepTest {
         assertEquals(1, all().size)
     }
 
+    @Test fun aCorrectionWithoutAReasonIsRefusedForEveryReceipt() {
+        val id = save(receipt).getLong("ok") // not exported
+        assertTrue(save(stored(id).copy(note = "TEST"), corrections = listOf(correction("note", "", "TEST", reason = " "))).has("error"))
+        assertEquals(0, logOf(id).size); assertEquals("", stored(id).note)
+    }
+
     @Test fun aSplitThatDoesNotAddUpIsRefused() {
         assertTrue(save(receipt, split(40.0, 20.0)).has("error"))
         assertEquals(0, all().size)

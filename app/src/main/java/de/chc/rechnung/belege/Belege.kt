@@ -96,30 +96,33 @@ object Belege {
             listOfNotNull(attachment?.let { Change("fileName", "Foto/Datei", before.fileName ?: "keine", "neue Datei") }) +
             listOfNotNull(if (linesChanged) Change("lines", "Aufteilung", splitText(oldLines).ifBlank { "keine" }, splitText(newLines.orEmpty()).ifBlank { "keine" }) else null)
         if (changes.isNotEmpty() && reason.isNullOrBlank()) throw ReasonRequired(changes)
-        // The photo comes first, so no receipt is ever stored without it. At worst a file is left that no receipt names.
-        val stored = attachment?.let { store(app, "beleg_${if (e.id != 0L) "${e.id}" else "neu"}_${System.currentTimeMillis()}", it) }
-        var name = stored
-        val id = try {
-            if (stored != null) name = BelegeHost.handOver(app, stored)
-            val now = System.currentTimeMillis()
-            val device = if (changes.isEmpty()) "" else BelegeHost.deviceId(app)
-            val save = ReceiptSave(
-                // The export mark is never undone by a stale copy from the screen.
-                if (before == null) e.copy(fileName = name ?: e.fileName)
-                else e.copy(exportedAt = before.exportedAt, fileName = name ?: if (locked) before.fileName else e.fileName),
-                if (lines != null && (!locked || linesChanged)) newLines.orEmpty() else null,
-                changes.map { c -> ExpenseCorrection(expenseId = e.id, field = c.field, oldValue = c.old,
-                    newValue = if (c.field == "fileName") name ?: c.new else c.new, at = now, device = device, reason = reason!!.trim()) }
-            )
-            // Left in this moment, the save still ends: otherwise its photo would be tidied away below although it is stored.
-            withContext(kotlinx.coroutines.NonCancellable) { BelegeHost.saveReceipt(app, save, newFile = name.takeIf { stored != null }) }
-        } catch (e: Exception) {
-            setOfNotNull(stored, name).forEach { file(app, it).delete() }
-            throw e
+        // From here on it ends even if the page is left, tidying up included. Outside of this block „left“ and „not saved“ look the
+        // same: the photo of a receipt that is stored would be deleted.
+        withContext(kotlinx.coroutines.NonCancellable) {
+            // The photo comes first, so no receipt is ever stored without it. At worst a file is left that no receipt names.
+            val stored = attachment?.let { store(app, "beleg_${if (e.id != 0L) "${e.id}" else "neu"}_${System.currentTimeMillis()}", it) }
+            var name = stored
+            val id = try {
+                if (stored != null) name = BelegeHost.handOver(app, stored)
+                val now = System.currentTimeMillis()
+                val device = if (changes.isEmpty()) "" else BelegeHost.deviceId(app)
+                val save = ReceiptSave(
+                    // The export mark is never undone by a stale copy from the screen.
+                    if (before == null) e.copy(fileName = name ?: e.fileName)
+                    else e.copy(exportedAt = before.exportedAt, fileName = name ?: if (locked) before.fileName else e.fileName),
+                    if (lines != null && (!locked || linesChanged)) newLines.orEmpty() else null,
+                    changes.map { c -> ExpenseCorrection(expenseId = e.id, field = c.field, oldValue = c.old,
+                        newValue = if (c.field == "fileName") name ?: c.new else c.new, at = now, device = device, reason = reason!!.trim()) }
+                )
+                BelegeHost.saveReceipt(app, save, newFile = name.takeIf { stored != null })
+            } catch (e: Exception) {
+                setOfNotNull(stored, name).forEach { file(app, it).delete() }
+                throw e
+            }
+            // An exported receipt keeps its original file (the tax advisor has it); otherwise the old one goes.
+            if (stored != null && !locked) before?.fileName?.takeIf { it != name }?.let { file(app, it).delete() }
+            id
         }
-        // An exported receipt keeps its original file (the tax advisor has it); otherwise the old one goes.
-        if (stored != null && !locked) before?.fileName?.takeIf { it != name }?.let { file(app, it).delete() }
-        id
     }
 
     /** Deletes a receipt and its file. An exported receipt can't be deleted ([Locked]) – except practice data ([force]). */
