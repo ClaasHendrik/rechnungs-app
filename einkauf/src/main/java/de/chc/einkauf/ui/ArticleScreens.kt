@@ -181,11 +181,12 @@ fun ArticleScreen(id: Long, reload: Int, onBack: () -> Unit, onOpenSource: (Long
 @Composable
 fun NewArticleScreen(onBack: () -> Unit, onSaved: (Long) -> Unit) {
     val app = einkaufApp()
+    NewFormOpened(true)
     var name by rememberSaveable { mutableStateOf("") }
     var unit by rememberSaveable { mutableStateOf("Stück") }
     var tax by rememberSaveable { mutableStateOf("STANDARD") }
     var error by remember { mutableStateOf<String?>(null) }
-    var saving by remember { mutableStateOf(false) }
+    var saving by rememberSaving(true)
     LaunchedEffect(saving) {
         if (!saving) return@LaunchedEffect
         val a = app.source.saveArticle(C.ArticleUse(0, name.trim(), unit.trim().ifBlank { "Stück" }, tax))
@@ -206,6 +207,7 @@ fun NewArticleScreen(onBack: () -> Unit, onSaved: (Long) -> Unit) {
 @Composable
 fun SourceEditorScreen(id: Long, articleId: Long, onBack: () -> Unit, onSaved: () -> Unit) {
     val app = einkaufApp()
+    NewFormOpened(id == 0L)
     /** null = not read (yet). */
     var suppliers by remember { mutableStateOf<List<C.Supplier>?>(null) }
     var article by remember { mutableStateOf<C.Article?>(null) }
@@ -221,7 +223,7 @@ fun SourceEditorScreen(id: Long, articleId: Long, onBack: () -> Unit, onSaved: (
     var notes by rememberSaveable { mutableStateOf("") }
     var leadTime by rememberSaveable { mutableStateOf("") }
     var error by remember { mutableStateOf<String?>(null) }
-    var saving by remember { mutableStateOf(false) }
+    var saving by rememberSaving(id == 0L)
     var deleting by remember { mutableStateOf(false) }
     var askDelete by remember { mutableStateOf(false) }
     /** The fields are filled once; a rebuilt screen (rotation, background) keeps what was typed. */

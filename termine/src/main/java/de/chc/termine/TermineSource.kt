@@ -50,11 +50,10 @@ class KontorTermineSource(
     /** A read without an answer is said on screen („Noch einmal versuchen“); it never counts as „nothing there“. */
     private fun <T : Any> T?.said(): T? = also { if (it == null) KontorConnection.reportFailedRead() }
 
-    /** A new record: the same save after a lost answer does not make a second one ([PendingRequests]). */
-    private suspend fun create(method: String, arg: String): String? = withContext(Dispatchers.IO) {
-        val pkg = KontorClient.kontorPackage(context) ?: return@withContext null
-        runCatching { C.json(PendingRequests.send(context, method + arg) { Verbund.call(context, pkg, method, arg, it) }) }.getOrNull()
-    }
+    /** A new record: the same save after a lost answer, or from a form rebuilt while saving, does not make a second one ([PendingRequests.ask]). */
+    private suspend fun create(method: String, arg: String): String? = C.json(PendingRequests.ask(context, method + arg) { extras ->
+        runCatching { KontorClient.kontorPackage(context)?.let { send(it, method, arg, extras) } }.getOrNull()
+    })
 
     /** In pages ([VerbundPaging]), since a year or two of appointments is too much for one answer. All of it or nothing. */
     override suspend fun week(from: LocalDate, to: LocalDate): C.Week? = readWeek(from, to).said()

@@ -12,6 +12,7 @@ import de.chc.verbund.VerbundChanges
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 
@@ -111,6 +112,10 @@ class TermineApp : Application(), UiChoiceSource {
         val id = calendarStore.upsert(eventId(terminId), PhoneCalendar.values(PhoneCalendar.entry(t, skips), cal))
         if (id != null) setEventId(terminId, id)
     }
+
+    private val appScope = kotlinx.coroutines.MainScope()
+    /** [syncCalendar] after a save whose page closes at once: goes on without the page. */
+    fun calendarFollows(terminId: Long) { appScope.launch { syncCalendar(terminId) } }
 
     fun removeFromCalendar(terminId: Long) {
         eventId(terminId)?.let { calendarStore.delete(it) }
