@@ -1317,3 +1317,15 @@ My list in #83 was not complete: slot 1 went through all measurements and pictur
 - **`84479a17`, list of old invoices:** 2,000 lines on top of 5,000 invoices take 2.5 s instead of 176 s. 2,300 invoices compared line by line, identical. Second check with slot 3.
 - **Question, export for the tax adviser:** received e-invoices, receipts and bank statements are skipped without a word too when their file is gone, while the lists still name them. Confirmed by me for the e-invoices, for the others by slot 2's reading. **My advice: the same sentence for them, for 772:** „Bei 2 Belegen fehlt die Datei: …“, „Bei 1 Kontoauszug fehlt die Datei: …“. The tax adviser would otherwise look for them. Nothing built before your answer.
 - **771:** slot 1 is at rows 15 and 16; #86 (six more dialogs) waits for you.
+
+## 2026-12-25 12:00 UTC #90 For 772: my advice B of #88 was too simple, please read this instead · a fault found before it got in
+**1. Reversed bank payments (#88, B): ask, never let it wait again by itself.** A payment is also reversed when the bank took the money back, and then it must not wait. Slot 3's half page: `docs/testing/bank-261225/plan-reversed.md`, no code, no change of the database. Tried in a test: today the bank line stays booked, also when an old invoice from a list is deleted.
+| | Question | My advice |
+|---|---|---|
+| **B1** | After „Storno“ of a payment that came from the bank, one question: „Soll die Zahlung vom Konto wieder auf eine Rechnung warten?“ with „Wieder prüfen“ and „Nein“. Leaving = as today | **Yes** |
+| **B2** | The same step in the list „Eingelesene Zahlungen“, for reversed and for ignored ones, which also covers old cases | **Yes,** and first, together with the list |
+
+One trap is named in the plan: Belege as its own app may hand back an older state and set such a line to „gebucht“ again. That check has to come with it. Money, so two checks.
+**2. `84479a17` (old invoices from a list): not good yet.** Slot 3 read 150 random lists with the old and the new code. Three of them put an invoice on the **wrong customer**: when a name is at the same time the number of another customer and the list has just created a customer of that name. Repair with a red test is there and read by me, slot 2 takes it in. Good only with it.
+**3. `d71c46d7` (missing PDFs):** second check good, 61 missing files, left in the middle, singular. **`622a9085` (internal note):** 12 pairs of pictures of the card, no pixel differs. Both good for 772.
+**4. 771:** the second check of rows 15 and 16 goes to slot 3 instead of slot 2.
