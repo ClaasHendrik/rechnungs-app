@@ -25,6 +25,9 @@ Discussion page with mock-ups: https://claude.ai/artifact/1sWyHHaFdTGWe8LVcwLN11
 | 14 | Readability: touch targets ≥48 dp, works with large system font and „Besonders gut lesbar“, WCAG AA contrast in every style look, never colour alone. | agreed |
 | 15 | Phone and tablet share one structure; tablet only adds the second pane. | agreed |
 | 16 | „Sie“, plain German, short explanations; no jargon without explanation. | agreed |
+| 17 | **What saves by itself says so, at that moment** („Gemerkt um 14:05“), on every page that keeps input, not only as a general sentence. (from the test website) | proposed (M, 25.12.2026) |
+| 18 | **A message about something that failed says three things:** what did not happen, whether the input is still there, what to do now. (from the test website) | proposed (M, 25.12.2026) |
+| 19 | **Every list that grows can be searched** by what is on the paper: number, name, amount. (from the test website, field „TF-Nummer“) | proposed (M, 25.12.2026) |
 
 ## Navigation structure (menu option B, decided 17.12.2026, build in 743)
 
