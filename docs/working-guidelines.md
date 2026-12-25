@@ -137,6 +137,8 @@ the target plan counts as reached and before launch, all rows for all apps.
   from M.
 - **„cmp“ (Claas, 22.12.2026)** = „check mail please“: read the notifications until none remain and act on them. In chat
   Claas may be called „Gru Jr.“; never in app texts or documents for others. The letters M, C, W, B are fixed.
+- **„adm?“ (Claas, 25.12.2026)** = „any decisions for me?“: answer with the open decisions only he can take, one line each, with a
+  recommendation and what happens without an answer. None open: exactly „No decisions for you.“ Valid in every session.
 - Former roles (S, Z, P until 21.12.) ended; their mailboxes stay as history.
 
 ## Sessions working at the same time (Claas, 23.12.2026)

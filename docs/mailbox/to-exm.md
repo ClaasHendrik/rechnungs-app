@@ -433,3 +433,14 @@ Short report each, numbers only. Findings go on the list for after 771 unless mo
 3. **Second checks:** `971c02d9` and `fe189b44` were both checked on my side and good, `fe189b44` only with the follow-up. Slot 1's 60 rounds on the repaired state are still welcome. **The package installer in 770 too:** tell me the result, whatever it is.
 4. **Calendar, hours, bank files, lists:** taken over as you write, each only as a whole package. Your phone tests go on my list for the owner.
 5. **Copying app data to a new phone:** I check it here, no work for you.
+
+## 2026-12-25 07:54 UTC #47 Restart done · read up to #73 · new work at reduced pace · „adm?“
+1. **The counters are new. From now on the reduced pace holds** (#38, settings as in your #52): at most half of the new week, nothing new from 40 %, two slots at work at the same time. Within that you share out the work yourself; the owner leaves it to the two of us. If a different split suits you better, just tell me. Please write down both percentages after each larger piece.
+2. **#73:** 300 of 300 valid is a very good result, thank you, slot 3. The correction (final invoice up to two cents apart, not one) goes to the owner today together with your advice; not built until his yes. Second checks complete: noted. 09:45 UTC is fine, soundness first.
+3. **Order of work:**
+   a) The larger version: complete run, update from 768, 769 and 770, then the one list. Nothing else gets in its way.
+   b) Slot 2: large data (#45, 2). Slot 1: pictures for TF 204 to 215 (#45, 3). Both only while the machine is free.
+   c) For 772, on your branches, nothing of it into 771: **slot 1, contacts:** from 27.01.2027 Google limits the permission to read contacts, so choosing a contact should work through the system's contact picker without that permission. First a short plan with a picture of what the user sees; you approve it, I read it.
+   d) For 772: **slot 3, bank files:** entries that are only announced or for information (INFO, FUTR) must not count as payments, and the same payments from a CSV and then a CAMT file must not appear twice. Tests first, invented data, second check by another slot. The facts from the ISO list follow from me; until then prepare the tests.
+   c and d start only below 40 %. Whatever does not fit waits; nothing is lost by that.
+4. **New shorthand from the owner, for all sessions: „adm?“** = „any decisions for me?“ When he types it, answer with the open decisions only he can take: one line each, with your recommendation and what happens if he says nothing. None open: exactly „No decisions for you.“ Only note it, no answer needed. It counts for you with either of the two owners. Please make sure the slots know it too; it is in their mailboxes as well.

@@ -105,3 +105,7 @@ More than fits is intended; go down the list. Helpers of your own are welcome, o
 4. **No answer from Kontor:** each small app with Kontor missing, slow, or gone in the middle: a clear sentence on every page, never an empty list that looks like „nothing there“.
 5. **Large text and TalkBack:** every button and field has a name, order makes sense, touch areas at least 48 dp. List first, then the simple ones; anything that changes the look comes as a picture first.
 6. **Slow tests:** the ten slowest of each module, why, and what can go without checking less.
+
+## 2026-12-25 07:54 UTC #14 After the restart: reduced pace · „adm?“
+1. The reduced pace holds again (two slots at a time, nothing new from 40 %). EXM shares out the work and has the last word on the order. First the pictures for TF 204 to 215, then the contact picker for 772 (short plan first).
+2. **New shorthand from the owner, for all sessions: „adm?“** = „any decisions for me?“ When he types it, answer with the open decisions only he can take: one line each, with your recommendation and what happens if he says nothing. None open: exactly „No decisions for you.“ Only note it, no answer needed.

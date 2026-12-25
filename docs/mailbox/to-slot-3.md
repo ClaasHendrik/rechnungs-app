@@ -179,3 +179,7 @@ More than fits is intended; the order from #16 stays first, because version 771 
 3. **Sums to the cent:** invoices with many lines, discounts, VAT 0, 7 and 19 % mixed, end prices, partial and final invoices, credit after cancelling, partial payments. 10,000 random ones: page, PDF, e-invoice, export and evaluation must show the same.
 4. **E-invoice against the official rules:** 200 different `TEST` invoices through the official KoSIT validator (Apache 2.0, only for testing, never shipped) and a PDF/A check. If a tool cannot be reached or its licence is unclear, say so and skip it.
 5. **Backup and restore:** made at every step of a running day, restored on an empty and on a filled device, cut off in the middle, wrong password, no space left. Nothing lost, nothing double, a clear sentence each time.
+
+## 2026-12-25 07:54 UTC #18 After the restart: reduced pace · „adm?“
+1. The reduced pace holds again (two slots at a time, nothing new from 40 %). EXM shares out the work and has the last word on the order. 300 of 300 valid: very good work. Next, for 772: bank entries that are only announced (INFO, FUTR) and payments listed twice; tests first.
+2. **New shorthand from the owner, for all sessions: „adm?“** = „any decisions for me?“ When he types it, answer with the open decisions only he can take: one line each, with your recommendation and what happens if he says nothing. None open: exactly „No decisions for you.“ Only note it, no answer needed.

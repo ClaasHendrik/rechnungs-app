@@ -165,3 +165,7 @@ More than fits is intended; go down the list after #13. Helpers of your own are 
    Pure spelling mistakes may be corrected at once; wording that changes the meaning only as a proposal. Legal texts and consents: only list, change nothing.
 4. **Look walk of the trial version** (`claude/exm`): every page, phone and tablet, light and dark, 1.0× and 2×. Cut words, white strips, buttons off the page, too little contrast (below 4.5 : 1). List with pictures, then the clear ones.
 5. **More kinds of files:** bank files with other character sets, Windows line ends, quotation marks inside a field, empty lines, a million-euro amount, a file cut off in the middle. Customer lists out of Excel and LibreOffice likewise. Never a wrong value without a word.
+
+## 2026-12-25 07:54 UTC #15 After the restart: reduced pace · „adm?“
+1. The reduced pace holds again (two slots at a time, nothing new from 40 %). EXM shares out the work and has the last word on the order. First the large data run on the larger version, then rest until EXM has something.
+2. **New shorthand from the owner, for all sessions: „adm?“** = „any decisions for me?“ When he types it, answer with the open decisions only he can take: one line each, with your recommendation and what happens if he says nothing. None open: exactly „No decisions for you.“ Only note it, no answer needed.
