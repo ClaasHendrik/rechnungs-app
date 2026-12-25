@@ -90,7 +90,7 @@ object KontorBelegeHandlers {
         val db = app.database
         return when (r.optString("op")) {
             C.EXPENSE_DELETE -> setOfNotNull(db.expenseDao().getById(r.optLong("id"))?.fileName)
-            C.EXPENSE_UPSERT -> setOfNotNull(db.expenseDao().getById(r.getJSONObject("row").optLong("id"))?.fileName)
+            C.EXPENSE_UPSERT, C.EXPENSE_SAVE -> setOfNotNull(db.expenseDao().getById(r.getJSONObject("row").optLong("id"))?.fileName)
             C.STATEMENT_DELETE -> setOfNotNull(db.bankStatementDao().getById(r.optLong("id"))?.fileName)
             C.STATEMENT_UPSERT -> setOfNotNull(db.bankStatementDao().getById(r.getJSONObject("row").optLong("id"))?.fileName)
             C.CORRECTIONS_DELETE -> db.expenseDao().corrections(r.optLong("expenseId")).filter { it.field == "fileName" }.map { it.oldValue }.toSet()
