@@ -465,3 +465,34 @@ State `8741ff75`; the Mustang validator 2.26.0 already in the build, with XML sc
 **The known difference of the final invoice, counted separately: 12 of 45**, 11 by one cent, one by two cents (73,211.03 on the page, 73,211.01 in the e-invoice). So it can be more than one cent. Nothing built.
 **Not tried:** a real receiver's program, several partial invoices from the app's own pages (the data here are made up directly), more than 40 lines.
 The test is in `docs/testing/exc3-wip/ManyEInvoicesTest.kt.txt`.
+
+## 2026-12-25 09:35 UTC #18 For 772: loaded lists (`7a5b0cbd`), backup settings of the five extra apps
+**1. Second check of `7a5b0cbd`: good to merge into 772. The word „known“ hides no typed input.**
+- By reading: 193 values are kept in forms, 34 of them count as „never written“. „known“ adds exactly one, `knownProjects`, which is only loaded. The match is on the beginning of the name, so a later value called „known…“ that is typed would be lost without a word: please keep that in mind for new forms.
+- Scanner, Einkauf and Termine do not use this mechanism at all, so the change cannot touch them (their forms are not kept when Android ends the app, as before).
+- Tried: `docs/testing/EveryFieldComesBackTest.kt.txt` changes every text field and every switch of the eight forms (new and existing record) one at a time, leaves the page, keeps only the file on disk, goes on and compares. **96 inputs tried, 0 lost** (4 tests; two of them run again after I had corrected the test itself: letters in a number field, and the internal note below, which is no part of the form).
+- Not tried: selection lists, date pickers, adding and removing lines, pictures; the tablet; the Belege and Zeiten apps themselves (the forms are the same code, run in Kontor).
+- Slot 1's `HoursFormTurnedTest`: 10 run, 0 failed.
+
+**Seen on the way, all there before this commit:**
+| What | Loses something? | Suggestion |
+|---|---|---|
+| „Interne Notiz“ in an order, offer or invoice: typed, page left without „Notiz speichern“: the note is gone without a word (order and offer tried; the invoice page and leaving with the form's own „Speichern“ by reading) | **yes, typed text** | 772: store the note when the page is left |
+| New receipt, business with VAT: the form is only opened and left, and is offered as unfinished input. The tax setting is read after the form counts as loaded | no, only a wrong question | 772: small, set `loaded` after reading the setting |
+| Length field of an article: letters in it are shown but not taken, no hint | nothing usable | list |
+
+**2. Backup settings of the five extra apps, read only, compared with Kontor's**
+
+All six have `allowBackup="false"`, so no Google cloud backup. Only Kontor has `dataExtractionRules`, a list of what moves to a new phone, and a test for it. Without the list Android 12 and newer may copy *everything* of an app from phone to phone (from Android's documentation and Kontor's own comment; not tried on a phone).
+
+| App | What it keeps itself | What happens on a new phone | Suggestion |
+|---|---|---|---|
+| Termine | look, view, reminders shown, numbers of the calendar entries | the numbers fit the old phone's calendar only | list with look and view; leave out `termine_calendar` and `termine_reminders` |
+| Scanner | scans, monthly quota, text recognition files | scans should move, the recognition files are made again | list with `scans/`, `quota`, look; leave out `ocr/` |
+| Zeiten | old own database `zeiten.db` until it is handed back, unfinished forms, settings, take-over notes | must all move together, or hours not yet handed back stay behind | list with all of them; same test as Kontor |
+| Belege | the same with `belege.db`, plus `belege/` (photos) | the same | the same |
+| Einkauf | only the look | harmless | list with the look, for order's sake |
+
+- `hasFragileUserData` (Android asks "keep the app's data?" when uninstalling): Kontor and Scanner have it, **Zeiten and Belege not**, although they may still hold data that is not in Kontor. Suggestion: add it to both.
+- The first three rows matter most in this order: Termine, Zeiten and Belege, Scanner. Nothing changed by me.
+- Nothing found that could be misused from outside.
