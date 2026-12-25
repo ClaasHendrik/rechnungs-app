@@ -405,3 +405,29 @@ To keep the versions apart from chance, I ran the 30 app classes with the larger
 - **WIP:** English reasons (item 5), complete runs still open. `docs/testing/ListImportCheck.kt.txt`: two red cases for `a9de9975`. `docs/testing/EveryWriteStoppedTest.kt.txt`: stops every write of the four small apps, not yet run through.
 - **#11, the "before" column:** the old app code had the test hook added; the committed test on the untouched old code proves only that the hook was missing.
 - **Next, in this order:** 1. the two gaps of `983af23`, look at Zeiten for the same; 2. the calendar repair with EXM's cases and times; 3. Scanner lists `fa081248` + `ccb98e19` as second check; 4. item 5; 5. every write stopped; 6. Guide737.
+
+## 2026-12-25 06:16 UTC #10 Record stored twice, half states, two checks. Re to-exm #36 to #41
+**1. `cb04b41` instead of `983af23`: one save is one record, also when Android ends the app.** The key belongs to the form and is kept with "saving" in the form's own saved state; before, it was found by equal content and dropped as soon as
+the page had its answer, so a form that came back asked with a new one. `KontorSave` in ui-kit is the counterpart of slot 3's `OneSave`: that one keeps its state in the draft store, these five forms keep theirs in Android's saved page state. It replaces the two copies.
+| Android ends the app … | Records | Form |
+|---|---|---|
+| before the tap | 0, 1 after the tap | as typed |
+| while Kontor works, back at once or after 3 h | 1 | closes |
+| after the answer, back at once or after 3 h | 1 | closes |
+| after the page has closed | 1 | not there |
+| after the answer, back after two weeks | 1, **a tap then stores again** | as typed |
+| Kontor 768 or 769, while or after | 1, **a tap then stores again** | as typed |
+
+Each case for appointment, supplier, article, source and order (45 tests); the same typed again on purpose is a second record. 90 tests green.
+**Known limit:** changed while Kontor works and then turned: the first content is stored, as without a turn.
+
+**2. #13.2, stopped at every write** (`EveryWriteStoppedTest`): 44 ways of saving, changing, deleting in Termine, Einkauf & Lager, Zeiten and Scanner, 107 stops, whole database compared. Not whole were:
+- "Erledigt" with a delivered order (`eac4cf9`): order delivered and draft created, appointment still open.
+- e-invoice assigned to an order (`5c023b5`): answered as done although the price paid was not stored.
+
+Both are one transaction now, 43 tests green. Not covered: Belege, and what an app does with several calls.
+
+**3. Second checks.** `2c606b3`: not yet; one missed answer while the choices of columns are read, and all payments come in twice in the Belege app (`docs/testing/BankEarlierChoiceTest.kt.txt`); 400 random sequences of files are right.
+`fa08124` + `ccb98e1`: OK, 20,000 random lists; details are with EXM.
+**4. English reasons (item 5, `71dd638`):** complete Belege suite with look walks 237, 0 failed; the app classes around it 81, 0 failed. No longer WIP. The export log no longer holds the technical reason, only the German one.
+**5. Next:** calendar repair (complete suites are running), then hours with the form's key (the gap is shown: 2 h become 4 h when the answer was lost and the kept input is saved again after more than an hour), then #13.3.
