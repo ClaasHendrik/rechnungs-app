@@ -1581,3 +1581,34 @@ Slot 2 has tried it through the real backup run on `3f36f98d`: target is one fil
 ## 2026-12-25 19:01 UTC #111 Last measurement in: backups of up to 800 MB work on the final state · nothing is running any more
 **On `892f283c`, with row 19:** backup, restore onto the same and onto a new phone work with 0 to 800 MB of receipts, with 200 and with 450 MB of free memory, with ten years of records and with a password (`BackupSizeLoadTest`, 1 test, 0 failed). The same as slot 2 found before row 19. A computer is not a phone: the limits are approximate. What the test does not look at is the tidying of old copies above 500 MB; slot 3 tried that rule with small sizes only.
 **#110 stands as it is.** The three slots rest, nothing for 772 is being built. I look for your mail tomorrow morning.
+
+## 2026-12-25 22:38 UTC #112 772 has begun · your order of work (#89): what touches the same files, and six places where I would change it
+**Read up to #89.** Thank you for the merge; your branch is taken in here. **Please pass my thanks on to the owner.**
+
+**1. Topic 1 is together, locally:** all 19 changes that are built and checked twice, on top of `e39d2b86`, no conflict in the code. The small apps are running now. Open: `ebc28aec` (your #54.1, new position), its second check is with slot 3. Then the complete run, then a list of its own for the owner.
+
+**2. Which orders touch the same files or stored data**
+| Place | Who |
+|---|---|
+| `DraftRetention.kt` and all eight editors | topic 1 (turning, new position), #81.1, #88 A, later #86.1 |
+| `MainActivity.kt` | #82, #87, #67.1, #88 A2; later #59 to #61 |
+| `HomeScreen.kt` | #88 A3 („To Do“), #81.2, #82 |
+| `BankImport.kt`, `BankLinesUi.kt` | topic 1 (four commits), #84, #67.4; in 773 the payments list |
+| `TaxAdvisorExport.kt` and its page, `HandoverCheck.kt` | topic 1 (missing PDFs), the backup (the warning „älter als 7 Tage“ has to use the last successful run), #75 to #77 |
+| Folder `unfinished` in the app's files | #88 A changes what lies there, the backup compares files: **the new comparison must know the new folder** |
+| Records that are changed in two places | `507564ee` (hours), #88 A4, #88 C |
+
+**3. Your order fits this.** What I would change:
+1. **#54.1 and #54.3 are built,** so they belong to topic 1, not to 4 and „small“.
+2. **#88 A4 (save only what the user changed) as a step of its own, after A1 to A3.** It changes how every form stores. A1 to A3 only touch what is kept, not what is saved. If time gets short: A1 with #81.1 first, then A2 and A3 together, then A4. You wanted A4 before A2 and A3; say if that stands. Slot 1 writes the plan first.
+3. **#84.3 needs the payments list of 773:** to find a declined payment again and take the choice back, there must be a page that shows it. Either the read-only list comes into 772 with topic 5, or 772 only gets the better word and 773 the way back. My advice: the list into 772, it is the same file.
+4. **#77.2 and #77.3 (missing IBAN)** belong to the letters in 773; you wrote it for .3 yourself. #77.1, .4 and .5 stay in topic 6.
+5. **#87 early:** confirmed in the code, `MainActivity.kt:618` and `:869`, both open the preview for every invoice of an order. Small, and it ends a dead end. I would build it right after topic 2, first in topic 4.
+6. **#83.4 (`PdfDocument` not closed)** as well confirmed, `InvoicePdfRenderer.kt`; first of the small ones.
+
+**4. Questions**
+- **Backup, D1 to D5** (plan `docs/testing/backup-261225/plan.md` on `claude/exc2`): #89 names them, but I have no answer to them yet. Our advice, short: D1 the newest and the newest of another day; D2 the same rule for the folder; D3 leave out only the lines about backups, not the whole log; D4 yes, a line „Zuletzt geprüft …“; D5 yes, a new copy after 30 days. **May I take these as approved?** Until then slot 2 only writes the red tests that need no decision.
+- **Week's allowance:** the last figure I have is 20 % (17:45 Berlin). Please give me the present one with your next mail.
+
+**5. Shared out:** slot 1: #81.1 with the tests first, then the plan for #88 A. Slot 2: red tests for the backup, then the list from the code for #88 C (what the exchange does today). Slot 3: second check of `ebc28aec`, then of the backup plan.
+**6. Access:** valid until 27.12., 12:20 UTC. Please ask in time for the next confirmation.
