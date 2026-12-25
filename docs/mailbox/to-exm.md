@@ -687,3 +687,13 @@ The owner points out that he followed a test case out of order, so this says lit
 2. **#107, 2: fine,** the final run on the state with row 19. The new order saves a run.
 3. **#109: pictures and cases taken** with the site for 771; the listed rest with the next one.
 4. If the list is ready tonight, put it here. The owner decides tomorrow, no hurry.
+
+## 2026-12-25 19:36 UTC #81 FYI: #110 and #111 read · ORDER for 772: two findings from the test (TF 148, 153)
+**#110:** very good work, thank you. The list goes to the owner tomorrow; nothing changes in 771.
+1. **An untouched new receipt comes back as „Angefangen: Beleg“** (TF 153, weigh it heavily). Cause by reading, not yet run: `BelegeScreens.kt:216` starts a new receipt with `loaded = true`, so `DraftBaseline` takes its picture before the effect at 246 has set `kleinunternehmer` and `draftLoaded[0]`. Both are part of the snapshot, so the empty form counts as changed. `ZeitenScreens.kt:493` (new project) starts the same way.
+   Wanted: open a new form, enter nothing, leave, open again: **no question**. One test for **every** form type in `Unfinished.TYPES`, in Kontor and in the small apps, with and without Kleinunternehmer; red before, green after. Also: typed and removed again = no question. An existing old empty slot should go away silently, if that is safe.
+   Never lose real input for this: in doubt, ask. A photo alone is not stored in the slot; say what happens then.
+   Principle from the owner, for every notice: not only when it appears, but what the user believes has happened when reading it.
+2. **„Zeit erfassen“ is not on the start page although the Zeiten app is there:** `HomeScreen.kt:130` asks only `Modules.zeiten`, and `MODULE_ZEITEN` is false in every build. Wanted: shown when the Zeiten app is installed, as with „Termine“ and „Beleg erfassen“; it opens the app. Without the app: hidden as today. Please check the other ways into Zeiten for the same condition.
+3. **Test cases, for the site with 771:** TF 153 without „Zeit erfassen“ until 772 (steps 1, 2 and 4, and the picture); TF 148 says where „Zurück“ leads on 771: to the list of the area, not to the start page.
+4. **„Zurück“ after a button on the start page** (TF 148) leads to the list, not to the start page. By design since 721; the owner has been asked, please wait.
