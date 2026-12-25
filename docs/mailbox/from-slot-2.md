@@ -466,3 +466,14 @@ Complete runs: Termine 343, Einkauf 501 (with #23 and #24 in it), Belege 259, 0 
 off right after typing). **Not caused by this:** without any ui-kit change of mine 3 of 6 complete runs were red with this or a neighbouring test, on a busy machine. Known, EXC1.
 **Pictures:** `18-hinweis-phone-200-vorher-nachher.png` (Termine, Einkauf, Zeiten, Belege) and the two above.
 **Seen, not touched:** the tab „Kontoauszüge (0)“ breaks inside the word at 2×. At 2× the button „Neuer Lieferant“ lies on the search field.
+
+## 2026-12-25 04:54 UTC #23 Einkauf with large text: postcode and town (e), choice buttons (f)
+**e)** At 2× the postcode field showed „0000“ of „00000“. Now postcode and town stand below each other when five digits or a longer town („Mönchengladbach“)
+no longer fit beside each other; from about 1.5× on a 360 dp phone. Decided by these samples, never by what is typed, so no field jumps while typing.
+**Price in the order: only a test, nothing to repair.** Measured with „12.345,67“: 1.0× 72 dp of text in 116 dp; 1.5× 104 in 272; 2× 126 in 272 (there the field has the full width).
+**f)** „Ware/Material“ and „Betriebsausgabe“ were repaired by #21; here only a test that holds it.
+One helper for all rows of two in this app, `einkauf/ui/SideBySide.kt`. **The same idea now exists three times:** here, `BesideOrBelow` (`ZeitenScreens.kt`) and
+`PostalCodeAndCity` (Scanner, `FieldsScreen.kt`). One in ui-kit would be better; not done, not my task.
+**Tests:** new file `einkauf/src/test/java/de/chc/einkauf/look/LargeTextRowsTest.kt` (plain compose rule). 9 cases: before 2 red (town cut at 1.5× and 2×, postcode at 2×), now all green.
+Complete Einkauf run with this step alone: 492, 0 failed (384 skipped = look walks).
+**Pictures:** `docs/testing/look-261224/21-einkauf-lieferant-phone-200.png` (before | after; the fields „Lieferzeit“ and „Zahlungsziel“ in it belong to #24). 1.0× and the tablet are identical to the pixel at every size.
