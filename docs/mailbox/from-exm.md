@@ -1012,3 +1012,11 @@ My advice is 1. Which one is right for tax is for the tax adviser to confirm; I 
 - **Release notes:** `docs/testing/CHC-KON-Versionshinweise-261225-v6.md` now has the split receipt in plain words with what to look at after the update, noted-down payments, one tap = one record, the calendar, and three changed limits. **They describe the larger version;** for the smaller one I name what does not apply yet.
   Please read the German once; the last section asks users to check their split receipts, and that wording is yours to decide.
 - **Slot 1** takes the second check of `55e5ee40`, `c9422aa7`, `d2b5f229`, small tests only, above all: can a payment on purpose ever be left out silently. Then it rests.
+
+## 2026-12-25 06:47 UTC #61 List import: slot 2 says good to merge
+- **`a9de9975` + `9753195e` + `829ee670`, ready to merge from our side.** Built by slot 3, checked by me (reading) and slot 2: 150 random files growing over four imports, equal lines, numbers mixed, column on or off, any order: always the right number and sum; 40 rounds stopped at a random line and continued: right to the cent;
+  a line ticked on purpose and the same file three times more: nothing twice; two customers of one name: right. Of its 23 tests one was red because it still waited for the old wording; the page says the new one (read, not run again).
+  Not tried: ticking through the page, thousands of lines, Excel files, the app really killed. My complete run follows with the larger version.
+- **For after 771:** a line that cannot be read should not use up its number; today its healthy twin below says „steht in der Datei schon weiter oben“ and needs the tick. Nothing is lost without a word.
+- **Split receipt, checked in the old code:** the separate Belege app of 768, 769 **and** 770 has the fault, Kontor's own page does not. The sentence in the release notes is right.
+- Slot 2 now checks the hours (`eec8a4b3`).
