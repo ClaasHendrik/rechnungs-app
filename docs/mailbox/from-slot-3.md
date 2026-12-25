@@ -510,3 +510,9 @@ All six have `allowBackup="false"`, so no Google cloud backup. Only Kontor has `
 - INFO and FUTR are left out like PDNG and come in once when booked. **Please confirm with the ISO text.**
 **Known limits:** the two files give different days for one payment; parts without a reference of the bank; two real payments of the same payer, same day, same amount and fitting text, of which each file has only one, are taken for one (shown under „Schon vorhanden“). Nothing stored before is changed; doubles already there stay.
 **Not tested:** real files of a bank, other CSV layouts. **Running:** the same tests in the Belege app.
+
+## 2026-12-25 09:56 UTC #21 Bank files: patch 18 renewed, please check this one
+EXM's extra test (one payment in the file from noon, two of the same payer and amount in the evening) was green. A sharper one of mine was **red**: when the noon file words the payment like neither of the two in the evening, the number was right, but the wrong one of the two could be taken for known: one payment missing, the other there twice. Repaired: the closest texts of the whole file are matched first. **Kontor 95 bank tests, 0 failed.** Belege 12, 0 failed, run before this last change.
+**Known limit, also in the comment of the test:** two real payments of the same payer, on the same day, with the same amount and a fitting text, of which each file has only one, are taken for one. The later of two files of a day normally has both; the one taken for known is shown under „Schon vorhanden“ and can be added.
+INFO and FUTR stay a proposal until the facts are there; then also the question whether the sentence „Sie kommen mit dem nächsten Auszug.“ fits INFO (probably not, INFO is never booked).
+**Next:** „Interne Notiz“ is drafted, its tests are running.

@@ -1,5 +1,5 @@
 diff --git a/app/src/main/java/de/chc/rechnung/belege/bank/BankImport.kt b/app/src/main/java/de/chc/rechnung/belege/bank/BankImport.kt
-index bcfad51e..a06c8a6b 100644
+index bcfad51e..af949ee5 100644
 --- a/app/src/main/java/de/chc/rechnung/belege/bank/BankImport.kt
 +++ b/app/src/main/java/de/chc/rechnung/belege/bank/BankImport.kt
 @@ -70,10 +70,13 @@ object BankImport {
@@ -17,12 +17,17 @@ index bcfad51e..a06c8a6b 100644
      /** One booking (Ntry): one line, or one per payment when it is a collective booking whose parts add up to it. */
      private fun parseEntry(e: Element, index: Int): List<Parsed> {
          val amt = BelegeHost.fileAmount(e.child("Amt")?.textContent) ?: return emptyList()
-@@ -360,23 +363,62 @@ object BankImport {
+@@ -360,11 +363,30 @@ object BankImport {
          // Stored from a CSV with the earlier choice of columns; a CAMT line never had the own bank as payer.
          fun before(p: Parsed) = p.before.any { b -> take(b) { it.dedupeKey.startsWith("CSV:") && it.content == b.content } }
          fun withoutRef(p: Parsed) = take(p) { it.content == p.content && hasNoRef(it) } || (p.bankRef.isEmpty() && take(p) { it.content == p.content })
 +        // CSV and CAMT of one bank name the same payment a little differently. Only between the two: inside one format the wording is the same.
-+        fun otherFormat(p: Parsed) = take(p) { it.dedupeKey.startsWith("CSV:") != (source == "CSV") && samePayment(it, p) }
++        // For the whole file the closest texts first: of two equal payments, the one that is new must be the one that comes in.
++        fun otherFormat(open: List<Parsed>, there: BooleanArray) = open.indices.filter { !there[it] }.flatMap { i ->
++            left[open[i].date to cents(open[i].amount)].orEmpty()
++                .filter { it.dedupeKey.startsWith("CSV:") != (source == "CSV") && samePayment(it, open[i]) }
++                .map { Triple(i, it, kotlin.math.abs(plain(it.reference).length - plain(open[i].reference).length)) }
++        }.sortedBy { it.third }.forEach { (i, l, _) -> if (!there[i]) there[i] = take(open[i]) { it.id == l.id } }
 +        // A CSV has one line without a name for a collective booking. It must say so itself, otherwise both stay.
 +        fun wholeInCsv(p: Parsed) = source != "CSV" && take(p) { it.dedupeKey.startsWith("CSV:") && it.counterparty.isBlank() && it.iban.isBlank() && "sammel" in it.reference.lowercase() }
 +
@@ -44,11 +49,12 @@ index bcfad51e..a06c8a6b 100644
          // The same booking twice in one file (same reference, same content) is one payment.
          val seen = HashSet<Triple<String, String, Int>>()
          val open = lines.filter { it.whole == null || it.booking !in oldBookings }
-             .filter { p -> (p.bankRef.isEmpty() || seen.add(Triple(p.bankRef, p.content, p.copy))).also { if (!it) known += p } }
+@@ -372,11 +394,38 @@ object BankImport {
          // Best fits first, for the whole file.
          val there = BooleanArray(open.size)
--        for (fit in listOf<(Parsed) -> Boolean>(::exactly, ::byRef, ::withoutRef, ::before)) open.forEachIndexed { i, p -> if (!there[i]) there[i] = fit(p) }
-+        for (fit in listOf<(Parsed) -> Boolean>(::exactly, ::byRef, ::withoutRef, ::before, ::otherFormat, ::partsInCamt)) open.forEachIndexed { i, p -> if (!there[i]) there[i] = fit(p) }
+         for (fit in listOf<(Parsed) -> Boolean>(::exactly, ::byRef, ::withoutRef, ::before)) open.forEachIndexed { i, p -> if (!there[i]) there[i] = fit(p) }
++        otherFormat(open, there)
++        open.forEachIndexed { i, p -> if (!there[i]) there[i] = partsInCamt(p) }
          var added = 0
          open.forEachIndexed { i, p -> if (there[i] || insert(dao, p, source, keys) == null) known += p else added++ }
          Result(added, known.size, source).also { it.known = known }
@@ -84,10 +90,10 @@ index bcfad51e..a06c8a6b 100644
      /**
 diff --git a/app/src/test/java/de/chc/rechnung/belege/bank/BankCsvThenCamtTest.kt b/app/src/test/java/de/chc/rechnung/belege/bank/BankCsvThenCamtTest.kt
 new file mode 100644
-index 00000000..501c69cf
+index 00000000..cfc4d0a2
 --- /dev/null
 +++ b/app/src/test/java/de/chc/rechnung/belege/bank/BankCsvThenCamtTest.kt
-@@ -0,0 +1,148 @@
+@@ -0,0 +1,180 @@
 +package de.chc.rechnung.belege.bank
 +
 +import android.net.Uri
@@ -106,6 +112,10 @@ index 00000000..501c69cf
 +/**
 + * The same payments first as CSV and then as CAMT file, or the other way round: each is there once, although banks write name and
 + * text a little differently in the two. And what only looks alike stays two payments. All data invented.
++ *
++ * Known limit: two real payments of the same payer, on the same day, with the same amount and a fitting text, of which each file has
++ * only one, are taken for one. The later of two files of a day normally has both; the one taken for known is shown under
++ * „Schon vorhanden“ and can be added.
 + */
 +@RunWith(AndroidJUnit4::class) @Config(sdk = [34])
 +class BankCsvThenCamtTest {
@@ -196,6 +206,34 @@ index 00000000..501c69cf
 +        read(csv(c, c)); assertEquals(2, stored().size)
 +        assertEquals(1, read(camt(x("R1"), x("R2"), x("R3"))).added)
 +        assertEquals(0, read(csv(c, c, c)).added); assertEquals(3, stored().size)
++    }
++
++    /** One payment in the file from noon, two in the one from the evening, one of them with a longer text: the second comes in, in any order. */
++    @Test fun theSecondOneOfTheDayComesInLater() {
++        val short = P(2250, "TEST Bernd", A, "Brennholz", "R1"); val long = P(2250, "TEST Bernd", A, "Brennholz TEST Dezember", "R2")
++        val wrong = mutableListOf<String>()
++        for ((noon, name) in listOf(short to "short", long to "long")) for (evening in listOf(arrayOf(short, long), arrayOf(long, short))) for (csvFirst in listOf(true, false)) {
++            nothingStored()
++            read(if (csvFirst) csv(noon) else camt(noon)); val r = read(if (csvFirst) camt(*evening) else csv(*evening))
++            val case = "$name at noon, ${evening.first().text} first in the evening, ${if (csvFirst) "CSV then CAMT" else "CAMT then CSV"}"
++            if (r.added != 1 || r.known.size != 1 || stored() != listOf(2250, 2250)) wrong += "$case: ${r.added} new, ${stored().size} there"
++            // The one that came in is the one that was missing at noon.
++            val texts = runBlocking(Dispatchers.IO) { app.database.bankLineDao().getAll() }.map { it.reference }.toSet()
++            if (texts != setOf(short.text, long.text)) wrong += "$case: $texts"
++        }
++        assertEquals(emptyList<String>(), wrong)
++    }
++
++    /** The same, but the noon file words it like neither of the two: the closest one is the known one. */
++    @Test fun theClosestTextIsTheKnownOne() {
++        val short = P(2250, "TEST Bernd", A, "Brennholz", "R1"); val long = P(2250, "TEST Bernd", A, "Brennholz TEST Dezember Lieferung", "R2")
++        val wrong = mutableListOf<String>()
++        for ((text, same) in listOf("SVWZ+Brennholz TEST Dezember Lieferung" to long, "SVWZ+Brennholz" to short)) for (evening in listOf(arrayOf(short, long), arrayOf(long, short))) for (csvFirst in listOf(true, false)) {
++            nothingStored(); val noon = P(2250, "TEST Bernd", A, text)
++            read(if (csvFirst) csv(noon) else camt(noon)); val r = read(if (csvFirst) camt(*evening) else csv(*evening))
++            if (r.added != 1 || r.known.map { it.reference } != listOf(same.text)) wrong += "$text, ${evening.first().text} first, CSV first $csvFirst: known ${r.known.map { it.reference }}"
++        }
++        assertEquals(emptyList<String>(), wrong)
 +    }
 +
 +    /** One amount in the CSV, its single payments in the CAMT file. */
