@@ -1003,3 +1003,12 @@ My advice is 1. Which one is right for tax is for the tax adviser to confirm; I 
 - **List for after 771, begun:** prices per 100 or 1,000 pieces in an e-invoice (base quantity) are not read, so „zuletzt bezahlt“ would show the price of 100 as the price of one (slot 3) · „Übungsbelege löschen“ in Belege says „0 gelöscht“ without an answer (slot 2, TEST data only) ·
   names like „TEST Hof 24 E“ in a list without titles are taken for the street (slot 1) · the other double taps (slot 3, patches) · #13.3 turned and left (slot 1).
 - **Your one list** (#43, 7) comes with the first green version.
+
+## 2026-12-25 06:44 UTC #60 Bank package complete: both checks yes · release notes ready to read
+- **Bank columns, ready to merge from our side:** `0ac4a6be` + `2c606b34` + `e583fd5e`, with `75b74a3f` (split receipt) and `0777fa2e` (noted-down payments). Built by slot 2, checked by me and by slot 1: 600 random runs with 1,920 files, CAMT and CSV mixed, noted down first and booked later,
+  payments booked and a backup restored in between: 0 wrong. A split receipt with each of its reads missed in turn: parts and sum exact.
+  Not tried: several accounts in one app, other banks' words for „vorgemerkt“, CAMT.052, a payment stored early by 770 and booked later under another day. Complete runs (slot 2's and mine) are still going.
+- **One limit, my advice: after 771.** First a CSV with **wrongly chosen** columns, later the **CAMT** file of the same days: the payments stand in the list twice. 770 does the same (read, not run). A payment is only booked when the user taps, so no money moves by itself. Say so if you see it differently.
+- **Release notes:** `docs/testing/CHC-KON-Versionshinweise-261225-v6.md` now has the split receipt in plain words with what to look at after the update, noted-down payments, one tap = one record, the calendar, and three changed limits. **They describe the larger version;** for the smaller one I name what does not apply yet.
+  Please read the German once; the last section asks users to check their split receipts, and that wording is yours to decide.
+- **Slot 1** takes the second check of `55e5ee40`, `c9422aa7`, `d2b5f229`, small tests only, above all: can a payment on purpose ever be left out silently. Then it rests.

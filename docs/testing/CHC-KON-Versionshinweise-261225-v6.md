@@ -14,11 +14,18 @@ installieren, nicht vorher deinstallieren.
   erfragt; was schon gespeichert ist, kommt nicht doppelt (TF 206).
 - Das Fenster für die Spalten bleibt auf dem Telefon bedienbar (TF 182).
 - Eine mit „Trotzdem hinzufügen“ ergänzte Zahlung können Sie wieder entfernen, auch mit „Rückgängig“ (TF 207).
+- Zahlungen, die Ihre Bank erst vorgemerkt hat, liest Kontor noch nicht ein und sagt Ihnen, wie viele es sind. Sie kommen mit dem
+  nächsten Auszug.
 
 ## Nichts doppelt, nichts halb
 
 - Neue Termine, Lieferanten, Artikel, Bezugsquellen, Bestellungen und Stunden werden genau einmal gespeichert, auch wenn Sie
   das Gerät beim Speichern drehen oder die Seite verlassen (TF 211, 212, 213).
+- Rechnungen, Aufträge, Zahlungen und Mahnungen entstehen auch bei zweimal schnellem Tippen nur einmal. Eine zweite gleiche Zahlung, die
+  Sie wirklich wollen, geht weiterhin.
+- Haben Sie eine Rechnung inzwischen auf einer anderen Seite abgeschlossen, öffnet Kontor sie so, wie sie abgeschlossen wurde. Vorher
+  konnte sich die App dabei schließen.
+- Ein aufgeteilter Beleg (zum Beispiel 19 % und 7 %) behält seine Aufteilung, auch wenn Kontor beim Öffnen gerade nicht antwortet.
 - Teilen Sie einen Zeiteintrag zwischen Auftrag und Projekt auf, geht keine Stunde verloren.
 - Ein Beleg und sein Foto gehören zusammen: Es gibt keinen Beleg ohne sein Foto mehr, weil die Seite zu früh geschlossen
   wurde (TF 214).
@@ -41,7 +48,7 @@ installieren, nicht vorher deinstallieren.
 
 - Beim Kunden sehen Sie seine Angebote und Aufträge (TF 209).
 - „Termine“ erinnert weiter, auch wenn Kontor gerade nicht läuft (TF 193). Im Handy-Kalender ändert sich nur etwas, wenn
-  Kontor klar geantwortet hat.
+  Kontor klar geantwortet hat. Nimmt der Kalender einen Eintrag nicht an, versucht „Termine“ es später noch einmal.
 - „Scanner“ übernimmt aus Listen auch kurze Zeilen. Zeilen, die nicht sicher zu lesen sind, werden genannt statt falsch
   übernommen (TF 210).
 
@@ -57,14 +64,24 @@ installieren, nicht vorher deinstallieren.
 - Zahlungen, die schon mit dem Namen der eigenen Bank als Zahler gespeichert sind, behalten diesen Namen. Zuordnen lassen sie
   sich über Rechnungsnummer und Betrag.
 - Der Scanner nennt eine Zeile mit einer Straße ohne Hausnummer nur, er übernimmt sie nicht.
-- Ändern Sie zwischen „Speichern“ und dem Drehen noch einen Text, kann ein zweiter Eintrag entstehen.
+- Ändern Sie nach dem Tippen auf „Speichern“ noch einen Text, gilt der Stand vom Tippen.
+- Kommen Sie erst nach mehr als sechs Tagen zu einem Formular zurück, das beim Speichern unterbrochen wurde, sehen Sie bitte zuerst
+  nach, ob der Eintrag schon da ist.
 - Rückzahlungen von Lieferanten, Gutschriften und fremde Währungen werden nicht zugeordnet.
 - Mit einer alten Version von „Zeiten & Projekte“ können Stunden doppelt abgerechnet werden, solange deren Daten noch
   nicht an Kontor zurückgegeben sind.
 - Bitte alle Apps aktualisieren: Eine ältere App „Belege & Ausgaben“ kann Zahlungen, die das neue Kontor schon eingelesen hat, ein
   zweites Mal hinzufügen.
+- Haben Sie einen Auszug zuerst als CSV-Datei mit falsch gewählten Spalten eingelesen, wählen Sie für dieselben Tage bitte nicht noch die
+  CAMT-Datei. Die Zahlungen stehen sonst zweimal in der Liste. Gebucht wird nichts von allein.
 - Wurde eine Zahlung früher mit einem falschen Betrag eingelesen (zum Beispiel in Dollar statt in Euro), kommt die richtige neu dazu und
   die falsche bleibt stehen. Mit „Ignorieren“ nehmen Sie die falsche aus der Liste.
 - Sehr große verschlüsselte Datensicherungen (über 16 MB) kann eine ältere Kontor-Version und das PC-Programm noch nicht
   öffnen.
 - Scans der App „Scanner“ sind in keiner Datensicherung.
+
+## Bitte nach dem Aktualisieren einmal ansehen
+
+- **Aufgeteilte Belege:** In älteren Versionen konnte ein Beleg mit zwei Steuersätzen seine Aufteilung verlieren, wenn Sie ihn in
+  „Belege & Ausgaben“ geöffnet und gespeichert haben, während Kontor gerade nicht antwortete. Das war selten. Sehen Sie bitte bei Belegen
+  nach, die Sie aufgeteilt und später noch einmal geändert haben: Stehen beide Steuersätze noch da? Wenn nicht, teilen Sie den Beleg neu auf.
