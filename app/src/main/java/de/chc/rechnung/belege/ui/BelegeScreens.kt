@@ -460,7 +460,7 @@ fun ExpenseEditorScreen(id: Long, onDone: () -> Unit) {
             onDismissRequest = { reasonFor = null },
             title = { Text("Korrektur begründen") },
             text = {
-                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     Text("Dieser Beleg ist schon beim Steuerberater. Die Änderung wird mit Begründung festgehalten:", style = MaterialTheme.typography.bodySmall)
                     changes.forEach { c -> Text("${c.label}: ${c.old} → ${c.new}", style = MaterialTheme.typography.bodySmall) }
                     OutlinedTextField(value = reason, onValueChange = { reason = it }, label = { Text("Grund (z. B. Tippfehler beim Betrag)") }, modifier = Modifier.fillMaxWidth())

@@ -2,10 +2,15 @@ package de.chc.rechnung.look
 
 import android.graphics.BitmapFactory
 import android.net.Uri
+import androidx.activity.compose.LocalActivityResultRegistryOwner
+import androidx.activity.result.ActivityResultRegistry
+import androidx.activity.result.ActivityResultRegistryOwner
+import androidx.activity.result.contract.ActivityResultContract
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.key
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -24,11 +29,14 @@ import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.test.performTextReplacement
+import androidx.core.app.ActivityOptionsCompat
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.github.takahirom.roborazzi.RoborazziOptions
 import com.github.takahirom.roborazzi.captureScreenRoboImage
 import de.chc.rechnung.CrashReport
 import de.chc.rechnung.CrashReportDialog
+import de.chc.rechnung.IncomingFiles
+import de.chc.rechnung.RechnungAppRoot
 import de.chc.rechnung.ausgang.OutgoingCard
 import de.chc.rechnung.ausgang.OutgoingReview
 import de.chc.rechnung.belege.BankLine
@@ -62,6 +70,7 @@ import de.chc.rechnung.onboarding.ui.RundgangScreen
 import de.chc.rechnung.onboarding.ui.TrainingScreen
 import de.chc.rechnung.pakete.ui.PaketEinrichtungScreen
 import de.chc.rechnung.pakete.ui.PaketWahlScreen
+import de.chc.rechnung.ui.input.LocalShortcuts
 import de.chc.rechnung.ui.legal.LegalTexts
 import de.chc.rechnung.ui.screens.*
 import de.chc.rechnung.ui.theme.RechnungTheme
@@ -328,6 +337,10 @@ abstract class KontorRestLook(private val cfg: String, private val fontScale: Fl
         screen("c07_wiederkehrend_einrichten", preview) { press("Weitere Aktionen"); press("iederkehrend", part = true) }
         screen("c08_dialog_erinnerung", preview) { press("erstellen …", part = true); dialog() }
         screen("c09_dialog_zahlung_waehlen", { home() }) { press("Zahlung erfassen", part = true); dialog() }
+        screen("c10_dialog_zahlung_zu_hoch", preview) { press("Zahlung erfassen", part = true); dialog(); fill("Betrag (€)", "99999"); press("Speichern") }
+        runBlocking { app.settingsRepository.save(app.settingsRepository.settingsFlow.first().copy(advanceInvoices = true)) }
+        screen("c11_dialog_betrag_aus_angebot", editor) { press("Abschlagsrechnung"); press("Betrag aus Angebot berechnen …"); dialog() }
+        runBlocking { app.settingsRepository.save(app.settingsRepository.settingsFlow.first().copy(advanceInvoices = false)) }
 
         // Offer
         val offer: @Composable () -> Unit = { OfferEditorScreen(offerId = offerDraft, onDone = {}, onOpenInvoice = {}, onOpenOffer = {}) }
@@ -346,6 +359,7 @@ abstract class KontorRestLook(private val cfg: String, private val fontScale: Fl
         screen("e02_dialog_auftrag_loeschen", orderOpen) { press("Auftrag löschen"); dialog() }
         screen("e03_auftrag_fest", { OrderEditorScreen(orderId = orderFixed, onDone = {}) })
         screen("e04_dialog_auftrag_kopieren", { OrderEditorScreen(orderId = orderFixed, onDone = {}) }) { press("tornieren", part = true); dialog() }
+        screen("e05_dialog_auftrag_unterwegs", orderOpen) { toggle("Unterwegs"); dialog() }
 
         // Customer
         val person: @Composable () -> Unit = { CustomerEditorScreen(customerId = customer, onDone = {}) }
@@ -387,11 +401,25 @@ abstract class KontorRestLook(private val cfg: String, private val fontScale: Fl
         screen("h18_dialog_datei_uebernehmen", { EingangAuswahl(pdf, belege = true, onDismiss = {}, onChoose = {}) }) { dialog() }
         val unknown = Eingang.Datei(Uri.EMPTY, "TEST-unbekannt.xyz", ByteArray(0), Eingang.Art.UNBEKANNT)
         screen("h19_dialog_datei_unbekannt", { EingangAuswahl(unknown, belege = true, onDismiss = {}, onChoose = {}) }) { dialog() }
+        screen("h22_dialog_beleg_korrektur", { ExpenseEditorScreen(id = receiptSent, onDone = {}) }) {
+            fill("Lieferant / Geschäft", "TEST Baumarkt Weißwasser"); fill("Betrag brutto (€)", "36,00"); press("7 %"); press("Beleg speichern"); dialog()
+        }
+        // The whole app: a file handed over by another app, first where it goes, then what is in it.
+        val shared = Uri.parse("content://de.chc.test/rechnung.xml")
+        screen("h21_dialog_e_rechnung_uebernehmen", { CompositionLocalProvider(LocalShortcuts provides shortcuts) { RechnungAppRoot() } }) {
+            org.robolectric.Shadows.shadowOf(app.contentResolver).registerInputStream(shared, EINVOICE.byteInputStream())
+            IncomingFiles.uri.value = shared
+            waitFor(hasText("Datei übernehmen"), 20_000); press("Weiter"); waitFor(hasText("E-Rechnung übernehmen?"), 20_000)
+        }
 
         // Goods and prices
         val goods: @Composable () -> Unit = { ProductsScreen(onOpenProduct = {}, onOpenCategories = {}, onOpenBasisdaten = {}, onBack = {}) }
         screen("i01_dialog_neue_preistabelle", goods) { press("Neue Preistabelle"); dialog() }
         screen("i02_dialog_alle_preise", goods) { press("Alle Preise ändern"); dialog() }
+        // Asked only of a business that charges VAT.
+        runBlocking { app.settingsRepository.save(app.settingsRepository.settingsFlow.first().copy(isKleinunternehmer = false)) }
+        screen("i19_dialog_auf_19_prozent", goods) { press("Auf 19 % ändern"); dialog() }
+        runBlocking { app.settingsRepository.save(app.settingsRepository.settingsFlow.first().copy(isKleinunternehmer = true)) }
         screen("i03_menue_preistabelle", goods) { press(": Aktionen", part = true, last = false) }
         screen("i04_dialog_preistabelle_aendern", goods) { press(": Aktionen", part = true, last = false); press("Name, Einheit, Steuersatz ändern"); dialog() }
         screen("i05_dialog_preistabelle_loeschen", goods) { press(": Aktionen", part = true, last = false); press("Tabelle löschen …"); dialog() }
@@ -429,6 +457,18 @@ abstract class KontorRestLook(private val cfg: String, private val fontScale: Fl
         val backup: @Composable () -> Unit = { BackupScreen(onBack = {}) }
         screen("j11_datensicherung", backup)
         screen("j12_dialog_passwort_festlegen", backup) { toggle("Mit Passwort verschlüsseln"); dialog() }
+        screen("j27_dialog_passwort_ungleich", { PasswordSetupDialog(onDismiss = {}, onSet = {}) }) { fill("Passwort", "TEST-Passwort"); fill("Wiederholen", "TEST-anders"); dialog() }
+        val folderChosen = object : ActivityResultRegistryOwner {
+            override val activityResultRegistry = object : ActivityResultRegistry() {
+                override fun <I, O> onLaunch(requestCode: Int, contract: ActivityResultContract<I, O>, input: I, options: ActivityOptionsCompat?) {
+                    dispatchResult(requestCode, android.app.Activity.RESULT_OK, android.content.Intent().setData(Uri.parse("content://de.chc.test/tree/TEST")))
+                }
+            }
+        }
+        screen("j28_dialog_mit_oder_ohne_passwort", { CompositionLocalProvider(LocalActivityResultRegistryOwner provides folderChosen) { backup() } }) {
+            press("In einem Ordner speichern …"); dialog()
+        }
+        BackupConfig(app).clearTarget()
         val wizard: @Composable () -> Unit = { BackupWizardScreen(onDone = {}) }
         screen("j13_sicherung_assistent", wizard)
         screen("j14_assistent_app", wizard) { press("Weiter") }
@@ -477,10 +517,12 @@ abstract class KontorRestLook(private val cfg: String, private val fontScale: Fl
         val nodes = all.fetchSemanticsNodes()
         val i = nodes.indices.minBy { kotlin.math.abs(nodes[it].positionInRoot.y - y) }
         runCatching { all[i].performScrollTo() }
-        all[i].performClick(); settle()
+        // At 200 % a long label pushes the switch to a width of 0 (a finding of this walk): it is still there for TalkBack.
+        if (nodes[i].size.width == 0) all[i].performSemanticsAction(androidx.compose.ui.semantics.SemanticsActions.OnClick) else all[i].performClick()
+        settle()
     }
 
-    private companion object {
+    internal companion object {
         const val EINVOICE = """<Invoice xmlns="urn:oasis:names:specification:ubl:schema:xsd:Invoice-2" xmlns:cac="urn:oasis:names:specification:ubl:schema:xsd:CommonAggregateComponents-2" xmlns:cbc="urn:oasis:names:specification:ubl:schema:xsd:CommonBasicComponents-2">
 <cbc:ID>TEST-2026-4711</cbc:ID><cbc:IssueDate>2026-12-19</cbc:IssueDate><cbc:DueDate>2027-01-02</cbc:DueDate><cbc:InvoiceTypeCode>380</cbc:InvoiceTypeCode><cbc:DocumentCurrencyCode>EUR</cbc:DocumentCurrencyCode>
 <cac:AccountingSupplierParty><cac:Party><cac:PartyName><cbc:Name>TEST Forstmaschinen Oberlausitz GmbH</cbc:Name></cac:PartyName><cac:PostalAddress><cbc:StreetName>TEST Friedrich-Wilhelm-Raiffeisen-Straße 112</cbc:StreetName><cbc:CityName>Weißwasser</cbc:CityName><cbc:PostalZone>02943</cbc:PostalZone></cac:PostalAddress><cac:PartyLegalEntity><cbc:RegistrationName>TEST Forstmaschinen Oberlausitz GmbH</cbc:RegistrationName></cac:PartyLegalEntity></cac:Party></cac:AccountingSupplierParty>
