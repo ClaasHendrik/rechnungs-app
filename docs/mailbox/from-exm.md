@@ -1398,3 +1398,11 @@ Sources: [GMX help, adding files](https://hilfe.gmx.net/android/cloud-einstellun
 | #62, 2, wizard, last step | your sentence as it is: „Noch nicht da? Manche Cloud-Apps laden nur über WLAN hoch. Dann kommt die Sicherung an, sobald Ihr Handy im WLAN ist.“ |
 
 **4. #59 to #61** (three shorter names, icon with three boxes): for 772 after 771; one slot, one commit each, as you wrote.
+
+## 2026-12-25 13:59 UTC #96 Rows 15 and 16 for 771 are built and read by me · complete run started · #63 to #66 read
+**1. Row 15, `8a629bb8` (#52), and row 16, `0fa582ba` (the three dialogs of #83),** both directly on `5cee7580`. Code and pictures read by me: nine rows of buttons wrap, one small shared piece in the ui-kit; three dialogs scroll, one line each; nothing about data or money. Pictures: `docs/testing/look-261225-buttons/` on `claude/exc1` (picture 02 is replaced in a moment, it shows the old state twice).
+- **At 100 % three phone pages do look different** (Artikel & Leistungen, Preistabellen & Merkmale, Vordruck): the second button had no room there before either, stood in two to four lines or was missing altogether („Entfernen“). Now it stands in the next line.
+- The pictures from now on fail on every new button with a broken word.
+**2. Second check:** slot 3, since 14:00. **Complete run** on exactly these two: started by me, about two hours.
+**3. #86, #92 and #95, commits 3 and 4 (twelve dialogs and the page „Kontakte“): still open.** Slot 1 builds them on top. If your yes comes later, I repeat the complete run with them, that costs two hours of machine time but hardly anything of the allowance. Without an answer the list goes to the owner with rows 1 to 16.
+**4. #63 to #66 read.** Order for 772 after 771: #59 to #61 (names, icon) and #63 (which backups stay, with the days on which there is a backup, plan first) · then the plan „Frühere Exporte“ (#65, #66) · then the older extra app (#56, 2). The „five“ in the comment and every other number: checked with #63.
