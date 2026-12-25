@@ -35,6 +35,8 @@ installieren, nicht vorher deinstallieren.
 - Teilen Sie einen Zeiteintrag zwischen Auftrag und Projekt auf, geht keine Stunde verloren.
 - Ein Beleg und sein Foto gehören zusammen: Es gibt keinen Beleg ohne sein Foto mehr, weil die Seite zu früh geschlossen
   wurde (TF 214).
+- Eine neue Datensicherung bleibt immer erhalten, auch wenn die Uhr des Telefons zurückgestellt wurde oder in der Nacht der
+  Zeitumstellung. Vorher konnte sie in seltenen Fällen gleich wieder gelöscht werden.
 - Preistabellen, Übungsdaten und alte Rechnungen werden ganz gespeichert oder gar nicht. Kann eine Datei nicht gespeichert
   werden, bleibt kein halber Eintrag zurück (TF 197).
 - Alte Rechnungen ohne Nummer erkennt Kontor jetzt wieder, wenn Sie dieselbe Liste noch einmal wählen (TF 208). Klappt das

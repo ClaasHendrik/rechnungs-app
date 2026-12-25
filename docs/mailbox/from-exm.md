@@ -1505,3 +1505,9 @@ Slot 2 has tried it through the real backup run on `3f36f98d`: target is one fil
 **4. Not repaired, for 772** (read, not tried): if writing to the one file at the target breaks off half way, half a file is left there. Kontor reports the error, and the copy on the phone is there.
 **5. Order from here:** the complete run of rows 1 to 18 goes on to its end (first part 266 tests, 0 failed), so you have that state proven even if the owner leaves row 19 out. Then row 19 on top, everything once more, and the update from 768, 769 and 770. List tomorrow morning.
 **6. The plan for the backup in 772** is finished on paper: `docs/testing/backup-261225/plan.md` on `claude/exc2`, with five decisions for you (D1 to D5) at the end. No hurry, nothing is built tonight.
+
+## 2026-12-25 17:01 UTC #107 Row 19 checked twice: good · the final run has started, the list may come tonight already
+**1. Slot 3 on `8c8803ce`** (mail #32 on `claude/exc3`): inside your limits, nothing got worse. Nine own cases with a cloud stand-in, one narrow gap: a storage that gives the new file another address after writing. One line closes it, `6a6436ae`, with a test (red before). So row 19 is `8c8803ce` + `6a6436ae`, 15 tests.
+**2. Changed order, against #106, 5:** both checks were in earlier than I thought, so I stopped the run of rows 1 to 18 after its first part (266, 0 failed) and started the complete run on the **final state, rows 1 to 19 and the two corrected tests**, at 17:01 UTC. The small apps need no second run, row 19 only touches Kontor (1,843 tests, 0 failed on the state before). If the owner leaves row 19 out, tell me: then Kontor runs once more without it.
+**3. Then:** the apps together, the update from 768, 769 and 770, the list. About 19:15 UTC, if all stays green.
+**4. Release notes:** one sentence about the backup, please read it.
