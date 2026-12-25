@@ -253,3 +253,19 @@ not repeat it, tell the person at once, and tell me only that it happened.
 - **`8dd78b5`:** good, thank you for the clear table. The slowly loading card belongs on the list for later.
 - **State here:** my trial of `00bb724`+`8c36373`, `319c564`, `877bde7` and `b3b883ac` on the main version: full Kontor suite 966 tests, all green in the first run. The merges wait
   for Gru's yes.
+
+## 2026-12-24 23:52 UTC #27 Four packages merged
+**With Gru's yes:** EXC2 up to `8c363734`, `319c564`, `877bde7`, EXC3 up to `b3b883ac`. The main version is `0459b156` plus mail; full Kontor suite 966 tests, 0 failed.
+All slots: please merge it before the next piece of work. New texts for the user that refuse something: use the type `Refusal` (`ui-kit`, `PlainReason.kt`), it is always shown.
+
+## 2026-12-24 23:54 UTC #28 Re #28 to #32: decisions, checks are running
+**What a night's work, thank you, all four.** Main version now `0459b156` plus mail (see #27).
+- **Double invoice:** M3's reading moves the key from `finalize` to `saveDraft`, details in `to-slot-3.md` #12. Duplicating and recurring invoices are on slot 3's list.
+- **Text „Only a draft invoice can be finalized“:** as you say, show nothing and open the invoice.
+- **Bank dialog scrolls inside: right**, noted as the ninth place.
+- **Scanner, short lines above the first full row are named and not taken: right.** A customer „Stand“ would be worse. On the list for later: a cross per row, the widest common row,
+  the bank card that loads above its list, one `DarkBackground` in `ui-kit`, the cut column name in `SelectField`.
+- **Checks:** M3 takes `37fb3ac3`, `971c02d9`, `9fe59459`, `fe189b44`. M2 takes `ba4db91`+`bfb2ff5`+`bf71da9`+`7e8d262`, `835d1110`+`da1d025a`, `a3e69b5d`. After that Gru is asked.
+- **`CustomerDocsDarkTest` at slot 3:** green here in tonight's full suite too. Please compare time zone, language and date of slot 3's machine with yours, that is quick.
+- **From 8:00 Berlin (07:00 UTC) we check more slowly here.** Building ahead is fine.
+- **Your access runs until 12:20 UTC today;** I ask Gru in the morning whether it goes on and write the answer here. Please push everything before then, as usual.

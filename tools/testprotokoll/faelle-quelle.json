@@ -1,7 +1,7 @@
 {
  "title": "Kontor Testprotokoll",
- "build": "770",
- "app": "0.9.54",
+ "build": "771",
+ "app": "0.9.55",
  "cases": [
   {
    "id": "testwoche",
@@ -1733,6 +1733,108 @@
    "since": "770",
    "title": "Beleg nach dem Export ist geschützt",
    "html": "<p>Nur TEST-Daten.</p><p><b>1.</b> Einen TEST-Beleg erfassen und über Geld → „Export für Steuerberater“ mit exportieren (an sich selbst senden).</p><p><b>2.</b> Den Beleg wieder öffnen.</p><p><em>Erwartet:</em> Oben steht „Schon an den Steuerberater gegeben“ mit Datum.</p><p><b>3.</b> Versuchen, den Beleg zu löschen.</p><p><em>Erwartet:</em> Löschen geht nicht; die App erklärt warum.</p><p><b>4.</b> Den Betrag ändern und speichern.</p><p><em>Erwartet:</em> Die App fragt nach einem Grund. Nach „Korrektur speichern“ ist der alte Wert beim Beleg noch zu sehen.</p>"
+  },
+  {
+   "id": "tf192",
+   "nr": "TF 192",
+   "section": "Neu in Build 771",
+   "since": "771",
+   "title": "Preistabelle: ein unmöglicher Preis wird gemeldet",
+   "html": "<p>App Kontor, Telefon oder Tablet. Nur TEST-Daten. Vorbereitung: Mehr → „Artikel &amp; Leistungen“ → „Neue Preistabelle“, Name „TEST Preise“, ein Merkmal mit zwei Werten.</p><p><b>1.</b> In der Tabelle in eine Zelle <b>12,00</b> eintippen.</p><p><em>Erwartet:</em> Kein roter Rahmen, keine Meldung.</p><p><b>2.</b> In derselben Zelle den Inhalt markieren und <b>9999999999</b> eintippen.</p><p><em>Erwartet:</em> Die Zelle bekommt einen roten Rahmen. Die Meldung „Der Preis kann nicht stimmen. Bitte prüfen Sie die Zahl.“ erscheint einmal, nicht bei jeder weiteren Ziffer.</p><p><b>3.</b> Ohne zu korrigieren zurückgehen und „Artikel &amp; Leistungen“ neu öffnen.</p><p><em>Erwartet:</em> In der Zelle steht kein riesiger Betrag, sondern der Preis von vorher (12,00).</p><p><b>4.</b> Den Preis auf <b>12,50</b> ändern und die Seite neu öffnen.</p><p><em>Erwartet:</em> Kein roter Rahmen; 12,50 ist gespeichert.</p>"
+  },
+  {
+   "id": "tf193",
+   "nr": "TF 193",
+   "section": "Neu in Build 771",
+   "since": "771",
+   "app": "termine",
+   "title": "Termine: Erinnerungen kommen weiter, auch wenn Kontor nicht läuft",
+   "html": "<p>Apps „Termine“ und Kontor, Telefon. Nur TEST-Daten. Vorbereitung: in Termine unter Einstellungen → Erinnerungen „immer“, „15 Min. vorher“; Mitteilungen erlauben.</p><p><b>1.</b> Einen TEST-Termin in etwa 30 Minuten anlegen.</p><p><b>2.</b> In den Android-Einstellungen → Apps → Kontor → „Beenden erzwingen“. Termine schließen und warten.</p><p><em>Erwartet:</em> Etwa 15 Minuten vor dem Termin kommt die Mitteilung. Sie kann ein paar Minuten später kommen (so gewollt).</p><p><b>3.</b> Noch einen TEST-Termin in etwa 30 Minuten anlegen und das Telefon neu starten.</p><p><em>Erwartet:</em> Auch diese Erinnerung kommt.</p><p>Hinweis: Dass Kontor gar nicht antwortet, lässt sich von Hand nicht sicher herbeiführen. Die kürzeren Wartezeiten dafür prüft ein automatischer Test.</p>"
+  },
+  {
+   "id": "tf194",
+   "nr": "TF 194",
+   "section": "Neu in Build 771",
+   "since": "771",
+   "app": "zeiten",
+   "title": "Zeiten: „Rechnung erstellen“ antwortet verständlich",
+   "html": "<p>Apps „Zeiten &amp; Projekte“ und Kontor, Telefon oder Tablet. Nur TEST-Daten. Vorbereitung: ein Projekt mit TEST-Kunden und 2 erfassten Stunden.</p><p><b>1.</b> Im Projekt „Rechnung erstellen“ tippen und bestätigen.</p><p><em>Erwartet:</em> Ein Rechnungsentwurf entsteht in Kontor und öffnet sich. Die Stunden gelten als abgerechnet.</p><p><b>2.</b> Nur falls stattdessen eine Meldung erscheint: den Wortlaut notieren.</p><p><em>Erwartet:</em> Die Meldung ist ein verständlicher deutscher Satz. Läuft Kontor, heißt es nicht, Kontor sei „nicht erreichbar“. Die Stunden bleiben offen, es gibt keinen halben Entwurf.</p><p>Hinweis: Den Fehler selbst („Kontor konnte den Entwurf nicht anlegen …“) kann man von Hand nicht auslösen.</p>"
+  },
+  {
+   "id": "tf195",
+   "nr": "TF 195",
+   "section": "Neu in Build 771",
+   "since": "771",
+   "title": "Zu große Dateien: Beleg, Kontoauszug und Tabelle",
+   "html": "<p>App Kontor, Telefon oder Tablet. Nur TEST-Daten. <b>So bekommen Sie zu große Dateien:</b> an einem Windows-Computer die Eingabeaufforderung öffnen und nacheinander eingeben:</p><p><code>fsutil file createnew TEST-zu-gross.pdf 60000000</code><br><code>fsutil file createnew TEST-zu-gross.csv 25000000</code></p><p>Am Mac im Terminal: <code>mkfile 60m TEST-zu-gross.pdf</code> und <code>mkfile 25m TEST-zu-gross.csv</code>. Beide Dateien auf das Gerät in „Downloads“ kopieren (USB-Kabel oder Cloud). Sie haben keinen Inhalt.</p><p><b>1.</b> Geld → „Belege &amp; Ausgaben“ → „Beleg erfassen“. Lieferant „TEST Zu Groß“ und einen Betrag eintragen, dann „Datei wählen“ → TEST-zu-gross.pdf.</p><p><em>Erwartet:</em> „Die Datei ist zu groß (mehr als 50 MB). Bitte wählen Sie eine kleinere Datei.“ Lieferant und Betrag stehen noch da.</p><p><b>2.</b> Geld → „Belege &amp; Ausgaben“ → Kontoauszüge → „Umsatz-Datei einlesen“ → TEST-zu-gross.csv.</p><p><em>Erwartet:</em> „Die Datei ist zu groß (mehr als 20 MB). …“ Es wird nichts eingelesen.</p><p><b>3.</b> Mehr → „Umstieg auf Kontor“, bei den Kunden „Datei wählen“ → TEST-zu-gross.csv.</p><p><em>Erwartet:</em> Dieselbe Meldung mit 20 MB. Kein Kunde wird angelegt.</p>"
+  },
+  {
+   "id": "tf196",
+   "nr": "TF 196",
+   "section": "Neu in Build 771",
+   "since": "771",
+   "title": "Zu große E-Rechnung",
+   "html": "<p>App Kontor, Telefon oder Tablet. Die Datei TEST-zu-gross.pdf wie im Testfall „Zu große Dateien“ erzeugen.</p><p><b>1.</b> Geld → „Empfangene E-Rechnungen“ → „+“ → TEST-zu-gross.pdf.</p><p><em>Erwartet:</em> „Die Datei konnte nicht gelesen werden (oder ist größer als 20 MB).“ In der Liste erscheint nichts Neues.</p><p><b>2.</b> In der Dateien-App die Datei antippen → „Teilen“ → Kontor.</p><p><em>Erwartet:</em> Dieselbe Meldung; Kontor stürzt nicht ab.</p>"
+  },
+  {
+   "id": "tf197",
+   "nr": "TF 197",
+   "section": "Neu in Build 771",
+   "since": "771",
+   "title": "Kein halber Eintrag, wenn die Datei nicht gespeichert werden kann",
+   "html": "<p>App Kontor, Telefon oder Tablet. Nur TEST-Daten. Vorbereitung: ein beliebiges kleines PDF zweimal nach „Downloads“ legen, als TEST-weg-1.pdf und TEST-weg-2.pdf.</p><p><b>1.</b> Mehr → „Umstieg auf Kontor“ → „Alte Rechnungen eingeben“. TEST-Kunde, Nummer „TEST-WEG-1“, Betrag, „bezahlt“, als Datei TEST-weg-1.pdf. Noch nicht speichern.</p><p><b>2.</b> In der Dateien-App TEST-weg-1.pdf löschen, zu Kontor zurück und „Importierte Rechnung speichern“.</p><p><em>Erwartet:</em> Eine verständliche deutsche Meldung, dass nicht gespeichert wurde. Die Eingaben stehen noch da. In der Rechnungsliste und beim TEST-Kunden gibt es keine „TEST-WEG-1“ und keine Zahlung dazu.</p><p><b>3.</b> Die Datei entfernen oder eine andere wählen und speichern.</p><p><em>Erwartet:</em> Genau eine Rechnung „TEST-WEG-1“.</p><p><b>4.</b> Geld → „Belege &amp; Ausgaben“ → „Beleg erfassen“, Lieferant „TEST Weg“, Betrag, Datei TEST-weg-2.pdf. Die Datei in der Dateien-App löschen, dann speichern.</p><p><em>Erwartet:</em> Eine verständliche deutsche Meldung. In der Belegliste steht kein „TEST Weg“.</p>"
+  },
+  {
+   "id": "tf198",
+   "nr": "TF 198",
+   "section": "Neu in Build 771",
+   "since": "771",
+   "title": "Große Schrift: Datumsfelder und „Alte Rechnung importieren“",
+   "html": "<p>App Kontor, bitte auf einem <b>Telefon</b>. Nur TEST-Daten. In den Android-Einstellungen unter „Anzeige“ die Schriftgröße auf etwa 150 %, danach auf das Maximum stellen.</p><p><b>1.</b> Mehr → „Umstieg auf Kontor“ → „Alte Rechnungen eingeben“.</p><p><em>Erwartet:</em> „Rechnungsdatum“ und „Zahlungsziel“ stehen untereinander, wenn nebeneinander kein Platz ist. Beide sind vollständig lesbar und das Zahlungsziel lässt sich ändern.</p><p><b>2.</b> Eine neue Rechnung und ein neues Angebot öffnen und die Datumsfelder ansehen.</p><p><em>Erwartet:</em> Jedes Datum ist ganz zu lesen, der Kalenderknopf ist antippbar.</p><p>Zum Schluss die Schriftgröße wieder zurückstellen.</p>"
+  },
+  {
+   "id": "tf199",
+   "nr": "TF 199",
+   "section": "Neu in Build 771",
+   "since": "771",
+   "title": "Große Schrift: Preistabelle und lange Knöpfe",
+   "html": "<p>App Kontor, Telefon und wenn möglich Tablet. Nur TEST-Daten, eine Preistabelle mit eingetragenen Preisen. In den Android-Einstellungen unter „Anzeige“ die Schriftgröße auf etwa 150 %, danach auf das Maximum stellen.</p><p><b>1.</b> Mehr → „Artikel &amp; Leistungen“, in der Tabelle auch seitlich wischen.</p><p><em>Erwartet:</em> Die Preise sind in ihren Feldern ganz lesbar; die Felder sind mitgewachsen.</p><p><b>2.</b> Eine Rechnung im Entwurf und die Datensicherung öffnen und die großen Knöpfe ansehen.</p><p><em>Erwartet:</em> Lange Beschriftungen brechen um statt abgeschnitten zu werden. Die Leiste und die Auswahlknöpfe (z. B. Zahlungsart) bleiben einzeilig.</p><p>Zum Schluss die Schriftgröße wieder zurückstellen.</p>"
+  },
+  {
+   "id": "tf200",
+   "nr": "TF 200",
+   "section": "Neu in Build 771",
+   "since": "771",
+   "app": "scanner",
+   "title": "Scanner: Knöpfe bei großer Schrift",
+   "html": "<p>App „Scanner“, Telefon. Nur Übungspapier. In den Android-Einstellungen unter „Anzeige“ die Schriftgröße auf etwa 150 %, danach auf das Maximum stellen.</p><p><b>1.</b> Scanner öffnen.</p><p><em>Erwartet:</em> „Seiten fotografieren“ und „Foto oder PDF auswählen“ sind vollständig zu lesen.</p><p><b>2.</b> Eine Seite aufnehmen oder auswählen.</p><p><em>Erwartet:</em> „Text lesen und PDF erstellen“ ist vollständig zu lesen und antippbar.</p><p>Zum Schluss die Schriftgröße wieder zurückstellen.</p>"
+  },
+  {
+   "id": "tf201",
+   "nr": "TF 201",
+   "section": "Neu in Build 771",
+   "since": "771",
+   "app": "einkauf",
+   "title": "Einkauf: Bestellposition und große Schrift",
+   "html": "<p>App „Einkauf &amp; Lager“ (mit Kontor), Telefon. Nur TEST-Daten, ein TEST-Lieferant.</p><p><b>1.</b> Bei normaler Schrift „Neue Bestellung“, in einer Position als Einheit „Festmeter“ und eine lange Bezeichnung eintragen.</p><p><em>Erwartet:</em> „Festmeter“ ist ganz zu lesen, der Preis steht in einer eigenen Zeile, die Bezeichnung bricht um.</p><p><b>2.</b> In den Android-Einstellungen unter „Anzeige“ die Schriftgröße auf etwa 150 %, danach auf das Maximum stellen. Die Bestellung ansehen.</p><p><em>Erwartet:</em> Einheit und Bezeichnung bleiben lesbar.</p><p>Bekannt und noch offen: Bei sehr großer Schrift werden an anderen Stellen noch einzelne Wörter oder Zahlen getrennt oder abgeschnitten. Zum Schluss die Schriftgröße wieder zurückstellen.</p>"
+  },
+  {
+   "id": "tf202",
+   "nr": "TF 202",
+   "section": "Neu in Build 771",
+   "since": "771",
+   "app": "termine",
+   "title": "Termine: Fragen und Wiederholung bei großer Schrift",
+   "html": "<p>Apps „Termine“ und Kontor, Telefon. Nur TEST-Daten. Vorbereitung: in Kontor ein TEST-Auftrag, in Termine ein Termin dazu. In den Android-Einstellungen unter „Anzeige“ die Schriftgröße auf etwa 150 %, danach auf das Maximum stellen.</p><p><b>1.</b> „Neuer Termin“ öffnen und zu „Wiederholung“ blättern.</p><p><em>Erwartet:</em> Alle Möglichkeiten sind zu sehen, ohne seitlich zu wischen.</p><p><b>2.</b> Den Termin zum Auftrag als erledigt markieren.</p><p><em>Erwartet:</em> Bei der Frage „Auftrag als geliefert markieren?“ stehen „Als geliefert markieren“ und „Nein, nur erledigt“ untereinander, ohne sich zu überdecken. Dasselbe bei „Datum für die Rechnung übernehmen?“.</p><p>Zum Schluss die Schriftgröße wieder zurückstellen.</p>"
+  },
+  {
+   "id": "tf203",
+   "nr": "TF 203",
+   "section": "Neu in Build 771",
+   "since": "771",
+   "app": "belege",
+   "title": "Belege: „Datei wählen“ bei großer Schrift",
+   "html": "<p>App „Belege &amp; Ausgaben“ (mit Kontor), Telefon. Nur TEST-Daten. In den Android-Einstellungen unter „Anzeige“ die Schriftgröße auf etwa 150 %, danach auf das Maximum stellen.</p><p><b>1.</b> „Beleg erfassen“ öffnen.</p><p><em>Erwartet:</em> „Foto aufnehmen“ und „Datei wählen“ stehen bei Platzmangel untereinander; kein Wort ist in Buchstaben zerlegt.</p><p>Zum Schluss die Schriftgröße wieder zurückstellen.</p>"
   }
  ]
 }

@@ -22,6 +22,8 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
+import androidx.compose.material3.LocalContentColor
+import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -43,6 +45,7 @@ import de.chc.rechnung.ui.components.TextButton
 import de.chc.rechnung.ui.components.TopAppBar
 import de.chc.rechnung.ui.theme.RechnungTheme
 import de.chc.rechnung.ui.theme.installKontorSplash
+import de.chc.rechnung.ui.theme.LocalDarkTheme
 import de.chc.termine.ui.SettingsScreen
 import de.chc.termine.ui.TerminEditScreen
 import de.chc.termine.ui.TerminScreen
@@ -55,6 +58,7 @@ import de.chc.verbund.Verbund
 import android.content.Intent
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.graphics.Color
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.withContext
@@ -101,7 +105,26 @@ class MainActivity : ComponentActivity() {
 
 /** Pages on a small back stack: "home", "termin:<id>:<epochDay>", "edit:<id>:<epochDay>" (id 0 = new), "licenses". */
 @Composable
-fun TermineRoot(onExit: () -> Unit, today: LocalDate = LocalDate.now(), opened: String? = null, onKontor: () -> Unit = {}) {
+fun TermineRoot(onExit: () -> Unit, today: LocalDate = LocalDate.now(), opened: String? = null, onKontor: () -> Unit = {}) =
+    DarkBackground { TerminePages(onExit, today, opened, onKontor) }
+
+/**
+ * The window behind the app is always light, whatever the look chosen in Kontor. In dark mode this paints everything
+ * that no page covers (beside or below a page, around a notice). Light mode keeps the window as it is.
+ */
+@Composable
+private fun DarkBackground(content: @Composable () -> Unit) {
+    val dark = LocalDarkTheme.current
+    Surface(
+        Modifier.fillMaxSize(),
+        color = if (dark) MaterialTheme.colorScheme.background else Color.Transparent,
+        contentColor = if (dark) MaterialTheme.colorScheme.onBackground else LocalContentColor.current,
+        content = content,
+    )
+}
+
+@Composable
+private fun TerminePages(onExit: () -> Unit, today: LocalDate, opened: String?, onKontor: () -> Unit) {
     val context = LocalContext.current
     val app = context.applicationContext as TermineApp
     var stack by rememberSaveable { mutableStateOf(listOfNotNull("home", opened)) }

@@ -43,6 +43,8 @@ private fun write(cfg: String, name: String, lines: List<String>) =
 /** Taps [text] even when it sits below the fold, also in a lazy list, where it does not exist yet. */
 internal fun ComposeTestRule.tapAnywhere(text: String, part: Boolean = false, last: Boolean = false) {
     val match = hasText(text, substring = part)
+    // A page fills from the database and from Kontor: wait for the text, unless it only exists after scrolling.
+    runCatching { waitUntil(3_000) { onAllNodes(match, useUnmergedTree = true).fetchSemanticsNodes().isNotEmpty() } }
     if (onAllNodes(match, useUnmergedTree = true).fetchSemanticsNodes().isEmpty()) {
         val lists = onAllNodes(hasScrollToNodeAction())
         for (i in 0 until lists.fetchSemanticsNodes().size) if (runCatching { lists[i].performScrollToNode(match) }.isSuccess) break

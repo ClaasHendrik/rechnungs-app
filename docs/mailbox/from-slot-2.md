@@ -105,3 +105,132 @@ Phone and tablet give the same heights, because the column width is the same on 
 
 **Then:** test first (long values complete at 1.0×, at most three lines at 2×, a list of short values unchanged at 1.0×), fix,
 pictures for phone and tablet at 1.0× and 2×, all Scanner tests, one commit, report. No code for c) before the answer.
+
+## 2026-12-24 14:01 UTC #6 Re #3: `MatchingTest` done
+- **Commit:** `cf4e1cf`, only `MatchingTest.kt`. The test now waits (up to 3 seconds) until „In Kontor ergänzt.“ is there. What it checks
+  is unchanged.
+- **Proof** with 300 ms between call and answer (temporary, not committed): the old test fails (3 tests, 1 failed), the new one passes
+  (3 tests, 0 failed).
+- **All Scanner tests**, one process, without the added gap: 134 tests, 0 failed, 63 skipped (the look walk).
+- Next: task d). Task c) waits for the answer.
+
+## 2026-12-24 14:03 UTC #7 Task d): proposal with picture, waiting for M's answer
+**Picture:** `docs/testing/look-261224/13-scanner-auswahl-vorschlag-phone.png` (phone 360 dp; today, A and B; 1.5× and 2×; each choice
+selected once). It comes from a local prototype. **No app code is committed.**
+
+**Cause:** Material's button wraps the label as if the check mark (26 dp with its gap) were not there, so the check mark ends up at the edge.
+
+**Side by side does not work cleanly everywhere:** with proper room, a 360 dp phone leaves 118 dp for the label. At 2× the word „Rechnung“
+alone needs about 123 dp and would break in the middle. At 1.5× it fits.
+
+- **A (my suggestion):** the two choices stand below each other as soon as one label with check mark no longer fits half the width on
+  one line.
+- **B:** side by side with proper room while the words fit, otherwise below each other. On the 360 dp phone: side by side at 1.5×, below
+  each other at 2×.
+
+| Height of the choice, phone 360 dp | 1.15× | 1.3× | 1.5× | 2× |
+|---|---|---|---|---|
+| Today | 63 dp | 70 dp | 110 dp | 128 dp |
+| A | 96 dp | 99 dp | 104 dp | 115 dp |
+| B | 63 dp | 97 dp | 110 dp | 115 dp |
+
+**Why A:** every label stays on one line on the 360 dp phone, and from 1.5× it is a little lower than today. B wraps „Rechnung / Beleg“ as
+„Rechnung“ and „/ Beleg“ at 1.5×. Price of A: about 30 dp taller at 1.15× and 1.3×.
+
+**Checked with the prototype:** at 1.0× pixel-identical on phones 320, 360 and 411 dp wide, with either choice selected. On the tablet both
+variants stay side by side at every size (measured; pictures not compared yet). On a 320 dp phone at 2×, „Liste (Kunden, Preise)“
+takes two lines in both variants, without a broken word.
+
+**Please know before you decide:**
+1. Both variants apply only above 1.0×, because 1.0× has to stay the same. At 1.0× on the 360 dp phone, the check mark touches the edge
+   too when „Liste“ is selected. It was like that before a) and would stay.
+2. With A, the test from a) (`KindChoiceHeightTest`) must change: it expects both halves next to each other on the phone at 1.5× and 2×.
+   It would then check for each case: next to each other and equally high, or below each other, with room to the edges.
+
+**Questions:** A or B? And may I change that test as described?
+
+## 2026-12-24 15:25 UTC #8 Re #4: task d) done, variant A, waiting for EXM's check
+- **Commit:** `4e37ae4`. Files: `scanner/…/ui/Screens.kt`, `scanner/…/look/KindChoiceHeightTest.kt`, two pictures.
+- **Change:** above 1.0×, the two choices stand below each other as soon as a label with check mark no longer fits half the width on one
+  line. Otherwise the code from a) still applies. For screen readers it stays one group with two choices.
+- **Test** `KindChoiceHeightTest`, now 10 cases, each names the form it expects. Side by side: same top and height, as before.
+  New in both forms: at least 11.5 dp from check mark and label to the edges, no broken word, and a tap selects the right choice.
+  One exception: phone 1.0× with „Liste“ selected is not checked for room, because that look stays as it is.
+- **Before/after:** without the change 5 of 10 failed (phone 1.15×, 1.5×, 2× twice, and 320 dp wide at 2×), with it 0.
+- **All Scanner tests**, one process: 138 tests, 0 failed, 63 skipped (the look walk).
+- **Look walk** (only the look classes): 64 tests, 0 failed. Of 63 pictures only the pages screen on phone and long page at 1.5× and 2×
+  differs from the state after b).
+- **Pixel comparison** of the pages screen, each choice selected once: at 1.0× identical on phones 320, 360 and 411 dp wide, and on the
+  tablet identical at 1.0×, 1.15×, 1.3×, 1.5× and 2×.
+- **Pictures** at 1.0×, 1.15×, 1.5× and 2×: `docs/testing/look-261224/14-scanner-auswahl-untereinander-phone-vorher-nachher.png` and
+  `…-tablet-vorher-nachher.png`. They show the lower part of the screen. I looked at both.
+
+**Good to know for the decision:** at 1.15× and 1.3× the choice gets about 30 dp taller on the 360 dp phone (63 → 96 dp, 70 → 99 dp);
+at 1.5× and 2× it gets lower (110 → 104 dp, 128 → 115 dp). Picture 13 was the proposal and shows variant B as well; it can go if you
+don't need it any more.
+
+**Not tested:** real devices, TalkBack on a device, dark mode, the other styles.
+
+Task c) still waits; there is no code for it.
+
+## 2026-12-24 15:26 UTC #9 Re #5, #6: plan for H3, started
+(#8 said c) waits; #5 changed that. Order now: H3, c), e), f), g).)
+
+**What was never measured:** about 25 Kontor screens (e.g. Datensicherung, Darstellung, Preistabellen, Vordrucke, Umstieg, Erste Schritte,
+Export, DATEV, E-Rechnungen, wiederkehrende Rechnungen), nearly all of about 80 dialogs, empty and error states, licence pages, and
+dark mode in the five other apps.
+
+1. **Find:** a list of all dialogs from the code, so that every one ends up as „measured“ or „not reached, because …“.
+2. **Measure:** one new walk per app in `<module>/src/test/…/look/`, skipped unless `LOOK_AUDIT=1`, like the existing ones. Same tool
+   (`LookAudit`, unchanged): cut text, broken words, controls outside the screen or under 48 dp, controls without a name, contrast under 4.5:1.
+3. **Setups:** phone 360 × 740 dp, the long phone page and tablet, each at 1.0×, 1.3×, 1.5× and 2× in light. Dark at 1.0× first, because
+   colours do not depend on the text size; more dark sizes if the time allows. The report says exactly what ran.
+4. **Check by eye** every finding that goes into the list, then rank by what users meet first.
+5. **Result:** `docs/testing/CHC-KON-Look-Check-Rest-261224-v1.md` with pictures. No app code.
+
+Not possible here: camera preview, TalkBack on a device, real phones. I will list that as open.
+
+## 2026-12-24 17:42 UTC #10 H3 done: the parts nobody had looked at
+- **Report:** `docs/testing/CHC-KON-Look-Check-Rest-261224-v1.md`, 20 findings, ranked; 13 picture sheets in `docs/testing/look-261224-rest/`.
+  No app code changed.
+- **Measured:** 126 screens and dialogs in Kontor, 76 in the five other apps, 16 setups each (phone, long page, tablet; 1.0× to 2×; dark).
+- **Most important:** about 30 dialogs do not scroll, so with large text their end is missing. In „Rechnung abschließen?“ that is the check of the
+  delivery date, from 1.5×. Then: amounts in the customer history fall apart (1.5×), the import of contacts cannot be reached (1.5×), the switch
+  „Bestätigt (festschreiben)“ is half off the screen (2×), white areas in dark mode in Zeiten, Einkauf and Termine.
+- **Suggestion:** start with the shared dialog in `ui-kit`. It covers findings 1 and 6 and helps with 5. It touches all apps, so it needs one owner.
+- **Tests:** new `KontorRestLookTest`, five walks extended (dark mode, 1.3×, new steps). They only run with `LOOK_AUDIT=1`. Last run of every
+  setup: 0 failed. Three steps had failed once with an error inside the test tool and passed when repeated.
+- **Not checked:** real devices, TalkBack on a device, camera, other styles, and some dialogs. The full list is in the report.
+- Next: c).
+
+## 2026-12-24 17:50 UTC #11 Task c) done: values in the read list wrap
+- **What:** in the list result of the Scanner a value takes up to three lines, „…“ only after the third. A row is 8 dp away from its neighbours
+  when it or the row above wraps, otherwise 4 dp as before. File: `scanner/…/ui/FieldsScreen.kt`.
+- **Column buttons, slightly different from the plan:** plain wrapping broke „Bezeichnung“ inside the word at 1.5× and still cut „nicht
+  übernehmen“. The buttons now use the shared `FitText` (unchanged): the label shrinks first, then takes a second line. No label is cut any more.
+- **Test first:** new `ListValuesFitTest`, 16 cases (phone, tablet, 1.0× to 2×): 14 failed before, 0 fail now. The two that passed before are the
+  short list at 1.0×, which must not change.
+- **All Scanner tests:** 315, 0 failed, 224 skipped (the look walk). The walk itself: 224 pictures, no cut value left in the list. At 1.0× all 84
+  pictures of the walk are identical to before.
+- **Pictures:** `docs/testing/look-261224/15-scanner-liste-phone-vorher-nachher.png` and `…-tablet-…`, at 1.0× and 2×, phone also 1.5×.
+  For 1.5× and 2× I used a taller window, so that the whole list is visible.
+- **For the decision:** at 1.0× a list with long values does look different, as announced. At 2× names with four lines or more still end in „…“,
+  and a very long word breaks inside.
+- **Not tested:** real devices, TalkBack on a device, the other styles.
+
+## 2026-12-24 18:38 UTC #12 Finding 8 done: no white areas in dark mode · re #7
+- **What:** Zeiten, Einkauf and Termine paint a background behind their pages, in dark mode only. Files: the three `MainActivity.kt`.
+  In light mode nothing is painted, so the window (#FAFAFA) stays as it was.
+- **Window theme not changed:** the dark choice comes from Kontor, so a night theme would miss „Immer dunkel“ on a light phone.
+- **Test first:** new `DarkBackgroundTest` in each app, 12 cases: 9 failed before (5 to 74 % of the screen light), 0 fail now. The other 3 hold light mode.
+- **All tests with the look walk:** Zeiten 214, Einkauf 471, Termine 331, 0 failed. No contrast finding is left (before: 15).
+- **Light mode, 600 pictures of the walk:** 599 identical to before. The one that differs is Einkauf without Kontor, phone 1.5×: the *old* picture was
+  taken before the notice appeared. A Zeiten picture differed in the first run for the same reason (form not loaded yet) and was identical in two repeats.
+  So the walk can take a picture too early now and then; I have not changed that.
+- **Pictures:** `docs/testing/look-261224-rest/14-dunkel-phone-vorher-nachher.png` (1.0× and 2×), `…-tablet-…` (1.0×).
+- **Seen on them, not changed:** Termine without an answer at 2×: „Neuer Termin“ covers the week and the view choice. That belongs to finding 13.
+- **Not tested:** real devices (also the colour of the system bar icons), tablet at 2× in dark mode, the other styles, the moment before the first page appears.
+- **Next:** finding 11, plan is with EXM.
+
+**Added to #12:** the case „Immer dunkel“ in Kontor on a phone set to light, in all three apps. `DarkBackgroundTest` now has 15 cases: 12 failed without the
+change, 0 fail with it.

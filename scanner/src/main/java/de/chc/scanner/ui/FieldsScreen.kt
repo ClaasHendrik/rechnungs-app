@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -42,6 +43,7 @@ import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
@@ -58,6 +60,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.dp
 import de.chc.rechnung.ui.components.FieldPair
+import de.chc.rechnung.ui.components.FitText
 import de.chc.scanner.core.Fields
 import de.chc.scanner.core.Fields.Role
 import de.chc.verbund.ScannerHandover
@@ -287,8 +290,17 @@ private fun TableForm(t: Fields.Table, art: Art, onChange: (Fields.Table) -> Uni
                     }
                 }
             }
-            t.body.take(8).forEach { row ->
-                Row { row.forEach { cell -> Text(cell, Modifier.width(150.dp).padding(end = 6.dp, top = 4.dp), maxLines = 1, overflow = TextOverflow.Ellipsis, style = MaterialTheme.typography.bodySmall) } }
+            // Long values wrap instead of ending in „…“. Next to a wrapped row there is more room, so it stays clear where a row ends.
+            val rows = t.body.take(8)
+            val wrapped = remember(rows) { mutableStateMapOf<Pair<Int, Int>, Boolean>() }
+            fun wraps(row: Int) = wrapped.any { (at, more) -> more && at.first == row }
+            rows.forEachIndexed { i, row ->
+                Row(Modifier.padding(top = if (wraps(i) || wraps(i - 1)) 8.dp else 4.dp)) {
+                    row.forEachIndexed { c, cell ->
+                        Text(cell, Modifier.width(150.dp).padding(end = 6.dp), maxLines = 3, overflow = TextOverflow.Ellipsis,
+                            onTextLayout = { wrapped[i to c] = it.lineCount > 1 }, style = MaterialTheme.typography.bodySmall)
+                    }
+                }
             }
             if (t.body.size > 8) Text("… und ${t.body.size - 8} weitere Zeilen", style = MaterialTheme.typography.bodySmall, modifier = Modifier.padding(top = 4.dp))
         }
@@ -301,7 +313,9 @@ private fun TableForm(t: Fields.Table, art: Art, onChange: (Fields.Table) -> Uni
 private fun RolePicker(role: Role, roles: List<Role>, modifier: Modifier, onPick: (Role) -> Unit) {
     var open by remember { mutableStateOf(false) }
     Box(modifier) {
-        OutlinedButton(onClick = { open = true }, modifier = Modifier.fillMaxWidth()) { Text(role.label, maxLines = 1, overflow = TextOverflow.Ellipsis) }
+        // The column has a fixed width: less space at the sides leaves large text more room, the centred label stays where it is.
+        OutlinedButton(onClick = { open = true }, modifier = Modifier.fillMaxWidth(),
+            contentPadding = PaddingValues(horizontal = 12.dp, vertical = 8.dp)) { FitText(role.label) }
         DropdownMenu(open, { open = false }) {
             roles.forEach { r -> DropdownMenuItem(text = { Text(r.label) }, onClick = { open = false; onPick(r) }) }
         }

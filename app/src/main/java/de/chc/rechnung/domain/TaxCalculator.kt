@@ -107,6 +107,15 @@ object TaxCalculator {
         money(net * (BigDecimal.ONE + effectiveRate(rate, kleinunternehmer)))
 
     /**
+     * A draft has no tax state of its own yet: every place that shows a draft's amount passes it through here, so it
+     * follows today's setting like the editor and the PDF. Issued, cancelled and imported invoices stay as stored.
+     * null = the setting is not loaded yet.
+     */
+    fun asShown(invoice: de.chc.rechnung.data.Invoice, smallBusinessToday: Boolean?): de.chc.rechnung.data.Invoice =
+        if (smallBusinessToday != null && invoice.status == de.chc.rechnung.data.InvoiceStatus.DRAFT && !invoice.isImported)
+            invoice.copy(kleinunternehmerAtIssue = smallBusinessToday) else invoice
+
+    /**
      * Totals for a stored invoice. An imported older invoice ([Invoice.isImported])
      * has no line items, only the gross amount printed on the original, so its
      * totals are that amount with no tax breakdown (net/tax unknown).

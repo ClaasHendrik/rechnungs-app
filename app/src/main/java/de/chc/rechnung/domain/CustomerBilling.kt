@@ -38,19 +38,19 @@ object CustomerBilling {
         val overdueCount: Int
     )
 
-    suspend fun summarize(db: AppDatabase, customerId: Long): Summary =
-        summarizeInvoices(db, db.invoiceDao().observeAll().first().filter { it.customerId == customerId })
+    suspend fun summarize(db: AppDatabase, customerId: Long, smallBusinessToday: Boolean): Summary =
+        summarizeInvoices(db, db.invoiceDao().observeAll().first().filter { it.customerId == customerId }, smallBusinessToday)
 
     /** One summary per customer that has at least one invoice — loads the invoice list only once (for the customer overview list). */
-    suspend fun summarizeAll(db: AppDatabase): Map<Long, Summary> =
+    suspend fun summarizeAll(db: AppDatabase, smallBusinessToday: Boolean): Map<Long, Summary> =
         db.invoiceDao().observeAll().first()
             .groupBy { it.customerId }
-            .mapValues { (_, invoices) -> summarizeInvoices(db, invoices) }
+            .mapValues { (_, invoices) -> summarizeInvoices(db, invoices, smallBusinessToday) }
 
-    private suspend fun summarizeInvoices(db: AppDatabase, invoices: List<Invoice>): Summary {
+    private suspend fun summarizeInvoices(db: AppDatabase, invoices: List<Invoice>, smallBusinessToday: Boolean): Summary {
         val entries = invoices.map { invoice ->
             val items = db.invoiceLineItemDao().getForInvoice(invoice.id)
-            val totals = TaxCalculator.totalsFor(invoice, items)
+            val totals = TaxCalculator.totalsFor(TaxCalculator.asShown(invoice, smallBusinessToday), items)
             val payments = db.paymentDao().getForInvoice(invoice.id)
             val status = if (invoice.status == InvoiceStatus.FINALIZED) {
                 PaymentEvaluator.evaluateInvoice(invoice, totals.grossTotal, payments.map { it.amount })

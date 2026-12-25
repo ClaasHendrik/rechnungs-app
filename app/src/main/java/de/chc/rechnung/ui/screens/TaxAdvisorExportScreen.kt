@@ -88,7 +88,7 @@ fun TaxAdvisorExportScreen(
         if (uri != null) scope.launch {
             busy = true
             message = runCatching { val f = build(); kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { ShareHelper.copyTo(context, f, uri) }; "Gespeichert: ${f.name}" }
-                .getOrElse { "Export fehlgeschlagen: ${it.message}" }
+                .getOrElse { de.chc.rechnung.ui.components.failureText(it, "Export fehlgeschlagen", "Der Export hat nicht geklappt. Bitte versuchen Sie es noch einmal oder wählen Sie einen anderen Speicherort.") }
             busy = false
         }
     }
@@ -189,7 +189,7 @@ fun TaxAdvisorExportScreen(
                                 val f = build()
                                 ShareHelper.share(context, f, "application/zip", "Rechnungsdaten ${period.from.format(dFmt)} – ${period.to.format(dFmt)}",
                                     "Anbei die Rechnungsdaten für den Zeitraum ${period.from.format(dFmt)} bis ${period.to.format(dFmt)}.")
-                            }.onFailure { message = "Export fehlgeschlagen: ${it.message}" }
+                            }.onFailure { message = de.chc.rechnung.ui.components.failureText(it, "Export fehlgeschlagen", "Der Export hat nicht geklappt. Bitte versuchen Sie es noch einmal oder wählen Sie einen anderen Speicherort.") }
                             busy = false
                         }
                     },

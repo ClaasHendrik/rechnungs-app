@@ -226,7 +226,7 @@ fun OrderEditorScreen(orderId: Long, onDone: () -> Unit, onOpenInvoice: (Long) -
             }.getOrElse { e ->
                 if (e is kotlin.coroutines.cancellation.CancellationException) throw e
                 bestaetigtAt = before.first; unterwegsAt = before.second; geliefertAt = before.third
-                android.widget.Toast.makeText(context, "Status nicht gesetzt: " + (e.message ?: "unbekannter Fehler"), android.widget.Toast.LENGTH_LONG).show()
+                android.widget.Toast.makeText(context, de.chc.rechnung.ui.components.failureText(e, "Status nicht gesetzt", "Status nicht gesetzt. Bitte versuchen Sie es noch einmal."), android.widget.Toast.LENGTH_LONG).show()
                 return@launch
             }
             // Outside the block above: leaving the page while the message shows is no failed status.

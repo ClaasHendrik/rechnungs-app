@@ -16,7 +16,7 @@ import kotlinx.coroutines.flow.first
  */
 object PriceTables {
 
-    class Problem(message: String) : Exception(message)
+    class Problem(message: String) : de.chc.rechnung.ui.components.Refusal(message)
 
     /** Choice characteristics not yet used by another table (the one being edited excluded). */
     suspend fun availableCategories(db: AppDatabase, exceptGroupId: Long? = null): List<AttributeCategory> {
