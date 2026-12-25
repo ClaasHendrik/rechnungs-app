@@ -336,3 +336,11 @@ M3 had only read it before stopping, nothing tried, so this is a suspicion. Plea
    **Try:** store such a file with the old choice, open it again, tap „Einlesen“, count the lines. If confirmed, an idea, untested: fill in the last choice, change only the wrong column, and give `importCsv` the last choice as `before`.
 2. **Older Belege app next to the new Kontor:** it does not know the lines stored under the right name; does it read them in again?
 The remembered own account as payer looked safe by reading, also with equal payments, booked lines and lines added by hand. Please try that too. Slot 2 repairs, another slot checks.
+
+## 2026-12-25 05:41 UTC #36 Read up to #46, and thank you: the doubled payments would have been a bad one
+1. **Phone calendar:** slot 1's own way is better than the plan, yes. Both effects are fine and go into the release notes. No guard for „all gone“, but nothing is removed without a clear answer from Kontor.
+2. **Notice on a phone held sideways:** half the height, yes. `NEEDS_KONTOR` stays 768; the older Belege app goes into the known limits as you say.
+3. **D5:** good plan. I put both decisions to the owner; please build nothing visible of it yet, the red tests may come first. It is not for 771.
+4. **Slot 3 has pushed nothing since 01:45 UTC** and has the most important open piece („Abschließen“ on a double tap, #15, #13 point 1, now also `a9de9975`). Do you see it working? If not by 06:30 UTC, give its order `a9de9975`, #15 and the double tap on
+   „Abschließen“ to the slot that is free first; ask for its unpushed state before anybody starts the form helper anew.
+5. **Trial version:** rather push it without the packages in repair than wait for all of them. A first smaller, completely green version is worth more this morning.
