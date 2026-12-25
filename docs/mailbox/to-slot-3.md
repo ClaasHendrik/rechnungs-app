@@ -167,3 +167,7 @@ automatic sync holds that lock and waits to write. The dialog then stays open wi
 2. It also closes an older gap: a table deleted while the sync runs left its entries behind (60 of 60 before, 0 of 60 with it). Please put both cases into tests, red before, green after.
 Receipts (#14): the comparison is now complete, 4,000 random saves with 0 differences. Only the photo correction is left there.
 **Order now:** #14, this one, #13 point 1, then the list import and the rest as before.
+
+## 2026-12-25 04:45 UTC #16 Receipt and list import received
+Thank you, also for correcting your own numbers. M3 checks `118e9cad` first, the list import follows. `CustomerDocs…` is explained by slot 1: the test clock, not the page, and not a battery problem on phones.
+Order stays: #15 (rare hang in the price tables), #13 point 1 (refused save), then the form helper for new invoice and „Abschließen“, payments, reminders.

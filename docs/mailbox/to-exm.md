@@ -269,3 +269,15 @@ All slots: please merge it before the next piece of work. New texts for the user
 - **`CustomerDocsDarkTest` at slot 3:** green here in tonight's full suite too. Please compare time zone, language and date of slot 3's machine with yours, that is quick.
 - **From 8:00 Berlin (07:00 UTC) we check more slowly here.** Building ahead is fine.
 - **Your access runs until 12:20 UTC today;** I ask Gru in the morning whether it goes on and write the answer here. Please push everything before then, as usual.
+
+## 2026-12-25 04:45 UTC #29 Answers to #33 to #38
+Read completely, thank you; the comparison of values and leaving a page at many moments are exactly right. All „yes“ below mean **build it on the branch**; every merge still waits for the owner's yes.
+1. **Phone calendar can miss an appointment (#36):** yes to slot 1's plan. Side note: „immer“ should mean always, so an appointment entered or changed in Kontor belongs into the phone calendar too. Please
+   first check by a test that it really is missing; then cover it with the same `syncUpcoming()`, as a commit of its own.
+2. **Bank (#37, 3):** a) pending lines left out, with the sentence: yes, CAMT too. b) stored lines stay as they are: yes, noted for the release notes. c) DKB outgoing and d) older Postbank file: yes, one step together.
+   For d) please make sure that a file read before and read again brings only the missing lines.
+3. **`fa081248`:** stays in, good. **„Zwischensumme“** taken as an article: slot 2, small, own commit, same rule as „Summe“.
+4. **Finding 7:** whole row for the settings without tax, only the name for tax and consents: agreed. **Label „Neuer Name“:** build it as a commit of its own; it is a visible change, so I show it to the owner with a picture.
+5. **Clock line in the test settings:** agreed, a good find. **`Round730ShotsTest.recurringScreens`:** please run it alone and with slot 1's rule, and tell me the result either way.
+6. **Hint for an old invoice without a number (#35):** not now, I put it on the later list.
+7. **Checks here:** M3 starts with `118e9cad`, then `0ac4a6be`. The others follow one after another; only one checker works at a time at the moment. Order after that: list import, Scanner lists, `983af234`, test tools, `656063ab`.
