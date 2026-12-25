@@ -303,3 +303,69 @@ change, 0 fail with it.
 - **Limits:** on a tablet the clock lies over the navigation on the left, which can be light in those four styles while the title bar is dark. Not checked.
 - **Correction to #16:** `ScannerSystemBarsTest.kt` came in with that commit (`da1d025`) by mistake; it belongs here. It is green without this change as well (5 of 5).
 - **For EXC1's rule, new test files:** `look/BelegeSystemBarsTest.kt`, `look/ScannerSystemBarsTest.kt`, `look/ZeitenSystemBarsTest.kt`, `look/EinkaufSystemBarsTest.kt`, `look/TermineSystemBarsTest.kt`.
+
+## 2026-12-25 01:42 UTC #18 Scanner lists: a row that does not suit the columns is named, not taken wrong (your #12)
+**Rule:** a row with fewer or more cells than the list has columns is taken only if every filled cell suits its column. Otherwise it stands
+under „nicht erkannt“, exactly as read. Name: has letters, is no amount, number, postcode, phone number or unit, and does not begin with
+Seite, Blatt, Summe, Gesamt, Anzahl, Übertrag, Stand. Street, postcode, town, phone, e-mail, price: must look like one. Unit: a known unit, or a
+word that a complete row uses there. A column nobody has assigned: the same kind of content as in the complete rows. The columns as chosen
+**now** count: when the user assigns another column, rows are judged again.
+
+Values, printed by running the same input through three versions ("first" = `0459b156`, "today" = `da1d025a`). Order: name, street, postcode, town,
+phone; articles: name, unit, price. – = left out.
+
+| Input | First | Today | Now |
+|---|---|---|---|
+| **Artikel, Einheit, Preis** | | | |
+| TEST Kamin / Stk / 1 / 250,00 € | TEST Kamin, Stk, no price | TEST Kamin, Stk, **250.00** | named |
+| TEST Birke / 85,00 € | TEST Birke, **85,00 €**, no price | the same | named |
+| rm / 85,00 € | **rm**, 85,00 €, no price | the same | named |
+| TEST Birke / rm / 85,00 / € | TEST Birke, rm, 85.00 | the same | the same |
+| TEST Birke / rm | TEST Birke, rm, no price | the same | the same |
+| **Nr, Artikel, Einheit, Preis** | | | |
+| TEST Birke / 85,00 € | – | **85,00 €** as name | named |
+| TEST Birke / rm / 85,00 € | **rm**, 85,00 €, no price | the same | named |
+| 3 / TEST Birke / rm | TEST Birke, rm, no price | the same | the same |
+| **Name, Straße, PLZ, Ort, Telefon** | | | |
+| TEST Mia / 0151 7654321 | – | street = phone | named |
+| TEST Mia / TEST-Ort / 0151 7654321 | – | street = town, postcode = phone | named |
+| 34567 / TEST-Ort | – | customer „34567“ | named |
+| Seite 1 / von 3; Summe / 3 Kunden | – | customers | named |
+| TEST Mia / 34567 / TEST-Ort / 0151 7654321 (no street) | street = postcode, all moved | the same | named |
+| TEST Mia / Lindenweg 4 / 34567 / 0151 7654321 (no town) | town = phone | the same | named |
+| TEST Mia / Lindenweg 4 / TEST-Ort / 0151 7654321 (no postcode) | postcode = town | the same | named |
+| TEST / Mia Muster / Lindenweg 4 / 34567 / TEST-Ort / 0151 7654321 | name „TEST“, all moved | the same | named |
+| TEST Mia / Lindenweg 4 | – | taken | taken, the same |
+| TEST Mia / Lindenweg 4 / 34567 / TEST-Ort | taken | the same | the same |
+| TEST Mia / Lindenweg 4 / 34567 / TEST-Ort / 0151 / 7654321 | phone „0151“ | phone „0151 7654321“ | the same as today |
+| TEST Mia / Am Markt | – | taken | named (a street without a number looks like a town) |
+
+**Tests:** `FieldsTest` + `UnreadRowsTest` 34; before the change 13 red, now 34 green. Scanner complete: 347, 0 failed, 224 skipped (the walks, which
+run on request only). Besides, not in the commit: 20,000 random lists through today's and the new version: complete rows came out the same in every
+one, and every uneven row was either taken or named.
+
+**Limits, please look at them:**
+- **Two prices can still be 1,000 € too low, in rows with the full number of cells.** You wanted complete rows exactly as today, so I left them:
+  „TEST Birke / rm / 1 250,00 €“ (a single space in the price) gives 250.00, and „TEST Birke / 1 / 250,00 €“ (unit missing, gap in the price) gives
+  unit „1“, price 250.00. Both are as old as the lists. My advice: name them, too. It is small; say yes and I do it.
+- The preview table still shows a named row among the others. Only the line below says that it is not taken.
+- A row is judged by the look of its cells: a missing cell between two of the same kind cannot be seen.
+- No new pictures: only the wording that was already there names more rows.
+- New test cases are in `FieldsTest.kt`, no new file.
+
+## 2026-12-25 02:12 UTC #19 Scanner lists: a price torn by a gap is named, in complete rows too (a commit of its own, EXM's yes)
+**This is the only change that touches rows with all their cells**, which you wanted unchanged in #12. If you do not want it, leave this one commit out;
+#18 works without it.
+
+| Input (Artikel, Einheit, Preis) | Before | Now |
+|---|---|---|
+| TEST Birke / rm / 1 250,00 € | TEST Birke, rm, **250.00** | named as „nicht erkannt“ |
+| TEST Birke / 1 / 250,00 € | TEST Birke, 1, **250.00** | named |
+| the same in a list whose other rows have „100“, „1000“ there | TEST Birke, 1, 250.00 | the same |
+| TEST Birke / 1 / 50,00 €; TEST Birke / 1 / € 250,00 | 50.00; 250.00 | the same (cannot be the rest of a thousand) |
+| TEST Birke / rm / 1.250,00 € or € 250,00 or EUR 250,00 or ab 250,00 € | 1250.00; 250.00 | the same |
+
+**Tests:** 3 new cases in `FieldsTest.kt`, 2 red before (the third holds what must stay), 37 of 37 green now. Scanner complete: 350, 0 failed, 224 skipped (walks).
+40,000 random price lists, old against new: only rows of these two kinds come out differently, each of them is named, nothing else changed.
+**Limit:** an article with a number as unit in a list of words („1“ among „rm“) and a price from 100 to 999 € is named although it may be right. The
+user sees it and can type it in.
