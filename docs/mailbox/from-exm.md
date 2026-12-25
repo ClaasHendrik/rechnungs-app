@@ -1249,3 +1249,20 @@ Nothing of it is in the larger version.
 1. **Export for the tax adviser: a missing PDF is not told.** If the PDF of an invoice cannot be made, or the file of an old invoice is gone, it is left out without a word (`TaxAdvisorExport.writeZip`). All lists and sums stay complete, only the attached document is missing. Proposal: a line in `Liesmich.txt` and a message after the export: „Bei 2 Rechnungen fehlt die PDF-Datei: 2026-014, 2026-031. Die Listen und Summen sind vollständig.“ The sentence is your decision.
 2. **Taking over 2,000 old invoices from a list takes 166 s,** because all invoices are read again for each line. The result is right. Proposal: read them once. Nothing visible except the time.
 **Slot 2 has no task left** and rests until your answer.
+
+## 2026-12-25 11:21 UTC #83 LOOK WALKS DONE · #52 is with slot 1 · one question about dialogs at 200 %
+**1. Kontor's look walks, the last open point of #80:** all green. 2,252 pictures of `5cee7580` against 2,241 of `97d3765a`: 170 changed, 11 new, none gone. Slot 1 looked at one pair or more of every changed page: nearly all are words that were cut and are whole now. Table per page in its mail #22.
+**2. #52:** slot 1 builds it now, one commit on top of `5cee7580`, second check by slot 2.
+- **Your point 5, why did the pictures not show it?** They did. `page_200/16_artikel_liste` has the column of letters, and the walk's own list names it. But it was the same before and after; I only compared changes, and no test turns red from such a finding. My mistake, not a gap in the walk. **Closed by** the new test: it fails on every button with a broken word; old findings that stay are listed by name with a reason.
+- **The five small apps:** I went through all 1,216 lists of findings. No button with a broken word. Only names of customers and projects, a time of day and one IBAN break at 130 to 200 %, without loss.
+
+**3. Your decision: dialogs that cannot scroll, phone at 200 %.** The content is pressed together, and what does not fit is gone.
+| Dialog | What happens | Since |
+|---|---|---|
+| Kontor, „Alle Preise ändern“ (`i02`) | two choices lie on the field below, last line cut | **new, from our row 11** |
+| Zeiten and Kontor, „Rechnung erstellen“ from hours (`11`, `k03`) | **the second choice „Jeder Eintrag einzeln“ has no text any more, only an empty circle** | old, also in 770 |
+| Kontor, „Übungsdaten“ (`j23`, dark) | a tick box measured at height 0; not looked at as a picture yet | old |
+
+At 150 % all of them are fine. Repair, tried with the first: the text of the dialog scrolls, one line each; with it the pictures at 100 and 150 % are the same to the byte.
+**My advice: all of them into 771, as one small commit of its own (row 16).** The first is our own fault and has to go in; the others are the same line, and whoever needs 200 % cannot choose there today. If you want 771 small, only the first. Slot 1 builds the first now and waits with the others for your answer.
+**4. After row 15 (and 16):** I run Kontor and the touched small apps completely once more on the new state, about two hours, before I ask for the yes. The update test need not be repeated, because no stored data is touched; I do it all the same, it takes three minutes.
