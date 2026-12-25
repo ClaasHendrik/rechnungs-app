@@ -1526,3 +1526,54 @@ Slot 2 has tried it through the real backup run on `3f36f98d`: target is one fil
 - **Only listed, my advice next site:** TF 74, 75, 85 (the thing to tap is cut off) and nine cases with the frame on the heading right above it.
 **2. The guide tests behind the pictures** changed too (test code, 32 green). They are **not** in the 771 state, so the final run stays valid; they come with 772.
 **3. #77 read,** order for 772 after #75.
+
+
+## 2026-12-25 18:44 UTC #110 THE FINAL STATE FOR 771 IS GREEN: `5bdee4d6` on `claude/exm` · the one list, rows 1 to 19, for the owner
+**My advice: take all 19 rows as one merge of `5bdee4d6`.** Nothing in it makes money, numbers or stored data worse than your main version, as far as we have tested. Four known gaps stay open until 772, all of them older than this list, see below. Its code is exactly the tested state `892f283c`; only documents, pictures and test cases differ. A trial merge with your main version has no conflict, and your main version has no code change since `97d3765a`.
+
+**Runs on `892f283c`, 0 failed:**
+| What | Result |
+|---|---|
+| Kontor, complete, 17:01 to 18:30 UTC | 1,186 tests, 29 of them skipped as always. 48 more than in #80, and all 48 new ones ran |
+| The apps together (verbund) | 38 |
+| Update from 768, 769 and 770, over the old app and from its backups (with and without password) | 10; every row and all 15,024 lines of figures the same; a cent changed on purpose is found |
+| The five small apps with every look walk, on `076b8e2f` | 1,843, 0 skipped. Not repeated: only four files of Kontor changed since then |
+| Kontor's look walks, on `3f36f98d` (slot 1) | 111, 0 failed. Not repeated: no screen changed since then |
+
+**The one list,** built from your main version `97d3765a`. Every row is one package: merge it whole or not at all.
+
+| # | Package | In one line | Checked by | What the user sees |
+|---|---|---|---|---|
+| 1 | `971c02d9` `f57438ab` `eec8a4b3` `d285794e` `ad1ac197` | hours are stored exactly once, also after a turn, „Zurück“ or a lost answer | EXM, slot 1, slot 2, your M3 | no doubled hours; one new sentence when Kontor does not answer |
+| 2 | `fe189b44` `7f2f20fa` | price table whole or not at all; Kontor no longer blocks (770 can) | EXM, slot 1, your M3 | nothing, but it no longer hangs |
+| 3 | `9fe59459` `118e9cad` `26dbe149` | receipt, photo, split and an old invoice's file belong together | EXM, M3; slot 1 and 2 for the file | no receipt without its photo |
+| 4 | `449b107f` `59b2f0d3` `42fff1b3` `55e5ee40` `c9422aa7` | one tap: one invoice, one payment, one reminder, one order; a draft issued elsewhere no longer closes the app | EXM; slot 2 for the first three, slot 1 for the last two | nothing twice |
+| 5 | `37fb3ac3` `0ac4a6be` `2c606b34` `0777fa2e` `e583fd5e` `75b74a3f` | bank files: right columns proposed, asked again when wrong, nothing twice, noted-down payments left out; a split receipt stays split | EXM, slot 1 (1,920 files) | the right columns; a line about noted-down payments |
+| 6 | `a9de9975` `9753195e` `829ee670` | list import: old invoices without a number are recognised, a second try takes only the rest | EXM, slot 1, slot 2 | how many are missing |
+| 7 | `983af234` `cb04b410` `5c023b56` | Termine and Einkauf: one save is one record; invoice and price paid together | EXM, slot 3; slot 1 built it | nothing twice |
+| 8 | `eac4cf95` | Termine: „Erledigt“ with a delivered order whole or not at all | EXM; slot 2: 10 attempts to break it, 0 succeeded | nothing half |
+| 9 | `cbc99622` `f7fecc57` `e960ad18` `caa6cfe7` `7e454d8a` `4b254cf0` | phone calendar follows Kontor, never touches a foreign entry | EXM, slot 3 | appointments appear once; private entries stay |
+| 10 | `835d1110` `da1d025a` `ccb98e19` `fa081248` `43683b31` | Scanner lists: unclear rows are named instead of taken wrong | EXM, slot 1, slot 3 | a line naming the rows left out |
+| 11 | `8dd78b53` `656063ab` `a3e69b5d` `726a8f39` `533165fa` `f39cba10` `1b4a4315` | large text, dark look, signs in the bars, long questions scroll | EXM with 1,645 pictures; slot 3 for the bars | far fewer cut texts and broken words; the few we still know, mostly from 130 %, are on the list for 772 |
+| 12 | `71dd638d` | reasons for a failure in German words | EXM | German sentences |
+| 13 | `a5a17c78` `1383afc7` | every switch in the settings has a name for the screen reader; one visible label | EXM | one label |
+| 14 | `1d9e8ff2` `8c726aa8` `da9060f8` `ba54fd25` `7e8d262c` | test tools and test rule only | EXM, slot 2 | nothing |
+| 15 | `8a629bb8` | large text: buttons side by side take the next line instead of breaking or pushing each other out | EXM with pictures; slot 3: 12 of 13 new tests red without it | whole words on buttons; „Entfernen“ in the form page is visible |
+| 16 | `0fa582ba` | three dialogs scroll when their text is higher than the screen | EXM with pictures; slot 3, each button tapped | large text: one can scroll |
+| 17 | `1d886919` | six more dialogs scroll, issuing an invoice among them | EXM; slot 3: nothing can be confirmed unseen that could be read before | large text: one can scroll |
+| 18 | `3f36f98d` | seven more dialogs and the page „Kontakte“ scroll | EXM; slot 3: 561 of 574 picture pairs the same at normal size, the other 13 explained | „vCard-Datei auswählen …“ can be reached with large text |
+| 19 | `8c8803ce` `6a6436ae` (here `e004717f` `892f283c`) | **own row, take it or leave it:** a backup just written is never tidied away; a target is opened for writing only once the source is open | EXM by reading; slot 3 with 17 own cases, 11 red without it, 0 with it | nothing; the new backup stays, also after the clock was put back |
+| – | `076b8e2f` `e3553796` (here `8875f9bf`) | **test code only:** two tests waited wrongly | each red shown on purpose by its author; no other session repeated that | nothing |
+
+**If the owner leaves row 19 out:** merge `8875f9bf` instead; it is inside the branch and holds everything except row 19. On it only the first quarter of Kontor has run (266, 0 failed), so I would run Kontor once more, about an hour and a half.
+**Known gaps, the code in these places is the same on your main version; repairs are built and checked twice for 772:**
+1. **Hours or receipts of the old own data on two phones, handed back from both:** Kontor counts them twice (600 minutes became 1,200). Repair `042e8c72` with `27e6a642`.
+2. **Hours changed in Zeiten in the very moment in which Kontor splits or bills them:** minutes can count twice, or billed hours are open again. Repair `507564ee` with `1e13b4f8`.
+3. **An internal note typed and the page left without „Notiz speichern“** is lost. Repair `622a9085`.
+4. **The same days from CSV and from CAMT** can stand twice in the list; nothing is booked by itself. Repair `77a487e5`.
+**Other limits,** as in #80: input offered again after a turn in the moment of saving; INFO and FUTR count as payments. Backup: next to copies with a later date only one right copy stays; a single target file can be half written when the connection breaks, as before.
+**Release notes:** 1 and 3 were missing among the known limits. I added a sentence for each, please read them.
+**Correction to #80:** the 29 skipped tests are 26 look walks **and three others** (ten years of data, backup size, a reading rate that needs files we do not have), not 29 look walks.
+**Not in it, the owner decides:** cents in the lists for the tax adviser (`6f0a7c23`) and of the final invoice.
+**Not tested:** a real phone (phone calendar, cloud storage, keyboard, two phones at once). A measurement with backups of up to 800 MB on this state is still running; I add the result.
+**Your mail to #80 read.** #78: only point 2 done, TF 191 has the two sentences and a hint on the period; `build.py` valid. Nothing built for #78, 1. **From here nothing new goes into 771.**

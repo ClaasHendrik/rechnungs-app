@@ -2160,7 +2160,7 @@
      "Nur mit der Zusatz-App „Belege & Ausgaben“: Mehr → „Zusatzbereiche“ → „in Kontor bleiben“"
     ]
    },
-   "html": "<p><b>App:</b> Kontor (die Haupt-App)</p><p>Nur TEST-Daten.</p><p><b>1.</b> Einen TEST-Beleg erfassen und über Geld → „Export für Steuerberater“ mit exportieren (an sich selbst senden).</p><p><b>2.</b> Den Beleg wieder öffnen.</p><p><em>Erwartet:</em> Oben steht „Schon an den Steuerberater gegeben“ mit Datum.</p><p><b>3.</b> Versuchen, den Beleg zu löschen.</p><p><em>Erwartet:</em> Löschen geht nicht; die App erklärt warum.</p><p><b>4.</b> Den Betrag ändern und speichern.</p><p><em>Erwartet:</em> Die App fragt nach einem Grund. Nach „Korrektur speichern“ ist der alte Wert beim Beleg noch zu sehen.</p>"
+   "html": "<p><b>App:</b> Kontor (die Haupt-App)</p><p>Nur TEST-Daten.</p><p>Ein Beleg ist etwas, das Sie bezahlt haben, zum Beispiel eine Tankquittung. Ihre eigenen Rechnungen zählen nicht dazu.</p><p><b>1.</b> Einen TEST-Beleg erfassen (ein Foto ist nicht nötig) und über Geld → „Export für Steuerberater“ mit exportieren (an sich selbst senden). Der Zeitraum muss das Datum des Belegs enthalten, zum Beispiel „Dieses Jahr“.</p><p><b>2.</b> Den Beleg wieder öffnen.</p><p><em>Erwartet:</em> Oben steht „Schon an den Steuerberater gegeben“ mit Datum.</p><p><b>3.</b> Versuchen, den Beleg zu löschen.</p><p><em>Erwartet:</em> Löschen geht nicht; die App erklärt warum.</p><p><b>4.</b> Den Betrag ändern und speichern.</p><p><em>Erwartet:</em> Die App fragt nach einem Grund. Nach „Korrektur speichern“ ist der alte Wert beim Beleg noch zu sehen.</p>"
   },
   {
    "id": "tf192",

@@ -98,4 +98,7 @@ installieren, nicht vorher deinstallieren.
   sind. Sehen Sie dann bitte in der Liste nach und wählen Sie „Neu beginnen“.
 - Wird die Seite einer Rechnung genau in dem Augenblick neu aufgebaut, in dem eine Mahnung entsteht, und Sie tippen noch einmal, können zwei
   Mahnstufen entstehen. Beide sehen Sie bei der Rechnung.
+- Liegen alte Stunden oder Belege aus der Zeit vor Kontor auf zwei Telefonen, geben Sie sie bitte nur von einem Telefon an Kontor zurück.
+  Sonst können sie in Kontor doppelt stehen.
+- Eine interne Notiz bleibt nur erhalten, wenn Sie „Notiz speichern“ antippen, bevor Sie die Seite verlassen.
 - Scans der App „Scanner“ sind in keiner Datensicherung.
