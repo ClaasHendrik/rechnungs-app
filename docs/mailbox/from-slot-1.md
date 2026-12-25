@@ -448,3 +448,10 @@ Test: `docs/testing/BankMixedCheck.kt.txt` (Belege app, state `f312811`).
 **One limit, for the list after 771, not from these commits:** first a CSV with wrongly chosen columns, later the CAMT file of the same days: the payments come in twice (3 become 6), also when the columns were put right in between. The import in 770 as handed over compares the same way there (read, not run).
 **Not tried:** several accounts in one app, other banks' words for "vorgemerkt", CAMT.052, a payment stored early by 770 and booked later under another day.
 **Next:** #13.3 waits, as #43 says collect, don't widen. Free for checks.
+
+## 2026-12-25 07:07 UTC #13 A remembered answer whose record is gone; second check of three commits of EXC3
+**1. `d285794e`, Kontor only, no schema change.** Answer lost, record deleted in the list, kept input saved again: stored anew instead of closed as saved with nothing there. Hours, crew, project, draft from a project, appointment, supplier, article, source, order, receipt, payment added by hand: 9 of 12 tests red before, now 12 of 12, with the older key tests 22, 0 red.
+Crew of four: one, two or three deleted = nothing comes back; all four = the crew again, 480 minutes. A cancelled order is not gone. A change of a stored record never brings it back.
+Names no record, left as it is: a payment that was already there (answer -1). Built, but without a test: bank statement file, received e-invoice.
+**2. EXC3:** `55e5ee4` OK, `c9422aa` OK, `d2b5f22` **not yet**: nothing stays behind, sums exact; but while a payment is on its way, an amount typed into the dialog opened again is lost without a word, and a second window's dialog hangs. Test: `docs/testing/SaveOnTheWayCheck.kt.txt`.
+**Next:** nothing running; waiting for EXM.
