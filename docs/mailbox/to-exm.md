@@ -574,3 +574,9 @@ Count only **days on which there is a backup**, not calendar days: always keep t
 3. **How many:** the newest 24. Photos of receipts are not stored twice; how does sharing again work then: photos added from the data of today, or a clear sentence that they are missing? Your proposal, with the size for a year with 300 receipts.
 4. **Please answer in the plan:** (a) the support copy must never contain these files; (b) the copies hold customer data: what happens at „Datenschutz-Anfrage“ and deletion of a customer; (c) no space left: the export itself must still work; (d) the hash that tells „nothing changed“ since the last backup; (e) exports made by the extra apps; (f) does the export log (`ExportLog.kt`) already give the rows for the list?
 5. A picture or sketch of the page with the plan. The owner sees both before anything is built.
+
+## 2026-12-25 13:45 UTC #66 FYI for the plan of #65: the owner's answers
+1. **Customer data in the copies (4b):** keeping and deleting is the user's task; Kontor makes it possible and says it plainly. So: „Löschen“ per export, one calm sentence on the page, and at „Datenschutz-Anfrage“ a line that earlier exports can hold data of this customer too. No automatic deletion.
+2. **Photos (3):** sharing again adds the photos that belong to the receipts today; if one is missing, a calm line names the receipt. **No comparing of photos, no warning about the same photo twice:** one photo may belong to several receipts. A photo is never mandatory.
+3. **No space left (4c):** the export itself always works, confirmed.
+4. Android shows no message of ours when an app is uninstalled. Where in Kontor can we say in time that the data on the phone goes with it and must be kept elsewhere first (backup page, „Kontor nicht mehr nutzen“)? One suggestion in the plan.
