@@ -247,15 +247,24 @@ fun ExpenseEditorScreen(id: Long, onDone: () -> Unit) {
         if (draftLoaded[0]) return@LaunchedEffect // 721: kept draft – do not reload over it
         kleinunternehmer = app.settingsRepository.settingsFlow.first().isKleinunternehmer
         if (id != 0L) {
-            val e = app.database.expenseDao().getById(id)
+            // All or nothing: without its parts a split receipt looked like a plain one, and saving removed the split.
+            val (e, logged, parts) = try {
+                withContext(de.chc.verbund.StrictReads) {
+                    val e = app.database.expenseDao().getById(id)
+                    Triple(e, e?.let { app.database.expenseDao().corrections(id) }.orEmpty(), e?.let { app.database.expenseLineDao().forExpense(id) }.orEmpty())
+                }
+            } catch (c: kotlinx.coroutines.CancellationException) { throw c } catch (_: Exception) {
+                de.chc.verbund.KontorConnection.reportFailedRead()
+                Triple(null, emptyList(), emptyList())
+            }
             missing = e == null
             if (missing) return@LaunchedEffect
             if (e != null) {
                 existing = e; date = e.date; supplier = e.supplier; receiptNumber = e.receiptNumber
-                corrections = app.database.expenseDao().corrections(e.id)
+                corrections = logged
                 amountText = "%.2f".format(Locale.GERMANY, e.gross); rate = e.taxRate; category = e.categoryEnum
                 paidWith = e.paidWithEnum; note = e.note
-                splitRows = app.database.expenseLineDao().forExpense(e.id).takeIf { it.size >= 2 }.orEmpty()
+                splitRows = parts.takeIf { it.size >= 2 }.orEmpty()
                     .map { SplitRow("%.2f".format(Locale.GERMANY, it.gross), it.taxRate, it.categoryEnum) }
                 preview = e.fileName?.let { name ->
                     withContext(Dispatchers.IO) { BelegeHost.loadPreview(Belege.file(app, name).path) }
