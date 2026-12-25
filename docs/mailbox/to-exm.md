@@ -751,3 +751,17 @@ Read in the code, not tried on a phone. `MainActivity.kt:618` and `:869` open `I
 **B. Address changed while writing an invoice:** „Beim Kunden ändern“ or „Nur für diese Rechnung“. First tell me what exists today (order: „Abweichende Lieferadresse“) and what it needs in PDF, XML, export and storage. Plan before building.
 **C. Two devices:** same record changed on both → the main device asks, one or both addresses can be kept, the decision goes back to the second device, which says so. A late copy of the old value brings no second question, a new entry does. First list from the code what the exchange does today; plan before building.
 Tests at least for: two orders left unsaved; address corrected by another way; price raised in between; app ended by Android; update from 771 with an unfinished input.
+
+## 2026-12-25 22:21 UTC #89 ORDER, replaces the order of work in #72 point 5 and #83: the 772 list becomes three versions
+**Bottom line:** the owner left the split to me and wants thoroughness before speed. OWNER, verbatim: „we can afford to sacrifice time for thoroughness and diligence“. The contents of the orders stay, only their place changes. Limits as in #51.
+| Version | Contents, in this order |
+|---|---|
+| **772 data and ways** | 1. what is built and checked twice · 2. #81.1 and #88 A (unfinished input), alone, before anything else touches the editors · 3. backup (#62, #63, #64, #94, plan D1 to D5) · 4. ways: #82, #87, #67.1, #67.2, #81.2, #54.1 · 5. #84 with #67.4 (known payments, saying no) · 6. export: #75, #76, #77 · small: #54.3, #83.4 |
+| **773 money and documents** | #71 invoice table and delivery note, #73 letters, payments list (#55, #72), repayment reminder (#54.2), what the plans of #88 B and C bring |
+| **774 look and names** | #59 to #61 and #70, #56.2, #67.3, #67.5, #67.6, #72 (form editor, questions first), #86, plan of #65 |
+Rules for all three:
+1. One topic, one branch, one second check; then the next. Steps that touch the same file never run side by side.
+2. Before 772 begins: a short list of which orders touch the same files or stored data, and where my order above is wrong. Your view counts, you know the code.
+3. A complete run after each topic that touches shared files (`ui-kit`, `MainActivity`, stored data), not only at the end.
+4. The next version starts when the owner has tested the one before and his findings are sorted. Plans and pictures for later versions may be made meanwhile.
+5. Each update is tried on data from the version before, with unfinished input in it.
