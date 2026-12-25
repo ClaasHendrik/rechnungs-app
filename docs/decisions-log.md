@@ -3423,3 +3423,8 @@ Only the app names change: inside, „Projekt“ (a job for a customer with its 
 Icon of „Material“ from 772 on: a parcel with a strip of tape instead of the shopping cart; colour, tile, corner marks and band stay.
 Changed the same day (Claas): not the parcel but **three separate flat boxes** (3a in `CHC-KON-Icon-Material-261225-v2.png`, storage folder 06).
 Reason: a parcel looks like mail or sending; three boxes can be boxes or drawers in a store room.
+
+### 25.12.2026 · „Zurück“ returns to the start page (Claas, TF 148; for 772)
+What is opened from the start page returns to the start page with „Zurück“ (arrow and Android key). Opened from a list or area:
+back to that list, as before. Changes the behaviour of 721 (`TabNavigation.openInTab` puts the list of the area underneath);
+„Start“ in the bar still always shows the start page. Order: `docs/mailbox/to-exm.md` #82.

@@ -697,3 +697,11 @@ The owner points out that he followed a test case out of order, so this says lit
 2. **„Zeit erfassen“ is not on the start page although the Zeiten app is there:** `HomeScreen.kt:130` asks only `Modules.zeiten`, and `MODULE_ZEITEN` is false in every build. Wanted: shown when the Zeiten app is installed, as with „Termine“ and „Beleg erfassen“; it opens the app. Without the app: hidden as today. Please check the other ways into Zeiten for the same condition.
 3. **Test cases, for the site with 771:** TF 153 without „Zeit erfassen“ until 772 (steps 1, 2 and 4, and the picture); TF 148 says where „Zurück“ leads on 771: to the list of the area, not to the start page.
 4. **„Zurück“ after a button on the start page** (TF 148) leads to the list, not to the start page. By design since 721; the owner has been asked, please wait.
+
+## 2026-12-25 19:44 UTC #82 DECISION by the owner, ORDER for 772: „Zurück“ leads to the start page when one came from there
+Answers #81, 4. OWNER, verbatim: „Back to start page“.
+1. Whatever is opened from the start page (the five buttons, the links below, the cards and rows): „Zurück“, arrow and Android key alike, leads back to the start page. Opened from a list or an area: as today, back to that list.
+2. Several steps deep: one step at a time, the last step is the start page. The bottom bar shows the right area while one is in it; tapping „Start“ always shows the start page (rule of 721 stays).
+3. M's SUGGESTION, open: after saving or finishing something new nothing changes compared with today; only the way back at the end goes to the start page. If that looks odd anywhere, tell me before building.
+4. Typed input stays kept as today. Tests: every way from the start page, there and back, with the arrow and the key, phone and tablet, also after a turn.
+5. Test case TF 148 for 772: „Erwartet: Sie sind wieder auf der Startseite.“
