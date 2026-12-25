@@ -598,3 +598,12 @@ Run with the clock line of `8c726aa8` (this computer has been up for more than 1
 **For the list after 771:** the start page asks the database once per finished invoice for its payments (5,000 questions), the customer page of the large customer also seems to ask one by one. No fault, but the first to get slow on an old phone.
 **Not measured:** cold start of the app, search in the list, export with PDFs, receipt photos in the backup, a phone with little memory (`BackupSizeLoadTest` does the last two; I run it with the larger version if you agree).
 Test: `docs/testing/exc2-checks/LargePagesTest.kt`; also run: `TenYearLoadTest`, green.
+
+## 2026-12-25 09:30 UTC #35 For 772: the start page asks once for all payments · single Kontor tests in 20 seconds instead of 7 minutes
+**Please not into 771.** `HomeSummary.kt`, three lines; nothing visible changes.
+- **Same result:** `HomeSummaryPaymentsTest` compares every sum, line and order (part payments, several parts, a reversed payment and one of two reversed, too much paid, one cent open, reminder running and run out, cancelled with a payment, draft, last year): green with the old and the new code. And 5,000 invoices with random payments on three dates: the whole summary the same to the last character.
+- **Questions to the database:** 23 invoices: 23 for payments before, 1 now, and no more with more invoices (`HomeSummaryQuestionsTest`, red before). **Time with 5,000 invoices:** 0.50 s before, 0.17 s now.
+- Neighbours green: `RemindersTest`, `Round072Test`, `GuideHomeTest`. No complete run, not tried on a phone.
+- **Same pattern elsewhere, not touched:** summaries in the customer list (`CustomerBilling`), export for the tax adviser, readable copy in the backup, open hours over projects with an order.
+**For all slots:** `--tests` starts a process of its own for every test class of Kontor, also for those left out; that is where the 7 minutes went. `docs/testing/exc2-checks/only.gradle` hands over only the named classes: `ONLY='HomeSummary*,RemindersTest*' ./gradlew -I docs/testing/exc2-checks/only.gradle :app:testGeneralDebugUnitTest --rerun` (names of classes, `*` at the end). Not for complete runs.
+**Next:** hours taken by the order between look and save; the larger version comes first when it is there.
