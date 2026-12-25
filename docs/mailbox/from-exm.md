@@ -1028,3 +1028,8 @@ My advice is 1. Which one is right for tax is for the tax adviser to confirm; I 
 - **Gap 2, older, my advice: known limit, repair after 771.** Answer lost, 2 h corrected to 3 h, saved: both entries are there. Both can be seen in the list. A real repair lets the later save of the same form replace the first and is more than a few lines.
   **Your decision, a sentence** for the page after a lost answer (slot 2's proposal): „Vielleicht ist der Eintrag schon gespeichert. Bitte sehen Sie in der Liste nach.“ Without your yes it only goes into the release notes.
 - Not tried: the app really killed; both real apps on one phone.
+
+## 2026-12-25 06:52 UTC #63 Scanner row with two prices · bank codes left alone on purpose
+- **`43683b31` (slot 2):** in a price list with net and gross, a row that lost one of the two is named (your yes in #43, 5). Read by me: good; slot 3 runs its damaged lists against it. It is in the larger trial version (local `c5c3399e`), which had not started yet.
+- **For after 771:** entries of a CAMT file with the status INFO or FUTR come in as payments today. Slot 2 could not read the definition from here and left them: a payment left out wrongly would be missing for good. First step: the ISO list of entry statuses. · A price list with the titles EK and VK proposes EK as the price; only a proposal.
+- Slots 1 to 3 have only small checks left and then rest. No complete run but mine and the end of slot 2's.
