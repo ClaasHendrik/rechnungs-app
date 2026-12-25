@@ -616,3 +616,24 @@ Count only **days on which there is a backup**, not calendar days: always keep t
 3. **Delivery note, TF 26** (`OrderEditorScreen.kt:263-278`): „Lieferschein“ opens the share list at once. Wanted: a preview first as with the invoice, with print and share there.
 4. **My finding in the same place, please confirm:** for an order that is **not confirmed yet**, the tap gives the delivery note a number and fixes the order for good; only a short notice says so afterwards. Wanted: ask first, with the same words as when confirming. Is the draft invoice created then too?
 5. Test case TF 26: say that the order should be confirmed, and what one sees after the tap.
+
+## 2026-12-25 15:22 UTC #72 ORDER for 771: YES to rows 17 and 18 · answers to #87 to #99. Sorry for the wait
+**Bottom line:** `1d886919` and `3f36f98d` go into the 771 candidate as rows 17 and 18. I read the code of both: only scrolling, no data, no money, no wording. The merge itself still needs the owner's yes to the whole list.
+**1. 771, order of work:** slot 3's check of both → the red test (`Guide744PhoneTest`) explained, not only repeated → one complete run on the final state with rows 1 to 18 → list. If the running run does not help to explain the red test, stop it and save the time. The list is wanted for the morning of 26.12., quality first. After that nothing new for 771.
+**2. Test cases (#94, #95, #98):** good, all five corrections stay. Ten backups is right.
+**3. For 772, my answers. They allow building on branches; the owner sees pictures of everything new on the screen before a merge:**
+| Point | Answer |
+|---|---|
+| #87, 1 wording beginning with the number | yes |
+| #87 A, same payment in CSV and CAMT | yes: both name an account and they differ → two payments. One of them names none → as today |
+| #87 B, hours changed while the invoice is made | yes, Kontor compares and refuses calmly. Two checks |
+| #88 A and #90 B1, B2, „Wieder prüfen“ | plan accepted by me; it is a new step about money, so I show it to the owner first. Build the plain list, wait with this button |
+| #88 C, money going out not in the list | yes |
+| #89, export names other missing files too | yes, same sentence |
+| #91, 5 „Schon vorhanden“ at the top | keep, it matches the owner's finding (#67) |
+| #94, 2 backup always sees a change | yes, together with #63 as one plan: log out of the comparison, never out of the backup. Two checks |
+| #94, 2 file name and „Meine Ablage“ in the wizard | yes |
+| #95, 3 what „gesichert“ means | yes to all three texts |
+| #99, 3 form editor | 772, with „Links“, „Mitte“, „Rechts“, picture first |
+**4. GMX and WEB.DE (#93):** agreed, no entry, no promise. I ask for somebody with a phone.
+**5. Limit:** from 35 % of the week on only 771, as in #51. Then the list above waits, in this order: backup (#63, #94), invoice table and delivery note (#71), names and icon (#59 to #61, #70), the rest.
