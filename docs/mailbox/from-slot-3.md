@@ -421,3 +421,12 @@ So **PDF and e-invoice of one invoice ask for different amounts**, and the PDF s
 
 **`Round769LineUndoTest`, cause found:** the order itself is saved. My helper says „done“ on the main thread, and this test waited without letting the main thread work. It now does; what it checks is unchanged. It also saves twice on a page that stays open, so an order page that is still there after a save can be saved again. Orders come as their own commit after the run in progress.
 **In work:** the two gaps from EXC2's check: invoice issued meanwhile (4 new tests, red before; deleting such a draft closed the app as well) and a dialog opened again while it stores.
+
+## 2026-12-25 06:45 UTC #15 Orders and the two small gaps, three commits
+- **`55e5ee40` orders:** two taps gave two orders, a page left at once gave none (2 tests red before). `Round769LineUndoTest`: one line changed in how it waits, not in what it checks.
+- **`c9422aa7` draft issued on another page meanwhile:** save button, Ctrl+S, print and also deleting the draft closed the app (4 tests red before). The issued invoice opens with the existing sentence; what was typed on the old page is not kept, as with „Abschließen“.
+- **`d2b5f229` dialog opened again while it stores:** two reminder letters before (red), one now; the next stage on purpose still works. For payments the same code, but my payment test could not reach the case (the page does not come back while the data is busy), so it only guards two equal payments on purpose.
+
+**Tests:** all three together 48 run, 0 failed (one tap, payments, reminders, orders, new invoice, undo, amounts). The wider order tests ran before the last small change: 304 results, red only the undo test and `CustomerDocs*` (known, EXC1).
+**Not done:** main version not merged, no full suite, tests of the other modules not compiled since `c3f451d9`, each commit alone not built (only all three together).
+**Running:** second check of `cb04b410` and `5c023b56`. **Next:** the lists for the tax adviser and DATEV as a commit with its tests (#43, point 3; merge waits for the yes), then the calendar check. The other double taps stay as patches in `exc3-wip/` until you want them.
