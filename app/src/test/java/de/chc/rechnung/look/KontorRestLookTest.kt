@@ -440,7 +440,7 @@ abstract class KontorRestLook(private val cfg: String, private val fontScale: Fl
         screen("j20_lizenzen", { LegalDocScreen(docId = "licenses", onBack = {}) })
         screen("j21_nutzungsbedingungen", { LegalDocScreen(docId = LegalTexts.TERMS.id, onBack = {}) })
         screen("j22_testbereich", { TestAreaScreen(onBack = {}) })
-        screen("j23_dialog_uebungsdaten", { SettingsScreen(onBack = {}) }) { press("App"); press("Übungsdaten löschen …"); dialog() }
+        screen("j23_dialog_uebungsdaten", { SettingsScreen(onBack = {}) }) { press("App"); press("Übungsdaten löschen …"); dialog(); waitFor(hasText("Gelöscht werden", substring = true)) }
         screen("j24_kostenlos_grenze", { KostenlosGrenzeScreen(onBack = {}) })
         runBlocking { BackupConfig(app).password = "TEST-passwort" }
         screen("j25_dialog_verschluesselung_aus", backup) { toggle("Mit Passwort verschlüsseln"); dialog() }

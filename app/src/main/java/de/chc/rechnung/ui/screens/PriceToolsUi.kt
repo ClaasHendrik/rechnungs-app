@@ -1,6 +1,8 @@
 package de.chc.rechnung.ui.screens
 
 import de.chc.rechnung.ui.components.counted
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -121,7 +123,7 @@ internal fun BulkPriceDialog(
         text = {
             val d = done
             if (d != null) Text(d)
-            else Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            else Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Text("Welche Preise?", style = MaterialTheme.typography.labelLarge)
                 de.chc.rechnung.ui.components.ChoiceRow(scopes, selected, { it.label }, { selected = it }, maxPerRow = 2)
                 de.chc.rechnung.ui.components.ChoiceRow(
