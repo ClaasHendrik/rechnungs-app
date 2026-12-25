@@ -6,6 +6,9 @@ import de.chc.verbund.VerbundPaging
 import org.json.JSONObject
 import java.time.LocalDate
 
+/** One save of a receipt. [lines] null = split unchanged, empty = none. [corrections] of an exported receipt, with their reason. */
+class ReceiptSave(val row: Expense, val lines: List<ExpenseLine>?, val corrections: List<ExpenseCorrection>)
+
 /**
  * One Belege DAO call from the Verbund request (Z, 19.12.; contract [C.DAO]). Shared: Kontor runs it on its own DAOs;
  * the Belege app's tests run it on a scratch database as a stand-in Kontor. Answers {"ok": value} or {"error": text}.
@@ -26,11 +29,9 @@ object BelegeDaoCalls {
     private fun split(lines: List<ExpenseLine>) = Belege.splitText(lines).ifBlank { "keine" }
 
     /** A booking field or the file differs and no correction says so. */
-    private suspend fun uncorrected(e: ExpenseDao, stored: Expense, row: Expense): Boolean {
-        val log = corrected(e, stored.id)
-        return Belege.bookingChanges(stored, row).any { log[it.field] != it.new } ||
+    private fun uncorrected(log: Map<String, String>, stored: Expense, row: Expense): Boolean =
+        Belege.bookingChanges(stored, row).any { log[it.field] != it.new } ||
             (row.fileName != stored.fileName && (row.fileName == null || log["fileName"] != row.fileName))
-    }
 
     /** Exported receipts and their corrections stay; only practice receipts (TEST) may go. */
     private suspend fun kept(e: ExpenseDao, id: Long): Boolean {
@@ -48,6 +49,31 @@ object BelegeDaoCalls {
         if (exported(e, id) == null) return false
         val wanted = corrected(e, id)["lines"]
         return wanted == null || wanted == split(l.forExpense(id))
+    }
+
+    /**
+     * The whole save of a receipt, inside the caller's transaction. Everything is checked before the first write, so a refusal
+     * leaves nothing behind. Returns {"ok": id} or the reason.
+     */
+    suspend fun saveReceipt(e: ExpenseDao, l: ExpenseLineDao, save: ReceiptSave): JSONObject {
+        val row = save.row
+        if (save.lines != null && save.lines.isNotEmpty() && !Belege.sameCents(save.lines.sumOf { it.gross }, row.gross)) return error("Die Teilbeträge ergeben nicht den Gesamtbetrag.")
+        val stored = if (row.id != 0L) e.getById(row.id) else null
+        if (stored?.exportedAt != null) {
+            // What the log would say with this save's corrections: the same locks as for the single calls.
+            if (save.corrections.any { it.reason.isBlank() }) return error(LOCKED)
+            val log = corrected(e, stored.id) + save.corrections.associate { it.field to it.newValue }
+            val linesChanged = save.lines != null && split(l.forExpense(stored.id)) != split(save.lines)
+            if (uncorrected(log, stored, row) || (linesChanged && log["lines"] != split(save.lines!!))) return error(LOCKED)
+        }
+        // The export mark is never taken back.
+        val id = e.upsert(if (stored != null) row.copy(exportedAt = stored.exportedAt) else row).let { if (row.id != 0L) row.id else it }
+        save.corrections.forEach { e.insertCorrection(it.copy(id = 0, expenseId = id)) }
+        save.lines?.let { rows ->
+            l.deleteFor(id)
+            if (rows.isNotEmpty()) l.insertAll(rows.map { it.copy(id = 0, expenseId = id) })
+        }
+        return ok(id)
     }
 
     /** The long lists in pages (VerbundPaging); null for every other call, which [run] answers in full. */
@@ -90,10 +116,11 @@ object BelegeDaoCalls {
             C.EXPENSE_UPSERT -> {
                 val row = J.expense(r.getJSONObject("row"))
                 val stored = if (row.id != 0L) exported(e, row.id) else null
-                if (stored != null && uncorrected(e, stored, row)) error(LOCKED)
+                if (stored != null && uncorrected(corrected(e, stored.id), stored, row)) error(LOCKED)
                 // The export mark is never taken back.
                 else ok(e.upsert(if (stored != null) row.copy(exportedAt = stored.exportedAt) else row).let { id -> if (id == -1L) row.id else id })
             }
+            C.EXPENSE_SAVE -> saveReceipt(e, l, ReceiptSave(J.expense(r.getJSONObject("row")), r.optJSONArray("lines")?.let { J.list(it, J::line) }, J.list(r.getJSONArray("corrections"), J::correction)))
             C.EXPENSE_DELETE -> if (kept(e, r.getLong("id"))) error(LOCKED) else { e.delete(r.getLong("id")); ok(true) }
             C.EXPENSE_MARK_EXPORTED -> { e.markExported(J.ids(r.getJSONArray("ids")), r.getLong("at")); ok(true) }
             C.CORRECTIONS -> ok(J.array(e.corrections(r.getLong("expenseId")), J::correction))
