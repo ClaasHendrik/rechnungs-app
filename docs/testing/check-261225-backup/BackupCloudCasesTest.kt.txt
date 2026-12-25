@@ -1,0 +1,87 @@
+package de.chc.rechnung.safety
+
+import android.content.*
+import android.database.*
+import android.net.Uri
+import android.os.*
+import android.provider.DocumentsContract
+import android.provider.DocumentsContract.Document
+import androidx.test.core.app.ApplicationProvider
+import androidx.test.ext.junit.runners.AndroidJUnit4
+import de.chc.rechnung.RechnungApp
+import de.chc.rechnung.data.*
+import de.chc.rechnung.domain.backup.*
+import kotlinx.coroutines.runBlocking
+import org.junit.*
+import org.junit.Assert.*
+import org.junit.runner.RunWith
+import org.robolectric.Robolectric
+import java.io.File
+import java.time.LocalDateTime
+
+/** A cloud app: files have numbers as address, names may be there twice. */
+class Cloud : ContentProvider() {
+    class E(var id: String, val name: String, val f: File)
+    override fun onCreate() = true
+    private fun e(u: Uri) = all.firstOrNull { it.id == DocumentsContract.getDocumentId(u) }
+    override fun query(uri: Uri, projection: Array<out String>?, s: String?, a: Array<out String>?, o: String?): Cursor {
+        val c = MatrixCursor(projection!!)
+        fun row(id: String, name: String, dir: Boolean) { c.newRow().add(Document.COLUMN_DOCUMENT_ID, id).add(Document.COLUMN_DISPLAY_NAME, name)
+            .add(Document.COLUMN_MIME_TYPE, if (dir) Document.MIME_TYPE_DIR else "application/zip")
+            .add(Document.COLUMN_FLAGS, if (dir) Document.FLAG_DIR_SUPPORTS_CREATE else Document.FLAG_SUPPORTS_WRITE or Document.FLAG_SUPPORTS_DELETE) }
+        if (uri.lastPathSegment == "children") all.filter { !(mode == "late" && it.id.startsWith("new")) }.forEach { row(it.id, it.name, false) }
+        else if (DocumentsContract.getDocumentId(uri) == "root") row("root", "root", true) else e(uri)?.let { row(it.id, it.name, false) }
+        return c
+    }
+    override fun call(method: String, arg: String?, extras: Bundle?): Bundle? {
+        @Suppress("DEPRECATION") val uri = extras!!.getParcelable<Uri>("uri")!!
+        if (method == "android:deleteDocument") { all.remove(e(uri)); return Bundle() }
+        val n = E("new" + ++count, extras.getString(Document.COLUMN_DISPLAY_NAME)!!, File(dir, "f$count").apply { createNewFile() }); all += n
+        return Bundle().apply { putParcelable("uri", DocumentsContract.buildDocumentUriUsingTree(uri, n.id)) }
+    }
+    override fun openFile(uri: Uri, m: String): ParcelFileDescriptor {
+        val x = e(uri)!!
+        if (mode == "broken") throw java.io.FileNotFoundException("TEST")
+        val fd = ParcelFileDescriptor.open(x.f, ParcelFileDescriptor.parseMode(m))
+        if (mode == "moves") x.id = "final" + x.id // uploaded: from now on under another address, the old one is dead
+        return fd
+    }
+    override fun getType(uri: Uri): String? = null
+    override fun insert(uri: Uri, v: ContentValues?): Uri? = null
+    override fun delete(uri: Uri, s: String?, a: Array<out String>?) = 0
+    override fun update(uri: Uri, v: ContentValues?, s: String?, a: Array<out String>?) = 0
+    companion object { val all = mutableListOf<E>(); var mode = ""; var count = 0; lateinit var dir: File }
+}
+
+@RunWith(AndroidJUnit4::class)
+class BackupCloudCasesTest {
+    private val app: RechnungApp get() = ApplicationProvider.getApplicationContext()
+    private val local get() = BackupService.localDir(app)
+    @Before fun place() {
+        AppDatabase.closeAndReset(); Cloud.all.clear(); Cloud.mode = ""; Cloud.count = 0
+        Cloud.dir = File(app.cacheDir, "cloud").apply { deleteRecursively(); mkdirs() }
+        Robolectric.buildContentProvider(Cloud::class.java).create("zz.cloud"); local.listFiles()!!.forEach { it.delete() }
+        runBlocking { app.database.customerDao().upsert(Customer(name = "TEST Neueste Daten")) }
+        BackupConfig(app).setTarget(BackupConfig.TargetKind.FOLDER, DocumentsContract.buildTreeDocumentUri("zz.cloud", "root"), "TEST Cloud")
+    }
+    private fun later(n: Int) = (1..n).forEach { Cloud.all += Cloud.E("old$it", "${BackupService.FILE_PREFIX}2099-01-%02d_2100_auto.zip".format(it), File(Cloud.dir, "o$it").apply { writeText("TEST") }) }
+    private fun run() = runBlocking { BackupService.run(app, force = true) }
+    private fun newOnes() = Cloud.all.filter { "new" in it.id }
+    private fun whole(f: File) = BackupArchive.openFile(f, null).use { BackupArchive.ENTRY_DATABASE in BackupArchive.hashes(it) }
+    private fun check(size: Int = 10) { val r = run(); assertTrue("$r", r is BackupService.RunResult.Done)
+        assertTrue("new one is there: ${Cloud.all.map { it.id }}", newOnes().any { whole(it.f) }); assertEquals(size, Cloud.all.size) }
+
+    @Test fun ordinaryCloud() { later(10); check() }
+    @Test fun addressChangesAfterWriting() { later(10); Cloud.mode = "moves"; check() }
+    @Test fun notListedYet() { later(10); Cloud.mode = "late"; check(11) }
+    @Test fun sameNameTwice() { later(10); val now = LocalDateTime.now(); (0L..2L).forEach { Cloud.all += Cloud.E("twin$it", BackupService.fileName(false, now.plusMinutes(it), true), File(Cloud.dir, "t$it").apply { writeText("TEST") }) }; check() }
+    @Test fun writingFailsNothingOldGoes() { later(10); Cloud.mode = "broken"; val r = run(); assertTrue("$r", r is BackupService.RunResult.Failed); assertEquals(10, Cloud.all.size); assertTrue(newOnes().isEmpty()) }
+    @Test fun severalInARow() { later(10); repeat(4) { i -> runBlocking { app.database.customerDao().upsert(Customer(name = "TEST $i")) }; check(); assertTrue(local.listFiles()!!.size <= 5) } }
+    @Test fun withPassword() { later(10); BackupConfig(app).password = "TEST-Passwort-1234"; val r = run(); assertTrue("$r", r is BackupService.RunResult.Done)
+        assertTrue(newOnes().single().name.endsWith(".rabk")); assertEquals(10, Cloud.all.size) }
+    @Test fun automaticRun() { later(10); val r = runBlocking { BackupService.run(app, force = false, manual = false) }; assertTrue("$r", r is BackupService.RunResult.Done); assertEquals(1, newOnes().size)
+        val again = runBlocking { BackupService.run(app, force = false, manual = false) }; println("ZZ again $again") }
+    @Test fun bigCopiesAndTheBudget() { val d = File(app.cacheDir, "p").apply { deleteRecursively(); mkdirs() }
+        val f = (1..5).map { File(d, "2099-0$it").apply { writeBytes(ByteArray(100)) } }; val n = File(d, "2026-01").apply { writeBytes(ByteArray(900)) }
+        BackupService.prune(f + n, 5, 200, n); assertEquals(listOf("2026-01", "2099-05"), d.list()!!.sorted()) }
+}

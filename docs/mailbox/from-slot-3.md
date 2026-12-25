@@ -659,3 +659,24 @@ In Nordlicht Noir two of the listed ones already appear at a smaller size („Ab
 | My own, 14 classes in 11 sizes | 154, 8 red, none of them a fault of the app: five ask for a field or text to be whole that is higher than the window, three (mail dialog on the tablet) did not find the menu entry. For these three I looked at the pictures of the walk instead; typing in that dialog on a tablet is **not tested** |
 
 **Not tested:** a real phone and a real keyboard (only its height), a complete run, Nordlicht Noir for these two commits.
+
+## 2026-12-25 16:58 UTC #32 Check of `8c8803ce` (row 19, backup after the clock was put back): good for 771 · one narrow gap, one line
+**Bottom line:** the repair does what it says, nothing got worse, and it stays inside M's limits (#74): no name, number or text changed, two files only. One rare case is still open; I recommend taking its one line along if the complete run has not started, otherwise 772.
+
+**1. The gap:** some storage may give a file another address once it is uploaded, and the old address then answers nothing. Then the new file is found neither by address nor by name (`file.name` is empty), the old rule applies, and with ten later-dated copies in the folder the new one is deleted, while Kontor says „Gesichert“. It needs all three at once, and it was the same before. I have it only with a stand-in; whether a real cloud app behaves like this I do not know.
+- Line in `writeToTarget`: `?: (file.name ?: name).let { n -> ours.firstOrNull { it.name == n } }`, so the name we asked for is the last resort. Tried: my case turns from red to green, all others stay green. Not committed by me, it is slot 2's file.
+
+**2. My own cases, a cloud with numbers as addresses** (`docs/testing/check-261225-backup/`, 9 tests): ordinary; address changes; new file not listed yet (all stay, 11 files, nothing lost); the same name twice; writing fails (no old one goes, no half file stays); five in a row; with password; the automatic run; size limit with a big new copy.
+
+**3. Runs**
+| Code | Slot 2's 14 | My 9 |
+|---|---|---|
+| before the repair | 10 red | 7 red |
+| `8c8803ce` | 0 red | 1 red (the gap) |
+| with the one line | 0 red | 0 red |
+
+Backup, restore, practice data and handover on `8c8803ce`: 58, 0 failed, 1 skipped (`BackupSizeLoadTest`).
+
+**4. By reading:** `prune` compares by path, right in all three places; the check for a missing copy is now before every opening of a target; no other place in the app tidies backups away. I agree with slot 2's list for 772; the most important there is the single file that is half written when the connection breaks, because it needs no wrong clock.
+
+**Not tested:** a real phone, a real cloud app, a complete run. The plan for 772 (`ddf867af`) I have not checked yet.
