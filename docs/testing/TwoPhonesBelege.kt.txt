@@ -1,0 +1,45 @@
+package de.chc.belege
+
+import androidx.test.core.app.ApplicationProvider
+import androidx.test.ext.junit.runners.AndroidJUnit4
+import de.chc.rechnung.RechnungApp
+import de.chc.rechnung.belege.Expense
+import java.io.File
+import java.time.LocalDate
+import kotlinx.coroutines.runBlocking
+import org.json.JSONObject
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.annotation.Config
+
+/** As TwoPhonesTest of the Zeiten app, with receipts and their photos. TEST data only. */
+@RunWith(AndroidJUnit4::class) @Config(sdk = [34])
+class TwoPhonesTest {
+    private val app: RechnungApp get() = ApplicationProvider.getApplicationContext()
+    private val day = LocalDate.of(2026, 12, 2)
+    /** [photo]: what is in the file; a new photo gets a new name, as in the app. */
+    private fun e(id: Long, gross: Double = 50.0, photo: String = "alt$id", supplier: String = "TEST Tankstelle", d: LocalDate = day) =
+        Expense(id = id, date = d, supplier = supplier, gross = gross, fileName = "TEST-$photo.jpg", createdAt = id)
+    private val same = listOf(e(1), e(2))
+    private val changes = mapOf("same data" to same, "a other amount" to listOf(e(1), e(2, 70.0)), "b other day and supplier" to listOf(e(1), e(2, supplier = "TEST neu", d = day.plusDays(1))),
+        "b other photo" to listOf(e(1), e(2, photo = "neu2")), "c one deleted, one added" to listOf(e(1), e(3)))
+
+    @Test fun bothOrders() = runBlocking(kotlinx.coroutines.Dispatchers.IO) {
+        for ((name, changed) in changes) for ((order, phones) in listOf("changed one last" to listOf(same, changed), "changed one first" to listOf(changed, same))) {
+            val kontor = FakeKontor(app).install(); val batches = HashMap<String, JSONObject>(); val arrived = mutableListOf<String>()
+            kontor.handback = { r -> batches.getOrPut(r.getString("batchId")) {
+                val a = r.getJSONArray("expenses"); val rows = (0 until a.length()).map { a.getJSONObject(it) }
+                rows.forEach { arrived += "${it.getLong("id")}:${it.get("gross")}:${it.getString("supplier")}:${it.optString("fileName")}" }
+                JSONObject().put("expenses", rows.size).put("gross", rows.sumOf { it.get("gross").toString().toBigDecimal() }.toPlainString()).put("corrections", 0).put("lines", 0).put("statements", 0).put("bankLines", 0).put("bankLinesSkipped", 0).put("mappings", 0)
+            } }
+            val said = phones.map { data ->
+                app.localDatabase.clearAllTables(); app.getSharedPreferences("kontor_handback", 0).edit().clear().commit()
+                val dir = File(app.filesDir, "belege").apply { deleteRecursively(); mkdirs() }
+                data.forEach { app.localDatabase.expenseDao().upsert(it); File(dir, it.fileName!!).writeText(it.fileName!!) }
+                val tries = (1..3).map { runCatching { KontorHandback.run(app) }.exceptionOrNull()?.let { x -> x.javaClass.simpleName } ?: "ok" }
+                "$tries, still here: ${app.localDatabase.expenseDao().getAll().size}, photos here: ${dir.list()!!.sorted()}"
+            }
+            println("PHONES Belege, $name, $order: first ${said[0]} | second ${said[1]} | Kontor has $arrived")
+        }
+    }
+}

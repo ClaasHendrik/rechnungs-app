@@ -530,3 +530,20 @@ One file of the ui-kit (`InternalNoteCard.kt`) and its test; nothing looks diffe
 - **Not said by Android, so only a real phone can show it:** (1) whether the picker answers an app that targets Android 16; (2) whether street, postcode and town can be read as columns of their own (the guide shows only name, kind and the first value). If (1) fails, the phone's list gives the name; if (2) fails, the message comes and the user types. No crash in either.
 - **Small, was there before:** a mobile entry without a number replaces a number already found by nothing. Repair: `if (phone.isEmpty() || (mobile && number is not blank))`. For the list, or slot 1 takes it along.
 - Not tested: the picker itself, tablet, pictures.
+
+## 2026-12-25 10:07 UTC #24 For 772: move to a new phone (`81341ccf`, `042e8c72`)
+**`81341ccf`, what moves: good to merge.** All that I had listed moves, and only that; Kontor's idea in all five apps. **`042e8c72`, one number on every phone: better for equal data, but please not before case b is solved.**
+Slot 1's tests for the five apps: 28 run, 0 failed. Mine: both phones hold the same old data, one is changed, both hand back, in both orders (`docs/testing/TwoPhones*.kt.txt`: Zeiten and Belege with their real hand-back, the last case also with Kontor's real code):
+
+| Changed on one phone | Second phone | Kontor holds |
+|---|---|---|
+| nothing | done | everything once (**before: twice**) |
+| a: other minutes or amount | refused, each time again; nothing deleted, no way out | the first phone's version |
+| **b: other day, text, supplier or photo, same sums** | **says done, deletes its data; the change is gone without a word** | the first phone's version |
+| c: one deleted, one added | done | what both have is there **twice**, as soon as Kontor has records of its own; with an empty Kontor once, as the numbers then happen to fit |
+
+- Before the change every case ended like c: double, but nothing lost. So b is the one that got worse. A new photo stays as a file on the second phone, but no receipt points to it.
+- **How likely:** slot 1 is right, read again by me: nothing in today's Zeiten and Belege writes into the old own data. The two phones can differ only through an older version of the app that was still used after the move.
+- A number already noted by 771 moves along: both phones have the same one, and then c ends like b as well when the sums are equal (by reading). Move while a hand-back is under way: the number is stored before anything is sent, so both phones have the same one (by reading, and slot 1's test).
+- **Suggestion, no change of the database:** the app sends a fingerprint of all its values along; Kontor keeps it in the stored answer and gives it back. Equal: done, as now. Different: nothing is deleted, and the app says that another phone has already handed over these data and this one has a different version. That solves b and gives a a reason. c needs more (Kontor would have to compare record by record); for the list.
+- Not tested: a real move between two phones, a tablet.

@@ -1,0 +1,42 @@
+/* One class per case: each gets its own database. TEST data only. */
+package de.chc.rechnung.safety
+
+import androidx.test.core.app.ApplicationProvider
+import androidx.test.ext.junit.runners.AndroidJUnit4
+import de.chc.rechnung.RechnungApp
+import de.chc.rechnung.belege.BelegeJson
+import de.chc.rechnung.belege.Expense
+import de.chc.rechnung.verbund.KontorBelegeHandlers
+import de.chc.rechnung.verbund.KontorZeitenHandlers
+import de.chc.rechnung.zeiten.Project
+import de.chc.rechnung.zeiten.TimeEntry
+import de.chc.rechnung.zeiten.ZeitenJson
+import de.chc.verbund.KontorBelegeContract as B
+import de.chc.verbund.KontorZeitenContract as Z
+import java.time.LocalDate
+import kotlinx.coroutines.runBlocking
+import org.json.JSONObject
+import org.junit.Test
+import org.junit.runner.RunWith
+
+/** Two phones with the same old data, on one of them one record deleted and one added: two batch numbers. What does Kontor hold after both? */
+abstract class TwoPhonesKontor {
+    private val app: RechnungApp get() = ApplicationProvider.getApplicationContext()
+    private val day = LocalDate.of(2026, 12, 2)
+    protected fun both(ownRecords: Boolean) = runBlocking {
+        val own = 1_700_000_000_000L; val at = 1_766_000_000_000L
+        if (ownRecords) {
+            val p = app.database.projectDao().upsert(Project(name = "TEST Kontor", createdAt = own)); repeat(3) { app.database.timeEntryDao().upsert(TimeEntry(projectId = p, date = day, minutes = 1, createdAt = own + it)) }
+            repeat(3) { app.database.expenseDao().upsert(Expense(date = day, supplier = "TEST Kontor", gross = 1.0, createdAt = own + it)) }
+        }
+        for ((batch, ids) in listOf("TEST-1" to listOf(1L, 2L), "TEST-2" to listOf(1L, 3L))) {
+            val z = JSONObject().put("batchId", batch).put("mode", "rows").put("projects", ZeitenJson.array(listOf(Project(id = 1, name = "TEST Altbau", createdAt = at)), ZeitenJson::project))
+                .put("entries", ZeitenJson.array(ids.map { TimeEntry(id = it, projectId = 1, date = day, minutes = 60, description = "TEST $it", createdAt = at + it) }, ZeitenJson::entry))
+            val b = JSONObject().put("batchId", "$batch-b").put("mode", "rows").put("expenses", BelegeJson.array(ids.map { Expense(id = it, date = day, supplier = "TEST $it", gross = 50.0, createdAt = at + it) }, BelegeJson::expense))
+            println("KONTOR answers Zeiten ${Z.json(KontorZeitenHandlers.call(app, Z.HANDBACK, z.toString()))}, Belege ${KontorBelegeHandlers.call(app, B.HANDBACK, b.toString(), null)!!.getString(B.KEY_JSON)}")
+        }
+        println("KONTOR own records $ownRecords: hours ${app.database.timeEntryDao().getAll().map { it.description }.filter { it.isNotEmpty() }.sorted()}, receipts ${app.database.expenseDao().getAll().map { it.supplier }.filter { it != "TEST Kontor" }.sorted()}")
+    }
+}
+@RunWith(AndroidJUnit4::class) class TwoPhonesEmptyKontorTest : TwoPhonesKontor() { @Test fun run() = both(false) }
+@RunWith(AndroidJUnit4::class) class TwoPhonesUsedKontorTest : TwoPhonesKontor() { @Test fun run() = both(true) }
