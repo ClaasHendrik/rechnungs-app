@@ -64,11 +64,11 @@ internal fun FirewoodVatCard(onDone: () -> Unit) {
         onDismissRequest = { askSwitch = false },
         title = { Text("Auf 19 % ändern?") },
         text = {
-            Text(
+            Column(Modifier.verticalScroll(rememberScrollState())) { Text(
                 "Die Preistabelle „Brennholz“, alle ihre Einträge und die vier Lieferzonen bekommen 19 %. " +
                     "Ihre Nettopreise bleiben gleich, die Endpreise steigen also. Bei Bedarf passen Sie sie danach mit „Alle Preise ändern“ an.\n\n" +
                     "Bereits geschriebene Rechnungen, Angebote und Aufträge ändern sich nicht."
-            )
+            ) }
         },
         confirmButton = { TextButton(onClick = { askSwitch = false; scope.launch { FirewoodVat.switchToStandard(app); onDone() } }) { Text("Auf 19 % ändern") } },
         dismissButton = { TextButton(onClick = { askSwitch = false }) { Text("Abbrechen") } }

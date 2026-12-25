@@ -390,9 +390,9 @@ fun BackupScreen(onBack: () -> Unit, onOpenLog: () -> Unit = {}, onSetUp: () -> 
             onDismissRequest = { showPasswordChoice = false },
             title = { Text("Sicherung mit Passwort schützen?") },
             text = {
-                Text("Ziel gespeichert. Mit Passwort kann niemand ohne das Passwort die Sicherung öffnen – auch Sie nicht. " +
+                Column(Modifier.verticalScroll(rememberScrollState())) { Text("Ziel gespeichert. Mit Passwort kann niemand ohne das Passwort die Sicherung öffnen – auch Sie nicht. " +
                     "Ohne Passwort ist die Sicherung eine normale ZIP-Datei, die jeder öffnen kann, der Zugriff auf das Ziel hat. " +
-                    "Sie können das später jederzeit ändern.")
+                    "Sie können das später jederzeit ändern.") }
             },
             confirmButton = { OutlinedButton(onClick = { showPasswordChoice = false; showPasswordSetup = true }) { Text("Mit Passwort") } },
             dismissButton = {
@@ -506,7 +506,7 @@ internal fun PasswordSetupDialog(onDismiss: () -> Unit, onSet: (String) -> Unit)
         onDismissRequest = onDismiss,
         title = { Text("Backup-Passwort festlegen") },
         text = {
-            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 OutlinedTextField(value = a, onValueChange = { a = it }, label = { Text("Passwort") }, singleLine = true,
                     visualTransformation = PasswordVisualTransformation(), keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password))
                 OutlinedTextField(value = b, onValueChange = { b = it }, label = { Text("Wiederholen") }, singleLine = true,

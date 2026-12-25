@@ -35,8 +35,8 @@ import org.robolectric.annotation.GraphicsMode
  * Dialogs whose content is higher than a small phone at twice the text size (25.12.2026): the last lines lost their
  * text. They scroll now: every text can be reached and is shown whole.
  */
-abstract class DialogsLargeText : GuideHarness() {
-    @Before fun largeText() = RuntimeEnvironment.setFontScale(2f)
+abstract class DialogsLargeText(private val fontScale: Float = 2f) : GuideHarness() {
+    @Before fun largeText() = RuntimeEnvironment.setFontScale(fontScale)
 
     /** Scrolls to [text] in the dialog; it is on the screen and no line of it is cut. */
     protected fun shownWhole(text: String) {

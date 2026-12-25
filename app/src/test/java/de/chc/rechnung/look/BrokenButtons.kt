@@ -30,8 +30,8 @@ object BrokenButtons {
             "TEST-ALT-2025-0117 · TEST Forstbetriebsgemeinschaft Oberlausitz-Niederschlesien GbR · offen 12.600,00\u00a0€" to 150),
         // two equal halves
         "h16_export_steuerberater" to mapOf("Als Datei speichern" to 200),
-        // two equal halves; the second one is below the end of a page that does not scroll, so nothing is left of it
-        "j09_kontakte" to mapOf("Als Datei speichern" to 200, "vCard-Datei auswählen …" to 150),
+        // two equal halves
+        "j09_kontakte" to mapOf("Als Datei speichern" to 200),
         // two equal halves
         "j15_assistent_passwort" to mapOf("Mit Passwort" to 200, "Ohne Passwort" to 200)
     )

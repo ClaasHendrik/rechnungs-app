@@ -628,7 +628,7 @@ internal fun AddPaymentDialog(
         onDismissRequest = { if (!saving.running) onDismiss() },
         title = { Text("Zahlung erfassen") },
         text = {
-            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 if (open != null && (firstPayment || openText == null)) {
                     Text("Offen: ${eurFmt2.format(open)}", fontWeight = FontWeight.Bold, style = MaterialTheme.typography.titleMedium)
                 } else if (open != null && openText != null) {
