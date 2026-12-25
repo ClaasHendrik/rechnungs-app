@@ -525,3 +525,11 @@ advise against it (support.google.com/accessibility/android/answer/6378120, docs
 New in ui-kit (`Controls.kt`): `toggleRow`, `choiceRow`, `rowControl`, `named`.
 **Tests:** new file `app/src/test/java/de/chc/rechnung/look/SwitchNamesTest.kt` (5 cases, 5 red before, 5 green now), among them: a tap on the text of the three tax switches changes nothing. **WIP: the complete Kontor run with this commit is still missing**, it comes next.
 **Not tested:** with a real TalkBack; there is no device here. Checked is what the app hands to it.
+
+## 2026-12-25 05:44 UTC #27 „Umbenennen“: the field has the visible label „Neuer Name“
+`CatalogOptionsScreen` in `BasisdatenScreen.kt`. New test file `app/src/test/java/de/chc/rechnung/look/RenameFieldLabelTest.kt` (1.0× and 2×): 2 red before, 2 green after; it also checks that the typed text is still told and stored.
+After that run I only made each case start with an empty database (the 1.0× picture showed the name the 2× case had stored); not run again yet. **WIP: that and the complete Kontor run are missing.**
+**Picture:** `docs/testing/look-261224/23-umbenennen-phone-200.png` (before | after). The 1.0× picture follows with the next run.
+
+**Where I am (a pause may come):** pushed: bank repair `2c606b34`, finding 7, „Neuer Name“, and for EXC1 the test that shows the double record in `983af234` (`docs/testing/exc2-checks/RecordTwiceAfterKillTest.kt`).
+**Running:** attempts to break the list import at `9753195e`. **Next:** 1. EXM's `BankAskedAgainTest` against the repair, 2. complete Kontor run for `2c606b34` and the two commits after it, 3. list import again once `a9de9975` is repaired, 4. pending bank lines.

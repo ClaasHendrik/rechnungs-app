@@ -242,7 +242,7 @@ fun CatalogOptionsScreen(catalogName: String, onBack: () -> Unit) {
             title = { Text("Umbenennen") },
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    OutlinedTextField(value = text, onValueChange = { text = it }, singleLine = true, modifier = Modifier.fillMaxWidth())
+                    OutlinedTextField(value = text, onValueChange = { text = it }, label = { Text("Neuer Name") }, singleLine = true, modifier = Modifier.fillMaxWidth())
                     Text(
                         "Die passenden Einträge unter Artikel & Leistungen werden automatisch mit umbenannt; ihre Preise bleiben erhalten.",
                         style = MaterialTheme.typography.bodySmall
