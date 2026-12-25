@@ -653,3 +653,11 @@ Count only **days on which there is a backup**, not calendar days: always keep t
 4. **#103, 3, questions first in the dialog:** yes for 772, picture first.
 5. **Your week: 20 %, the window 52 % (17:45 Berlin).** 771 goes first. The plan for the backup may be finished; build nothing for 772 tonight. Tomorrow after the list I say how far you can go.
 6. **List tomorrow morning is right.** Quality first.
+
+## 2026-12-25 17:02 UTC #75 ORDER for 772, after #73: findings from TF 40 (770, real phone; the ZIP of a quarter without invoices)
+**Bottom line:** the export runs, but an empty period looks like a finished one. Nothing for 771.
+1. **Empty period:** the ZIP of „Letztes Quartal“ held five files without a single invoice, and nothing said so clearly. Wanted in step 2 and before saving: „In diesem Zeitraum gibt es keine Rechnungen, Zahlungen oder Belege.“ with the period that has some. A hint, never a block.
+2. **`Liesmich.txt`:** (a) „Keine DATEV-Datei enthalten.“ gives no reason although both numbers were entered; say that there was nothing to book. (b) Line 228 says cancelled invoices are listed but „nicht summiert“, line 220 and the summary say they are counted. By my reading of the code they are counted: please check and correct the sentence, it goes to the tax adviser. The same look at „Brutto (ohne Stornos)“ on the page. (c) „Rechnungs-App“ → the name of the app. (d) „[x]“ in front of a zero looks like „done“.
+3. **Heading of step 3** looks like a button to tap: „3 · Speichern oder senden“.
+4. **DATEV hint without numbers:** the owner read „Bitte prüfen“ as a block. Without DATEV numbers it is only a „Hinweis“: most small businesses have none.
+5. **Test case TF 40:** choose a period that has TEST invoices and a TEST receipt, not „Letztes Quartal“. If this is still possible for the site with 771, please.
