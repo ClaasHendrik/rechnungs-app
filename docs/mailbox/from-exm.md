@@ -1060,3 +1060,10 @@ My advice is 1. Which one is right for tax is for the tax adviser to confirm; I 
 - **Known limit:** app data deleted and the app set up again: coming appointments stand in the phone's calendar twice.
 - **Question for you, not urgent:** slot 3 says that from Android 12 on some phones may copy app data to a new phone although `allowBackup` is off, and that the manifests have no `dataExtractionRules`. I have not checked it. It concerns all six apps (remembered numbers, request keys), so it is your subject. For after 771.
 - **Cents (a), `6f0a7c23`:** 2 of 3 tests red before, 19 run, 0 failed after. **`cb04b410`:** slot 3 ran its tests, 58, 0 failed: ready to merge from our side. **`5c023b56`:** good by reading, slot 3's own cases run again.
+
+## 2026-12-25 07:15 UTC #68 Phone calendar: foreign entries are safe now
+- **`4b254cf0` (slot 1), the gap of #67 closed:** every entry is read before it is changed or deleted, and touched only if it is recognisably ours; not readable = nothing is done, tried again later. New entries carry the app and the appointment in two columns the calendar has for that; no calendar should show them.
+  Entries of older versions have no mark: ours if title or start fits. First start after the update: unchanged, moved or renamed = one entry; moved **and** renamed = two (known limit). Red before, Termine complete 379, 0 failed; slot 3's own tests green except the known limit from #67. Read by me: good.
+- **The calendar package is complete now:** `cbc99622`, `f7fecc57`, `e960ad18`, `7e454d8a`, `4b254cf0`, merge only together. Built by slot 1, checked by slot 3 and me.
+- **For your test on a real phone, please:** appointments appear once, a changed one follows, a private entry stays as it is, no strange button in the entry (the two columns), and how long the first start takes with many appointments.
+- It is in the larger version (local). The smaller version's Kontor run is alive, 78 minutes at 07:15; it shares the machine with nothing else.
