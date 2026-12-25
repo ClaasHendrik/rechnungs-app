@@ -177,8 +177,8 @@ object KontorTermineHandlers {
      * not confirmed yet is confirmed on the same day, as in Kontor's own order screen (that also creates its draft
      * invoice). [C.Done.takeDateForInvoice]: that day becomes the Leistungsdatum of the order's invoice while it is a draft.
      * A series is marked done per date (table appointment_dones); its own status is not touched.
+     * All of it or nothing.
      */
-    /** Order delivered, its draft, the date for the invoice, appointment done: all of it or nothing. */
     private suspend fun done(app: RechnungApp, d: C.Done): String = app.database.withTransaction {
         val db = app.database
         val dao = db.appointmentDao()
