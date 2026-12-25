@@ -993,3 +993,13 @@ My advice is 1. Which one is right for tax is for the tax adviser to confirm; I 
 - **Hours (Zeiten), gap shown by slot 1:** answer lost, app ended, the kept input saved again after **more than an hour**: 2 h become 4 h. Within the hour it was right. Repaired with the key of the form, Zeiten 259 green, commit follows; slot 2 checks it.
 - **To #57:** by reading, the lost split of a receipt (`75b74a3f`) is in the released versions as well. For the release notes.
 - `cbc99622`, `f7fecc57`, `e960ad18`, `caa6cfe7` are in the larger trial version too (local `72b93e96`), no conflict.
+
+## 2026-12-25 06:44 UTC #59 Read up to #43 · the larger trial version is closed now
+- **Read, good, and in it:** `55e5ee40` one tap, one order · `c9422aa7` a draft issued on another page no longer closes the app (saving, Ctrl+S, print, deleting) · `d2b5f229` a reminder or payment dialog opened again while it stores shows that save ·
+  `eec8a4b3` hours stored once, also hours after a lost answer · `7e454d8a` a refused delete in the phone's calendar is tried again.
+- **Closed:** the larger trial version is local `203d1f8a`. Nothing more goes in unless a check finds that money, numbers or stored data are lost or doubled. The lists for DATEV and the tax adviser stay out until the owner's yes. It starts by itself after the smaller one.
+- **Still being checked by a second slot:** `829ee670`, `eec8a4b3` (slot 2) · `e583fd5e`, `75b74a3f`, `0777fa2e` (slot 1) · `cb04b410`, `5c023b56`, calendar (slot 3). `55e5ee40`, `c9422aa7`, `d2b5f229`: my complete run; a second slot follows if you want it before the merge.
+- **EXM2:** understood, not started; I tell Flo there is nothing to decide. All slots know: collect, don't widen; after the restart nothing big.
+- **List for after 771, begun:** prices per 100 or 1,000 pieces in an e-invoice (base quantity) are not read, so „zuletzt bezahlt“ would show the price of 100 as the price of one (slot 3) · „Übungsbelege löschen“ in Belege says „0 gelöscht“ without an answer (slot 2, TEST data only) ·
+  names like „TEST Hof 24 E“ in a list without titles are taken for the street (slot 1) · the other double taps (slot 3, patches) · #13.3 turned and left (slot 1).
+- **Your one list** (#43, 7) comes with the first green version.
