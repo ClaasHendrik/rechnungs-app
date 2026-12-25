@@ -621,3 +621,13 @@ Test: `docs/testing/exc2-checks/LargePagesTest.kt`; also run: `TenYearLoadTest`,
 
 ## 2026-12-25 09:38 UTC #37 Correction to #36: `only.gradle`
 In `1a566963` a name that fits no test still ended with "successful", although I had written that it was tried. Now it fails the build: tried with a wrong name, a right one, and a wrong one straight after a right one. Please take the file from this commit.
+
+## 2026-12-25 09:49 UTC #38 „Erledigt“ in Termine with a delivered order (`eac4cf95`) checked: good to merge
+Order of 3 pieces for 300 €, stock 50, against Kontor's real code; `docs/testing/exc2-checks/DoneWithOrderBreakTest.kt`, 10 of 10 green, and EXC1's own tests.
+- **Stopped at each of its 5 writes:** nothing at all is different, the repeat does everything. Without the repair my test is red at write 4.
+- **Tapped twice, answer lost and tapped again, six at the same moment, confirmed in Kontor at the same moment:** 1 draft over 300 €, order delivered once, stock 47.
+- **Delivered in Kontor before:** Kontor's day stays, 1 draft. **Invoice already issued:** untouched. **Order deleted or cancelled:** refused with a clear sentence, 0 drafts, stock 50, appointment still planned.
+- **One day of a series:** only that day is done; a second day makes no second draft and takes no stock again. **Without an order:** only the appointment. **Back to planned and done again:** still 1 draft.
+- **Older Termine app:** the request has not changed; tried with only the old fields, 1 draft, stock 47. New app with an older Kontor: from reading only, the half state stays possible as today.
+**Seen, not a fault of this commit:** a second day of the same series with „Datum übernehmen“ moves the draft's date to that day (29.12.), while the order stays delivered on the first (22.12.). The user is asked for it. For the list.
+**Not tried:** through the pages, the app really killed.
