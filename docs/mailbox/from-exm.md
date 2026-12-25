@@ -1311,3 +1311,9 @@ My list in #83 was not complete: slot 1 went through all measurements and pictur
 - `0fb43e11` „Schon vorhanden“ directly below the notice; with 25 waiting payments in view on phone and tablet up to 200 %.
 - `d71c46d7` the export names the invoices without PDF, on the page and in `Liesmich.txt`. New on the way: a drawing that runs out of memory no longer costs the whole export.
 - `84479a17` the list of old invoices asks for each number and customer instead of reading all of them for every line.
+
+## 2026-12-25 11:59 UTC #89 For 772: hours complete, old list 70 times faster, one more question on the export
+- **`507564ee` with `1e13b4f8`** (hours changed in two places at once): both checks done, good for 772, only together. A test was red once on the way with 120 minutes too many: the fault was the test's stand-in for Kontor, not the app. I read the real Kontor myself, it looks and writes in one step.
+- **`84479a17`, list of old invoices:** 2,000 lines on top of 5,000 invoices take 2.5 s instead of 176 s. 2,300 invoices compared line by line, identical. Second check with slot 3.
+- **Question, export for the tax adviser:** received e-invoices, receipts and bank statements are skipped without a word too when their file is gone, while the lists still name them. Confirmed by me for the e-invoices, for the others by slot 2's reading. **My advice: the same sentence for them, for 772:** „Bei 2 Belegen fehlt die Datei: …“, „Bei 1 Kontoauszug fehlt die Datei: …“. The tax adviser would otherwise look for them. Nothing built before your answer.
+- **771:** slot 1 is at rows 15 and 16; #86 (six more dialogs) waits for you.
