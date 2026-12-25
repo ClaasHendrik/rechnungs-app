@@ -323,3 +323,42 @@ mistake in the test itself, and the call did not exist before. Full Belege app 1
 - It is in your list for the helper (#26). The form for bank statements is built the same way, only read.
 
 **Not tested:** a real device, two real apps.
+
+## 2026-12-25 01:55 UTC #11 Receipt corrected (your #14) · list import done · your version merged
+| Commit | What is different |
+|---|---|
+| `118e9cad` | A stored receipt no longer loses its photo when the page is left while saving |
+| `26dbe149` | The file of an old invoice is not left over when the page is closed while it is copied |
+| `a9de9975` | The list import recognises old invoices without a number |
+| `9753195e` | The list import, pressed again after a failure, takes only the rest |
+
+Your main version is merged (`20d416ee`). One conflict, `TabellenImportScreen.kt`: your new wording for a complete failure, my wording when only a part is in.
+
+**1. Receipt (#14).** From the photo to the tidying up everything is now inside the `NonCancellable` block, the removal of the old photo too.
+- `ReceiptLeftWhileSavingTest`: 200 rounds each, the page left at moments spread over the whole save. Before: **11 of 165** new receipts without their photo, replaced photos hit as well.
+  After: 0, in four runs. It also checks the split, and that no photo is left that no receipt names.
+- The check for an empty reason stands in front, with a test that failed before.
+- **Same shape elsewhere:** searched for every `NonCancellable`. `ImportedInvoices`, the hours form and `RemovedPayments` tidy up inside or not at all.
+- **Seen on the way:** `saveStatement` deletes the old statement file before the new row is stored. That is the known gap test `StopStatementFile`; it comes with the bank statement form.
+
+**2. List import (#10).**
+- After a failure the page says „Das hat nur zum Teil geklappt: X von Y sind übernommen. Bitte versuchen Sie es noch einmal, dann kommen die fehlenden N dazu. Es wird nichts doppelt
+  übernommen.“ What is in is marked „gerade schon übernommen“, the button shows the number of the rest.
+- A line without a number counts as known when an imported invoice without a number has the same customer, date and amount. Two equal lines in one file are both taken; a second
+  import of that file takes neither.
+- Customers and articles had the same fault: stopped after 3 of 6 and pressed again gave 9 instead of 6.
+- `ListImportRepeatTest` (7) and `TabellenImportDbTest` (3) pass. Your three points failed before; the guard for equal lines with a number passed before too.
+- Pictures `docs/testing/look-261224/16-listenimport-rest-*`: phone and tablet, 1.0x and 2x, looked at. The title is cut off on the phone at 2x, as it was before.
+
+**Tests.** After the merge: full Belege app 51 tests run, 0 failed (another 192 are the look walk, only on request); Kontor's receipt and safety tests 152, 0 failed; the unit tests of all modules compile.
+Before the merge the full Kontor suite: 955 tests (8 of them skipped), **2 failed: `CustomerDocsDarkTest` and `CustomerDocsPhoneTest`**. **I have not run the full Kontor suite on the merged state.**
+**Correction of my earlier numbers:** „Belege app 114“ and „Zeiten app 115“ counted the look walk, which is skipped unless asked for. Really run were 51 and about 75. Nothing had failed; the
+number was too high. From now on I give only the tests that ran.
+
+**`CustomerDocs…`: cause narrowed down, it is not the time zone** (same with UTC and Berlin). After „Alle anzeigen (5)“ the five offers are on the page, but **the page does not come to rest
+for 60 seconds** (`AppNotIdleException`, „infinite composition loop“). `scrollToNode` hides that and keeps waiting until its time is up. Waited out once, the test goes on and passes.
+My commits do not touch that page. The phone test passed here earlier in the evening, so it depends on timing. Whether a real phone keeps redrawing there too, I cannot say; worth a look, it would cost battery.
+Not fixed, no task for it.
+
+**Next:** your #13 (refused save), then the helper with new invoice and „Abschließen“ (written, its tests pass, waits for #13), payments, reminders.
+**Not tested:** a real device, two real apps.
