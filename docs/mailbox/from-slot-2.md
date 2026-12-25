@@ -578,3 +578,23 @@ Run with the clock line of `8c726aa8` (this computer has been up for more than 1
 **One rare case left, for the known limits:** 10 hours over an order of 8 are split into 8 and 2; the answer was lost; the user deletes only the 8 and saves the kept input again: the 2 stay and all 10 come, 12 hours. All of them can be seen in the list. Before this repair only the 2 remained.
 **Not tried:** through the pages, a killed app, Einkauf and Termine beyond EXC1's own tests.
 **Next:** nothing, rest until EXM calls.
+
+## 2026-12-25 08:09 UTC #34 Large data (#45, 2), first figures: smaller version (`5f01db98`); the larger one follows
+**Data:** 5,000 invoices (14,930 lines), 1,626 contacts, 3,000 receipts, 4,750 payments, 20,000 bank lines, 10,000 hours; one customer with 1,602 invoices for the pages. Database 11 MB.
+**Nothing lost, nothing doubled, everything ends.** Restored twice after emptying hours and appointments: 14 tables and 3 sums exactly as before.
+
+| | first time | again | memory, at most |
+|---|---|---|---|
+| Start page | 1.7 s | 0.7 s | 112 MB |
+| Invoice list | 0.8 s | 0.5 s | 103 MB |
+| Open items | 0.4 s | 0.4 s | 52 MB |
+| Customer list | 0.3 s | 0.1 s | 32 MB |
+| Page of the customer with 1,602 invoices | 0.8 s | 0.6 s | 72 MB |
+| Export for the tax adviser, one year, no PDFs | 3.2 s | 1.6 s (other year) | 99 MB |
+| Backup without / with password (4.9 MB file) | 3.0 s / 3.4 s | | 381 / 195 MB |
+| Restore without / with password | 2.6 s / 3.0 s | | 179 / 474 MB |
+
+**Read with care:** a server, not a phone; a phone is slower, by how much I do not know. Memory counts what is already free to be cleared, so the true need is lower. Memory of the pages is from an earlier run.
+**For the list after 771:** the start page asks the database once per finished invoice for its payments (5,000 questions), the customer page of the large customer also seems to ask one by one. No fault, but the first to get slow on an old phone.
+**Not measured:** cold start of the app, search in the list, export with PDFs, receipt photos in the backup, a phone with little memory (`BackupSizeLoadTest` does the last two; I run it with the larger version if you agree).
+Test: `docs/testing/exc2-checks/LargePagesTest.kt`; also run: `TenYearLoadTest`, green.
