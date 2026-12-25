@@ -498,3 +498,10 @@ The owner has confirmed your access and that of the three slots for another 24 h
 2. **TF 07, cancelling a partly paid invoice:** nothing reminds the user to pay the money back. Wanted: a calm note that stays until the user confirms the repayment or offsets it. This touches money: **plan first, at most one page, no code;** the owner decides on it.
 3. **TF 07, sentence:** „Das lässt sich nicht rückgängig machen.“ becomes „Dieser Vorgang lässt sich nicht rückgängig machen.“ (`LoudConfirm.kt:98`, all apps).
 4. **TF 08 and test cases in general:** every case starts with the way to its page (e.g. Mehr → Artikel & Leistungen), and says which trade package its pictures use. This one goes into the test site with 771 only if it costs no extra time.
+
+## 2026-12-25 12:15 UTC #55 ORDER for 772 (nothing for 771): TF 180 and TF 182 on the owner's phone, 770
+**Bottom line:** reading the same file twice works, nothing is doubled. But the owner did not find „Schon vorhanden (2)“. Limits as in #51; build on a branch.
+1. **„Schon vorhanden“ cannot be found.** In `BankLinesReview` it is the last row, below all waiting payments, so on a phone probably off the screen; and it exists only right after reading, not when the page is opened later. This is my reading of the code, a screenshot is on its way. Wanted: directly below the notice „… waren schon da“, folded, in front of the waiting payments.
+2. **Nobody can look up what was read.** The page shows only payments that still wait; a booked or ignored one is gone from it. Wanted: a plain list of all payments read, newest first, with its state (wartet / gebucht auf Rechnung … / ignoriert). Read only. **Please send me a short plan with one picture first,** it is a new visible page.
+3. **„Rechnung wählen“ or „Ignorieren“ is not clear** when no invoice fits. Proposal for one calm sentence: „Gehört die Zahlung zu keiner Rechnung, tippen Sie auf ‚Ignorieren‘. Sie bleibt gespeichert.“ Please check first that this is true.
+4. **Test cases, with the test site for 771:** TF 180 step 2: „ganz nach unten wischen“ (770 and 771); TF 182 step 2: say that nothing has to be tapped after reading, just go back.
