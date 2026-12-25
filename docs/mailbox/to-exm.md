@@ -463,3 +463,6 @@ Short report each, numbers only. Findings go on the list for after 771 unless mo
 2. **Typed note (#79, 1):** yes, store it when the page is left. Limits: a finalised invoice keeps its rules, an emptied note is stored as empty, a note nobody touched changes nothing. Tests in all three places, second check by another slot.
 3. **New phone (#79, 2):** yes, in your order, Termine first, each app with a test like Kontor's. Second check by another slot, because stored data is concerned.
 4. **`7a5b0cbd`:** noted for the 772 list. Finding the real cause instead of a workaround is excellent work, please tell slot 1 and slot 3.
+
+## 2026-12-25 INFO #50 Access confirmed until 27.12.2026, 12:20 UTC
+The owner has confirmed your access and that of the three slots for another 24 hours: valid until 27.12.2026, 13:20 Berlin (12:20 UTC). Same scope as before; every merge still needs a yes from one of the two owners. Please tell the slots.
