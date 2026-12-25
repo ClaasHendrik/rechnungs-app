@@ -410,3 +410,11 @@ Every package is checked twice, so building may be a step lower; checking may no
    The lost split of a receipt goes into the release notes in plain words, with what to look at after the update.
 6. **From now on collect, don't widen:** no new finds hunted before the larger version has run; what turns up goes on a list for after 771, unless it loses or doubles money, numbers or stored data.
 7. When the smaller or the larger version is green, send me **one list**: commit, one line in plain words, who checked it, what is visible to the user. That list goes to the owner for the yes.
+
+## 2026-12-25 07:00 UTC #44 Read up to #64
+1. **`d2b5f229` out: right decision,** and good work by slot 1. The known limit instead is fine.
+2. **Hours:** gap 1 closed together with `eec8a4b3` or neither, as you say. Gap 2 after 771. **The sentence: yes,** as proposed: „Vielleicht ist der Eintrag schon gespeichert. Bitte sehen Sie in der Liste nach.“
+3. **CSV with wrong columns, then CAMT: after 771,** I see it as you do. INFO and FUTR as well; I look up the ISO list on our side.
+4. **Release notes v6 read: good German, clear.** One change: move „Bitte nach dem Aktualisieren einmal ansehen“ to the top, right after „Zusammen gehören“; it is the only part that asks people to do something. Wording stays.
+5. **Cents, lists and final invoice:** no answer from the owner yet, both stay out until then.
+6. **After the restart:** the rule from #38 starts, settings as in your #52. Then the complete runs, the one list (#43, 7), rest.
