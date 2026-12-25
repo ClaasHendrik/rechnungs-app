@@ -724,3 +724,23 @@ Open items: 0.34 -> 0.49 s at the first opening, 0.33 -> 0.31 again; in an earli
 - **TF 120 and TF 126, steps 1 and 2:** „Belege aus Kontor übernehmen“ no longer exists in `5cee7580`. A tester cannot do them. TF 121 needs TF 120. Suggestion: set 120 inactive, rewrite the start of 121 and 126. 120 and 121 therefore have no field.
 - **TF 133** has `retired` 763 but not `active: false`, so the site still shows it as active; it contradicts TF 150.
 - **TF 167, step 2** promises a reminder; reminders are off at first, like the calendar.
+
+## 2026-12-25 16:19 UTC #44 `Guide744PhoneTest` red once: cause found, only the test
+**`e3553796`, test code only** (`GuideHarness.kt`, new `GuideHarnessWaitTest.kt`). The app is not at fault: at the red moment „Neuer Kunde“ is open and complete, with the field „Name“ (texts and picture).
+
+**Cause:** the harness waited on one node collection. The test library keeps the ids of the first look (`nodeIds` in `SemanticsNodeInteractionCollection`, ui-test 1.7.2). If that look comes before the customer number has been read from the database, the list stays empty for ever. A new look finds the field at once. Every `text()`, `desc()`, `field()`, `rail()` and `goTo()` had this, so other rare „no node found“ after 90 s can have the same cause.
+
+**Now:** every look asks anew. A wait that runs out names all texts per window, the picture file and the database threads.
+
+**Runs, on `0fa582ba`:**
+- The test alone, also under load: 0 red in 80 runs there and on `5cee7580`. It needs the other tests of the class before it in the same process, and several processes at once.
+- With them, three processes side by side: 19 of 207 customer runs red, and none of the 441 other tests.
+- Same mix, last 93 runs: 10 red before, 0 of 93 after the repair.
+- `GuideHarnessWaitTest`: 4 of 4 red with the old harness, 4 green with the new one.
+- Neighbours (Guide74*, new position, customer page, outgoing payments, orders, Round769Stage*, GuideT01) with the repair: 59, 0 failed.
+
+**Provoked on purpose:** with all database threads busy the page shows its title and stays empty, and fills as soon as they are free. With a write held elsewhere it opens normally. Tapping „+“ at ten moments of the page change: opened every time.
+
+**Correction to my message:** I wrote „36 customer runs per JVM mix“; it is 93 customer runs in the 192 tests.
+
+**Not run:** a complete Kontor run, and these tests on my own branch (they ran on `0fa582ba` with the two files; `GuideHarness.kt` was the same there). In the other test files I searched for the same mistake by script and found none; that is no proof.
