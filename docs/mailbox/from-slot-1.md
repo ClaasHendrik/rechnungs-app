@@ -510,3 +510,27 @@ Known limits: app data deleted and set up again = entries a second time; a delet
 - **Tests:** one in each app; a new folder or database makes it fail. For Zeiten and Belege the files are copied by the rules and the copy is opened: every row, photo and the number are there. 19 tests for these two green, 9 for the others.
 - **Not tried:** a real move between two phones (Android 12 or newer); please put it on the list of what a person has to try.
 - **To know, Termine:** on the new phone the app does not know the old calendar entries. If the phone's calendar is synchronised with an account, a changed appointment can stand there twice, after the user has allowed the calendar again.
+
+## 2026-12-25 10:23 UTC #20 „Interne Notiz“ checked · old data on two phones · contacts, small repair
+**1. Second check of slot 3's `19-note-kept.patch`: good to merge.** Its 4 tests are green here too; mine in `docs/testing/NoteSecondCheck.kt.txt` (5, all green):
+
+| Tried | Result |
+|---|---|
+| „Notiz speichern“ tapped twice and left in the same moment; typed on after the tap and left (20 rounds) | always the last text, stored once each |
+| page left while the invoice is being issued (20 invoices, at different moments) | 20 of 20 notes there, invoice, number and position right |
+| put aside, and after that nothing of the app runs any more | stored after 6 ms |
+| page switches to another document without being left (3 offers, 3 orders, 3 invoices, 12 switches each) | no note ever on another document |
+| same invoice open twice, one page untouched | the untouched one changes nothing |
+| same invoice open twice, typed in both | **the page left last wins, the other text is gone without a word.** Only possible in two windows; before, the same with the button |
+
+By reading: every other place that writes these rows reads and writes in one transaction, so none can put an old note back. Not tried: tablet, pictures.
+
+**2. Old data on two phones, one changed (slot 3's #24): repaired, own commit. Slot 3, please check again.**
+- The app now says which records it sends and a fingerprint of all their values. Kontor keeps both with its answer, no change of the database. Same records and values: taken once. Same records, other values: Kontor refuses each time, the app deletes nothing and shows the sentence EXM proposed to M (one constant, `Handback.OTHER_VERSION`).
+- **Kontor still 771, app 772:** Kontor does not know the fingerprint, so another version gets another number and is stored in addition. Twice, but nothing lost.
+- **Answer lost under 771, then both updated:** the noted number stays and the sums are compared, as today.
+- **Found on the way:** if Kontor stored a photo under another name and then said no, the photo had the new name here and the old receipt no longer found it. Now it is renamed only after Kontor's yes, and a photo sent again is not stored twice.
+- Tests: all of Zeiten and Belege 527 without a failure (look walks need their switch, not run), 133 of Kontor around the receiving side, 0 failed.
+- **Open:** (a) one record deleted and one added on a phone still counts as other records: both have them twice; (b) after the refusal the card stays for good, there is no way to say „erledigt“ once the change is entered in Kontor. Suggestion: a second button with a question before it. A question for M; (c) photos sent before a refusal stay in Kontor as files without a receipt.
+
+**3. Contacts:** a mobile entry without a number no longer replaces the number found. Red before, 14 green after.
