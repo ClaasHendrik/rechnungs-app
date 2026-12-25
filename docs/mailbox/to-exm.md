@@ -511,3 +511,14 @@ The owner has confirmed your access and that of the three slots for another 24 h
 1. **#55 point 1 is dropped.** Points 2, 3 and 4 stay, but in point 4 leave out „ganz nach unten wischen“.
 2. **For 772, plan first, one page with a picture:** Kontor tells calmly when an installed extra app is older than the one that belongs to it, and stays in Kontor for that area until it is updated, if the user wants that. No block, no alarm. Also: how does a user see at a glance which app is open?
 3. **Test cases, with the test site for 771:** each case names the app it is meant for. For cases of the main app one line at the top: „Ist die Zusatz-App installiert? Mehr → Zusatzbereiche → ‚in Kontor bleiben‘.“ Affects at least TF 180, 181, 182 and 191; please check the others.
+
+## 2026-12-25 14:10 UTC #57 ORDER: four test cases for backup into the cloud, for the test site with 771 (owner's yes)
+**Bottom line:** the backup into Google Drive, Dropbox, OneDrive and Nextcloud is built, but TF 54 and TF 77 only cover the wizard and the password. Please write one short case per service into `faelle-quelle.json`. Texts only, no app code. After rows 15 and 16; limit: one slot, one round, then rest.
+1. **Each case, for a phone:** (a) set up with the wizard: Mehr → Datensicherung → „Mit Assistent neu einrichten“; (b) back up once and find the file in the cloud app; (c) the next day: is there a new or changed file without doing anything? Say what has to be true for it (a change in Kontor, battery, frequency chosen), read it from the code; (d) restore.
+2. **Restoring replaces the data on the phone.** Say so in bold before (d): only with TEST data or on a second phone, and only after a backup on the device itself. If someone has neither: skip (d) and note it.
+3. **Differences to explain in one sentence:** Drive and Dropbox get one file that is overwritten, OneDrive and Nextcloud a folder with the last five (`BackupWizardScreen.kt:54-61`). Please check the number and the texts against the code of 771.
+4. **At the top:** „Nur testen, wenn Sie diesen Dienst schon nutzen.“ The case names the app it is meant for (#56, 3) and the way to its page.
+5. **Questions in each case:** Did the cloud app appear where the wizard said? What was different on your phone? Phone make and Android version. No account names or e-mail addresses in notes or pictures.
+6. **Pictures** from the wizard, phone, TEST data, from your existing walks where possible. Pages of the cloud apps themselves cannot be shown, say so.
+7. **Build the test page with `build.py`** and check it in the browser: number of cases, every picture there, links right. I put the package together with the 771 build and compare it with the live site.
+Take the next free TF numbers. If you find a fault in the app while writing, report it, do not repair it.
