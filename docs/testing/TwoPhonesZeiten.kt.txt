@@ -21,21 +21,51 @@ class TwoPhonesTest {
     private val same = listOf(e(1), e(2))
     private val changes = mapOf("same data" to same, "a other minutes" to listOf(e(1), e(2, 90)), "b other text and day" to listOf(e(1), e(2, text = "TEST neu", d = day.plusDays(1))), "c one deleted, one added" to listOf(e(1), e(3)))
 
-    @Test fun bothOrders() = runBlocking(kotlinx.coroutines.Dispatchers.IO) {
-        for ((name, changed) in changes) for ((order, phones) in listOf("changed one last" to listOf(same, changed), "changed one first" to listOf(changed, same))) {
-            val kontor = FakeKontor(app).install(); val batches = HashMap<String, JSONObject>(); val arrived = mutableListOf<String>()
-            kontor.handback = { r -> batches.getOrPut(r.getString("batchId")) {
-                val a = r.getJSONArray("entries"); val rows = (0 until a.length()).map { a.getJSONObject(it) }
-                rows.forEach { arrived += "${it.getLong("id")}:${it.getInt("minutes")}:${it.getString("description")}" }
-                JSONObject().put("projects", r.getJSONArray("projects").length()).put("entries", rows.size).put("minutes", rows.sumOf { it.getInt("minutes") })
-            } }
-            val said = phones.map { data ->
-                app.localDatabase.clearAllTables(); app.getSharedPreferences("kontor_handback", 0).edit().clear().commit()
-                app.localDatabase.projectDao().upsert(Project(id = 4, name = "TEST Altbau", createdAt = 1)); data.forEach { app.localDatabase.timeEntryDao().upsert(it) }
-                val tries = (1..3).map { runCatching { KontorHandback.run(app) }.exceptionOrNull()?.javaClass?.simpleName ?: "ok" }
-                "$tries, still here: ${app.localDatabase.timeEntryDao().getAll().size}"
-            }
-            println("PHONES Zeiten, $name, $order: first ${said[0]} | second ${said[1]} | Kontor has $arrived"); kontor.uninstall()
+    /** How the two phones and Kontor are. 771 app: a random number, nothing else said. 771 Kontor: looks only at the number. */
+    private enum class Mode(val old1: Boolean = false, val old2: Boolean = false, val oldKontor: Boolean = false, val lost: Boolean = false, val noted: Boolean = false) {
+        ALL_772, FIRST_771(old1 = true), SECOND_771(old2 = true), KONTOR_771(oldKontor = true), ANSWER_LOST(lost = true), NOTED_BY_771_AND_MOVED(noted = true), ANSWER_LOST_KONTOR_771(oldKontor = true, lost = true) }
+
+    /** The rule of Kontor's Handback.known / keep, on a map. */
+    private class Rule(val old: Boolean) {
+        val stored = HashMap<String, JSONObject>()
+        fun answer(r: JSONObject, oldApp: Boolean, import: () -> JSONObject): JSONObject {
+            val batch = r.getString("batchId"); val records = if (old || oldApp) "" else r.optString("records"); val print = if (old || oldApp) "" else r.optString("fingerprint")
+            (stored[batch] ?: records.takeIf { it.isNotEmpty() }?.let { stored[it] })?.let { b ->
+                val then = b.optString("fingerprint"); return if (then.isEmpty() || print.isEmpty() || then == print) b else JSONObject().put("error", "TEST OTHER_VERSION") }
+            val a = import().apply { if (print.isNotEmpty()) put("fingerprint", print) }
+            for (id in setOf(batch, records)) if (id.isNotEmpty()) stored[id] = a
+            return a
         }
+    }
+
+    @Test fun nothingIsLost() = runBlocking(kotlinx.coroutines.Dispatchers.IO) {
+        val bad = mutableListOf<String>()
+        for (mode in Mode.entries) for ((name, changed) in changes) for ((order, phones) in listOf("changed one last" to listOf(same, changed), "changed one first" to listOf(changed, same))) {
+            val kontor = FakeKontor(app).install(); val rule = Rule(mode.oldKontor); val arrived = mutableListOf<String>(); var phone = 0; var asked = 0
+            kontor.handback = { r ->
+                val a = rule.answer(r, oldApp = if (phone == 0) mode.old1 else mode.old2) {
+                    val rows = r.getJSONArray("entries").let { a -> (0 until a.length()).map { a.getJSONObject(it) } }
+                    rows.forEach { arrived += "${it.getLong("id")}:${it.getString("date")}:${it.getInt("minutes")}:${it.getString("description")}" }
+                    JSONObject().put("projects", r.getJSONArray("projects").length()).put("entries", rows.size).put("minutes", rows.sumOf { it.getInt("minutes") })
+                }
+                if (mode.lost && asked++ == 0) null else a // stored, but the answer never came back
+            }
+            val lost = mutableListOf<String>()
+            val said = phones.mapIndexed { i, data ->
+                phone = i; asked = 0
+                app.localDatabase.clearAllTables()
+                app.getSharedPreferences("kontor_handback", 0).edit().clear().apply { if (mode.noted) putString("batchId", "TEST-noted") else if (if (i == 0) mode.old1 else mode.old2) putString("batchId", "TEST-random-$i") }.commit()
+                app.localDatabase.projectDao().upsert(Project(id = 4, name = "TEST Altbau", createdAt = 1)); data.forEach { app.localDatabase.timeEntryDao().upsert(it) }
+                val mine = app.localDatabase.timeEntryDao().getAll().map { "${it.id}:${it.date}:${it.minutes}:${it.description}" }
+                val tries = (1..3).map { runCatching { KontorHandback.run(app) }.exceptionOrNull()?.let { x -> x.javaClass.simpleName } ?: "ok" }
+                val here = app.localDatabase.timeEntryDao().getAll().map { "${it.id}:${it.date}:${it.minutes}:${it.description}" }
+                lost += mine.filter { it !in here && it !in arrived }
+                "$tries, here ${here.size}"
+            }
+            val twice = arrived.size - arrived.distinct().size
+            println("PHONES Zeiten | $mode | $name | $order | ${said[0]} | ${said[1]} | Kontor ${arrived.size}, twice $twice, LOST ${lost.size} $lost")
+            if (lost.isNotEmpty()) bad += "$mode, $name, $order: $lost"; kontor.uninstall()
+        }
+        org.junit.Assert.assertEquals("", bad.joinToString("\n"))
     }
 }

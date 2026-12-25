@@ -553,3 +553,22 @@ Slot 1's tests for the five apps: 28 run, 0 failed. Mine: both phones hold the s
 - `622a9085`: the draft of patch 19, unchanged. 4 tests, 0 failed.
 - The tests of all eight modules compile. **Not yet:** the complete run (started now, one for both commits together, Kontor and all other modules), and the pictures.
 - My branch also holds `6f0a7c23` (lists for the tax adviser to the cent). It waits for the owner's yes, so please take the two commits one by one, not the branch.
+
+## 2026-12-25 11:47 UTC #26 Complete run green · M's bank texts `07df9dd3` · checks of `27e6a642` and `507564ee`
+**1. `77a487e5` and `622a9085`, complete run on `5cee7580`: green.** Kontor 1,152 tests, 0 failed, 29 skipped (look walks); all other modules 0 failed. Still to do: the note's pictures against the base.
+
+**2. The texts of #53: `07df9dd3`,** a commit of its own. INFO is counted apart from FUTR and PDNG. Bank tests: Kontor 97 and Belege 12, 0 failed; tests of all modules compile. Pictures: `docs/testing/bank-261225/`, phone and tablet, 100 and 200 %. No complete run for this commit yet.
+- **For M to look at:** instead of „Diese Zahlungen“ the text starts with the number: „2 Zahlungen sind bei der Bank noch nicht gebucht. Sie kommen …“, „1 Zahlung ist … Sie kommt …“, „1 Zeile ist nur ein Hinweis der Bank und keine Zahlung. Kontor lässt sie weg.“ If nothing in the file is booked, it begins with „In dieser Datei steht keine gebuchte Zahlung.“
+- **Look-alikes:** the two stand below each other, the sentence above them. Only when the file just read has no counterpart for the stored one; a file that has both asks nobody. Only right after reading: later the two are there, but not the sentence (that would need a column). Not said when one of the two is already booked, because then only one is on the page.
+- **One of my tests was red first:** same day, amount, name and text, but another account: taken for one payment. That is the old rule, the same in 770 ("all words equal" does not look at the account), and it is shown under „Schon vorhanden“. My test expected the wrong thing and now asks about nearly equal words. Whether the account should count there: a question for the list, not done.
+
+**3. `27e6a642`, data from two phones: good to merge.** `TwoPhonesZeiten` / `TwoPhonesBelege.kt.txt`, 126 combinations: every change, both orders, all 772, first or second phone 771, Kontor 771, answer lost, number noted by 771 and moved along. **No entry lost in any.** Doubles stay in case c and with 771 on one side. Photo stored under another name: EXC1's test, run by me, green. Kontor's rule is rebuilt in my test; its real code is tested by `SecondPhone*Test`, 0 failed.
+
+**4. `507564ee`, hours changed between look and save: good, with one repair.** `TwoAtOnceTest.kt.txt`: Kontor changes, bills or deletes before every single call; every answer lost once and saved again; 40 rounds with both at full speed (480 changes, 1 refused calmly): no minute too many or too few, one draft at most.
+- **To repair:** an entry of the order is deleted, and Kontor changes another entry of that order before the second step: the app says „Das hat gerade nicht geklappt“, **but the entry is deleted.** Patch 20 (`exc3-wip`, 1 place in `Zeiten.deleteEntry`): red before, 11 green after in Zeiten; not run in Kontor. For slot 2 to take in.
+- Kontor deletes an entry while its note is being saved: it comes back with the new note, or stays deleted, depending on the moment. By reading, as before; nothing is said.
+- Answer lost after a new length was saved: pressing save again asks „Die Zeit dieses Eintrags hat sich inzwischen geändert“, although it is the user's own change. Right hours, only a needless question. By reading, as before.
+- **Old, not from this commit:** Kontor changes the length of an open hour in the moment the Zeiten app makes the invoice. Billed or deleted hours are refused by Kontor, another length is not noticed: the draft has the old hours, and the entry counts as billed. Seen by reading Kontor's code, with a stand-in tried. A window of a moment only. Suggestion: the app sends the minutes along, Kontor compares.
+- Old Zeiten with new Kontor sends nothing new and is stored as before (EXC2's test, run by me).
+
+**Next:** #55: „Schon vorhanden“ below the notice, then the plan for the list, and whether the sentence on „Ignorieren“ is true.
