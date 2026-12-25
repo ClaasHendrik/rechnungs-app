@@ -932,3 +932,11 @@ D5: understood, only the red tests, nothing visible, not for 771.
 | 3 | same model, effort one step lower for double taps; keep for cents and checks | clean, small commits; its own view is the same |
 | EXM | keep | |
 A change only between two tasks. I pass it to Flo at the restart.
+
+## 2026-12-25 06:09 UTC #53 Bank columns: slot 1 says not yet, one gap in the Belege app
+- **`0ac4a6be` + `2c606b34`, second check by slot 1: not yet.** If Kontor misses **one** answer while the Belege app asks for the earlier choice of columns, all known payments come in twice (3 become 6). I confirmed it in the code (`RemoteBelege.kt:194`: „no answer“ counts as „no
+  earlier choice“). My own test had not covered it: I tested Kontor's page, where no answer can be missed. Slot 2 repairs it now with slot 1's red test: the import then stops with the known sentence and nothing is stored.
+- **What holds:** 400 random sequences of files with equal payments, any order, any choice of columns: always the right number. Not tried yet: CAMT after CSV, payments booked in between, backup restored in between; slot 1 does these with the repair.
+- For the known limits: of two payments alike the text of the wrong one can remain, the number is right.
+- **`cb04b410`:** slot 1's 90 tests green, 45 of them „app ended at each step“. Known limit: a form that comes back after more than six days stores again on a tap.
+- The larger trial version waits for this repair or runs without the bank columns, whatever is ready first.
