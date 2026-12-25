@@ -61,7 +61,10 @@ installieren, nicht vorher deinstallieren.
 - Rückzahlungen von Lieferanten, Gutschriften und fremde Währungen werden nicht zugeordnet.
 - Mit einer alten Version von „Zeiten & Projekte“ können Stunden doppelt abgerechnet werden, solange deren Daten noch
   nicht an Kontor zurückgegeben sind.
-- Eine ältere App „Belege & Ausgaben“ kann eine Zahlung ohne Bankreferenz ein zweites Mal hinzufügen.
+- Bitte alle Apps aktualisieren: Eine ältere App „Belege & Ausgaben“ kann Zahlungen, die das neue Kontor schon eingelesen hat, ein
+  zweites Mal hinzufügen.
+- Wurde eine Zahlung früher mit einem falschen Betrag eingelesen (zum Beispiel in Dollar statt in Euro), kommt die richtige neu dazu und
+  die falsche bleibt stehen. Mit „Ignorieren“ nehmen Sie die falsche aus der Liste.
 - Sehr große verschlüsselte Datensicherungen (über 16 MB) kann eine ältere Kontor-Version und das PC-Programm noch nicht
   öffnen.
 - Scans der App „Scanner“ sind in keiner Datensicherung.

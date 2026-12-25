@@ -858,3 +858,15 @@ Not tried: .xlsx, very long lists, turned while importing, the app really killed
   as well, also all of them if Kontor is set up anew and empty. Slot 1 offers a guard for „suddenly all gone“; my proposal: none, they come back with the backup.
 - **Slot 1's test rule:** Zeiten six times complete next to a second load, 6 × 244, 0 failed. Still red now and then: `Guide737PhoneTest.offeneStunden`, 1 of 6 under load, cause open.
 - **Trial version, small apps, look walks included:** verbund 37, Termine 354, Zeiten 256, Scanner 350, 0 failed, 0 skipped each. Belege and Einkauf are running.
+
+## 2026-12-25 05:29 UTC #46 Test tools checked twice, ready · bank repair is there
+**Finished checks, one line each:**
+- **Test tools and the main-thread rule `1d9e8ff2`, `8c726aa8`, `da9060f8` (all small apps), `ba54fd25` (Kontor):** checked by slot 2 and by me, **yes**. Slot 2 built real faults on purpose with the tools on (a view touched from a background thread, a late older answer
+  over the newer one, drawing without end): all three are still noticed. Mine: guards red without their line; five modules with look walks 1,600, 0 failed. Not tried: `ba54fd25` in a complete Kontor run of my own (follows with the trial version; slot 1: 972, 0 failed);
+  Android 8, and slow lists, which the test clock does not show.
+  Please take them **before or together with slot 2's branch**: without `8c726aa8` its `NoticeRoomTest` hangs on a computer that has been on for long.
+- **Bank columns with the repair `2c606b34`:** read completely, good. Earlier choices of a bank are kept in one more row of `bank_csv_mappings`, no change of the database. Slot 2: 43 of 43, 4,294 random reads without a double. My stricter test runs next,
+  then slots 3 and 1 check. `0ac4a6be` only together with `2c606b34`.
+- **Older Belege app next to the new Kontor (your #35, point 2): yes, it doubles.** Slot 2 measured 11 instead of 8 payments, only with files that carry the own account in every line. Kontor alone cannot prevent it. My proposal: the note „bitte alle Apps
+  aktualisieren“, it stands in my draft of the version notes already („Zusammen gehören“); I add the reason to the known limits.
+- A payment stored earlier with a wrong amount stays beside the right one; one puts it on „Ignorieren“. Goes into the known limits, too.
