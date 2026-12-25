@@ -723,3 +723,28 @@ Only the one line and one more test case. All 17 of my cases are green with it, 
 **5. Seen on the way, older, looks only:** „Keine Umsatzsteuer – Kleinunternehmer nach § 19 UStG“ breaks inside the word at the position from 150 %.
 
 **Not tested:** a real phone and keyboard; a real turn of the device (I built the page again in another width with the kept input); a complete run. Test and pictures: `docs/testing/check-261225-position/`.
+
+## 2026-12-25 23:09 UTC #36 Check of the backup plan (`plan.md`, `ddf867af` and the newer `ffd07d13`): sound · two new dangers to settle before the comparison is built
+**Bottom line:** the plan is good and the rule keeps what it promises. But as soon as „unchanged“ can come true, two faults that today heal themselves every evening would stay hidden. Both small to avoid. Measured on 771 with the real code; no app code changed.
+
+**1. New dangers through „unchanged“** (for the measurement I put the log back, so that the comparison works as planned)
+| Case | Measured | Needed |
+|---|---|---|
+| **a) The stored password can no longer be read.** Then nothing goes to the target, on purpose, and the user is told | the run answers „unchanged“ **before** it looks at the password: no message, all looks well, for up to 30 days (D5) | look at the password first |
+| **b) A backup by hand breaks off, half a file at the target**, data unchanged since the last good one | next evening „unchanged“, **the error message is gone**, 1,000 of 616,637 bytes at the target | forget the comparison value after every failed run |
+
+For b) „size above 0“ is not enough: 1,000 bytes are above 0. If the storage names a size and it differs from what was written, write anew. That also catches a cloud that accepts everything and stores half.
+
+**2. A size of 0 can mean „unknown“.** `DocumentFile.length()` says 0 when a storage names no size (measured). With the plan's „0 bytes takes no place“ no copy in such a folder would ever count and none be tidied away: the folder grows without end. Ask for the size itself (`COLUMN_SIZE`); empty = unknown = counts as a copy.
+
+**3. „Dated later than the one just written“ needs a margin of one day.** Without it a copy dated five minutes later counts as a wrong clock. Two devices with the same cloud folder, both every evening, calculated: on 23 of 28 evenings the other device's new copy is deleted at once; with one day of margin on none. It helps in the repeated hour in autumn and when travelling, too.
+
+**4. „Only names that are exactly ours“:** a storage may add „ (1)“ to a name that is taken. Today such files are tidied away, with the new rule never again. Please count „ (n)“ and `_2` as ours.
+
+**5. The rule itself, calculated:** the first two rows of the table are right (eight, five); at most 9 on the phone (20,000 random lists), 14 in the folder. **Copies dated in the future count as the oldest: in the plan, and right.** Five of them are gone after five evenings. The safety copies „keep their own rule“: there later-dated ones still push out good older ones; I would use the same order there.
+
+**6. EXM's question, `filesDir/unfinished`:** it **is** in the backup and comes back with a restore (measured), and that is right: it is typed work, and it fits the records of the same backup. It does **not** make „unchanged“ impossible: input lying there gives the same value every time. Opening such a form and going on changes the file once, after that no more (four rounds measured); only looking at the question changes nothing. The empty receipt of #81.1 costs one backup too many, no harm.
+
+**7. Please add to the tests:** 1a, 1b, unknown size, „ (1)“, two devices · password set or target changed = never „unchanged“ (true today, must stay) · two equal rows and then one of them deleted = a change (no method in which equal rows cancel out) · hours refreshed from the Zeiten app (the plan measured only receipts).
+
+**Not checked:** a real cloud; how long the comparison takes with ten years of data; the plan's texts only read, no objection. `118aea53` (same minute) is not checked yet, tell me if I shall. Test and calculation: `docs/testing/check-261225-backup/`.

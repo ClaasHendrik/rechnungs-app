@@ -1,0 +1,111 @@
+package de.chc.rechnung.safety
+
+import android.content.*
+import android.database.*
+import android.net.Uri
+import android.os.*
+import android.provider.DocumentsContract
+import android.provider.DocumentsContract.Document
+import androidx.compose.runtime.*
+import androidx.compose.ui.test.*
+import androidx.documentfile.provider.DocumentFile
+import androidx.test.ext.junit.runners.AndroidJUnit4
+import de.chc.rechnung.data.*
+import de.chc.rechnung.domain.ExportLog
+import de.chc.rechnung.domain.backup.*
+import de.chc.rechnung.screens.ScreenWalk
+import de.chc.rechnung.ui.components.*
+import de.chc.rechnung.ui.screens.InvoiceEditorScreen
+import de.chc.rechnung.ui.theme.RechnungTheme
+import kotlinx.coroutines.runBlocking
+import org.junit.Assert.*
+import org.junit.*
+import org.junit.runner.RunWith
+import org.robolectric.Robolectric
+import org.robolectric.annotation.Config
+import org.robolectric.annotation.GraphicsMode
+import java.io.File
+
+/** One file; writing can break off after 1000 bytes. Sizes are not told, as some clouds do. */
+class OneFile : ContentProvider() {
+    override fun onCreate() = true
+    override fun query(uri: Uri, p: Array<out String>?, s: String?, a: Array<out String>?, o: String?): Cursor = MatrixCursor(p!!).apply {
+        val dir = uri.lastPathSegment != "children" && DocumentsContract.getDocumentId(uri) == "root"
+        newRow().add(Document.COLUMN_DOCUMENT_ID, if (dir) "root" else "one").add(Document.COLUMN_DISPLAY_NAME, if (dir) "root" else "RechnungsApp_Backup_2026-12-24_2100_auto.zip").add(Document.COLUMN_MIME_TYPE, if (dir) Document.MIME_TYPE_DIR else "application/zip").add(Document.COLUMN_FLAGS, 15) }
+    override fun openFile(uri: Uri, m: String): ParcelFileDescriptor {
+        if (!broken) return ParcelFileDescriptor.open(f, ParcelFileDescriptor.parseMode(m))
+        if (loud) { f.writeBytes(ByteArray(1000)); throw java.io.FileNotFoundException("TEST") }
+        val (read, write) = ParcelFileDescriptor.createPipe()
+        f.writeBytes(ByteArray(0)); val b = ByteArray(1000)
+        Thread { runCatching { val i = ParcelFileDescriptor.AutoCloseInputStream(read); val n = i.read(b); f.writeBytes(b.copyOf(n)); i.close() } }.start()
+        return write
+    }
+    override fun getType(uri: Uri): String? = null
+    override fun insert(uri: Uri, v: ContentValues?): Uri? = null
+    override fun delete(uri: Uri, s: String?, a: Array<out String>?) = 0
+    override fun update(uri: Uri, v: ContentValues?, s: String?, a: Array<out String>?) = 0
+    companion object { lateinit var f: File; var broken = false; var loud = false }
+}
+
+@RunWith(AndroidJUnit4::class) @GraphicsMode(GraphicsMode.Mode.NATIVE) @Config(sdk = [34], qualifiers = "w360dp-h740dp-xhdpi")
+class BackupPlanMeasuredTest : ScreenWalk() {
+    private fun say(s: String) = File(System.getenv("ZOUT")!!).appendText(s + "\n")
+    private val config get() = BackupConfig(app)
+    private fun print() = runBlocking { BackupService.collect(app).use { BackupArchive.fingerprint(it) } }
+    private fun auto() = runBlocking { BackupService.run(app, force = false, manual = false) }
+    private val unfinished get() = File(app.filesDir, "unfinished")
+    /** As the plan wants it: the backup's own line in the log does not count. Here: the log is put back. */
+    private fun <T> withoutOwnLine(run: () -> T): T { val l = ExportLog.file(app); val b = l.takeIf { it.exists() }?.readBytes(); return run().also { if (b != null) l.writeBytes(b) else l.delete() } }
+    @Before fun start() { AppDatabase.closeAndReset(); seedCustomer(); config.clearTarget(); config.password = null; unfinished.deleteRecursively(); BackupService.localDir(app).listFiles()!!.forEach { it.delete() }; OneFile.broken = false
+        OneFile.f = File(app.cacheDir, "one").apply { writeText("TEST") }; Robolectric.buildContentProvider(OneFile::class.java).create("zz.one") }
+
+    @Test fun a_passwordLost() {
+        config.password = "TEST-Passwort-1234"; withoutOwnLine { say("A first: ${auto()}") }
+        app.getSharedPreferences(BackupConfig.PREFS_NAME, 0).edit().putString("password_enc", "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA").commit()
+        say("A password unreadable ${config.passwordUnreadable}; automatic run without a change: ${auto()}, error kept: ${config.lastError}")
+    }
+    @Test fun b_brokenOffThenUnchanged() {
+        config.setTarget(BackupConfig.TargetKind.FILE, DocumentsContract.buildDocumentUri("zz.one", "one"), "TEST Datei")
+        withoutOwnLine { say("B first: ${auto()}, target ${OneFile.f.length()}") }
+        OneFile.broken = true; withoutOwnLine { say("B by hand, breaks off: ${runBlocking { BackupService.run(app, force = true) }}") }; Thread.sleep(300)
+        say("B target now ${OneFile.f.length()} bytes, error: ${config.lastError != null}")
+        OneFile.broken = false; say("B next evening: ${auto()}, target ${OneFile.f.length()} bytes, error: ${config.lastError != null}")
+    }
+    @Test fun b2_brokenOffWithError() { OneFile.loud = true; File(app.filesDir, "received").apply { mkdirs() }.resolve("TEST.bin").writeBytes(kotlin.random.Random(1).nextBytes(600_000))
+        config.setTarget(BackupConfig.TargetKind.FILE, DocumentsContract.buildDocumentUri("zz.one", "one"), "TEST Datei")
+        withoutOwnLine { say("B2 first: ${auto()}, target ${OneFile.f.length()}") }
+        OneFile.broken = true; withoutOwnLine { say("B2 by hand, breaks off: ${runBlocking { BackupService.run(app, force = true) }}") }; Thread.sleep(300)
+        say("B2 target now ${OneFile.f.length()} bytes, error: ${config.lastError != null}")
+        OneFile.broken = false; say("B2 next evening: ${auto()}, target ${OneFile.f.length()} bytes, error: ${config.lastError != null}")
+    }
+    @Test fun c_unfinishedInput() {
+        val before = print(); Unfinished.write(app, Unfinished.Slot("invoice", 0L, 1_766_000_000_000L, byteArrayOf(1, 2, 3)))
+        val one = print(); say("C unfinished input changes the comparison: ${one != before}; the same again: ${print() == one}")
+        val f = File(app.cacheDir, "TEST.zip"); runBlocking { BackupService.collect(app).use { say("C in the backup: ${it.files.keys.filter { k -> k.startsWith("unfinished") }}"); BackupService.writeChecked(it, f, null) } }
+        Unfinished.clearAll(app); Unfinished.write(app, Unfinished.Slot("order", 0L, 1_766_000_000_001L, byteArrayOf(9)))
+        runBlocking { BackupService.restore(app, (BackupService.inspect(app, f, null) as BackupService.Inspection.Ok).contents) }
+        say("C after the restore: ${unfinished.list()?.sorted()}, content ${Unfinished.read(app, "invoice")?.payload?.toList()}")
+        AppDatabase.closeAndReset()
+    }
+    @Test fun d_pageOpenedAgain() {
+        var n by mutableIntStateOf(1)
+        compose.setContent { RechnungTheme { if (n > 0) key(n) { DraftScope(persistAs = "invoice", recordId = 0L, storeKey = "s$n") { InvoiceEditorScreen(0L, onDone = {}, onPreview = {}) } } } }
+        press(button("Frei")); compose.waitForIdle(); val a = compose.onAllNodes(hasText("Beschreibung") and hasSetTextAction()); waitFor(hasText("Beschreibung") and hasSetTextAction())
+        scrollTo(a[0]); a[0].performTextReplacement("TEST Eingabe"); compose.waitForIdle(); n = 0; compose.waitForIdle()
+        val slot = File(unfinished, "invoice.bin"); say("D slot there ${slot.exists()} ${unfinished.list()?.toList()}"); val b = slot.readBytes(); val p = print()
+        val go = SemanticsMatcher("go") { x -> x.config.getOrElse(androidx.compose.ui.semantics.SemanticsProperties.Text) { emptyList() }.any { "eiter" in it.text } } and hasClickAction()
+        var last = b; var lastP = p; var k = 2
+        fun payload(x: ByteArray) = x.copyOfRange(x.size - 0, x.size)
+        repeat(4) { round ->
+            Thread.sleep(5); n = k++; compose.waitForIdle(); waitFor(go); tap(compose.onAllNodes(go)[0]); waitFor(hasText("TEST Eingabe") and hasSetTextAction()); Thread.sleep(300); compose.mainClock.advanceTimeBy(5000); compose.waitForIdle()
+            n = 0; compose.waitForIdle(); val x = slot.readBytes(); val q = print()
+            say("D opened, continued, left, round ${round + 1}: file same ${x.contentEquals(last)}, size ${last.size}/${x.size}, bytes different ${if (x.size == last.size) x.indices.count { x[it] != last[it] } else -1}, comparison same ${q == lastP}")
+            last = x; lastP = q
+        }
+        n = k++; compose.waitForIdle(); waitFor(go); n = 0; compose.waitForIdle(); say("D only looked at the question: same ${slot.readBytes().contentEquals(last)}, comparison same ${print() == lastP}")
+    }
+    @Test fun e_sizeUnknown() {
+        val d = DocumentFile.fromTreeUri(app, DocumentsContract.buildTreeDocumentUri("zz.one", "root"))!!.listFiles()
+        say("E listed ${d.map { it.name }}, real ${OneFile.f.length()} bytes, DocumentFile says ${d.map { it.length() }}")
+    }
+}
