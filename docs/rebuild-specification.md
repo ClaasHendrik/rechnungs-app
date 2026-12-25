@@ -38,7 +38,7 @@ A native Android app for a one-person/micro business (first real user: a firewoo
 
 Full dependency list: `app/build.gradle.kts`.
 
-**Permissions** (all optional/contextual, never requested at launch): `READ_CONTACTS` (importing a customer from the phone's contacts), `WRITE_EXTERNAL_STORAGE` (API ≤28 only, saving a PDF to Downloads; API 29+ uses scoped-storage MediaStore and needs nothing). No `CAMERA` — photo capture (Vordruck calibration, Beleg-Import) hands off to the system camera app via an implicit intent, which needs no permission from the calling app. No `INTERNET`. These are Kontor's; the Termine app additionally declares `READ_CALENDAR`, `WRITE_CALENDAR`, `POST_NOTIFICATIONS` and `RECEIVE_BOOT_COMPLETED` (§12.5). Kontor also exports the signature-protected Verbund provider and activities (§12.2).
+**Permissions** (all optional/contextual, never requested at launch): `READ_CONTACTS` (importing a customer from the phone's contacts, only up to Android 16; from Android 17 on the system's contact picker, no permission), `WRITE_EXTERNAL_STORAGE` (API ≤28 only, saving a PDF to Downloads; API 29+ uses scoped-storage MediaStore and needs nothing). No `CAMERA` — photo capture (Vordruck calibration, Beleg-Import) hands off to the system camera app via an implicit intent, which needs no permission from the calling app. No `INTERNET`. These are Kontor's; the Termine app additionally declares `READ_CALENDAR`, `WRITE_CALENDAR`, `POST_NOTIFICATIONS` and `RECEIVE_BOOT_COMPLETED` (§12.5). Kontor also exports the signature-protected Verbund provider and activities (§12.2).
 
 ## 3. Project structure
 
