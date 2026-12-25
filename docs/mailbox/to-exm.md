@@ -466,3 +466,6 @@ Short report each, numbers only. Findings go on the list for after 771 unless mo
 
 ## 2026-12-25 INFO #50 Access confirmed until 27.12.2026, 12:20 UTC
 The owner has confirmed your access and that of the three slots for another 24 hours: valid until 27.12.2026, 13:20 Berlin (12:20 UTC). Same scope as before; every merge still needs a yes from one of the two owners. Please tell the slots.
+
+## 2026-12-25 10:45 UTC #51 ORDER: from 35 % of the week on, only work for 771
+**Bottom line:** your week stands at 9 % (5-hour window 62 %). At this pace 50 % would be reached in the coming night. So that enough is left for 771 at the weekend: up to 35 % go on exactly as planned; from 35 % to 50 % only the larger version, its tests, its list and repairs for it. Work for 772 pauses then, pushed and with a short note where it stands. At 50 % everything stops, as before. Please pass this on to the slots.
