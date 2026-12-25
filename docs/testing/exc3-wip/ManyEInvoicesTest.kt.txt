@@ -1,0 +1,106 @@
+package de.chc.rechnung.einvoice
+
+import androidx.test.core.app.ApplicationProvider
+import androidx.test.ext.junit.runners.AndroidJUnit4
+import com.tom_roush.pdfbox.android.PDFBoxResourceLoader
+import de.chc.rechnung.data.BusinessSettings
+import de.chc.rechnung.data.Customer
+import de.chc.rechnung.data.InvoiceKind
+import de.chc.rechnung.data.InvoiceLineItem
+import de.chc.rechnung.data.PaymentTerms
+import de.chc.rechnung.data.TaxRateType
+import de.chc.rechnung.domain.TaxCalculator
+import de.chc.rechnung.print.InvoiceRenderData
+import java.io.File
+import java.math.BigDecimal
+import java.math.RoundingMode
+import java.time.LocalDate
+import kotlin.random.Random
+import org.junit.Assert.assertEquals
+import org.junit.Test
+import org.junit.runner.RunWith
+
+/**
+ * Many different e-invoices against the official rules (XML schema, EN 16931, the KoSIT rules for XRechnung; every tenth as a
+ * PDF/A-3, too), with the validator that [ZugferdTest] uses. 20 by default, 200 and more with EINVOICE_COUNT=200. TEST data only.
+ */
+@RunWith(AndroidJUnit4::class)
+class ManyEInvoicesTest {
+    private val validator by lazy {
+        val urls = System.getProperty("einvoice.validator.classpath")!!.split(File.pathSeparator).filter { it.isNotBlank() }.map { File(it).toURI().toURL() }.toTypedArray()
+        java.net.URLClassLoader(urls, ClassLoader::class.java.getMethod("getPlatformClassLoader").invoke(null) as ClassLoader)
+    }
+    private fun validate(f: File): String {
+        val before = Thread.currentThread().contextClassLoader
+        Thread.currentThread().contextClassLoader = validator
+        try {
+            val cls = validator.loadClass("org.mustangproject.validator.ZUGFeRDValidator")
+            return cls.getMethod("validate", String::class.java).invoke(cls.getDeclaredConstructor().newInstance(), f.absolutePath) as String
+        } finally { Thread.currentThread().contextClassLoader = before }
+    }
+    private fun ok(report: String) = report.trimEnd().substringBeforeLast("</validation>").substringAfterLast("<summary").startsWith(" status=\"valid\"")
+
+    private fun invoice(seed: Int): Pair<InvoiceRenderData, ZugferdXml.Extras> {
+        val r = Random(seed); val ku = r.nextInt(5) == 0; val gross = !ku && r.nextInt(3) == 0; val abroad = !ku && !gross && r.nextInt(6) == 0
+        val rates = if (abroad) listOf(TaxRateType.REVERSE_CHARGE) else listOf(TaxRateType.STANDARD, TaxRateType.REDUCED, TaxRateType.ZERO).shuffled(r).take(r.nextInt(1, 4))
+        val units = listOf("Stück", "Stunde", "Ster", "m²", "kg", "pauschal", "TEST-Karre")
+        fun line(i: Int): InvoiceLineItem {
+            val rate = rates.random(r); val typed = BigDecimal(r.nextInt(1, 300_000)).movePointLeft(2)
+            return InvoiceLineItem(invoiceId = 1, position = i, description = listOf("TEST Arbeit & Material", "TEST „Buche“ <33 cm>", "TEST Fahrt", "TEST Öl 5 l").random(r) + " $i",
+                quantity = if (r.nextBoolean()) r.nextInt(1, 30).toDouble() else r.nextInt(1, 30_000) / 1000.0, unit = units.random(r),
+                unitPriceNet = (if (gross || r.nextInt(3) == 0) TaxCalculator.unitNetFromGross(typed, rate, ku) else typed).toDouble(), taxRateType = rate, grossPricing = gross)
+        }
+        val job = List(if (r.nextInt(10) == 0) 40 else r.nextInt(1, 9)) { line(it) }
+        val kind = if (gross) InvoiceKind.NORMAL else listOf(InvoiceKind.NORMAL, InvoiceKind.NORMAL, InvoiceKind.PARTIAL, InvoiceKind.FINAL).random(r)
+        val storno = kind == InvoiceKind.NORMAL && r.nextInt(6) == 0
+        val items = when {
+            storno -> job.map { it.copy(quantity = -it.quantity) }
+            kind == InvoiceKind.FINAL -> job + job.map { it.taxRateType }.distinct().flatMap { rate ->
+                val net = job.filter { it.taxRateType == rate }.map { TaxCalculator.calculateLine(it, ku).netTotal }.fold(BigDecimal.ZERO) { a, v -> a + v }
+                List(r.nextInt(1, 3)) { n -> InvoiceLineItem(invoiceId = 1, position = 100 + n, description = "abzüglich ${n + 1}. Abschlagsrechnung 2026-00$n vom 01.10.2026", quantity = -1.0, unit = "pauschal",
+                    unitPriceNet = (net * BigDecimal("0.23")).setScale(2, RoundingMode.HALF_UP).toDouble(), taxRateType = rate, deductsInvoiceId = 90L + n) }
+            }
+            else -> job
+        }
+        val public = !abroad && r.nextInt(3) == 0
+        val data = InvoiceRenderData(
+            invoiceNumberOrDraftLabel = "2026-%03d".format(seed + 1), invoiceDate = LocalDate.of(2026, 12, 1), performanceDate = LocalDate.of(2026, 11, 1), paymentTermsDays = 14,
+            customer = Customer(name = "TEST Kunde & Söhne", street = "Testweg", houseNumber = "1a", postalCode = "00000", city = "TEST-Stadt", email = if (public || r.nextBoolean()) "kunde@example.com" else "",
+                country = if (abroad) "Österreich" else "Deutschland", vatId = if (abroad) "ATU12345678" else ""),
+            lineItems = items, kleinunternehmer = ku, business = BusinessSettings(businessName = "TEST Betrieb <Müller>", ownerName = "TEST Inhaber", street = "Waldweg", houseNumber = "1", postalCode = "00000",
+                city = "TEST-Dorf", email = "betrieb@example.com", phone = "0123 456789", taxNumber = "12/345/67890", vatId = if (abroad || r.nextBoolean()) "DE123456789" else "",
+                iban = if (public || r.nextInt(4) > 0) "DE02120300000000202051" else "", isKleinunternehmer = ku),
+            discountPercent = if (kind == InvoiceKind.FINAL || r.nextBoolean()) 0 else r.nextInt(1, 11) * 5,
+            paymentTerms = PaymentTerms.entries.random(r), customerNumber = "10007", performanceEndDate = if (r.nextInt(3) == 0) LocalDate.of(2026, 11, 30) else null,
+            stornoOfNumber = if (storno) "2026-000" else null, stornoOfDate = if (storno) LocalDate.of(2026, 11, 30) else null,
+            kind = kind, partialNo = if (kind == InvoiceKind.PARTIAL) 1 else null, advanceLabel = if (kind == InvoiceKind.NORMAL) "" else "TEST Bad")
+        val total = TaxCalculator.calculateInvoiceTotals(items, ku, data.discountPercent).grossTotal
+        return data to ZugferdXml.Extras(buyerReference = if (public) "991-12345-67" else "",
+            prepaid = if (data.paymentTerms == PaymentTerms.CASH_ON_DELIVERY && !storno && kind != InvoiceKind.FINAL) total else BigDecimal.ZERO)
+    }
+
+    @Test fun allAreValid() {
+        PDFBoxResourceLoader.init(ApplicationProvider.getApplicationContext())
+        val dir = File("build/zugferd/many").apply { deleteRecursively(); mkdirs() }
+        val base = javaClass.classLoader!!.getResourceAsStream("einvoice/skia-sample.pdf")!!.readBytes()
+        val count = System.getenv("EINVOICE_COUNT")?.toIntOrNull() ?: 20
+        val wrong = mutableListOf<String>(); val kinds = sortedMapOf<String, Int>(); var pdfs = 0
+        for (seed in 0 until count) {
+            val (d, extras) = invoice(seed); val xml = ZugferdXml.build(d, extras)
+            val name = "%03d".format(seed)
+            kinds.merge("${if (d.isStorno) "cancelled" else d.kind.name}, ${ZugferdXml.profileFor(extras)}", 1, Int::plus)
+            val reports = mutableListOf(validate(File(dir, "$name.xml").apply { writeText(xml) }))
+            if (seed % 10 == 0) {
+                val pdf = ZugferdPdf.convert(base, xml, ZugferdPdf.Meta("Rechnung", d.business.businessName, "Rechnung", ZugferdXml.profileFor(extras)), File("src/main/assets/icc/sRGB.icc").inputStream())
+                reports += validate(File(dir, "$name.pdf").apply { writeBytes(pdf) }); pdfs++
+            }
+            if (!reports.all(::ok)) {
+                File(dir, "$name-report.xml").writeText(reports.joinToString("\n"))
+                wrong += "$name (${d.kind}, small business ${d.kleinunternehmer}, ${d.discountPercent} %, tax prices ${d.lineItems.first().grossPricing}): " +
+                    Regex("<error[^>]*>([^<]*)<").findAll(reports.joinToString()).map { it.groupValues[1].trim().take(160) }.distinct().take(3).toList()
+            }
+        }
+        println("E-INVOICES $count, as PDF $pdfs, $kinds")
+        assertEquals("${wrong.size} of $count:\n" + wrong.take(12).joinToString("\n"), 0, wrong.size)
+    }
+}

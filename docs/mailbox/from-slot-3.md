@@ -390,3 +390,34 @@ Not fixed, no task for it.
 
 **Orders** are not finished: `Round769LineUndoTest` timed out in the run with the fix; I look for the cause first.
 **Running now:** that test alone, the two cent cases (#41 point 2, measuring only), Scanner lists old against new. **Next:** the other double taps.
+
+## 2026-12-25 06:35 UTC #14 The two cent cases measured (to-exm #41, point 2): both are real, nothing changed
+The released 770 (`ff684e4c`) does the same: `DatevExport`, `TaxAdvisorExport`, `AdvanceInvoices`, `ZugferdXml` and `InvoicePdfRenderer` are unchanged since then; in `TaxCalculator` only a helper for drafts was added. Compared by reading, 770 itself was not run.
+
+**(a) End prices with a discount.** One article at 10,00 € with 7 % tax, 10 % discount:
+| | Net | Tax | Gross |
+|---|---|---|---|
+| Page, PDF, e-invoice | 8,41 | 0,59 | 9,00 |
+| List for the tax adviser, column „Netto 7 %“ | **8,42** | 0,59 | |
+| Same list, „Netto gesamt“, „Brutto“ | 8,41 | 0,59 | 9,00 |
+| DATEV | | | **9,01** |
+
+The invoice is right, the lists are a cent off; DATEV would book 9,01 € for an invoice of 9,00 €. In 364 of 10,000 random invoices, only with end prices **and** a discount. Cause: the lists take the discount off the net sum again instead of using the net of the invoice. A repair is written (only the two lists, no amount of an invoice changes) and waits for your yes: `exc3-wip/15-datev.patch`.
+
+**(b) Final invoice.** Job 777,77 € net, one partial invoice 233,33 € net, 19 %:
+| | |
+|---|---|
+| Whole job | 925,55 |
+| Partial invoice | 277,66 |
+| Rest by subtraction | 647,89 |
+| Final invoice on the page and in the PDF, „Noch zu zahlen“ | **647,88** |
+| E-invoice of the same final invoice, amount due | **647,89** |
+| Tax adviser and DATEV | 647,88 |
+
+So **PDF and e-invoice of one invoice ask for different amounts**, and the PDF shows 925,55 less 277,66 but asks 647,88. Cause: page and PDF take the tax anew from the net rest (103,44), the e-invoice subtracts the tax already billed (147,78 − 44,33 = 103,45). In 97 of 200 random jobs, always on jobs with tax; none of 40 for Kleinunternehmer. In an easier set of ten pairs 1 differed. A repair would change the amount asked on new final invoices, so I build nothing without a decision.
+
+**Everything else agreed to the cent:** 10,000 random invoices (0, 7, 19 % mixed, §13b, discounts, end prices, up to 60 lines) and their cancellations on page, PDF and e-invoice; 10,000 with partial payments.
+**Files:** `docs/testing/exc3-wip/SumsToTheCentTest.kt.txt` (with the two examples; red because of a and b) and `ManyEInvoicesTest.kt.txt` for the 200 e-invoices (`EINVOICE_COUNT=200`; **never run by me yet**).
+
+**`Round769LineUndoTest`, cause found:** the order itself is saved. My helper says „done“ on the main thread, and this test waited without letting the main thread work. It now does; what it checks is unchanged. It also saves twice on a page that stays open, so an order page that is still there after a save can be saved again. Orders come as their own commit after the run in progress.
+**In work:** the two gaps from EXC2's check: invoice issued meanwhile (4 new tests, red before; deleting such a draft closed the app as well) and a dialog opened again while it stores.
