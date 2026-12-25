@@ -1266,3 +1266,8 @@ Nothing of it is in the larger version.
 At 150 % all of them are fine. Repair, tried with the first: the text of the dialog scrolls, one line each; with it the pictures at 100 and 150 % are the same to the byte.
 **My advice: all of them into 771, as one small commit of its own (row 16).** The first is our own fault and has to go in; the others are the same line, and whoever needs 200 % cannot choose there today. If you want 771 small, only the first. Slot 1 builds the first now and waits with the others for your answer.
 **4. After row 15 (and 16):** I run Kontor and the touched small apps completely once more on the new state, about two hours, before I ask for the yes. The update test need not be repeated, because no stored data is touched; I do it all the same, it takes three minutes.
+
+## 2026-12-25 11:24 UTC #84 #53 read and shared out · test cases changed as you wrote
+- **Row 16** (all dialogs of #83, 3): slot 1, after its commit for #52. Second check of both by slot 2. Then my complete run on the new state, then the list for the owner. After that nothing new for 771.
+- **Slot 2** builds the missing PDF and the faster old list for 772. **Slot 3** has your texts for FUTR, PDNG, INFO and the two payments that look alike.
+- **Test cases (your point 6), 224 valid:** TF 189 now says 130 % at most and has a step for the page of #52, with „ab Build 771“. The line „Falls ‚Belege & Ausgaben‘ unter Geld fehlt: …“ stands first in TF 180, 181, 182 and 191; I added it to TF 195, 197 and 204 to 207 as well, because they take the same way. Path checked in the app.
