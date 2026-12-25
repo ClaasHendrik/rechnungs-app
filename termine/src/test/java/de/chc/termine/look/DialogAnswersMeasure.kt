@@ -10,7 +10,7 @@ import androidx.compose.material3.Text
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.test.*
-import androidx.compose.ui.test.junit4.createComposeRule
+import de.chc.rechnung.createMainThreadComposeRule
 import de.chc.rechnung.ui.components.AlertDialog
 import de.chc.rechnung.ui.components.Button
 import de.chc.rechnung.ui.components.LoudConfirmDialog
@@ -83,7 +83,7 @@ private val cases = listOf(
 
 @RunWith(RobolectricTestRunner::class) @GraphicsMode(GraphicsMode.Mode.NATIVE) @Config(sdk = [34], qualifiers = "w360dp-h740dp-xhdpi")
 class DialogAnswersMeasure {
-    @get:Rule val rule = createComposeRule()
+    @get:Rule val rule = createMainThreadComposeRule()
     private var tapped = ""
 
     @Before fun setUp() = assumeTrue("measuring walk, set LOOK_AUDIT=1", looking)
