@@ -3,7 +3,7 @@ package de.chc.belege
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasText
-import androidx.compose.ui.test.junit4.createComposeRule
+import de.chc.rechnung.createMainThreadComposeRule
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextInput
@@ -32,7 +32,7 @@ import java.time.LocalDate
 @RunWith(AndroidJUnit4::class)
 @Config(sdk = [34], qualifiers = "w411dp-h891dp-xxhdpi")
 class BelegeSplitNoAnswerTest {
-    @get:Rule val compose = createComposeRule()
+    @get:Rule val compose = createMainThreadComposeRule()
     private val app: RechnungApp get() = ApplicationProvider.getApplicationContext()
     private lateinit var kontor: FakeKontor
     @Before fun kontorThere() { kontor = FakeKontor(app).install(); KontorConnection.retry() }
