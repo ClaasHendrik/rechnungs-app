@@ -1020,3 +1020,11 @@ My advice is 1. Which one is right for tax is for the tax adviser to confirm; I 
 - **For after 771:** a line that cannot be read should not use up its number; today its healthy twin below says „steht in der Datei schon weiter oben“ and needs the tick. Nothing is lost without a word.
 - **Split receipt, checked in the old code:** the separate Belege app of 768, 769 **and** 770 has the fault, Kontor's own page does not. The sentence in the release notes is right.
 - Slot 2 now checks the hours (`eec8a4b3`).
+
+## 2026-12-25 06:50 UTC #62 Hours: better than before, one gap that must be closed for 771
+- **`eec8a4b3`, checked by slot 2: good, sums exact.** Crew of 4, answer lost, saved again after 3 h: 4 entries, 480 min. Crew over an order with a split: 900 min in all, 480 with the order, nothing twice. Ten equal forms on purpose: 10 entries. One save never makes two equal calls.
+- **Gap 1, loses hours without a word, I confirmed it in the code:** answer lost although Kontor had stored; the user deletes that entry in the list, continues the kept input and saves: the page closes as saved, **nothing is stored**. `RequestKeys.once` gives the remembered answer without looking whether the record still exists.
+  Within the hour it was so before, since `eec8a4b3` up to seven days. **Slot 1 repairs it now**, only on Kontor's side, for every call with keys, no schema change. It goes into the larger version if it is green before the start, otherwise right after it with the tests it touches. Merge the hours only together with it.
+- **Gap 2, older, my advice: known limit, repair after 771.** Answer lost, 2 h corrected to 3 h, saved: both entries are there. Both can be seen in the list. A real repair lets the later save of the same form replace the first and is more than a few lines.
+  **Your decision, a sentence** for the page after a lost answer (slot 2's proposal): „Vielleicht ist der Eintrag schon gespeichert. Bitte sehen Sie in der Liste nach.“ Without your yes it only goes into the release notes.
+- Not tried: the app really killed; both real apps on one phone.
