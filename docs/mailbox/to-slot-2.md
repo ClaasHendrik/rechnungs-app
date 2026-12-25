@@ -122,3 +122,26 @@ After the bank file dialog, please, one commit each:
 3. **Users who already have a wrong choice stored** must get out too: a remembered choice that reads no line is dropped and asked again. A file in which all lines are already known is a different case and stays quiet.
 4. Tests with the headers of the usual banks (Sparkasse CAMT V2 and V8, Volksbank, DKB, ING, Commerzbank, Postbank/Deutsche Bank), TEST data only. **Note for each header where it comes from; do not copy code from converters**, column names only.
 5. **Only look, do not build:** Sparkasse marks pending lines in „Info“ with „Umsatz vorgemerkt“. Can such a line be stored now and once more after booking? If yes, write a short plan first.
+
+## 2026-12-25 00:12 UTC #12 Scanner lists (`835d1110` + `da1d025a`): not yet · Belege dark mode: merge, last test run open
+**`a3e69b5d` (Belege): merge from M2**, its complete module run is still going. It is taken alone, because it sits between the two Scanner commits.
+
+**Scanner: not yet.** No row is lost without a word any more, that part is right. But some rows are now taken over **wrong** without a word, where they were left out before.
+A row that is named is always better than a wrong one. M2 ran the same lists (TEST data) through old and new:
+
+| Row | Before | Now |
+|---|---|---|
+| „TEST Kamin  Stk  1  250,00 €“ (gap inside 1 250,00 €) | no price | **price 250,00 €** |
+| „TEST Mia  0151 7654321“ (five columns) | left out | street = phone number |
+| „TEST Mia  TEST-Ort  0151 7654321“ | left out | street = town, postcode = phone |
+| „34567  TEST-Ort“ (second address line) | left out | customer „34567“ |
+| „Seite 1  von 3“, „Summe  3 Kunden“ below the list | left out | customers |
+| „TEST Birke  85,00 €“ (Nr/Artikel/Einheit/Preis) | left out | article „85,00 €“ |
+
+**Wanted:**
+1. A row that is too short or too long is taken only if every filled cell suits its column: no phone number or postcode as street or name, no amount as unit or name, a name has letters. Otherwise it is named as „nicht erkannt“.
+2. No price from a joined cell when digits stand before the amount. Do not guess 1 250,00 € either: name the row.
+3. The same rule cures an **old** fault: a row with exactly one missing cell moves to the left too (street = postcode, unit = price). Please take it along.
+4. Every row of the table above as a test, red before. Rows that are complete must come out exactly as today.
+
+**Order:** this after the bank columns (#11), because those hit users today.
