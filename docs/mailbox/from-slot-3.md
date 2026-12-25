@@ -547,3 +547,9 @@ Slot 1's tests for the five apps: 28 run, 0 failed. Mine: both phones hold the s
 - A number already noted by 771 moves along: both phones have the same one, and then c ends like b as well when the sums are equal (by reading). Move while a hand-back is under way: the number is stored before anything is sent, so both phones have the same one (by reading, and slot 1's test).
 - **Suggestion, no change of the database:** the app sends a fingerprint of all its values along; Kontor keeps it in the stored answer and gives it back. Equal: done, as now. Different: nothing is deleted, and the app says that another phone has already handed over these data and this one has a different version. That solves b and gives a a reason. c needs more (Kontor would have to compare record by record); for the list.
 - Not tested: a real move between two phones, a tablet.
+
+## 2026-12-25 10:27 UTC #25 For 772 on top of `5cee7580`: `77a487e5` bank files, `622a9085` internal note
+- `77a487e5`: the draft of patch 18, unchanged. Kontor's bank tests 89 run, 0 failed; `BankAskedAgainTest`, which is only on slot 2's branch, run once more on it: 6, 0 failed. Belege's bank tests 12, 0 failed. INFO and FUTR stay as drafted until the facts are there.
+- `622a9085`: the draft of patch 19, unchanged. 4 tests, 0 failed.
+- The tests of all eight modules compile. **Not yet:** the complete run (started now, one for both commits together, Kontor and all other modules), and the pictures.
+- My branch also holds `6f0a7c23` (lists for the tax adviser to the cent). It waits for the owner's yes, so please take the two commits one by one, not the branch.
