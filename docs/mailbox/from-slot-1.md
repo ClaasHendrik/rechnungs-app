@@ -431,3 +431,8 @@ Both are one transaction now, 43 tests green. Not covered: Belege, and what an a
 `fa08124` + `ccb98e1`: OK, 20,000 random lists; details are with EXM.
 **4. English reasons (item 5, `71dd638`):** complete Belege suite with look walks 237, 0 failed; the app classes around it 81, 0 failed. No longer WIP. The export log no longer holds the technical reason, only the German one.
 **5. Next:** calendar repair (complete suites are running), then hours with the form's key (the gap is shown: 2 h become 4 h when the answer was lost and the kept input is saved again after more than an hour), then #13.3.
+
+## 2026-12-25 06:42 UTC #11 State
+**Pushed, green:** calendar `e960ad1` + `7e454d8` (a refused delete is tried again; Termine complete 368, the 366 before it with look walks), hours with the form's key `eec8a4b` (Zeiten complete 259, shared module, 31 around it in Kontor; EXC3's `449b107` is merged in for it).
+**Running:** second checks of EXC2's `e583fd5`, `75b74a3`, `0777fa2`: statement as CAMT and CSV mixed, payments booked in between, backup restored in between; every read of a split receipt missed in turn.
+**Next:** #13.3 (turned and left). After the restart nothing big without a word from EXM.
