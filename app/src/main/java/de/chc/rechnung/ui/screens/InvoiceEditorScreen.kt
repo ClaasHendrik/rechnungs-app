@@ -2,6 +2,7 @@ package de.chc.rechnung.ui.screens
 
 import de.chc.rechnung.ui.components.NewPosition
 import de.chc.rechnung.ui.components.PositionsHeader
+import de.chc.rechnung.ui.components.rememberPositionPlace
 import de.chc.rechnung.ui.components.QuantityField
 import de.chc.rechnung.ui.components.AttributeSummaryRow
 import de.chc.rechnung.ui.components.counted
@@ -24,8 +25,6 @@ import androidx.compose.foundation.clickable
 import de.chc.rechnung.ui.components.OutlinedTextField
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.relocation.BringIntoViewRequester
-import androidx.compose.foundation.relocation.bringIntoViewRequester
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
@@ -433,7 +432,9 @@ fun InvoiceEditorScreen(invoiceId: Long, onDone: () -> Unit, onPreview: (Long) -
                 onLabel = { advanceLabel = it },
                 onDeduct = { deductions.clear(); deductions.addAll(it) },
                 onOfferLines = { items ->
+                    val before = lines.size
                     lines.addAll(items.map { it.toEditable().let { l -> if (businessSettings.pricesIncludeVat) l.asGrossEntry(businessSettings.isKleinunternehmer) else l } })
+                    lines.getOrNull(before)?.let { newPosition.added(it.uiKey, NewPosition.Cursor.NONE) }
                 }
             )
 
@@ -568,7 +569,10 @@ fun InvoiceEditorScreen(invoiceId: Long, onDone: () -> Unit, onPreview: (Long) -
             HorizontalDivider()
             PositionsHeader(
                 canAdd = isEditable, hasCatalog = products.isNotEmpty(), onFromCatalog = { showProductPicker = true },
-                onFree = { lines.add(EditableLine().let { if (businessSettings.pricesIncludeVat) it.asGrossEntry(businessSettings.isKleinunternehmer) else it }) }
+                onFree = {
+                    lines.add(EditableLine().let { if (businessSettings.pricesIncludeVat) it.asGrossEntry(businessSettings.isKleinunternehmer) else it })
+                    newPosition.added(lines.last().uiKey, NewPosition.Cursor.DESCRIPTION)
+                }
             )
 
             if (effectiveKleinunternehmer) {
@@ -578,7 +582,7 @@ fun InvoiceEditorScreen(invoiceId: Long, onDone: () -> Unit, onPreview: (Long) -
                 )
             }
 
-            lines.forEachIndexed { index, line ->
+            lines.forEachIndexed { index, line -> key(line.uiKey) {
                 LineItemEditor(
                     line = line,
                     enabled = isEditable,
@@ -589,7 +593,7 @@ fun InvoiceEditorScreen(invoiceId: Long, onDone: () -> Unit, onPreview: (Long) -
                     onChange = { lines[index] = it },
                     onRemove = { scope.launch { snackbar.removeWithUndo(lines, index, canUndo = { status == InvoiceStatus.DRAFT }) } }
                 )
-            }
+            } }
 
             if (deductions.isNotEmpty()) DeductionList(deductions)
             HorizontalDivider()
@@ -801,7 +805,7 @@ fun InvoiceEditorScreen(invoiceId: Long, onDone: () -> Unit, onPreview: (Long) -
                             supportingContent = { ProductPickerSupporting(product, summary) },
                             modifier = Modifier.clickable {
                                 lines.add(EditableLine.fromProduct(product).let { if (businessSettings.pricesIncludeVat) it.asGrossEntry(businessSettings.isKleinunternehmer) else it })
-                                newPosition.added(lines.last().uiKey)
+                                newPosition.added(lines.last().uiKey, NewPosition.Cursor.AMOUNT)
                                 showProductPicker = false
                             }
                         )
@@ -1032,7 +1036,6 @@ private fun SaveLineAsProductAction(line: EditableLine, onSaved: () -> Unit) {
     }
 }
 
-@OptIn(androidx.compose.foundation.ExperimentalFoundationApi::class)
 @Composable
 private fun LineItemEditor(
     line: EditableLine,
@@ -1050,12 +1053,12 @@ private fun LineItemEditor(
     }
     var savedAsProduct by remember(line.uiKey) { mutableStateOf(false) }
 
-    val card = remember { BringIntoViewRequester() }
-    de.chc.rechnung.ui.components.AlignedCard(Modifier.bringIntoViewRequester(card)) {
+    val place = rememberPositionPlace(line.uiKey, newPosition)
+    de.chc.rechnung.ui.components.AlignedCard(place.card) {
         Column(Modifier.padding(horizontal = de.chc.rechnung.ui.components.Gap.cardBleed, vertical = 12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             OutlinedTextField(
                 value = line.description, onValueChange = { onChange(line.copy(description = it)) },
-                label = { Text("Beschreibung") }, enabled = enabled, maxLines = 3, modifier = Modifier.fillMaxWidth()
+                label = { Text("Beschreibung") }, enabled = enabled, maxLines = 3, modifier = place.description.fillMaxWidth()
             )
             if (line.sourceProductId == null && line.description.isNotBlank() && !savedAsProduct) {
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
@@ -1093,7 +1096,7 @@ private fun LineItemEditor(
                 }
             }
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                QuantityField(line.quantity, { onChange(line.copy(quantity = it)) }, newPosition.isNew(line.uiKey), card, { newPosition.arrived(line.uiKey) }, Modifier.weight(1f), enabled)
+                QuantityField(line.quantity, { onChange(line.copy(quantity = it)) }, place.amount.weight(1f), enabled)
                 OutlinedTextField(
                     value = line.unit, onValueChange = { onChange(line.copy(unit = it)) },
                     label = { Text("Einheit") }, enabled = enabled, modifier = Modifier.weight(1f)

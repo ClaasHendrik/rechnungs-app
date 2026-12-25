@@ -303,9 +303,9 @@ fun OfferEditorScreen(offerId: Long, onDone: () -> Unit, onOpenInvoice: (Long) -
             HorizontalDivider()
             PositionsHeader(
                 canAdd = !locked, hasCatalog = products.isNotEmpty(), onFromCatalog = { showProductPicker = true },
-                onFree = { lines.add(EditableOrderLine()) }
+                onFree = { lines.add(EditableOrderLine()); newPosition.added(lines.last().uiKey, NewPosition.Cursor.DESCRIPTION) }
             )
-            lines.forEachIndexed { index, line ->
+            lines.forEachIndexed { index, line -> key(line.uiKey) {
                 if (locked) {
                     de.chc.rechnung.ui.components.AlignedCard(Modifier.fillMaxWidth()) {
                         Column(Modifier.padding(horizontal = de.chc.rechnung.ui.components.Gap.cardBleed, vertical = 12.dp)) {
@@ -320,7 +320,7 @@ fun OfferEditorScreen(offerId: Long, onDone: () -> Unit, onOpenInvoice: (Long) -
                         onChange = { lines[index] = it }, onRemove = { scope.launch { snackbar.removeWithUndo(lines, index, canUndo = { current?.isDraft != false }) } }
                     )
                 }
-            }
+            } }
             HorizontalDivider()
             Text("Gesamt: ${eurFmtOffer.format(totals.grossTotal)}", fontWeight = FontWeight.Bold, style = MaterialTheme.typography.titleMedium, modifier = Modifier.fillMaxWidth(), textAlign = androidx.compose.ui.text.style.TextAlign.End)
 
@@ -496,7 +496,7 @@ fun OfferEditorScreen(offerId: Long, onDone: () -> Unit, onOpenInvoice: (Long) -
                         ListItem(
                             headlineContent = { Text(product.name) },
                             supportingContent = { ProductPickerSupporting(product, summary) },
-                            modifier = Modifier.clickable { lines.add(EditableOrderLine.fromProduct(product)); newPosition.added(lines.last().uiKey); showProductPicker = false }
+                            modifier = Modifier.clickable { lines.add(EditableOrderLine.fromProduct(product)); newPosition.added(lines.last().uiKey, NewPosition.Cursor.AMOUNT); showProductPicker = false }
                         )
                         HorizontalDivider()
                     }
