@@ -39,7 +39,6 @@ fun TerminEditScreen(id: Long, day: LocalDate, onBack: () -> Unit, onSaved: (Lon
                      /** From Kontor's „Termin planen“ (new appointment only): customer and/or order already chosen. */
                      presetCustomerId: Long? = null, presetOrderId: Long? = null) {
     val app = termineApp()
-    NewFormOpened(id == 0L)
     var base by remember { mutableStateOf<C.Termin?>(null) }
     var title by rememberSaveable { mutableStateOf("") }
     var kind by rememberSaveable { mutableStateOf("EINSATZ") }
@@ -72,7 +71,8 @@ fun TerminEditScreen(id: Long, day: LocalDate, onBack: () -> Unit, onSaved: (Lon
     /** Own reminder: null = none („fragen“) or as set („immer“); 0 = none; else minutes before. */
     var reminderMinutes by rememberSaveable { mutableStateOf<Int?>(null) }
     var error by remember { mutableStateOf<String?>(null) }
-    var saving by rememberSaving(id == 0L)
+    val form = de.chc.rechnung.ui.components.rememberKontorSave(id == 0L)
+    var saving by form
     /** The fields are filled once; a rebuilt screen (rotation, background) keeps what was typed. */
     var filled by rememberSaveable { mutableStateOf(false) }
 
@@ -127,7 +127,7 @@ fun TerminEditScreen(id: Long, day: LocalDate, onBack: () -> Unit, onSaved: (Lon
             workers = workers, repeatRule = repeat, repeatUntil = if (repeat != null && hasUntil) until.toString() else null, notes = notes.trim(),
             reminderMinutes = reminderMinutes,
         )
-        val r = app.source.save(t)
+        val r = form.ask { app.source.save(t) }
         saving = false
         // The page is told first: nothing it would wait for (Kontor again, the calendar) may come between.
         if (r.ok) { onSaved(r.value!!.id); app.calendarFollows(r.value!!.id); app.rescheduleReminders() } else error = r.error

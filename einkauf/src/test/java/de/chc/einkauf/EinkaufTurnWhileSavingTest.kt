@@ -46,6 +46,10 @@ class EinkaufTurnWhileSavingTest {
 
     @Before fun setUp() {
         val app: EinkaufApp = ApplicationProvider.getApplicationContext()
+        val key = arrayOf(android.content.pm.Signature("00ff00ff")); val pm = org.robolectric.Shadows.shadowOf(app.packageManager)
+        pm.getInternalMutablePackageInfo(app.packageName).signatures = key
+        pm.installPackage(android.content.pm.PackageInfo().apply { packageName = "de.chc.rechnung"; signatures = key; @Suppress("DEPRECATION") run { versionCode = 770 }
+            applicationInfo = android.content.pm.ApplicationInfo().apply { packageName = "de.chc.rechnung" } })
         kontor = SlowKontor(app, FakeEinkaufSource())
         app.source = kontor
         app.kontor = { KontorState.CONNECTED }

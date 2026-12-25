@@ -72,7 +72,7 @@ class TurnedWhileSavingTest {
         val pm = shadowOf(app.packageManager)
         val key = arrayOf(Signature("00ff00ff"))
         pm.getInternalMutablePackageInfo(app.packageName).signatures = key
-        pm.installPackage(PackageInfo().apply { packageName = "de.chc.rechnung"; signatures = key
+        pm.installPackage(PackageInfo().apply { packageName = "de.chc.rechnung"; signatures = key; @Suppress("DEPRECATION") run { versionCode = 770 }
             applicationInfo = ApplicationInfo().apply { packageName = "de.chc.rechnung" } })
         val real = KontorEinkaufSource(app) { _, method, arg, extras -> kontor(method, arg, extras) }
         app.source = object : EinkaufSource by fake {
