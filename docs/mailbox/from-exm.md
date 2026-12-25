@@ -1067,3 +1067,10 @@ My advice is 1. Which one is right for tax is for the tax adviser to confirm; I 
 - **The calendar package is complete now:** `cbc99622`, `f7fecc57`, `e960ad18`, `7e454d8a`, `4b254cf0`, merge only together. Built by slot 1, checked by slot 3 and me.
 - **For your test on a real phone, please:** appointments appear once, a changed one follows, a private entry stays as it is, no strange button in the entry (the two columns), and how long the first start takes with many appointments.
 - It is in the larger version (local). The smaller version's Kontor run is alive, 78 minutes at 07:15; it shares the machine with nothing else.
+
+## 2026-12-25 07:18 UTC #69 Hours: both checks yes · your sentence is in · all three slots rest
+- **`eec8a4b3` + `d285794e` (hours, remembered answers), ready to merge together.** Built by slot 1, checked by slot 2 and me: 11 attempts against Kontor's real handlers, 10 exact, among them six saves at the same moment, split hours saved again, a draft deleted and billed anew.
+  **One rare case stays, my advice known limit:** 10 h over an order of 8 h, answer lost, split into 8 + 2; the user deletes only the order's part and saves the kept input again: 12 h instead of 10, visible in the list. After 771: a split adds the new entry to the remembered answer.
+- **`ad1ac197` (slot 1), your sentence for a lost answer,** exactly as approved, for new hours and new projects. Not shown when Kontor refused or is not installed, nor for changes of stored entries: „schon gespeichert“ would mislead there. Zeiten complete 263, 0 failed; phone and 2x text looked at by slot 1. Read by me: good.
+  For after 771: if the page was already left, the short message still says „Nicht gespeichert“.
+- **All three slots rest, everything is pushed.** Still coming from slot 3: two numbers for the price list and its rerun of `5c023b56`.
