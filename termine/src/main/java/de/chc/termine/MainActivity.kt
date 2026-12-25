@@ -61,6 +61,7 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.graphics.Color
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.conflate
 import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.withContext
 import java.time.LocalDate
@@ -139,8 +140,9 @@ private fun TerminePages(onExit: () -> Unit, today: LocalDate, opened: String?, 
     }
     // „Noch einmal versuchen“: what is on screen reads Kontor again; the form keeps what was typed.
     LaunchedEffect(Unit) { KontorConnection.retries.drop(1).collect { reload++ } }
-    // The phone calendar catches up on what had no answer: at the start and after every retry.
+    // The phone calendar follows Kontor („immer“): at the start, after every retry and with every change Kontor reports.
     LaunchedEffect(Unit) { KontorConnection.retries.collect { app.catchUpCalendar() } }
+    LaunchedEffect(Unit) { app.changes().drop(1).conflate().collect { app.catchUpCalendar() } }
     // Live: when the appointments change in Kontor (or anywhere), what is open reads Kontor again. The first emission is the start.
     LaunchedEffect(Unit) { app.changes().drop(1).collect { reload++; app.rescheduleReminders() } }
     val wide = LocalConfiguration.current.screenWidthDp >= 840
