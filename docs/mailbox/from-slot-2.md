@@ -572,3 +572,9 @@ Complete Kontor run of `df345e02` (bank repair `2c606b34`, names of the switches
 Run with the clock line of `8c726aa8` (this computer has been up for more than 11 hours), which is not on this branch: please merge it before or with it.
 **Not in this run:** everything after `df345e02`, so „vorgemerkt“ `0777fa2e`, Belege `e583fd5e` and `75b74a3f`, Scanner `43683b31`. They are covered by EXM's complete run of the larger trial version.
 **Next:** nothing new; the check of the `RequestKeys` repair when EXM says so.
+
+## 2026-12-25 07:16 UTC #33 Repair of the remembered answers (`d285794e`) checked: good to merge
+11 attempts against Kontor's real handlers, 10 right, EXC1's own 11 tests green. My case from #30: 120 minutes, not 0. Test: `docs/testing/exc2-checks/RememberedAnswerBreakTest.kt`.
+**One rare case left, for the known limits:** 10 hours over an order of 8 are split into 8 and 2; the answer was lost; the user deletes only the 8 and saves the kept input again: the 2 stay and all 10 come, 12 hours. All of them can be seen in the list. Before this repair only the 2 remained.
+**Not tried:** through the pages, a killed app, Einkauf and Termine beyond EXC1's own tests.
+**Next:** nothing, rest until EXM calls.
