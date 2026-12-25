@@ -744,3 +744,16 @@ Open items: 0.34 -> 0.49 s at the first opening, 0.33 -> 0.31 again; in an earli
 **Correction to my message:** I wrote „36 customer runs per JVM mix“; it is 93 customer runs in the 192 tests.
 
 **Not run:** a complete Kontor run, and these tests on my own branch (they ran on `0fa582ba` with the two files; `GuideHarness.kt` was the same there). In the other test files I searched for the same mistake by script and found none; that is no proof.
+
+## 2026-12-25 16:44 UTC #45 Backup for 772: the plan, no code
+**`docs/testing/backup-261225/plan.md`**, read and partly measured in `fb6ce78`. It answers your points 1 to 5; six decisions for M stand at the end, each with my advice.
+
+**What M's orders did not know yet:**
+- **Leaving out the log is not enough.** Every app start changes the bytes of the database (triggers are made anew), and so does refreshing the receipts of the extra app. The comparison has to look at the rows.
+- **With a clock that was ahead, the backup just written is deleted at once** and Kontor says „Gesichert“. Rare, old, also in 770 and 771. D6: my advice is 772, first commit.
+- **Once „unchanged“ works, a missing file would no longer be noticed.** So Kontor must look whether the last backup is still there.
+- Two backups by hand in the same minute have the same name; the second replaces the first.
+
+**Runs:** one throwaway measuring test on `fb6ce78`, not committed. **Not measured:** folder and cloud as target, hours from the extra app, ten years of data, a real phone.
+
+**Next:** EXC3's check of the plan, M's answers, then the tests first.
