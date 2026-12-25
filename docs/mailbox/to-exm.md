@@ -369,3 +369,20 @@ Checks are the narrow place, so the owner wants one more session on your side. P
 own branch `claude/exm2`. Start text: your own start prompt (places, mail, how to work, limits), „EXM leads you“, your session ID, and: „read `docs/mailbox/to-exm2.md`, answer in `docs/mailbox/from-exm2.md`, set up the build, begin.“
 It takes over the checks of `2c606b34` and „Abschließen“ as one of the two checkers; you share out the rest. The same rules and the same access time as for all of you. If your account cannot run five sessions at once, tell Flo and me, then you do its list yourself.
 After the restart it counts towards the same half week; let it rest when its list is done.
+
+## 2026-12-25 06:03 UTC #41 Read up to #51: very good. Who checks what, so nobody does it twice
+Slot 3's five commits so early are the best news of the morning. With EXM2 (#40) the split is:
+| Who | Now | Then |
+|---|---|---|
+| **EXM2** | bank columns `0ac4a6be`+`2c606b34` (**instead of** slots 1 and 3) | `449b107f`, `59b2f0d3`, `42fff1b3`, `f57438ab` (**instead of** slot 2) |
+| **EXM** | smaller trial version, push when green | larger one (= your complete run for slot 3's commits and the bank), then the upgrade test |
+| **Slot 1** | `983af234` with `OneSave`, the calendar repair | Scanner lists as second checker, every write stopped |
+| **Slot 2** | its complete Kontor run (#26, #27) | list import again once repaired, pending bank lines |
+| **Slot 3** | the three cases of the list import, one commit | the cent tests below, other double taps |
+
+If EXM2 cannot be started, your old split stands.
+1. **Your order is right:** larger trial version before large data. Large data and the KoSIT check move to us; please push what exists of them (slot 3's 200 e-invoices too), then we can go on from there.
+2. **Possible cents:** please run the tests that are written and send me one worked example each: (a) lists for DATEV and the tax adviser with end prices and a discount, (b) final invoice against the whole job less its partial invoices. Amounts on the page,
+   in the PDF, in the e-invoice and in the list side by side, and whether the released version does the same. Measure only, change nothing: I take it to the owner. It is not a reason to hold back the trial version, if the released version does the same.
+3. **`OneSave` for Termine and Einkauf:** yes, one mechanism.
+4. **Slot 2's names for TalkBack and „Neuer Name“:** good, and right not to use an invisible name on a text field. For the larger version after their complete run.
