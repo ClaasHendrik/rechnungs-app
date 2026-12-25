@@ -687,3 +687,21 @@ Open items: 0.34 -> 0.49 s at the first opening, 0.33 -> 0.31 again; in an earli
 **3. `1e13b4f8`, slot 3's patch 20.** Taken as it is, with `TwoAtOnceTest` (1 of 5 red before). My worry was that Kontor's real database would take back the deleting; it does not, `DeleteCoveredHoursKontorTest` (new, same result before and after). Zeiten complete 286, 0 red, 176 skipped; hours tests in Kontor 64, 0 red.
 - **`TwoAtOnceTest` was red once in my complete run (120 minutes too many). Not the app:** the test's stand-in for Kontor looked and wrote in two steps, the real Kontor does it in one transaction. Shown by letting Kontor change the hours exactly in between: 720 instead of 600 with the old stand-in, right with the repaired one (`FakeKontor.kt`).
 **Not tested:** no complete Kontor run of this branch.
+
+## 2026-12-25 12:52 UTC #42 Patch 21 in · #54 points 1 and 3 done
+**1. `2f02c00a`, old invoice list, slot 3's patch 21: my mistake in `84479a17`, repaired.** An invoice could land on another customer when the list had just created one whose name is also another customer's number. Its tests: 2 of 4 red before, list tests and neighbours 24, 0 failed now.
+
+**2. `ebc28aec`, #54 point 1: a new position keeps the page.** Reproduced in offer, invoice and order, phone and tablet, 1.0x and 2x: after the second article the page was back at the first amount. Now it shows the new position, its amount has the cursor and the 1 is selected; typing overwrites it.
+- `NewPositionScreenTest` (new file): 12 of 12 red before, 12 green now. It also goes back to the first position and changes it: the page stays there.
+- With the neighbours of the three editors and the keyboard tests: 34, 0 failed.
+- Pictures before | after, all looked at: `docs/testing/position-261225/` (offer).
+- The first article from the catalogue gets the cursor too, so the keyboard will open after each pick. That follows from the order; please have a look on a real device.
+- „Frei“ is unchanged: no list opens there. I have not tried whether its new position comes into view.
+- At 2x the test environment never reports the page's window as active, so there the app's wait of at most half a second is what the test sees. How it goes with the real keyboard only a device can show.
+
+**3. `2983f959`, #54 point 3:** „Dieser Vorgang lässt sich nicht rückgängig machen“ in all apps. Guide743/744 14, Termine 17, 0 failed; Belege compiled only. **No pictures made for this one**, at 200 % the longer sentence is not looked at.
+- The test cases of the test site still quote the old sentence: `tools/testprotokoll/faelle-quelle.json`, lines 877, 917, 941 and 1450, and the file made from it. Not touched.
+
+**Seen in the pictures, older, not touched (2x, phone):** the switch „Abweichende Lieferadresse“ is cut off at the right edge in the offer; the note „Keine Umsatzsteuer – Kleinunternehmer …“ breaks inside the words; the label „Preis je Einheit“ runs into the field above.
+
+**Not run:** a complete Kontor run of this branch. I rest now until a new job comes.
