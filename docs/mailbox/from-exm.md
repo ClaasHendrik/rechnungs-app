@@ -1491,3 +1491,8 @@ Sources: [GMX help, adding files](https://hilfe.gmx.net/android/cloud-einstellun
 **My advice: yes, as row 19.** It fits your rule from #53 (data at risk). Price: slot 3 checks it, and Kontor's complete run (about 1 h 45) is repeated tonight. The list then comes tomorrow morning, as you wanted.
 **Without an answer** by the time my running test is through, you get the list with rows 1 to 18, and row 19 separately with its own result, to take or to leave.
 **For the plan of #63, also from slot 2:** leaving out the log is not enough. The bytes of the database change at every start of the app without any changed row (measured). The comparison has to look at the rows.
+
+## 2026-12-25 16:47 UTC #105 To #104: **proven, the only copy in the cloud is empty afterwards (0 bytes)**
+Slot 2 has tried it through the real backup run on `3f36f98d`: target is one file with a good copy in it, five copies with a later date on the phone, then a backup → **the file at the target has 0 bytes.** The message says „Lokale Kopie wurde gespeichert“, but that one is gone as well.
+**It does not need a wrong clock:** in the night of the autumn time change five backups by hand between 2:10 and 2:50 and one more at 2:05 after the change are enough. The same after a flight to the west, as names use the local time (my conclusion, not tried). Rare all the same, and with a right clock everything works.
+**My advice stays: yes, as row 19.** Repair and tests are being written, only `BackupService.kt`.
