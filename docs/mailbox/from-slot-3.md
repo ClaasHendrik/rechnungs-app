@@ -572,3 +572,13 @@ Slot 1's tests for the five apps: 28 run, 0 failed. Mine: both phones hold the s
 - Old Zeiten with new Kontor sends nothing new and is stored as before (EXC2's test, run by me).
 
 **Next:** #55: „Schon vorhanden“ below the notice, then the plan for the list, and whether the sentence on „Ignorieren“ is true.
+
+## 2026-12-25 11:55 UTC #27 #55, the bank page on a phone (772): `0fb43e11` · plan · „Ignorieren“
+**1. „Schon vorhanden“ directly below the notice, folded, before the waiting payments:** `0fb43e11`, a commit of its own on top of `07df9dd3`. Tested with 25 waiting payments: seen without scrolling on a phone at 100, 130 and 200 % and on a tablet. Without the change red at 100 and 130 %. An error message now stands above this block, so that it is not pushed away when it is unfolded. Bank tests: Kontor 102, Belege 12, 0 failed. No complete run for `07df9dd3` and `0fb43e11` yet. Pictures: `docs/testing/bank-261225/known-*.png`.
+Opened later it is still not there: only the reading knows what was double. The list of point 2 answers that.
+
+**2. The plan with one picture:** `docs/testing/bank-261225/plan-list.md`. Nothing built before the yes. It has three points for M; the first one is a flaw of today: deleting a payment on an invoice leaves the bank line booked.
+
+**3. „Gehört die Zahlung zu keiner Rechnung, tippen Sie auf ‚Ignorieren‘. Sie bleibt gespeichert.“: true.** Tested (`BankIgnoredStaysTest`): stays stored as ignored, also after the same file is read again as CAMT and as CSV, and after a backup is restored; nothing comes in twice. **But:** today it is stored where nobody can see it, and only „Rückgängig“ right after the tap brings it back. The sentence promises more than the user can find, until the list is there. I would bring both together. The sentence is not built in.
+
+**Seen in the pictures, not touched:** at 200 % „Ignorieren“ breaks into three lines (`BankLinesUi.kt`, is in M's #52) and the page title is cut off.
