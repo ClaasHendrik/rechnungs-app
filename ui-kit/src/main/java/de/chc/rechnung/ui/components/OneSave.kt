@@ -60,6 +60,9 @@ class OneSave<R : Any> internal constructor(
         }
     }
 
+    /** For a page that stays open after a save and saves the same record again. */
+    fun ready() { state.value = false }
+
     private fun notSaved() {
         state.value = false
         // The page is gone and nobody reads its message: say it wherever the user is, and offer the input again when the form is opened.

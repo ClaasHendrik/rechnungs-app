@@ -28,6 +28,7 @@ import de.chc.rechnung.ui.screens.ImportedInvoiceScreen
 import de.chc.rechnung.ui.screens.InvoiceEditorScreen
 import de.chc.rechnung.ui.screens.InvoicePreviewScreen
 import de.chc.rechnung.ui.screens.OffenePostenScreen
+import de.chc.rechnung.ui.screens.OrderEditorScreen
 import de.chc.rechnung.ui.theme.RechnungTheme
 import java.time.LocalDate
 import kotlinx.coroutines.CompletableDeferred
@@ -278,6 +279,38 @@ class ReminderLeaveTest : OneTapOneRecord() {
         waitForText("Mahnung erstellen …", substring = true); oneTap(open); compose.waitForIdle(); waitFor(inDialog("Erstellen"))
         oneTap(inDialog("Erstellen")); settle()
         assertEquals("the next stage, once", listOf(1, 2), levels())
+    }
+}
+
+// ---------------------------------------------------------------- orders
+
+@RunWith(AndroidJUnit4::class) @GraphicsMode(GraphicsMode.Mode.NATIVE) @Config(qualifiers = PHONE_GUIDE)
+class OrderSecondTapTest : OneTapOneRecord() {
+    @Test fun oneOrder() {
+        seedVat()
+        compose.setContent { RechnungTheme { OrderEditorScreen(orderId = 0L, onDone = {}) } }
+        press("Kunde auswählen"); val m = hasText("Anna Krüger", substring = true) and hasClickAction()
+        waitFor(m); oneTap(m); compose.waitForIdle()
+        secondTapWhileSaving(button("Speichern"))
+        assertEquals("one order", 1, runBlocking { app.database.orderDao().observeAll().first() }.size)
+    }
+}
+
+/** The page is left while the order is stored, and one that could not be stored is offered again. */
+@RunWith(AndroidJUnit4::class) @GraphicsMode(GraphicsMode.Mode.NATIVE) @Config(qualifiers = PHONE_GUIDE)
+class OrderLeaveTest : OneTapOneRecord() {
+    @Test fun storedOnceAndNotOfferedAgain() {
+        val visit = mutableStateOf(1); val closed = mutableStateOf(false)
+        seedVat()
+        compose.setContent { RechnungTheme { if (!closed.value) androidx.compose.runtime.key(visit.value) { DraftScope(persistAs = "order", storeKey = "TEST${visit.value}") {
+            OrderEditorScreen(orderId = 0L, onDone = { closed.value = true }) } } } }
+        press("Kunde auswählen"); val m = hasText("Anna Krüger", substring = true) and hasClickAction()
+        waitFor(m); oneTap(m); compose.waitForIdle(); waitFor(button("Speichern"))
+        whileBusy { oneTap(button("Speichern")); oneTap(androidx.compose.ui.test.hasContentDescription("Zurück") and hasClickAction()); redraw() }
+        settle()
+        assertEquals("one order", 1, runBlocking { app.database.orderDao().observeAll().first() }.size)
+        compose.runOnUiThread { visit.value = 2; closed.value = false }; settle()
+        assertEquals("the input is not offered again", 0, compose.onAllNodes(hasText("Weiter bearbeiten")).fetchSemanticsNodes().size)
     }
 }
 
