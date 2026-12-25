@@ -127,11 +127,12 @@ class TwoChangesAtOnceTest {
     @Test fun aChangeMeanwhileIsKept() = runBlocking {
         val id = record(600)
         val first = firstMatching()
-        val second = background.launch { Zeiten.saveEntries(app, entry(600).copy(id = id, description = "TEST korrigiert"), listOf("")) }
+        val second = background.launch { Zeiten.saveEntries(app, entry(600).copy(id = id, description = "TEST korrigiert"), listOf(""), opened = entry(600).copy(id = id)) }
         aMoment()
         answer.countDown()
         withTimeout(30_000) { joinAll(first, second) }
         assertEquals("TEST korrigiert", entries().first { it.id == id }.description)
+        assertEquals("all hours, once", 600, entries().sumOf { it.minutes })
         assertEquals(480, entries().filter { it.invoiceId == 77L }.sumOf { it.minutes })
     }
 
