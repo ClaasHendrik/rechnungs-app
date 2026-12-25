@@ -198,6 +198,18 @@ object TaxCalculator {
         )
     }
 
+    /**
+     * Net per rate after the discount, adding up exactly to [InvoiceTotals.netSubtotal] of [totals]: for every list that names the
+     * rates one by one (tax adviser, DATEV). With „Endpreise“ and a discount the net follows from the price with tax, so
+     * taking the discount off the net sum again would be a cent off.
+     */
+    fun netByRate(items: List<InvoiceLineItem>, totals: InvoiceTotals, kleinunternehmer: Boolean): Map<TaxRateType, BigDecimal> {
+        val factor = BigDecimal.ONE - BigDecimal.valueOf(totals.discountPercent.toLong(), 2)
+        return items.groupBy { it.taxRateType }.mapValues { (rate, lines) ->
+            totals.netByRate[rate] ?: money(lines.fold(BigDecimal.ZERO) { a, li -> a + calculateLine(li, kleinunternehmer).netTotal } * factor)
+        }
+    }
+
     /** True if any line item uses the reverse-charge rate, in which case the §13b UStG note must be printed. */
     fun requiresReverseChargeNote(items: List<InvoiceLineItem>, kleinunternehmer: Boolean): Boolean =
         !kleinunternehmer && items.any { it.taxRateType == TaxRateType.REVERSE_CHARGE }

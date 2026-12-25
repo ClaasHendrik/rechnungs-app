@@ -103,12 +103,8 @@ object TaxAdvisorExport {
         val inv = b.invoice
         if (inv.isImported) return RateSplit(emptyMap(), emptyMap())
         val ku = inv.kleinunternehmerAtIssue
-        val factor = BigDecimal.ONE - BigDecimal.valueOf(inv.discountPercent.toLong(), 2)
-        val net = b.items.groupBy { it.taxRateType }.mapValues { (_, items) ->
-            money(items.fold(BigDecimal.ZERO) { acc, li -> acc + TaxCalculator.calculateLine(li, ku).netTotal } * factor)
-        }
         val totals = TaxCalculator.totalsFor(inv, b.items)
-        return RateSplit(net, totals.taxByRate)
+        return RateSplit(TaxCalculator.netByRate(b.items, totals, ku), totals.taxByRate)
     }
 
     fun invoicesCsv(bundles: List<InvoiceBundle>, periodEnd: LocalDate): String = buildString {

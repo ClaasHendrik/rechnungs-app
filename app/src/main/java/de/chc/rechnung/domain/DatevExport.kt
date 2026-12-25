@@ -184,11 +184,7 @@ object DatevExport {
         val inv = b.invoice
         val totals = TaxCalculator.totalsFor(inv, b.items)
         if (inv.kleinunternehmerAtIssue) return mapOf(TaxRateType.STANDARD to totals.grossTotal)
-        val factor = BigDecimal.ONE - BigDecimal.valueOf(inv.discountPercent.toLong(), 2)
-        return b.items.groupBy { it.taxRateType }.mapValues { (rate, items) ->
-            val net = items.fold(BigDecimal.ZERO) { a, li -> a + TaxCalculator.calculateLine(li, false).netTotal }
-            (net * factor).setScale(2, RoundingMode.HALF_UP) + (totals.taxByRate[rate] ?: BigDecimal.ZERO)
-        }
+        return TaxCalculator.netByRate(b.items, totals, false).mapValues { (rate, net) -> net + (totals.taxByRate[rate] ?: BigDecimal.ZERO) }
     }
 
     private fun revenueAccount(s: DatevSettings, ku: Boolean, rate: TaxRateType): String = when {
