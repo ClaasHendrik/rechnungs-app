@@ -11,11 +11,13 @@ import de.chc.rechnung.zeiten.ZeitenJson as J
 import de.chc.verbund.KontorConnection
 import de.chc.verbund.StrictReads
 import de.chc.verbund.StrictReadsKey
+import de.chc.verbund.FormKey
 import de.chc.verbund.PendingRequests
 import de.chc.verbund.Verbund
 import de.chc.verbund.VerbundChanges
 import de.chc.verbund.VerbundPaging
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.drop
@@ -102,7 +104,7 @@ class AppDatabase(private val context: Context) {
     private suspend fun create(op: String, build: JSONObject.() -> Unit): Any? = withContext(Dispatchers.IO) {
         try {
             val arg = JSONObject().put("op", op).apply(build).toString()
-            answer(PendingRequests.send(context, C.DAO + arg) { call(C.DAO, arg, it) })
+            answer(PendingRequests.send(context, C.DAO + arg, form = currentCoroutineContext()[FormKey]?.value) { call(C.DAO, arg, it) })
         } catch (e: KontorRefused) { throw e }
         catch (e: Exception) { throw KontorRefused(C.NOT_SAVED) }
     }

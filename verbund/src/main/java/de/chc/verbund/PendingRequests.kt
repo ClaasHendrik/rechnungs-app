@@ -25,9 +25,13 @@ object PendingRequests {
     /** Stamped at the moment of saving, so they differ between two attempts of the same save. */
     private val VOLATILE = Regex("\"createdAt\":\\d+|\"addedAt\":\\d+|_\\d{13}(?=\\.)")
 
-    fun send(context: Context, what: String, extras: Bundle = Bundle(), now: Long = System.currentTimeMillis(), call: (Bundle) -> Bundle?): Bundle? {
+    /**
+     * [form]: the key of the form this save comes from ([FormKey]). Then the same content saved from the same form again has the same
+     * key however late, also after the hour, and other content another one: nothing twice, and nothing typed later is swallowed.
+     */
+    fun send(context: Context, what: String, extras: Bundle = Bundle(), now: Long = System.currentTimeMillis(), form: String? = null, call: (Bundle) -> Bundle?): Bundle? {
         val id = idOf(what)
-        val key = keyFor(context, id, now)
+        val key = keyFor(context, id, now) { if (form == null) UUID.randomUUID() else UUID.nameUUIDFromBytes("$form|$id".toByteArray()) }
         extras.putString(EXTRA, key)
         return call(extras)?.also { drop(context, id, key) }
     }
@@ -57,8 +61,8 @@ object PendingRequests {
 
     private fun note(context: Context, id: String, key: String, now: Long) = prefs(context).edit().putString(id, "$key|$now").commit()
 
-    private fun keyFor(context: Context, id: String, now: Long): String = synchronized(this) {
-        pending(context, id, now) ?: UUID.randomUUID().toString().also { note(context, id, it, now) }
+    private fun keyFor(context: Context, id: String, now: Long, new: () -> UUID): String = synchronized(this) {
+        pending(context, id, now) ?: new().toString().also { note(context, id, it, now) }
     }
 
     /** Only its own key: another save of the same content may have begun with a new one. */
@@ -70,4 +74,9 @@ object PendingRequests {
 /** The key of one save of one form, null until it is sent. Goes with the coroutine, so the app's sources need no extra parameter. */
 class SaveKey(@Volatile var value: String? = null) : AbstractCoroutineContextElement(SaveKey) {
     companion object Key : CoroutineContext.Key<SaveKey>
+}
+
+/** The key of the opened form a save comes from. Goes with the coroutine; one save may make several calls, each gets its own key from it. */
+class FormKey(val value: String) : AbstractCoroutineContextElement(FormKey) {
+    companion object Key : CoroutineContext.Key<FormKey>
 }
