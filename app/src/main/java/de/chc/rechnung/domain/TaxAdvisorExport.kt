@@ -237,13 +237,14 @@ object TaxAdvisorExport {
      */
     fun contentsOverview(
         period: Period, chosen: List<InvoiceBundle>, all: List<InvoiceBundle>, belege: de.chc.rechnung.belege.BelegeExportSource.Bundle,
-        receivedCount: Int, datev: DatevExport.Result,
+        receivedCount: Int, datev: DatevExport.Result, missingFiles: String? = null,
     ) = buildString {
         val payments = all.filter { it.invoice.status != InvoiceStatus.DRAFT }.flatMap { it.payments }.count { !it.date.isBefore(period.from) && !it.date.isAfter(period.to) }
         val missing = belege.missingStatementMonths(period.from, period.to)
         fun line(ok: Boolean, text: String) = appendLine((if (ok) "[x] " else "[ ] ") + text)
         appendLine("INHALT AUF EINEN BLICK (${date(period.from)} – ${date(period.to)})")
-        line(true, "Ausgangsrechnungen: ${chosen.size} (Liste, Positionen, PDF)")
+        line(missingFiles == null, "Ausgangsrechnungen: ${chosen.size} (Liste, Positionen, PDF)")
+        missingFiles?.let { appendLine("    $it") }
         line(true, "Zahlungseingänge: $payments (Zahlungen.csv)")
         line(true, "Belege/Ausgaben: ${belege.receiptCount}" + if (belege.receiptsWithoutFile > 0) " (davon ${belege.receiptsWithoutFile} ohne Foto)" else "")
         line(missing.isEmpty(), "Kontoauszüge: ${belege.statementCount}" +
@@ -284,8 +285,20 @@ object TaxAdvisorExport {
 
     fun fileName(period: Period) = "Steuerberater_Export_${period.label.replace(Regex("[^A-Za-z0-9_-]"), "_")}.zip"
 
-    /** Writes the export ZIP to [out]. [renderPdf] draws one invoice (null = skip). */
-    suspend fun writeZip(app: RechnungApp, period: Period, options: Options, out: File, renderPdf: suspend (Long) -> ByteArray?) {
+    /** What to say when the files of the invoices [numbers] are not in the export, null when none is missing. The first ten by name. */
+    fun missingFiles(numbers: List<String>): String? {
+        if (numbers.isEmpty()) return null
+        val more = numbers.size - NAMED
+        return "Bei ${numbers.size} ${if (numbers.size == 1) "Rechnung" else "Rechnungen"} fehlt die PDF-Datei: " +
+            numbers.take(NAMED).joinToString(", ") + (if (more > 0) " und $more weitere" else "") + ". Die Listen und Summen sind vollständig."
+    }
+    private const val NAMED = 10
+
+    /**
+     * Writes the export ZIP to [out]. [renderPdf] draws one invoice; when it cannot, the export goes on without this file.
+     * Returns the numbers of the invoices whose file is missing, for [missingFiles].
+     */
+    suspend fun writeZip(app: RechnungApp, period: Period, options: Options, out: File, renderPdf: suspend (Long) -> ByteArray?): List<String> {
         val all = loadAll(app)
         val settings = app.settingsRepository.settingsFlow.first()
         val (chosen, excluded) = select(all, period, options)
@@ -298,6 +311,7 @@ object TaxAdvisorExport {
         }
         val bom = "﻿"
         var exportedReceipts = emptyList<Long>()
+        val missing = mutableListOf<String>()
         withContext(Dispatchers.IO) {
             ZipOutputStream(out.outputStream().buffered()).use { zip ->
                 fun put(name: String, data: ByteArray) { zip.putNextEntry(ZipEntry(name)); zip.write(data); zip.closeEntry() }
@@ -318,7 +332,6 @@ object TaxAdvisorExport {
                 for (part in belege.zipParts()) part.text?.let { putText(part.name, it) } ?: part.file?.let { put(part.name, it.readBytes()) }
                 exportedReceipts = belege.receiptIds
                 val received = receivedIn(app, period)
-                put("Liesmich.txt", (contentsOverview(period, chosen, all, belege, received.size, datev) + readme(period, settings, options, excluded) + datevReadme(datev)).replace("\n", "\r\n").toByteArray(Charsets.UTF_8))
                 if (options.includePdfs) {
                     val used = mutableSetOf<String>()
                     fun unique(base: String, ext: String): String {
@@ -332,13 +345,18 @@ object TaxAdvisorExport {
                             val path = b.invoice.attachmentPath ?: continue
                             val f = File(path)
                             if (f.exists()) put("PDF/Importiert/" + unique(safeNumber, f.extension.ifBlank { "dat" }), f.readBytes())
+                            else missing += b.invoice.invoiceNumber ?: safeNumber
                         } else {
-                            val pdf = runCatching { renderPdf(b.invoice.id) }.getOrNull() ?: continue
+                            // Throwable: a drawing that needs too much memory must not cost the whole export either.
+                            val pdf = try { renderPdf(b.invoice.id) } catch (e: kotlinx.coroutines.CancellationException) { throw e } catch (e: Throwable) { null }
+                            if (pdf == null) { missing += b.invoice.invoiceNumber ?: safeNumber; continue }
                             val suffix = if (b.invoice.isStornoInvoice) "_STORNORECHNUNG" else if (b.invoice.status == InvoiceStatus.CANCELLED) "_STORNIERT" else ""
                             put("PDF/" + unique("Rechnung_$safeNumber$suffix", "pdf"), pdf)
                         }
                     }
                 }
+                // After the files, because it names the ones that are missing.
+                put("Liesmich.txt", (contentsOverview(period, chosen, all, belege, received.size, datev, missingFiles(missing)) + readme(period, settings, options, excluded) + datevReadme(datev)).replace("\n", "\r\n").toByteArray(Charsets.UTF_8))
                 // 0.9.1: received e-invoices (originals, unchanged) with issue date in the period, plus a list.
                 if (received.isNotEmpty()) {
                     putText("Eingangsrechnungen.csv", receivedCsv(received))
@@ -357,6 +375,7 @@ object TaxAdvisorExport {
             de.chc.rechnung.belege.BelegeExportSource.markExported(app, exportedReceipts, exportedAt)
             de.chc.rechnung.verbund.BelegeMirror.markExported(app, exportedReceipts, exportedAt)
         }
+        return missing
     }
 
     suspend fun receivedIn(app: RechnungApp, period: Period): List<de.chc.rechnung.data.ReceivedInvoice> =
