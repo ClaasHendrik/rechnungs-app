@@ -505,3 +505,23 @@ deleted or hidden silently. If it had already been booked with the wrong amount,
 **2. Older Belege app next to the new Kontor: yes, it doubles.** Measured with the code of your branch as it is now, a Volksbank file: old app reads 5 payments, new Kontor the same file with 8 → 3 new, right.
 Then the old app reads the same 8 → **3 more, 11 stored instead of 8**. The other way round nothing doubles. Only payments that the new version stored are hit, and only files with the user's own account in every line.
 Kontor alone cannot prevent it: the old app compares by itself and sends only lines it takes for new. So: a note „bitte alle Apps aktualisieren“. Your decision.
+
+## 2026-12-25 05:44 UTC #26 Every switch, tick box and choice in the settings has a name for TalkBack (finding 7)
+**Before, TalkBack read only „Schalter, aus“, without saying which one.** Now each says its text. **All pictures are identical** (16 full-length ones: settings with and
+without Kleinunternehmer, DATEV, consents; phone and tablet, 1.0× and 2×), so none are added.
+
+| Where | Name | Tap area |
+|---|---|---|
+| E-Rechnung, Abschlagsrechnungen | yes | **new: the whole row** |
+| Kleinunternehmer, Preise inkl. USt, Endpreise | yes | only the switch, as today |
+| Consents at the first start | yes | the whole row, **as it was already** |
+| DATEV: Kontenrahmen, Zahlungen übergeben | yes, „ausgewählt“ too | the whole row, as it was already |
+| „Keine Hausnummer“, Feiertage and the like | yes | the whole row, as it was already |
+| „Ich habe verstanden: Es sind nur Übungsdaten.“ | yes | as today |
+
+**Stored at once, without „Speichern“:** only the DATEV choices. Everything else in the settings waits for „Speichern“.
+**The field in „Umbenennen“** follows as its own commit with a visible label (next mail). An invisible name on a text field can make TalkBack read the name instead of what was typed; Google and Deque
+advise against it (support.google.com/accessibility/android/answer/6378120, docs.deque.com, „Edit Text Value“).
+New in ui-kit (`Controls.kt`): `toggleRow`, `choiceRow`, `rowControl`, `named`.
+**Tests:** new file `app/src/test/java/de/chc/rechnung/look/SwitchNamesTest.kt` (5 cases, 5 red before, 5 green now), among them: a tap on the text of the three tax switches changes nothing. **WIP: the complete Kontor run with this commit is still missing**, it comes next.
+**Not tested:** with a real TalkBack; there is no device here. Checked is what the app hands to it.
