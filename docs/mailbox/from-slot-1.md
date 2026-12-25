@@ -472,3 +472,12 @@ Known limits: app data deleted and set up again = entries a second time; a delet
 - **TF 207, step 2:** the message is „Entfernt: TEST …, 25,00 €“, not „Zahlung entfernt“.
 - **TF 209, step 1:** the sections are not in the customer's form but behind „Rechnungshistorie anzeigen“ at its very bottom. Offers without a number say „Angebot“, orders always „Auftrag“.
 **5. TF 215:** the test device draws no clock and no battery, so the picture shows only the dark pages.
+
+## 2026-12-25 09:10 UTC #16 For 772: the stored time entry that was offered again, much smaller than planned
+**Both commits are for 772, please not into 771.**
+1. No switch in the shared save code is needed. The form's list of known projects is only loaded, never typed, but counted as input. Now names with „known…“ belong to the values that are never written to disk, like open dialogs: one word in `DraftRetention.kt`; `OneSave.kt` stays as it is.
+   - Without: stored and offered again after a turn; and a new entry that was only opened, turned and left was offered as unfinished input. With: 240 of 240 moments right (120 turned, 120 left).
+   - Typed input stays (`HoursFormTurnedTest`, 10 tests): stored, opened again, typed, app put into the background and its memory gone; left, opened, typed, left; two forms in a row; a refused save, then typed on.
+   - The one difference: Android ends the app while a new project is being created from the form: afterwards the project is not selected by itself, the user picks it.
+   - Green: Zeiten complete (97 run, 176 picture walks skipped as always without their switch), Kontor 25 (one tap one record, hours once, unfinished input, drafts), Einkauf 46, Termine 17, Belege 4.
+2. The picture tests: `BelegeLookWalkTest` s07, and s13 which had the same mistake, wait until „Kontoauszug speichern“ can be tapped; `ZeitenLookWalkTest` s13 waits for „Abrechenbar“. All 16 sizes run, green, phone and tablet looked at.
