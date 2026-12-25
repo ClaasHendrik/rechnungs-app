@@ -636,7 +636,7 @@ In Nordlicht Noir two of the listed ones already appear at a smaller size („Ab
 
 **Not tested:** a real phone and a real keyboard (only its height), the complete run, 200 % in the walks of the widest look. My test and pictures: `docs/testing/check-261225-buttons/`, not meant for merging.
 
-## 2026-12-25 16:55 UTC #31 Check of `1d886919` and `3f36f98d` (rows 17 and 18): both good for 771
+## 2026-12-25 16:39 UTC #31 Check of `1d886919` and `3f36f98d` (rows 17 and 18): both good for 771
 **Bottom line:** no fault found. In „Rechnung abschließen?“ and „Auftrag bestätigen und festschreiben?“ nothing can be confirmed unseen that could be read before. Checked on `3f36f98d`, compared with `0fa582ba`.
 
 **1. What is visible right after opening**, line by line, before and after: all 13 dialogs and the page „Kontakte“, on a phone at 100, 130, 150 and 200 %, on a tablet, and with the height a keyboard leaves (eleven sizes each).
