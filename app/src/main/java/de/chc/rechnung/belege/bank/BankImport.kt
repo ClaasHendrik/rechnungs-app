@@ -290,14 +290,17 @@ object BankImport {
         data class NeedsMapping(val csv: Csv, val last: CsvMapping? = null) : Opened
     }
 
-    /** Reads [csv] with the columns the user confirmed. Null when not one line can be read with them; then they are not remembered. */
-    suspend fun importCsv(app: RechnungApp, csv: Csv, m: CsvMapping): Result? {
+    /**
+     * Reads [csv] with the columns the user confirmed. Null when not one line can be read with them; then they are not
+     * remembered. [StrictReads]: „no answer“ is not „no earlier choice“; taken for that, every known payment came in again.
+     */
+    suspend fun importCsv(app: RechnungApp, csv: Csv, m: CsvMapping): Result? = withContext(StrictReads) {
         val earlier = (earlierMappings(app, csv) + listOfNotNull(rememberedMapping(app, csv))).distinct() - m
-        val lines = rows(csv, m, earlier).ifEmpty { return null }
+        val lines = rows(csv, m, earlier).ifEmpty { return@withContext null }
         // The earlier ones first: stopped in between, nothing is lost.
         if (earlier.isNotEmpty()) app.database.bankCsvMappingDao().put(de.chc.rechnung.belege.BankCsvMapping(csv.signature + EARLIER, earlier.joinToString(";") { it.encode() }))
         rememberMapping(app, csv, m)
-        return store(app, lines, "CSV").also { it.pending = csv.pending }
+        store(app, lines, "CSV").also { it.pending = csv.pending }
     }
 
     /**
@@ -315,6 +318,9 @@ object BankImport {
         val csv = parseCsv(bytes)
         if (csv.rows.isEmpty() && csv.pending > 0) throw NotReadable(ONLY_PENDING)
         if (csv.rows.isEmpty()) throw NotReadable("In dieser Datei stehen keine Buchungen. Vielleicht gab es im gewählten Zeitraum keine.")
+        return withContext(StrictReads) { openCsv(app, csv) }
+    }
+    private suspend fun openCsv(app: RechnungApp, csv: Csv): Opened {
         val known = rememberedMapping(app, csv) ?: return Opened.NeedsMapping(csv)
         val lines = if (hasWrongAmount(csv, known)) emptyList() else rows(csv, known, earlierMappings(app, csv))
         return if (lines.isEmpty()) Opened.NeedsMapping(csv, last = known) else Opened.Imported(store(app, lines, "CSV").also { it.pending = csv.pending })

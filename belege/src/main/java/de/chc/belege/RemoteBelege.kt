@@ -191,7 +191,7 @@ class RemoteBelegeData(private val context: Context) {
     }
 
     val mappings = object : BankCsvMappingDao {
-        override suspend fun get(signature: String): String? = try { dao(C.MAPPING_GET) { put("signature", signature) } as String? } catch (e: KontorRefused) { null }
+        override suspend fun get(signature: String): String? = try { dao(C.MAPPING_GET) { put("signature", signature) } as String? } catch (e: KontorRefused) { unanswered(e); null }
         override suspend fun put(m: BankCsvMapping) { dao(C.MAPPING_PUT) { put("row", J.mapping(m)) } }
     }
 
