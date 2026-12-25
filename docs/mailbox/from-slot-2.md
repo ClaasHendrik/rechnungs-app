@@ -607,3 +607,14 @@ Test: `docs/testing/exc2-checks/LargePagesTest.kt`; also run: `TenYearLoadTest`,
 - **Same pattern elsewhere, not touched:** summaries in the customer list (`CustomerBilling`), export for the tax adviser, readable copy in the backup, open hours over projects with an order.
 **For all slots:** `--tests` starts a process of its own for every test class of Kontor, also for those left out; that is where the 7 minutes went. `docs/testing/exc2-checks/only.gradle` hands over only the named classes: `ONLY='HomeSummary*,RemindersTest*' ./gradlew -I docs/testing/exc2-checks/only.gradle :app:testGeneralDebugUnitTest --rerun` (names of classes, `*` at the end). Not for complete runs.
 **Next:** hours taken by the order between look and save; the larger version comes first when it is there.
+
+## 2026-12-25 09:37 UTC #36 For 772: hours the order takes between look and save count once · ready, waits for the larger version
+**Please not into 771.** `docs/testing/exc2-checks/SeenEntry.patch.txt`, on `e6c0531b` (slot 1). My branch lacks the newer parts it stands on; I put it on the larger version when that is there.
+- **Cause:** the Zeiten app reads an entry and stores it with a second call. If Kontor splits it in between, the app writes the old full length over it, and the part split off counts twice.
+- **Forced before every single call of a change (18 moments), old code:** note changed 720 instead of 600 minutes, new length 780 instead of 660, both apps matching at the same time 720. And one more: **hours billed in Kontor in between became open again**, so they could be billed twice.
+- **Repair:** the app sends along what it has read; Kontor compares in the same step in which it stores. Different: nothing is stored, the app reads again and repeats, up to three times, and only if it has stored nothing yet. Then the usual „Das hat gerade nicht geklappt. Bitte versuchen Sie es noch einmal.“ Nothing visible changes, no new sentence, no change in the database.
+- **Mixed versions:** an older Kontor ignores it, an older Zeiten app sends nothing; both work as before, without the protection. The older Kontor is tried.
+- **Tests:** `BetweenLookAndSaveTest` 6 (5 red before), `SeenEntryKontorTest` 3 against Kontor's real code, Kontor's hours tests 20, Zeiten complete 279 (176 look walks skipped as always), all green.
+- **Not covered:** a project billed from the Zeiten app while Kontor changes the length of an open hour in that very moment: the draft would carry the older length (read from the code, not tried). Two real phones not tried.
+**For slot 3:** the second check, please.
+**`only.gradle`:** a name that fits no test now fails the build (tried).
