@@ -2,6 +2,7 @@ package de.chc.termine
 
 import android.app.Application
 import android.content.Context
+import android.provider.CalendarContract.Events
 import de.chc.rechnung.ui.theme.DarkChoice
 import de.chc.rechnung.ui.theme.FontChoice
 import de.chc.rechnung.ui.theme.StyleChoice
@@ -112,12 +113,34 @@ class TermineApp : Application(), UiChoiceSource {
         if (skips == null) return@withLock false
         inCalendar {
             val cal = calendarStore.calendarId() ?: return@inCalendar false
-            val id = calendarStore.upsert(eventId(terminId), PhoneCalendar.values(PhoneCalendar.entry(t, skips), cal)) ?: return@inCalendar false
+            val entry = PhoneCalendar.entry(t, skips)
+            val known = eventId(terminId)?.let { event ->
+                val seen = calendarStore.read(event) ?: return@inCalendar false
+                event.takeIf { isOurs(terminId, seen, entry) }
+            }
+            val values = PhoneCalendar.values(entry, cal).apply { put(Events.CUSTOM_APP_PACKAGE, packageName); put(Events.CUSTOM_APP_URI, mark(terminId)) }
+            val id = calendarStore.upsert(known, values) ?: return@inCalendar false
             setEventId(terminId, id)
             val last = if (t.isSeries) t.until ?: java.time.LocalDate.MAX else t.lastDay ?: t.day
             eventPrefs.edit().putLong("d$terminId", last.toEpochDay()).apply()
             true
         }
+    }
+
+    /** The appointment an entry belongs to: when the calendar was emptied, the number may be the one of another appointment. */
+    private fun mark(terminId: Long) = "termin:$terminId"
+
+    /**
+     * Whether the entry under a remembered number is the one written for [terminId]. The calendar may have been emptied and count anew, or
+     * this app's settings came to a new phone: then it is somebody's private entry. Entries of older versions carry no mark; they are ours
+     * when the title or the start is what the appointment says [now] or what was written last. In doubt: not ours, never touched.
+     */
+    private fun isOurs(terminId: Long, seen: Seen, now: PhoneCalendar.Entry?): Boolean {
+        if (!seen.there) return false
+        if (seen.app != null) return seen.app == packageName && seen.mark == mark(terminId)
+        val last = eventPrefs.getString("w$terminId", null).orEmpty()
+        return seen.title != null && (seen.title == now?.title || last.startsWith("Entry(title=${seen.title}, description=")) ||
+            seen.start != null && (seen.start == now?.startMillis || ", startMillis=${seen.start}, " in last)
     }
 
     /** Off the main thread, and to the end even when the page goes: an entry written but not remembered would come a second time. */
@@ -138,7 +161,11 @@ class TermineApp : Application(), UiChoiceSource {
     /** The calendar may not be touched just now, or refuses: the entry stays known and goes with a later catch-up. */
     private suspend fun remove(terminId: Long) {
         val event = eventId(terminId)
-        val done = event == null || calendarAllowed() && inCalendar { calendarStore.delete(event).also { if (it) setEventId(terminId, null) } }
+        val done = event == null || calendarAllowed() && inCalendar {
+            val seen = calendarStore.read(event) ?: return@inCalendar false
+            // Not ours: only the number is forgotten.
+            (!isOurs(terminId, seen, null) || calendarStore.delete(event)).also { if (it) setEventId(terminId, null) }
+        }
         later(terminId, !done)
     }
 

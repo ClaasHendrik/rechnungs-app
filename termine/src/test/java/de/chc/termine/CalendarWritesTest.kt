@@ -51,6 +51,7 @@ class CalendarWritesTest {
             override fun upsert(eventId: Long?, values: ContentValues): Long? = counted {
                 if (refuse) null else store.upsert(eventId, values).also { inside.complete(Unit); hold?.await() }
             }
+            override fun read(eventId: Long) = counted { if (refuse) null else store.read(eventId) }
             override fun delete(eventId: Long) = counted { if (refuse) false else store.delete(eventId) }
         }
     }
@@ -152,11 +153,12 @@ class CalendarWritesTest {
     class Calendar : android.content.ContentProvider() {
         override fun onCreate() = true
         override fun delete(uri: android.net.Uri, w: String?, a: Array<String>?): Int { if (refusing) throw SecurityException("TEST"); return rows }
-        override fun query(u: android.net.Uri, p: Array<String>?, s: String?, a: Array<String>?, o: String?) = null
+        override fun query(u: android.net.Uri, p: Array<String>?, s: String?, a: Array<String>?, o: String?): android.database.Cursor? =
+            row?.let { r -> android.database.MatrixCursor(p!!).apply { if (r.isNotEmpty()) addRow(p.map { r[it] }) } }
         override fun getType(u: android.net.Uri) = null
         override fun insert(u: android.net.Uri, v: ContentValues?) = null
         override fun update(u: android.net.Uri, v: ContentValues?, s: String?, a: Array<String>?) = 0
-        companion object { var refusing = false; var rows = 1 }
+        companion object { var refusing = false; var rows = 1; var row: Map<String, Any?>? = null }
     }
     @Test fun theAnswerToADelete() {
         val real = AndroidCalendarStore(app)
@@ -165,6 +167,18 @@ class CalendarWritesTest {
         assertEquals("removed", true, real.delete(5))
         Calendar.rows = 0; assertEquals("somebody had deleted it", true, real.delete(5))
         Calendar.refusing = true; assertEquals("refused", false, real.delete(5))
+    }
+
+    @Test fun whatIsReadFromTheCalendar() {
+        val real = AndroidCalendarStore(app)
+        assertNull("no calendar on the phone: unknown, not gone", real.read(5))
+        org.robolectric.Robolectric.buildContentProvider(Calendar::class.java).create("com.android.calendar")
+        Calendar.row = null; assertNull("no answer", real.read(5))
+        Calendar.row = emptyMap(); assertEquals("gone", false, real.read(5)!!.there)
+        val entry = mapOf(Events.TITLE to "TEST A", Events.DTSTART to 5L, Events.CUSTOM_APP_PACKAGE to "TEST.app", Events.CUSTOM_APP_URI to "termin:5", Events.DELETED to 0)
+        Calendar.row = entry; real.read(5)!!.let { assertEquals(listOf(true, "TEST A", 5L, "TEST.app", "termin:5"), listOf(it.there, it.title, it.start, it.app, it.mark)) }
+        Calendar.row = mapOf(Events.TITLE to "TEST A", Events.DELETED to 0); real.read(5)!!.let { assertEquals(listOf(true, "TEST A", null, null, null), listOf(it.there, it.title, it.start, it.app, it.mark)) }
+        Calendar.row = entry + (Events.DELETED to 1); assertEquals("deleted by the user", false, real.read(5)!!.there)
     }
 
     @Test fun manyReportsAndASaveAtOnceAreOneEntry() {
