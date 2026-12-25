@@ -595,7 +595,7 @@ internal fun SuggestionCard(sg: de.chc.rechnung.belege.text.DocumentTextSuggesti
             } else {
                 Text("Vorschlag " + sg.source.label, fontWeight = FontWeight.Bold)
                 Text(de.chc.rechnung.belege.text.DocumentTextSuggestions.describe(sg), style = MaterialTheme.typography.bodySmall)
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                de.chc.rechnung.ui.components.ButtonRow {
                     Button(onClick = onTake) { Text("Übernehmen") }
                     TextButton(onClick = onDismiss) { Text("Verwerfen") }
                 }

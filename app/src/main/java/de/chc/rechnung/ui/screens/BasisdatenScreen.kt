@@ -110,7 +110,7 @@ fun BasisdatenScreen(
                     }
                 }
             }
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            de.chc.rechnung.ui.components.ButtonRow {
                 OutlinedButton(materialDefaults = true, onClick = { newTable = true }) { Text("Neue Preistabelle") }
                 Button(onClick = onOpenProducts, enabled = groups.isNotEmpty(), materialDefaults = true) { Text("Preise unter Artikel & Leistungen eintragen") }
             }

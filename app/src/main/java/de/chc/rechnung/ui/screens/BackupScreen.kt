@@ -263,7 +263,7 @@ fun BackupScreen(onBack: () -> Unit, onOpenLog: () -> Unit = {}, onSetUp: () -> 
                         style = MaterialTheme.typography.bodySmall
                     )
                     if (config.targetKind != null) {
-                        Row {
+                        de.chc.rechnung.ui.components.ButtonRow(gap = 0.dp) {
                             TextButton(onClick = onSetUp) { Text("Mit Assistent neu einrichten") }
                             TextButton(onClick = { config.clearTarget(); refresh++ }) { Text("Ziel entfernen") }
                         }
@@ -590,7 +590,7 @@ fun BackupAlert(onOpenBackup: () -> Unit, showNotSetUp: Boolean, modifier: Modif
                 },
                 style = MaterialTheme.typography.bodyMedium
             )
-            if (result == null && (error != null || overdue)) Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            if (result == null && (error != null || overdue)) de.chc.rechnung.ui.components.ButtonRow {
                 Button(enabled = !busy, onClick = {
                     scope.launch {
                         busy = true

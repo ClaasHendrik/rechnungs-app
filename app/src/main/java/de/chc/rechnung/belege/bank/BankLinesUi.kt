@@ -6,7 +6,6 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -304,7 +303,7 @@ fun BankLinesReview(onClose: () -> Unit, notice: String? = null, imported: BankI
                                     fontWeight = FontWeight.Bold, style = MaterialTheme.typography.bodySmall)
                                 Text("Warum: ${match.why}" + if (!match.exact) " – Betrag weicht ab (Teilzahlung?)" else "", style = MaterialTheme.typography.bodySmall)
                             } else Text("Keine passende offene Rechnung gefunden.", style = MaterialTheme.typography.bodySmall)
-                            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            de.chc.rechnung.ui.components.ButtonRow {
                                 if (match != null) Button(onClick = { bookLine(line, match.entry.invoiceId) }) { Text("Buchen") }
                                 OutlinedButton(onClick = { choose = line }) { Text(if (match != null) "Andere" else "Rechnung wählen") }
                                 TextButton(onClick = {
