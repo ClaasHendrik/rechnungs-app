@@ -174,10 +174,10 @@ class StopInvoiceListWholeTest {
     }
 }
 
-/** „Erledigt“ in the Termine app: order delivered, date for the invoice, appointment done are three separate steps. */
+/** „Erledigt“ in the Termine app: order delivered, date for the invoice, appointment done – all of it or nothing. */
 @RunWith(AndroidJUnit4::class)
-class StopAppointmentDoneGapTest {
-    @Test fun theDraftKeepsAnotherServiceDateUntilRepeated(): Unit = runBlocking {
+class StopAppointmentDoneWholeTest {
+    @Test fun orderInvoiceDateAndAppointmentTogether(): Unit = runBlocking {
         GuideSeed.base(app)
         val customer = GuideSeed.addCustomer(app, GuideSeed.TEST_MARIA)
         val order = app.orderRepository.save(Order(customerId = customer), listOf(OrderLineItem(orderId = 0, position = 0, description = "TEST Holz",
@@ -190,11 +190,13 @@ class StopAppointmentDoneGapTest {
         sql.execSQL("CREATE TRIGGER test_stop BEFORE UPDATE ON invoices BEGIN SELECT RAISE(ABORT, 'TEST stop'); END")
         assertFalse(done().ok)
         sql.execSQL("DROP TRIGGER test_stop")
-        assertEquals("GAP: the order is delivered already", day, app.database.orderDao().getById(order)!!.geliefertAt)
-        assertEquals("GAP: its draft still has the old date", before, app.database.invoiceDao().getById(invoice)!!.performanceDate)
+        assertEquals("the order is not delivered yet", null, app.database.orderDao().getById(order)!!.geliefertAt)
+        assertEquals("its draft is untouched", before, app.database.invoiceDao().getById(invoice)!!.performanceDate)
         assertEquals("GEPLANT", app.database.appointmentDao().getById(t.id)!!.status)
         assertTrue("repeating it puts everything right", done().ok)
         assertEquals(day, app.database.invoiceDao().getById(invoice)!!.performanceDate)
+        assertEquals(day, app.database.orderDao().getById(order)!!.geliefertAt)
+        assertEquals("ERLEDIGT", app.database.appointmentDao().getById(t.id)!!.status)
     }
 }
 
