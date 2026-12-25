@@ -23,7 +23,7 @@ Read in `fb6ce78`. „Measured“ = run with the real code in a throwaway test, 
 
 The clock and the same minute matter most for „Übungsdaten löschen“: the backup made just before it can be gone.
 
-**Folder as target (last ten):** the same weak points; with a wrong clock it gets no new file at all (read, not measured). See D2.
+**Folder as target (last ten):** the same weak points; with a wrong clock it gets no new file at all (read, not measured). See D2. **One file as target:** if writing breaks off half way, the good backup there is gone and half a file is left; Kontor reports the error. Open: how to protect it, many clouds cannot rename.
 
 ## 2. Only when something has changed
 **The log is only half of it.** What changes by itself (the start jobs do not, measured):
@@ -67,7 +67,8 @@ kB does not show every change: a few letters more can give the same size. The wi
 | Test | Red today |
 |---|---|
 | Three evenings, then five by hand: the evenings are still there | yes, measured |
-| Clock ahead: the new file is there after `run()`, on the phone and in the folder | yes, phone measured |
+| Clock ahead: the new file is there after `run()`: phone, folder, one file | done with `8c8803ce` |
+| Writing to the one file at the target breaks off half way: the good backup must not be lost | yes, read |
 | Two in the same minute: two files | yes, measured |
 | Week's gap, nine at most, 500 MB, clock back: exact list of names | new rule |
 | Foreign names and `.part` stay; a 0-byte copy takes no place | 0-byte: yes |
@@ -88,4 +89,4 @@ kB does not show every change: a few letters more can give the same size. The wi
 | D3 | Leave out the whole log (as ordered), or only the lines about backups? | only those lines: a day with only an export is then saved too, and the log is there after losing the phone |
 | D4 | New line „Zuletzt geprüft …“? Without it „Letzte Sicherung“ looks old after quiet days | yes |
 | D5 | A new backup after 30 days even without a change? | yes, a fresh, checked copy; the text then needs „spätestens alle 30 Tage“ |
-| D6 | Wrong clock and same minute: 771 or 772? | 772, first commit; rare and old |
+| D6 | Wrong clock: decided, goes into 771 (`8c8803ce`, M #74). Same minute: 772? | yes, first commit |
