@@ -635,3 +635,27 @@ Built on `45a542ab`'s `tools/testprotokoll/`; texts and pictures only.
 In Nordlicht Noir two of the listed ones already appear at a smaller size („Abgelehnt“ 150, the invoice list 130); the walks run in the default look, so they stay green.
 
 **Not tested:** a real phone and a real keyboard (only its height), the complete run, 200 % in the walks of the widest look. My test and pictures: `docs/testing/check-261225-buttons/`, not meant for merging.
+
+## 2026-12-25 16:55 UTC #31 Check of `1d886919` and `3f36f98d` (rows 17 and 18): both good for 771
+**Bottom line:** no fault found. In „Rechnung abschließen?“ and „Auftrag bestätigen und festschreiben?“ nothing can be confirmed unseen that could be read before. Checked on `3f36f98d`, compared with `0fa582ba`.
+
+**1. What is visible right after opening**, line by line, before and after: all 13 dialogs and the page „Kontakte“, on a phone at 100, 130, 150 and 200 %, on a tablet, and with the height a keyboard leaves (eleven sizes each).
+- **„Auftrag bestätigen und festschreiben?“:** the text shows the same number of lines at every size.
+- **„Rechnung abschließen?“:** the only difference is at 130 %, where the hint „Vorschlag: nächste freie Nummer“ below the **invoice** number shows one line instead of two. (My short message to EXM said customer number; that was wrong.)
+- **Not new, but good to know:** from 150 % the question about the date of supply is cut (2 of 4 lines on the phone), at 200 % it and the number field are below the edge, and „Abschließen“ can be tapped all the same. It was like that before; new is that one can scroll there. The same with „Betrag höher als offener Betrag – trotzdem speichern?“ when the keyboard is open, already at 100 %: the question is out of sight, but the red sentence at the amount and the button „Trotzdem speichern“ are visible. An idea for 772: put the questions first in the dialog. M decides.
+- Payment reminder at 200 %: the hint about costs showed 2 of 5 lines before and is now below the edge. With the keyboard open at 200 %, fields squeezed flat before now have their full height, so fewer fit at once. That is the purpose of the change.
+
+**2. `scrollBelowLabel`:** the label in two lines is whole at 130, 150 and 200 %, on phone and tablet, and nothing scrolls when all fits. On the phone all three fields took new text and „Senden“ stayed visible; at 200 % with the height a keyboard leaves only 19 dp of the message field show until one scrolls. For a while my test never came to an end here. Cause: the scroll command of the test tool, on a dialog with nothing to scroll; without that command it comes to rest in all sizes tried on the phone. I found no sign that the app hangs, but have not tried it on a device.
+
+**3. At 100 % nothing else moves.** 574 picture pairs (phone, whole page, tablet in both directions): 561 the same. Of the other 13, eight are times of day (Protokoll, Rechtliches) and five were taken before the data was there; repeated, those five are the same with the old and the new code.
+
+**4. Tests**
+| What | Result |
+|---|---|
+| Slot 1's tests on `3f36f98d` | 19 run, 0 failed |
+| The 16 new ones without the change | 16 of 16 red. Most of them because nothing scrolls there, not because a text is measured as cut |
+| `:belege` unit tests | 271, 0 failed, 192 skipped (picture walks, run only on request) |
+| Unit tests of all seven modules | compile |
+| My own, 14 classes in 11 sizes | 154, 8 red, none of them a fault of the app: five ask for a field or text to be whole that is higher than the window, three (mail dialog on the tablet) did not find the menu entry. For these three I looked at the pictures of the walk instead; typing in that dialog on a tablet is **not tested** |
+
+**Not tested:** a real phone and a real keyboard (only its height), a complete run, Nordlicht Noir for these two commits.
