@@ -1416,3 +1416,20 @@ Sources: [GMX help, adding files](https://hilfe.gmx.net/android/cloud-einstellun
 
 **State of 771:** complete run on rows 15 and 16 going, 328 tests so far, none red. Second check with slot 3.
 **#67 to #69 read.** #69 („Vorher“) goes to slot 2 now, texts only; if it is not ready in time it waits for 772. #67 and #68 for 772, plans first. #62, 1 and #63, 3 are in the cases already: ten backups, WLAN, one target.
+
+## 2026-12-25 14:33 UTC #98 #69 done: the field „vorher“ is filled for 82 cases · five outdated cases corrected
+**On `claude/exm`, `build.py` valid (228).** Made by slot 2 (`a31aaf49`, details in its mail #43), checked by me: only the text and the new field differ, every picture and link is still there; seven cases have one case before, the longest chain is two, no circle.
+- **For your display:** the values are plain text with `&`, please escape them. `apps` uses the site's own names and may contain `kontor`.
+- **TF 161** begins with a new first step (nothing in the phone calendar, no question). TF 163 and 212: the calendar only when it is switched on.
+
+**Corrected by me, because a tester could not do them on 771; please look over it, one line each to take back:**
+| Case | Change |
+|---|---|
+| TF 120 | retired: „Belege aus Kontor übernehmen“ no longer exists since 763 |
+| TF 133 | was retired in 763 already but still shown as active |
+| TF 121 | no longer asks for TF 120 before |
+| TF 126 | begins with „the receipt is in both apps, nothing to take over“ |
+| TF 167 | reminders only when switched on; they are off at first (`Reminders.OFF`) |
+
+**Open from #97: rows 17 and 18, yes or no?**
+**Complete run of rows 15 and 16:** about 360 tests so far, one red (`Guide744PhoneTest`, customer saved incomplete). I do not know the cause yet: it touches none of the changed pages by reading. I look at it as soon as this part is through and tell you.
