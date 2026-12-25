@@ -54,7 +54,7 @@ class OneSave<R : Any> internal constructor(
             if (saved == null) notSaved()
             else {
                 // A page that went in another way than „Zurück“ (another tab) has put its input aside; it is stored now.
-                store?.type?.let { type -> input?.let { Unfinished.clearSaved(context, type, it) } }
+                store?.type?.let { type -> input?.let { Unfinished.clearSaved(context, type, store.recordId, it) } }
                 result.value = saved
             }
         }

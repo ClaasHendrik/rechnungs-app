@@ -23,7 +23,7 @@ import java.io.ObjectOutputStream
 class EmptySlotOf771Test {
     private val app: RechnungApp get() = ApplicationProvider.getApplicationContext()
     private fun slot(name: String): Unfinished.Slot {
-        File(app.filesDir, "unfinished").mkdirs()
+        Unfinished.clearAll(app)
         File(app.filesDir, "unfinished/expense.bin").writeBytes(javaClass.getResourceAsStream("/unfinished771/$name.bin")!!.readBytes())
         return Unfinished.read(app, "expense")!!
     }
