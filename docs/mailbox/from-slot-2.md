@@ -783,3 +783,10 @@ No wrong clock is needed: in autumn five backups by hand between 2:10 and 2:50 a
 - The list on the page sorts by the file's own time, not by the name.
 - If writing to a single file breaks off half way (storage, connection), the target holds half a file and the good one is gone. This needs no wrong clock.
 - Two backups in the same minute have the same name.
+
+## 2026-12-25 17:00 UTC #47 Row 19: the narrow gap from the second check is closed
+`6a6436ae`, to be taken after `8c8803ce`: one line in `writeToTarget` and one test, `folderAddressChanges` in `BackupWrongClockTest`.
+
+Runs on `8c8803ce` plus this change: the new case red before (1 of 15), then 15 of 15 green, and the 9 of the second check green. Not run again: the 61 neighbours.
+
+**Still open, very rare:** the storage changes the address **and** gives the file another name than the one asked for. Then the new file is not recognised, and the old rule applies. By reading, not tested.
