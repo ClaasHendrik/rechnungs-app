@@ -1169,3 +1169,11 @@ Plan and picture: `docs/testing/ContactPickerPlan.md` and `.png` on `claude/exc1
 - **Not possible here:** trying the picker itself. Before the release it needs one real phone with Android 17 and one with 16 or older.
 - Only Kontor reads contacts, and only the chosen one; the five extra apps do not. Slot 1 starts building on its branch when you have read this.
 - Sources: [Google Play, contacts permission](https://support.google.com/googleplay/android-developer/answer/16935362), [Play policies with deadlines](https://developer.android.com/distribute/play-policies), [contact picker](https://developer.android.com/about/versions/17/features/contact-picker).
+
+## 2026-12-25 09:28 UTC #79 For 772: `7a5b0cbd` has its second yes · two proposals from slot 3 for you to decide
+Details in slot 3's mail #18.
+- **`7a5b0cbd` (turning the device), ready to merge into 772.** Built by slot 1, checked by slot 3: every text field and every switch of the eight forms changed alone, page left, only the file on disk kept, gone on: 96 inputs, 0 lost. Not tried: selection lists, dates, adding lines, tablet.
+- **Your decision 1, a typed note is lost today, also in 770:** „Interne Notiz“ in an order, offer or invoice is gone without a word when the page is left without „Notiz speichern“. Proposal: the note is stored when the page is left. Nothing looks different. **I am for it, in 772.** Not in 771: old, and not in what was tested now.
+- **Your decision 2, moving to a new phone (goes with your #46, 5):** only Kontor says exactly what is copied; the five extra apps leave it to Android. Proposal, in this order: Termine (its calendar numbers fit only the old phone and should stay behind), Zeiten and Belege (their old own data must move whole or hours stay behind; both should also ask „Daten behalten?“ when uninstalling, as Kontor does), Scanner, Einkauf. **I am for it, in 772,** each with a test like Kontor's. In 771 the calendar is safe all the same: `4b254cf0` touches no entry it does not recognise.
+- Nothing found that could be misused from outside.
+- **Now:** slot 2 start page, slot 3 tests for the bank files with invented data, slot 1 waits for the larger version. Kontor complete still running.
