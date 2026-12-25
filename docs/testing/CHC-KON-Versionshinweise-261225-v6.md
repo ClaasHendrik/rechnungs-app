@@ -1,0 +1,67 @@
+# Was ist neu – Kontor Build 771
+
+Für Testerinnen und Tester. Hier steht, was Sie in der App bemerken. Die Testfälle (TF) im Testprotokoll zeigen, wie Sie
+es prüfen. Auch als Vorlage für die „Neuigkeiten“ im Play Store gedacht. Ältere Builds: Versionshinweise v5.
+
+**Zusammen gehören:** Kontor 0.9.55 (Build 771) und die am selben Tag übergebenen Zusatz-Apps. Bitte alle Apps darüber
+installieren, nicht vorher deinstallieren.
+
+## Kontoauszug
+
+- Kontor schlägt bei den Dateien der üblichen Banken gleich die richtigen Spalten vor, zum Beispiel bei Sparkasse,
+  Volksbank, Commerzbank, Postbank und HypoVereinsbank. Die eigene Bank steht nicht mehr als Zahler da (TF 204, 205).
+- Passt eine Auswahl nicht, sagt Kontor das und fragt noch einmal. Eine falsche Auswahl von früher wird berichtigt oder neu
+  erfragt; was schon gespeichert ist, kommt nicht doppelt (TF 206).
+- Das Fenster für die Spalten bleibt auf dem Telefon bedienbar (TF 182).
+- Eine mit „Trotzdem hinzufügen“ ergänzte Zahlung können Sie wieder entfernen, auch mit „Rückgängig“ (TF 207).
+
+## Nichts doppelt, nichts halb
+
+- Neue Termine, Lieferanten, Artikel, Bezugsquellen, Bestellungen und Stunden werden genau einmal gespeichert, auch wenn Sie
+  das Gerät beim Speichern drehen oder die Seite verlassen (TF 211, 212, 213).
+- Teilen Sie einen Zeiteintrag zwischen Auftrag und Projekt auf, geht keine Stunde verloren.
+- Ein Beleg und sein Foto gehören zusammen: Es gibt keinen Beleg ohne sein Foto mehr, weil die Seite zu früh geschlossen
+  wurde (TF 214).
+- Preistabellen, Übungsdaten und alte Rechnungen werden ganz gespeichert oder gar nicht. Kann eine Datei nicht gespeichert
+  werden, bleibt kein halber Eintrag zurück (TF 197).
+- Alte Rechnungen ohne Nummer erkennt Kontor jetzt wieder, wenn Sie dieselbe Liste noch einmal wählen (TF 208). Klappt das
+  Übernehmen nur zum Teil, sagt Kontor, wie viele fehlen, und holt genau diese nach.
+
+## Klare Antworten
+
+- Antwortet Kontor einer Zusatz-App nicht, sagen „Einkauf & Lager“, „Termine“, „Belege & Ausgaben“ und „Zeiten & Projekte“
+  das ruhig auf der Seite, mit „Noch einmal versuchen“. Eine Liste sieht dann nicht mehr leer aus.
+- Fehlermeldungen sind an vielen Stellen verständliche deutsche Sätze.
+- Zu große Dateien nennt Kontor sofort beim Auswählen (TF 195, 196).
+- Ein unmöglicher Preis in der Preistabelle wird gemeldet, der alte Preis bleibt (TF 192).
+- Ein Rechnungsentwurf zeigt überall denselben Betrag, auch wenn Sie die Steuereinstellung ändern. Ein abgeschlossenes
+  Angebot zeigt den Betrag, mit dem es abgeschlossen wurde.
+
+## Kunden, Termine, Scanner
+
+- Beim Kunden sehen Sie seine Angebote und Aufträge (TF 209).
+- „Termine“ erinnert weiter, auch wenn Kontor gerade nicht läuft (TF 193). Im Handy-Kalender ändert sich nur etwas, wenn
+  Kontor klar geantwortet hat.
+- „Scanner“ übernimmt aus Listen auch kurze Zeilen. Zeilen, die nicht sicher zu lesen sind, werden genannt statt falsch
+  übernommen (TF 210).
+
+## Bedienung
+
+- Uhrzeit, Akku und die Knöpfe am unteren Rand sind in allen sechs Apps gut zu lesen, auch wenn Sie in Kontor „Immer hell“ oder
+  „Immer dunkel“ gewählt haben. Im dunklen Aussehen gibt es keine hellen Flächen mehr (TF 215).
+- Große Schrift: Die beiden Antworten einer Rückfrage liegen nie übereinander, Datumsfelder, Preise und lange Namen bleiben
+  lesbar (TF 189, 198 bis 203).
+
+## Bekannte Einschränkungen
+
+- Zahlungen, die schon mit dem Namen der eigenen Bank als Zahler gespeichert sind, behalten diesen Namen. Zuordnen lassen sie
+  sich über Rechnungsnummer und Betrag.
+- Der Scanner nennt eine Zeile mit einer Straße ohne Hausnummer nur, er übernimmt sie nicht.
+- Ändern Sie zwischen „Speichern“ und dem Drehen noch einen Text, kann ein zweiter Eintrag entstehen.
+- Rückzahlungen von Lieferanten, Gutschriften und fremde Währungen werden nicht zugeordnet.
+- Mit einer alten Version von „Zeiten & Projekte“ können Stunden doppelt abgerechnet werden, solange deren Daten noch
+  nicht an Kontor zurückgegeben sind.
+- Eine ältere App „Belege & Ausgaben“ kann eine Zahlung ohne Bankreferenz ein zweites Mal hinzufügen.
+- Sehr große verschlüsselte Datensicherungen (über 16 MB) kann eine ältere Kontor-Version und das PC-Programm noch nicht
+  öffnen.
+- Scans der App „Scanner“ sind in keiner Datensicherung.

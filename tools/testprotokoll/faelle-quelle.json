@@ -9,7 +9,7 @@
    "app": "alle",
    "kind": "info",
    "title": "Testwoche 21.–24.12.: was an welchem Tag",
-   "html": "<p>Pro Tag ein Block von 1–2 Stunden. Zuerst das Neue seit Build 763. Was nicht fertig wird, rutscht auf den nächsten Tag.</p><p><b>Montag 21.12. – Zusatz-Apps in Kontor:</b> TF 148, 153, 154 · TF 142, 146 · TF 147, 149 (nur mit alten Daten) · TF 144, 150, 155, 164 · TF 143, 145, 151, 152</p><p><b>Neu ab Build 768:</b> zuerst TF 3, 4, 5, 6 noch einmal (geänderte Texte und Bilder), dann TF 171 und 172 – danach weiter wie geplant.</p><p><b>Neu ab Build 769:</b> TF 174 bis 177. Was Sie mit Build 768 schon getestet haben, müssen Sie nicht wiederholen.</p><p><b>Neu ab Build 770:</b> TF 178 bis 191, zuerst TF 180 bis 182 (Kontoauszug) und TF 185 bis 188 (Drehen).</p><p><b>Dienstag 22.12. – Termine:</b> TF 156, 157 · TF 168 · TF 158, 163, 167 · TF 159 · TF 160, 161, 162</p><p><b>Mittwoch 23.12. – Einkauf, Scanner, Kunden:</b> TF 170 · TF 166 · TF 169 · TF 165 (wenn Zeit ist)</p><p><b>Donnerstag 24.12. – Nachtesten:</b> alles „Teilweise“ oder „Nicht bestanden“ im neuesten Build noch einmal, dann die Allgemeinen Fragen.</p><p>Vorher einmal: zuerst Kontor installieren, dann die Zusatz-Apps; eine Datensicherung machen; nur TEST-Daten verwenden.</p>"
+   "html": "<p>Pro Tag ein Block von 1–2 Stunden. Zuerst das Neue seit Build 763. Was nicht fertig wird, rutscht auf den nächsten Tag.</p><p><b>Montag 21.12. – Zusatz-Apps in Kontor:</b> TF 148, 153, 154 · TF 142, 146 · TF 147, 149 (nur mit alten Daten) · TF 144, 150, 155, 164 · TF 143, 145, 151, 152</p><p><b>Neu ab Build 768:</b> zuerst TF 3, 4, 5, 6 noch einmal (geänderte Texte und Bilder), dann TF 171 und 172 – danach weiter wie geplant.</p><p><b>Neu ab Build 769:</b> TF 174 bis 177. Was Sie mit Build 768 schon getestet haben, müssen Sie nicht wiederholen.</p><p><b>Neu ab Build 770:</b> TF 178 bis 191, zuerst TF 180 bis 182 (Kontoauszug) und TF 185 bis 188 (Drehen).</p><p><b>Neu ab Build 771:</b> TF 192 bis 215, zuerst TF 204 bis 208 (Kontoauszug und alte Rechnungen) und TF 211 bis 214 (beim Speichern drehen).</p><p><b>Dienstag 22.12. – Termine:</b> TF 156, 157 · TF 168 · TF 158, 163, 167 · TF 159 · TF 160, 161, 162</p><p><b>Mittwoch 23.12. – Einkauf, Scanner, Kunden:</b> TF 170 · TF 166 · TF 169 · TF 165 (wenn Zeit ist)</p><p><b>Donnerstag 24.12. – Nachtesten:</b> alles „Teilweise“ oder „Nicht bestanden“ im neuesten Build noch einmal, dann die Allgemeinen Fragen.</p><p>Vorher einmal: zuerst Kontor installieren, dann die Zusatz-Apps; eine Datensicherung machen; nur TEST-Daten verwenden.</p>"
   },
   {
    "id": "wasistneu",
@@ -53,7 +53,7 @@
    "id": "info-bekanntelcke",
    "title": "Bekannte Lücken in dieser Version (keine Fehler, bitte nicht separat melden)",
    "section": "Hinweise",
-   "html": "<ul><li>Eine beim Kontoauszug „trotzdem“ hinzugefügte Zahlung lässt sich noch nicht löschen.</li><li>Mit einer alten Version von „Zeiten &amp; Projekte“ können Stunden doppelt abgerechnet werden, solange deren Daten noch nicht an Kontor zurückgegeben sind – bitte zuerst die neue Version installieren und „Daten an Kontor zurückgeben“.</li><li>„Drucken“ nutzt den normalen Android-Druckdialog; Spaltenbreiten der Positionstabelle sind fest.</li><li>Noch nicht auf einem echten Gerät geprüft: Bedienung mit Bluetooth-Tastatur, der Datensicherungs-Assistent mit jeder Cloud-App.</li><li>E-Rechnung (ZUGFeRD/XRechnung): die Prüfung mit den offiziellen Prüfwerkzeugen steht noch aus. Die Prüfung empfangener E-Rechnungen ist eine Plausibilitätsprüfung, keine formale Validierung.</li><li>DATEV-Dateien sind eine Vorschau, bis ein Steuerberater sie eingelesen hat. Keine Registrierkasse.</li><li>Alte Rechnungen lassen sich nur einzeln erfassen, nicht als Stapel.</li><li>Rechtstexte in der App sind Standardtexte; die rechtliche Prüfung steht noch aus („ENTWURF“).</li><li>Die Screenshots stammen aus einer Testumgebung (Telefon 360 × 740 dp, Tablet 1333 × 800 dp); auf Ihrem Gerät können Abstände und Schriftgrößen leicht abweichen.</li><li>Einkauf &amp; Lager zeigt auf dem Tablet noch eine einzige breite Spalte (Liste und Details nebeneinander folgen später).</li><li>Einkauf &amp; Lager: Inventurliste fehlt noch (wartet auf die Regeln dafür).</li></ul>"
+   "html": "<ul><li>Mit einer alten Version von „Zeiten &amp; Projekte“ können Stunden doppelt abgerechnet werden, solange deren Daten noch nicht an Kontor zurückgegeben sind – bitte zuerst die neue Version installieren und „Daten an Kontor zurückgeben“.</li><li>„Drucken“ nutzt den normalen Android-Druckdialog; Spaltenbreiten der Positionstabelle sind fest.</li><li>Noch nicht auf einem echten Gerät geprüft: Bedienung mit Bluetooth-Tastatur, der Datensicherungs-Assistent mit jeder Cloud-App.</li><li>E-Rechnung (ZUGFeRD/XRechnung): die Prüfung mit den offiziellen Prüfwerkzeugen steht noch aus. Die Prüfung empfangener E-Rechnungen ist eine Plausibilitätsprüfung, keine formale Validierung.</li><li>DATEV-Dateien sind eine Vorschau, bis ein Steuerberater sie eingelesen hat. Keine Registrierkasse.</li><li>Alte Rechnungen lassen sich nur einzeln erfassen, nicht als Stapel.</li><li>Rechtstexte in der App sind Standardtexte; die rechtliche Prüfung steht noch aus („ENTWURF“).</li><li>Die Screenshots stammen aus einer Testumgebung (Telefon 360 × 740 dp, Tablet 1333 × 800 dp); auf Ihrem Gerät können Abstände und Schriftgrößen leicht abweichen.</li><li>Einkauf &amp; Lager zeigt auf dem Tablet noch eine einzige breite Spalte (Liste und Details nebeneinander folgen später).</li><li>Einkauf &amp; Lager: Inventurliste fehlt noch (wartet auf die Regeln dafür).</li></ul>"
   },
   {
    "id": "info-zusatzapps",
@@ -1639,7 +1639,7 @@
    "section": "Neu in Build 770",
    "since": "770",
    "title": "Kontoauszug: zwei gleiche Zahlungen",
-   "html": "<p>Nur TEST-Daten. Zuerst die Datei laden: <a download=\"TEST-Zwei-gleiche.csv\" href=\"data:text/csv;charset=utf-8,Buchungstag%3BBetrag%3BName%3BVerwendungszweck%0D%0A22.12.2026%3B25%2C00%3BTEST%20Gast%3BTEST%20Kaffeekasse%0D%0A22.12.2026%3B25%2C00%3BTEST%20Gast%3BTEST%20Kaffeekasse%0D%0A\">TEST-Zwei-gleiche.csv herunterladen</a> (zwei Zahlungen über 25,00 €).</p><p><b>1.</b> Geld → „Belege &amp; Ausgaben“ → „Kontoauszüge“ → „Umsatz-Datei einlesen“ → die TEST-Datei wählen. Fragt Kontor nach den Spalten, „Einlesen“ tippen.</p><p><em>Erwartet:</em> „2 neue Buchungen eingelesen“. Unter „Zahlungseingänge prüfen“ stehen beide.</p><p><b>2.</b> Dieselbe Datei noch einmal einlesen.</p><p><em>Erwartet:</em> Nichts kommt doppelt dazu. Kontor sagt, dass beide schon da waren, und zeigt „Schon vorhanden (2)“.</p><p><b>3.</b> „Schon vorhanden“ aufklappen und bei einer Zahlung „Trotzdem hinzufügen“ tippen.</p><p><em>Erwartet:</em> „Zahlung hinzugefügt“. Jetzt stehen drei Zahlungen über 25,00 € da.</p><p>Eine hinzugefügte Zahlung lässt sich noch nicht löschen – mit „Ignorieren“ nehmen Sie sie aus der Liste.</p>"
+   "html": "<p>Nur TEST-Daten. Zuerst die Datei laden: <a download=\"TEST-Zwei-gleiche.csv\" href=\"data:text/csv;charset=utf-8,Buchungstag%3BBetrag%3BName%3BVerwendungszweck%0D%0A22.12.2026%3B25%2C00%3BTEST%20Gast%3BTEST%20Kaffeekasse%0D%0A22.12.2026%3B25%2C00%3BTEST%20Gast%3BTEST%20Kaffeekasse%0D%0A\">TEST-Zwei-gleiche.csv herunterladen</a> (zwei Zahlungen über 25,00 €).</p><p><b>1.</b> Geld → „Belege &amp; Ausgaben“ → „Kontoauszüge“ → „Umsatz-Datei einlesen“ → die TEST-Datei wählen. Fragt Kontor nach den Spalten, „Einlesen“ tippen.</p><p><em>Erwartet:</em> „2 neue Buchungen eingelesen“. Unter „Zahlungseingänge prüfen“ stehen beide.</p><p><b>2.</b> Dieselbe Datei noch einmal einlesen.</p><p><em>Erwartet:</em> Nichts kommt doppelt dazu. Kontor sagt, dass beide schon da waren, und zeigt „Schon vorhanden (2)“.</p><p><b>3.</b> „Schon vorhanden“ aufklappen und bei einer Zahlung „Trotzdem hinzufügen“ tippen.</p><p><em>Erwartet:</em> „Zahlung hinzugefügt“. Jetzt stehen drei Zahlungen über 25,00 € da.</p><p>Eine hinzugefügte Zahlung lässt sich seit Build 771 wieder entfernen, siehe TF 207.</p>"
   },
   {
    "id": "tf181",
@@ -1835,6 +1835,108 @@
    "app": "belege",
    "title": "Belege: „Datei wählen“ bei großer Schrift",
    "html": "<p>App „Belege &amp; Ausgaben“ (mit Kontor), Telefon. Nur TEST-Daten. In den Android-Einstellungen unter „Anzeige“ die Schriftgröße auf etwa 150 %, danach auf das Maximum stellen.</p><p><b>1.</b> „Beleg erfassen“ öffnen.</p><p><em>Erwartet:</em> „Foto aufnehmen“ und „Datei wählen“ stehen bei Platzmangel untereinander; kein Wort ist in Buchstaben zerlegt.</p><p>Zum Schluss die Schriftgröße wieder zurückstellen.</p>"
+  },
+  {
+   "id": "tf204",
+   "nr": "TF 204",
+   "section": "Neu in Build 771",
+   "since": "771",
+   "title": "Kontoauszug: Datei der Sparkasse",
+   "html": "<p>Nur TEST-Daten. Zuerst die Datei laden: <a download=\"TEST-Sparkasse.csv\" href=\"data:text/csv;charset=utf-8,%22Auftragskonto%22%3B%22Buchungstag%22%3B%22Valutadatum%22%3B%22Buchungstext%22%3B%22Verwendungszweck%22%3B%22Glaeubiger%20ID%22%3B%22Mandatsreferenz%22%3B%22Kundenreferenz%20%28End-to-End%29%22%3B%22Sammlerreferenz%22%3B%22Lastschrift%20Ursprungsbetrag%22%3B%22Auslagenersatz%20Ruecklastschrift%22%3B%22Beguenstigter/Zahlungspflichtiger%22%3B%22Kontonummer/IBAN%22%3B%22BIC%20%28SWIFT-Code%29%22%3B%22Betrag%22%3B%22Waehrung%22%3B%22Info%22%0D%0A%22DE00TESTEIGEN%22%3B%2215.12.26%22%3B%2215.12.26%22%3B%22GUTSCHR.%20UEBERWEISUNG%22%3B%22TEST-RE%20204%22%3B%22%22%3B%22%22%3B%22%22%3B%22%22%3B%22%22%3B%22%22%3B%22TEST%20Frau%20Sparbuch%22%3B%22DE00TEST0204%22%3B%22%22%3B%2248%2C50%22%3B%22EUR%22%3B%22Umsatz%20gebucht%22%0D%0A\">TEST-Sparkasse.csv herunterladen</a> (aufgebaut wie eine echte Datei, der Inhalt ist erfunden).</p><p><b>1.</b> Geld → „Belege &amp; Ausgaben“ → „Kontoauszüge“ → „Umsatz-Datei einlesen“ → die TEST-Datei.</p><p><em>Erwartet:</em> Das Fenster „Spalten der CSV-Datei“ öffnet sich mit „Diese Bank kennt die App noch nicht. …“. Bei „Betrag“ steht „Betrag“ (nicht „Lastschrift Ursprungsbetrag“), bei „Name (Zahler)“ steht „Beguenstigter/Zahlungspflichtiger“.</p><p><b>2.</b> Nichts ändern, „Einlesen“ tippen.</p><p><em>Erwartet:</em> „1 neue Buchung eingelesen.“ Die Zahlung zeigt 48,50 € und „TEST Frau Sparbuch“.</p><p><b>3.</b> Dieselbe Datei noch einmal einlesen.</p><p><em>Erwartet:</em> Keine Frage nach den Spalten und nichts doppelt: „0 neue Buchungen eingelesen, 1 war schon da.“</p><p>Haben Sie selbst eine Sparkasse? Dann notieren Sie bitte nur, ob die Spalten bei Ihrer eigenen Datei richtig vorgeschlagen werden. Bitte keine echten Daten schicken.</p>"
+  },
+  {
+   "id": "tf205",
+   "nr": "TF 205",
+   "section": "Neu in Build 771",
+   "since": "771",
+   "title": "Kontoauszug: Der Zahler ist nicht die eigene Bank",
+   "html": "<p>Nur TEST-Daten. Zuerst die Datei laden: <a download=\"TEST-Volksbank.csv\" href=\"data:text/csv;charset=utf-8,Bezeichnung%20Auftragskonto%3BIBAN%20Auftragskonto%3BBIC%20Auftragskonto%3BBankname%20Auftragskonto%3BBuchungstag%3BValutadatum%3BName%20Zahlungsbeteiligter%3BIBAN%20Zahlungsbeteiligter%3BBIC%20%28SWIFT-Code%29%20Zahlungsbeteiligter%3BBuchungstext%3BVerwendungszweck%3BBetrag%3BWaehrung%3BSaldo%20nach%20Buchung%0D%0ATEST%20Gesch%C3%A4ftskonto%3BDE00TESTEIGEN%3B%3BTEST%20Eigene%20Bank%3B16.12.2026%3B16.12.2026%3BTEST%20Herr%20Volkmann%3BDE00TEST0205%3B%3B%C3%9Cberweisungsgutschr.%3BTEST-RE%20205%3B61%2C00%3BEUR%3B500%2C00%0D%0A\">TEST-Volksbank.csv herunterladen</a> (aufgebaut wie eine echte Datei, der Inhalt ist erfunden).</p><p><b>1.</b> Geld → „Belege &amp; Ausgaben“ → „Kontoauszüge“ → „Umsatz-Datei einlesen“ → die TEST-Datei.</p><p><em>Erwartet:</em> Im Fenster „Spalten der CSV-Datei“ steht bei „Name (Zahler)“ „Name Zahlungsbeteiligter“.</p><p><b>2.</b> „Einlesen“ tippen.</p><p><em>Erwartet:</em> Die Zahlung über 61,00 € ist von „TEST Herr Volkmann“. Der Name „TEST Eigene Bank“ erscheint nirgends.</p>"
+  },
+  {
+   "id": "tf206",
+   "nr": "TF 206",
+   "section": "Neu in Build 771",
+   "since": "771",
+   "title": "Kontoauszug: falsche Spalte gewählt",
+   "html": "<p>Nur TEST-Daten. Zuerst die Datei laden: <a download=\"TEST-Falsche-Spalte.csv\" href=\"data:text/csv;charset=utf-8,Datum%3BZahler%3BText%3BBetrag%3BBemerkung%0D%0A17.12.2026%3BTEST%20Familie%20Neumann%3BTEST-RE%20206%3B73%2C20%3Bper%20%C3%9Cberweisung%0D%0A\">TEST-Falsche-Spalte.csv herunterladen</a>.</p><p><b>1.</b> Geld → „Belege &amp; Ausgaben“ → „Kontoauszüge“ → „Umsatz-Datei einlesen“ → die TEST-Datei. Bei „Betrag“ absichtlich „Bemerkung“ wählen und „Einlesen“ tippen.</p><p><em>Erwartet:</em> Kontor liest nichts ein und fragt noch einmal: „Mit dieser Auswahl konnte die App keine Buchung lesen. …“ Ihre Auswahl steht noch da.</p><p><b>2.</b> Bei „Betrag“ wieder „Betrag“ wählen und „Einlesen“ tippen.</p><p><em>Erwartet:</em> „1 neue Buchung eingelesen.“ mit 73,20 € von „TEST Familie Neumann“.</p><p><b>3.</b> Dieselbe Datei noch einmal einlesen.</p><p><em>Erwartet:</em> Kontor fragt nicht mehr und merkt sich die richtige Auswahl.</p>"
+  },
+  {
+   "id": "tf207",
+   "nr": "TF 207",
+   "section": "Neu in Build 771",
+   "since": "771",
+   "title": "Kontoauszug: selbst hinzugefügte Zahlung entfernen",
+   "html": "<p>Nur TEST-Daten. Vorbereitung: TF 180 bis einschließlich Schritt 3, sodass eine Zahlung mit „Trotzdem hinzufügen“ ergänzt ist.</p><p><b>1.</b> Geld → „Belege &amp; Ausgaben“ → „Kontoauszüge“ → „Selbst hinzugefügte Zahlungen (1)“.</p><p><em>Erwartet:</em> Nur die ergänzte Zahlung steht dort, nicht die Zahlungen aus dem Kontoauszug.</p><p><b>2.</b> Bei der Zahlung „Entfernen“ tippen.</p><p><em>Erwartet:</em> Unten erscheint „Zahlung entfernt“ mit „Rückgängig“. Kontor fragt vorher nicht nach.</p><p><b>3.</b> „Rückgängig“ tippen.</p><p><em>Erwartet:</em> Die Zahlung ist wieder da, genau einmal.</p><p><b>4.</b> Noch einmal „Entfernen“ tippen und warten, bis der Hinweis verschwindet.</p><p><em>Erwartet:</em> Unter „Zahlungseingänge prüfen“ stehen wieder nur die beiden Zahlungen aus der Datei.</p>"
+  },
+  {
+   "id": "tf208",
+   "nr": "TF 208",
+   "section": "Neu in Build 771",
+   "since": "771",
+   "title": "Umstieg: alte Rechnungen ohne Nummer nur einmal übernehmen",
+   "html": "<p>Nur TEST-Daten. Zuerst die Datei laden: <a download=\"TEST-Alte-ohne-Nummer.csv\" href=\"data:text/csv;charset=utf-8,Datum%3BKunde%3BBetrag%20brutto%3BBezahlt%0D%0A02.11.2026%3BTEST%20Altkunde%20Eins%3B119%2C00%3B0%2C00%0D%0A03.11.2026%3BTEST%20Altkunde%20Zwei%3B238%2C00%3B0%2C00%0D%0A04.11.2026%3BTEST%20Altkunde%20Zwei%3B59%2C50%3B0%2C00%0D%0A\">TEST-Alte-ohne-Nummer.csv herunterladen</a> (drei alte Rechnungen ohne Rechnungsnummer).</p><p><b>1.</b> Mehr → „Umstieg auf Kontor“ → „Offene Rechnungen aus Liste übernehmen“ → „Datei wählen“ → „Weiter zur Vorschau“ → „3 übernehmen“.</p><p><em>Erwartet:</em> „3 … übernommen“. Unter „Offene Posten“ kommen genau diese drei dazu, zusammen 416,50 €.</p><p><b>2.</b> Dieselbe Datei noch einmal wählen, bis zur Vorschau.</p><p><em>Erwartet:</em> Alle drei Zeilen sind markiert: „Doppelt: für diesen Kunden gibt es schon eine alte Rechnung mit diesem Datum und Betrag“. Es ist keine zum Übernehmen vorgemerkt.</p>"
+  },
+  {
+   "id": "tf209",
+   "nr": "TF 209",
+   "section": "Neu in Build 771",
+   "since": "771",
+   "title": "Kunde: Angebote und Aufträge auf einen Blick",
+   "html": "<p>Nur TEST-Daten. Vorbereitung: ein TEST-Kunde mit mindestens einem Angebot und einem Auftrag.</p><p><b>1.</b> Kunden → den TEST-Kunden öffnen und nach unten blättern.</p><p><em>Erwartet:</em> Es gibt die Abschnitte „Angebote“ und „Aufträge“ mit Nummer, Datum und Betrag.</p><p><b>2.</b> Ein Angebot und einen Auftrag antippen, jedes Mal mit „Zurück“ zurückgehen.</p><p><em>Erwartet:</em> Der richtige Eintrag öffnet sich; „Zurück“ führt wieder zum Kunden.</p><p>Bei mehr als ein paar Einträgen steht darunter „Alle anzeigen“ und danach „Weniger anzeigen“.</p>"
+  },
+  {
+   "id": "tf210",
+   "nr": "TF 210",
+   "section": "Neu in Build 771",
+   "since": "771",
+   "app": "scanner",
+   "title": "Scanner: Zeilen einer Liste, die nicht passen",
+   "html": "<p>App „Scanner“ mit Kontor. Nur ausgedachte Daten. Vorbereitung: am Computer eine Preisliste mit den Spalten <b>Bezeichnung, Einheit, Preis</b> tippen und ausdrucken: vier vollständige TEST-Artikel, dazu eine Zeile ohne Einheit und am Ende eine Zeile „Summe“ mit einem Betrag.</p><p><b>1.</b> Den Ausdruck scannen → „Text lesen“ → „Werte übernehmen“ → Art „Preisliste“ wählen.</p><p><em>Erwartet:</em> Unter der Liste steht, wie viele Artikel übernommen werden. Darunter steht zum Beispiel „1 Zeile nicht erkannt: „Summe …““.</p><p><b>2.</b> Jede übernommene Zeile mit dem Papier vergleichen.</p><p><em>Erwartet:</em> Kein Artikel hat einen falschen Preis und keiner hat den Preis der Nachbarzeile. Eine Zeile, die nicht sicher zu lesen ist, wird genannt statt falsch übernommen.</p><p>Bitte notieren: Wie viele Zeilen standen auf dem Papier, wie viele wurden übernommen, wie viele genannt?</p>"
+  },
+  {
+   "id": "tf211",
+   "nr": "TF 211",
+   "section": "Neu in Build 771",
+   "since": "771",
+   "app": "einkauf",
+   "title": "Einkauf: beim Speichern drehen",
+   "html": "<p>Apps „Einkauf &amp; Lager“ und Kontor. Nur TEST-Daten. Die automatische Drehung des Geräts einschalten.</p><p><b>1.</b> „Neuer Lieferant“, Name „TEST Drehen 1“. „Speichern“ tippen und das Gerät sofort quer drehen.</p><p><em>Erwartet:</em> Die Seite schließt sich, sobald gespeichert ist. „TEST Drehen 1“ steht genau einmal in der Liste.</p><p><b>2.</b> Vier Mal wiederholen mit „TEST Drehen 2“ bis „TEST Drehen 5“, jedes Mal etwas früher oder später drehen.</p><p><em>Erwartet:</em> Jeder Name steht genau einmal da.</p><p><b>3.</b> Dasselbe einmal mit einer neuen Bestellung.</p><p><em>Erwartet:</em> Die Bestellung ist genau einmal da.</p>"
+  },
+  {
+   "id": "tf212",
+   "nr": "TF 212",
+   "section": "Neu in Build 771",
+   "since": "771",
+   "app": "termine",
+   "title": "Termine: beim Speichern drehen",
+   "html": "<p>Apps „Termine“ und Kontor. Nur TEST-Daten. Die automatische Drehung des Geräts einschalten. Wenn Sie mögen: in Termine unter Einstellungen den Handy-Kalender auf „immer“ stellen.</p><p><b>1.</b> „Neuer Termin“, Titel „TEST Drehen 1“. „Speichern“ tippen und das Gerät sofort quer drehen.</p><p><em>Erwartet:</em> Die Seite schließt sich, sobald gespeichert ist. Der Termin steht genau einmal da.</p><p><b>2.</b> Vier Mal wiederholen mit „TEST Drehen 2“ bis „TEST Drehen 5“.</p><p><em>Erwartet:</em> Jeder Termin steht genau einmal da. Mit „immer“ steht jeder auch genau einmal im Handy-Kalender.</p><p>Zum Schluss die TEST-Termine wieder löschen.</p>"
+  },
+  {
+   "id": "tf213",
+   "nr": "TF 213",
+   "section": "Neu in Build 771",
+   "since": "771",
+   "app": "zeiten",
+   "title": "Zeiten: beim Speichern drehen, die Summe stimmt",
+   "html": "<p>Apps „Zeiten &amp; Projekte“ und Kontor. Nur TEST-Daten. Vorbereitung: ein TEST-Projekt ohne Stunden. Die automatische Drehung des Geräts einschalten.</p><p><b>1.</b> Fünf Mal hintereinander: „Zeit erfassen“, das TEST-Projekt, 1 Stunde, „Speichern“ tippen und das Gerät sofort quer drehen.</p><p><em>Erwartet:</em> Jedes Mal ist genau ein Eintrag dazugekommen.</p><p><b>2.</b> Das Projekt öffnen und die Summe ansehen.</p><p><em>Erwartet:</em> Genau 5 Stunden, nicht mehr und nicht weniger.</p>"
+  },
+  {
+   "id": "tf214",
+   "nr": "TF 214",
+   "section": "Neu in Build 771",
+   "since": "771",
+   "app": "belege",
+   "title": "Belege: Foto bleibt beim Beleg",
+   "html": "<p>Apps „Belege &amp; Ausgaben“ und Kontor. Nur TEST-Daten.</p><p><b>1.</b> „Beleg erfassen“, Lieferant „TEST Foto 1“, Betrag 10,00, ein beliebiges Papier fotografieren. „Speichern“ und sofort „Zurück“ tippen.</p><p><em>Erwartet:</em> Der Beleg steht genau einmal in der Liste.</p><p><b>2.</b> Den Beleg öffnen.</p><p><em>Erwartet:</em> Das Foto ist da und lässt sich ansehen.</p><p><b>3.</b> Drei Mal wiederholen („TEST Foto 2“ bis „TEST Foto 4“), jedes Mal etwas früher oder später „Zurück“ tippen.</p><p><em>Erwartet:</em> Jeder gespeicherte Beleg hat sein Foto. Es gibt keinen Beleg ohne Foto und keinen doppelt.</p>"
+  },
+  {
+   "id": "tf215",
+   "nr": "TF 215",
+   "section": "Neu in Build 771",
+   "since": "771",
+   "app": "alle",
+   "title": "Uhrzeit und Akku bleiben lesbar, dunkel ohne helle Flächen",
+   "html": "<p>Alle installierten Apps, Telefon oder Tablet, am besten mit Android 15 oder neuer.</p><p><b>1.</b> Das Telefon auf „hell“ lassen und in Kontor das Aussehen auf „Immer dunkel“ stellen. Danach die Zusatz-Apps öffnen.</p><p><em>Erwartet:</em> Oben sind Uhrzeit und Akku auf dem dunklen Grund gut zu lesen (helle Zeichen). Es gibt keine weißen Streifen oder Flächen.</p><p><b>2.</b> Umgekehrt: das Telefon auf „dunkel“ stellen und in Kontor „Immer hell“ wählen.</p><p><em>Erwartet:</em> Uhrzeit und Akku sind auf dem hellen Grund gut zu lesen (dunkle Zeichen).</p><p><b>3.</b> In jeder App eine Liste, ein Formular und eine Rückfrage öffnen.</p><p><em>Erwartet:</em> Überall dasselbe, auch bei den Knöpfen am unteren Rand.</p><p>Zum Schluss beide Einstellungen wieder zurückstellen.</p>"
   }
  ]
 }
