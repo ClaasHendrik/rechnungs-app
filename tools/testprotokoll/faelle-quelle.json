@@ -1858,7 +1858,7 @@
    "section": "Neu in Build 771",
    "since": "771",
    "title": "Kontoauszug: falsche Spalte gewählt",
-   "html": "<p>Nur TEST-Daten. Zuerst die Datei laden: <a download=\"TEST-Falsche-Spalte.csv\" href=\"data:text/csv;charset=utf-8,Datum%3BZahler%3BText%3BBetrag%3BBemerkung%0D%0A17.12.2026%3BTEST%20Familie%20Neumann%3BTEST-RE%20206%3B73%2C20%3Bper%20%C3%9Cberweisung%0D%0A\">TEST-Falsche-Spalte.csv herunterladen</a>.</p><p><b>1.</b> Geld → „Belege &amp; Ausgaben“ → „Kontoauszüge“ → „Umsatz-Datei einlesen“ → die TEST-Datei. Bei „Betrag“ absichtlich „Bemerkung“ wählen und „Einlesen“ tippen.</p><p><em>Erwartet:</em> Kontor liest nichts ein und fragt noch einmal: „Mit dieser Auswahl konnte die App keine Buchung lesen. …“ Ihre Auswahl steht noch da.</p><p><b>2.</b> Bei „Betrag“ wieder „Betrag“ wählen und „Einlesen“ tippen.</p><p><em>Erwartet:</em> „1 neue Buchung eingelesen.“ mit 73,20 € von „TEST Familie Neumann“.</p><p><b>3.</b> Dieselbe Datei noch einmal einlesen.</p><p><em>Erwartet:</em> Kontor fragt nicht mehr und merkt sich die richtige Auswahl.</p>"
+   "html": "<p>Nur TEST-Daten. Zuerst die Datei laden: <a download=\"TEST-Falsche-Spalte.csv\" href=\"data:text/csv;charset=utf-8,Datum%3BAuftraggeber%3BVerwendungszweck%3BBetrag%3BBemerkung%0D%0A17.12.2026%3BTEST%20Familie%20Neumann%3BTEST-RE%20206%3B73%2C20%3Bper%20%C3%9Cberweisung%0D%0A\">TEST-Falsche-Spalte.csv herunterladen</a>.</p><p><b>1.</b> Geld → „Belege &amp; Ausgaben“ → „Kontoauszüge“ → „Umsatz-Datei einlesen“ → die TEST-Datei. Bei „Betrag“ absichtlich „Bemerkung“ wählen und „Einlesen“ tippen.</p><p><em>Erwartet:</em> Kontor liest nichts ein und fragt noch einmal: „Mit dieser Auswahl konnte die App keine Buchung lesen. …“ Ihre Auswahl steht noch da.</p><p><b>2.</b> Bei „Betrag“ wieder „Betrag“ wählen und „Einlesen“ tippen.</p><p><em>Erwartet:</em> „1 neue Buchung eingelesen.“ mit 73,20 € von „TEST Familie Neumann“.</p><p><b>3.</b> Dieselbe Datei noch einmal einlesen.</p><p><em>Erwartet:</em> Kontor fragt nicht mehr und merkt sich die richtige Auswahl.</p>"
   },
   {
    "id": "tf207",
@@ -1866,7 +1866,7 @@
    "section": "Neu in Build 771",
    "since": "771",
    "title": "Kontoauszug: selbst hinzugefügte Zahlung entfernen",
-   "html": "<p>Nur TEST-Daten. Vorbereitung: TF 180 bis einschließlich Schritt 3, sodass eine Zahlung mit „Trotzdem hinzufügen“ ergänzt ist.</p><p><b>1.</b> Geld → „Belege &amp; Ausgaben“ → „Kontoauszüge“ → „Selbst hinzugefügte Zahlungen (1)“.</p><p><em>Erwartet:</em> Nur die ergänzte Zahlung steht dort, nicht die Zahlungen aus dem Kontoauszug.</p><p><b>2.</b> Bei der Zahlung „Entfernen“ tippen.</p><p><em>Erwartet:</em> Unten erscheint „Zahlung entfernt“ mit „Rückgängig“. Kontor fragt vorher nicht nach.</p><p><b>3.</b> „Rückgängig“ tippen.</p><p><em>Erwartet:</em> Die Zahlung ist wieder da, genau einmal.</p><p><b>4.</b> Noch einmal „Entfernen“ tippen und warten, bis der Hinweis verschwindet.</p><p><em>Erwartet:</em> Unter „Zahlungseingänge prüfen“ stehen wieder nur die beiden Zahlungen aus der Datei.</p>"
+   "html": "<p>Nur TEST-Daten. Vorbereitung: TF 180 bis einschließlich Schritt 3, sodass eine Zahlung mit „Trotzdem hinzufügen“ ergänzt ist.</p><p><b>1.</b> Geld → „Belege &amp; Ausgaben“ → „Kontoauszüge“ → „Selbst hinzugefügte Zahlungen (1)“.</p><p><em>Erwartet:</em> Nur die ergänzte Zahlung steht dort, nicht die Zahlungen aus dem Kontoauszug.</p><p><b>2.</b> Bei der Zahlung „Entfernen“ tippen.</p><p><em>Erwartet:</em> Unten erscheint „Entfernt: TEST …“ mit dem Betrag und „Rückgängig“. Kontor fragt vorher nicht nach.</p><p><b>3.</b> „Rückgängig“ tippen.</p><p><em>Erwartet:</em> Die Zahlung ist wieder da, genau einmal.</p><p><b>4.</b> Noch einmal „Entfernen“ tippen und warten, bis der Hinweis verschwindet.</p><p><em>Erwartet:</em> Unter „Zahlungseingänge prüfen“ stehen wieder nur die beiden Zahlungen aus der Datei.</p>"
   },
   {
    "id": "tf208",
@@ -1882,7 +1882,7 @@
    "section": "Neu in Build 771",
    "since": "771",
    "title": "Kunde: Angebote und Aufträge auf einen Blick",
-   "html": "<p>Nur TEST-Daten. Vorbereitung: ein TEST-Kunde mit mindestens einem Angebot und einem Auftrag.</p><p><b>1.</b> Kunden → den TEST-Kunden öffnen und nach unten blättern.</p><p><em>Erwartet:</em> Es gibt die Abschnitte „Angebote“ und „Aufträge“ mit Nummer, Datum und Betrag.</p><p><b>2.</b> Ein Angebot und einen Auftrag antippen, jedes Mal mit „Zurück“ zurückgehen.</p><p><em>Erwartet:</em> Der richtige Eintrag öffnet sich; „Zurück“ führt wieder zum Kunden.</p><p>Bei mehr als ein paar Einträgen steht darunter „Alle anzeigen“ und danach „Weniger anzeigen“.</p>"
+   "html": "<p>Nur TEST-Daten. Vorbereitung: ein TEST-Kunde mit mindestens einem Angebot und einem Auftrag.</p><p><b>1.</b> Kunden → den TEST-Kunden öffnen, ganz nach unten blättern und „Rechnungshistorie anzeigen“ tippen.</p><p><em>Erwartet:</em> Es gibt die Abschnitte „Angebote“ und „Aufträge“ mit Datum und Betrag. Ein abgeschlossenes Angebot steht dort mit seiner Nummer, ein Entwurf und ein Auftrag ohne.</p><p><b>2.</b> Ein Angebot und einen Auftrag antippen, jedes Mal mit „Zurück“ zurückgehen.</p><p><em>Erwartet:</em> Der richtige Eintrag öffnet sich; „Zurück“ führt wieder zum Kunden.</p><p>Bei mehr als ein paar Einträgen steht darunter „Alle anzeigen“ und danach „Weniger anzeigen“.</p>"
   },
   {
    "id": "tf210",
