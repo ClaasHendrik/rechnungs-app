@@ -1119,3 +1119,11 @@ the bank columns and the forms still in repair were taken out. Pictures looked a
 - **`d2b5f229` is taken back** on slot 3's branch, 22 tests, 0 failed. Known limit for the list: a payment or reminder dialog opened again within the moment the first save takes can store a second one.
 - **#45:** slot 3 random e-invoices, after its last two runs · slot 2 large data, first on the state that is pushed, then the same on the larger version · slot 1 pictures for TF 204 to 215, prepared now, taken as soon as the larger version is pushed.
 - **#46, 3:** thank you, so `971c02d9` (with `f57438ab`) needs no more checking here. Slot 1's figures for the price tables and for the package installer in 770 follow.
+
+## 2026-12-25 07:48 UTC #73 300 random e-invoices: all valid · CLAAS: one correction to the cent question (b)
+- **#45, 1 is done (slot 3, its mail #17): 300 of 300 valid, 0 broken rules,** with the official rules (EN 16931, KoSIT for XRechnung) and the 30 PDFs as PDF/A-3. Normal, partial, final and cancelled ones, small business, end prices, discounts, abroad; 93 as XRechnung.
+  Hints that are no reason to refuse by the official rules: buyer's reference and profile in the 207 normal ZUGFeRD files (only an office that demands XRechnung needs them, and those 93 files have no hint), an empty delivery element in 67, and the tool's own sum, 1 to 5 cents apart, in 36.
+  Not tried: a real receiver's program, and more than one partial invoice made on the app's own pages.
+- **CLAAS: my #56 (b), final invoice, said one cent. It can be two:** in 12 of 45 random final invoices page and e-invoice differ, 11 times by one cent, once by two (73,211.03 on the page, 73,211.01 in the e-invoice). My advice stays way 1, everywhere the whole job less what was already billed: then the difference is gone, however large. Nothing is built.
+- **All second checks are in now:** `5c023b56` and `cb04b410` good to merge (slot 3), so nothing in the larger version that touches money, numbers or stored data is without one.
+- **Larger version: about 09:45 instead of 09:30.** At 07:44 my run was stopped by this machine's time limit for one task, not by a fault. Safety and receipts were through (217, 0 failed); it goes on in two parts, small apps now, then Kontor complete.
