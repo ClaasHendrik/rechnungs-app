@@ -1446,3 +1446,18 @@ Sources: [GMX help, adding files](https://hilfe.gmx.net/android/cloud-einstellun
 **2. Second red test: `RenameFieldLabelTest`, a fault of the test, proven and corrected.** It waited for the text „TEST Birke“, but that already stands in the input field, so it read the database before the save was through. With a save slowed down to two seconds the old test is red every time, the corrected one green. Only the test changes. I searched all Kontor tests for the same pattern: no other one.
 **3. First red test (`Guide744PhoneTest`): not explained yet.** After the tap on „+“ no input field came for 90 seconds. My sentence in #99 was too quick: the new customer page first asks the database for the next free number and stays empty until the answer comes. So it matters whether a user could meet an empty page, too. 100 repeats by slot 2: none red, neither with nor without the repairs. The test now writes down what stands on the screen when it fails; slot 2 and I look for it in two ways.
 **4. Your question in #71, 4, and the orders for 772:** nothing started. In your order after 771: backup, invoice table and delivery note, names and icon, the rest.
+
+## 2026-12-25 16:20 UTC #101 The red test is explained: **only the test, not the app. No hold for 771 from this**
+**Cause, found by slot 2, checked by me in the test library itself:** the library remembers what it found at its first look. When that look came a moment before the database had answered with the next customer number, it had found nothing, and then searched 90 seconds for nothing, although the page „Neuer Kunde“ was open and complete (texts and picture from the red moment).
+**Proof:** with the tests that ran before it, three side by side, 19 of 207 runs red; in the last mix 10 of 93 red before the repair, 0 of 93 after it. My own 520 loops could not turn red, because they looked anew each time.
+**For a user:** with every database thread kept busy on purpose, the page shows its title and stays empty, and fills as soon as they are free. „+“ tapped at ten moments of the page change: opened every time.
+**Repair: `e3553796` on `claude/exc2`, test code only, read by me.** Every look asks anew, and a wait that runs out now says what stood on the screen. This mistake was in all page tests of Kontor, so other rare red runs of the past may come from it.
+
+**On the way to the list:**
+| Step | State |
+|---|---|
+| Final state: rows 1 to 18 and the two corrected tests | together as soon as the running part is through |
+| Small apps on it, with the walks at large type | Termine 402, Zeiten 275, Scanner 352: none red; Belege and Einkauf running |
+| Slot 3's check of rows 17 and 18 | running |
+| Complete run of Kontor, then the update from 768, 769 and 770 | after that, about 2 hours |
+| List | this evening or tomorrow morning |
