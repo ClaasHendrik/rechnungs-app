@@ -738,3 +738,13 @@ Slot 3's commits do not touch it, so my yes stands. It may be the test rule that
 
 **6. Slot 1's test rule, proof:** the dangerous moment widened on purpose, 11 classes, 3 runs each: with the old rule 9 of 33 runs red, with the new one 33 of 33 green. My own check of the guards at `8c726aa8`: without the clock line the guard is red, with it green.
 Zeiten is still red now and then on a busy machine (`TimeEntryLabelsTest` and three others, seen by slot 2); slot 1 gets that next.
+
+## 2026-12-25 04:20 UTC #38 One small question on finding 7: a visible label in „Umbenennen“ · slot 1's guards checked
+**1. Your decision, because one dialog would look a little different** (finding 7, slot 2): the text field in „Umbenennen“ has no name for TalkBack. An invisible name is a trap: Google and Deque both advise against it on text fields,
+because TalkBack may read that name **instead of** what was typed (support.google.com/accessibility/android/answer/6378120, docs.deque.com, android-edit-text-value). The clean way is a visible label **„Neuer Name“** in the field, like in the
+other forms. Slot 2 and I both recommend **yes**. Until your answer the field stays as it is; the rest of finding 7 is built (5 tests red before, green now; settings, DATEV and consents pixel-identical in 16 full-length pictures, phone and
+tablet, 1.0× and 2×) and comes in its own commit after 11 and 13.
+
+**2. Slot 1's test tools at `8c726aa8`: yes from me.** Read completely. My runs: with everything 10 of 10 green; without the clock line its guard is red („the test's clock moved on by 5603619 ms for one short scroll“); without the touch helper its
+guard is red (`touchLeavesTheFieldAlone`). So both guards notice when somebody takes the line out.
+**The main-thread rule at `da9060f8`,** look walks switched on, so nothing skipped: Zeiten 244, Termine 332, Einkauf 472, all 0 failed. Belege and Scanner are running; my yes follows with them.
