@@ -80,8 +80,9 @@ installieren, nicht vorher deinstallieren.
   nicht an Kontor zurückgegeben sind.
 - Bitte alle Apps aktualisieren: Eine ältere App „Belege & Ausgaben“ kann Zahlungen, die das neue Kontor schon eingelesen hat, ein
   zweites Mal hinzufügen.
-- Haben Sie einen Auszug zuerst als CSV-Datei mit falsch gewählten Spalten eingelesen, wählen Sie für dieselben Tage bitte nicht noch die
-  CAMT-Datei. Die Zahlungen stehen sonst zweimal in der Liste. Gebucht wird nichts von allein.
+- Bitte bleiben Sie je Konto bei einer Dateiart. Lesen Sie dieselben Tage einmal als CSV-Datei und einmal als CAMT-Datei ein, können
+  Zahlungen zweimal in der Liste stehen, weil die Bank sie in beiden Dateien etwas anders beschreibt. Gebucht wird nichts von allein; mit
+  „Ignorieren“ nehmen Sie die doppelte aus der Liste.
 - Wurde eine Zahlung früher mit einem falschen Betrag eingelesen (zum Beispiel in Dollar statt in Euro), kommt die richtige neu dazu und
   die falsche bleibt stehen. Mit „Ignorieren“ nehmen Sie die falsche aus der Liste.
 - Sehr große verschlüsselte Datensicherungen (über 16 MB) kann eine ältere Kontor-Version und das PC-Programm noch nicht
