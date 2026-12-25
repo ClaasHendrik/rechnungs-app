@@ -51,7 +51,7 @@ class CalendarWritesTest {
             override fun upsert(eventId: Long?, values: ContentValues): Long? = counted {
                 if (refuse) null else store.upsert(eventId, values).also { inside.complete(Unit); hold?.await() }
             }
-            override fun delete(eventId: Long) = counted { store.delete(eventId) }
+            override fun delete(eventId: Long) = counted { if (refuse) false else store.delete(eventId) }
         }
     }
 
@@ -130,6 +130,41 @@ class CalendarWritesTest {
         app.calendarAllowed = { true }; catchUp()
         assertEquals("changed one new, deleted one gone", listOf("TEST neu"), titles())
         assertNull(app.eventId(51))
+    }
+
+    /** Deleted in Kontor or here, coming or past: the entry stays known until the calendar has really let it go. */
+    @Test fun aRefusedDeleteIsDoneLater() {
+        fake.termine += listOf(termin(50), termin(51), termin(52, date = "2026-12-21")); catchUp()
+        refuse = true
+        fake.termine.clear(); catchUp()
+        runBlocking { app.removeFromCalendar(51) }
+        assertEquals(3, store.events.size)
+        app.clock = { today.plusDays(3) }
+        catchUp(); assertEquals(3, store.events.size)
+        refuse = false; catchUp()
+        assertEquals(0, store.events.size)
+        assertEquals(listOf(null, null, null), listOf(50L, 51L, 52L).map(app::eventId))
+        val before = calls; catchUp()
+        assertEquals("and then it is quiet", before, calls)
+    }
+
+    /** What the real calendar access makes of the phone's answers. */
+    class Calendar : android.content.ContentProvider() {
+        override fun onCreate() = true
+        override fun delete(uri: android.net.Uri, w: String?, a: Array<String>?): Int { if (refusing) throw SecurityException("TEST"); return rows }
+        override fun query(u: android.net.Uri, p: Array<String>?, s: String?, a: Array<String>?, o: String?) = null
+        override fun getType(u: android.net.Uri) = null
+        override fun insert(u: android.net.Uri, v: ContentValues?) = null
+        override fun update(u: android.net.Uri, v: ContentValues?, s: String?, a: Array<String>?) = 0
+        companion object { var refusing = false; var rows = 1 }
+    }
+    @Test fun theAnswerToADelete() {
+        val real = AndroidCalendarStore(app)
+        assertEquals("no calendar on the phone", false, real.delete(5))
+        org.robolectric.Robolectric.buildContentProvider(Calendar::class.java).create("com.android.calendar")
+        assertEquals("removed", true, real.delete(5))
+        Calendar.rows = 0; assertEquals("somebody had deleted it", true, real.delete(5))
+        Calendar.refusing = true; assertEquals("refused", false, real.delete(5))
     }
 
     @Test fun manyReportsAndASaveAtOnceAreOneEntry() {

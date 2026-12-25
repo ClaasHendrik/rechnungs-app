@@ -84,7 +84,7 @@ class FakeCalendarStore(var calendar: Long? = 7) : CalendarStore {
         val id = eventId?.takeIf { it in events } ?: next++
         events[id] = values; return id
     }
-    override fun delete(eventId: Long) { events.remove(eventId) }
+    override fun delete(eventId: Long): Boolean { events.remove(eventId); return true }
 }
 
 /** The two modes in the app: „fragen“ offers the hand-over, „immer“ keeps the calendar in step. TEST data only. */
