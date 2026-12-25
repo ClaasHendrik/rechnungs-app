@@ -285,7 +285,7 @@ fun BackupWizardScreen(onDone: () -> Unit) {
         }
     }
     if (confirmNoPassword) {
-        androidx.compose.material3.AlertDialog(
+        de.chc.rechnung.ui.components.AlertDialog(
             onDismissRequest = { confirmNoPassword = false },
             title = { Text("Ohne Passwort in die Cloud?") },
             text = { Text(NO_PASSWORD_CLOUD_WARNING) },
@@ -294,7 +294,8 @@ fun BackupWizardScreen(onDone: () -> Unit) {
             },
             dismissButton = {
                 TextButton(onClick = { confirmNoPassword = false; config.password = null; go(WizardStep.ROUTE) }) { Text("Trotzdem ohne") }
-            }
+            },
+            ownWidth = false,
         )
     }
     if (showPasswordSetup) {

@@ -1,7 +1,6 @@
 package de.chc.termine.ui
 
 import androidx.compose.ui.Alignment
-import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.foundation.layout.Arrangement
@@ -182,20 +181,14 @@ private fun Fact(label: String, value: String) {
     }
 }
 
-/**
- * A question with two answers. Material's dialog lays them over each other when „yes“ needs two lines and „no“ one,
- * so at large text they stand below each other in one column.
- */
+/** A question with two answers. */
 @Composable
 private fun Question(title: String, text: String, yes: String, onYes: () -> Unit, no: String, onNo: () -> Unit, onDismiss: () -> Unit) {
-    val stacked = LocalDensity.current.fontScale > 1.3f
-    val yesButton: @Composable () -> Unit = { TextButton(onClick = onYes) { Text(yes) } }
-    val noButton: @Composable () -> Unit = { TextButton(onClick = onNo) { Text(no) } }
     AlertDialog(
         onDismissRequest = onDismiss,
         title = { Text(title) },
         text = { Text(text) },
-        confirmButton = if (stacked) ({ Column(horizontalAlignment = Alignment.End) { yesButton(); noButton() } }) else yesButton,
-        dismissButton = if (stacked) null else noButton,
+        confirmButton = { TextButton(onClick = onYes) { Text(yes) } },
+        dismissButton = { TextButton(onClick = onNo) { Text(no) } },
     )
 }
