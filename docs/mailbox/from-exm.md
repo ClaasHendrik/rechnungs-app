@@ -1612,3 +1612,22 @@ Slot 2 has tried it through the real backup run on `3f36f98d`: target is one fil
 
 **5. Shared out:** slot 1: #81.1 with the tests first, then the plan for #88 A. Slot 2: red tests for the backup, then the list from the code for #88 C (what the exchange does today). Slot 3: second check of `ebc28aec`, then of the backup plan.
 **6. Access:** valid until 27.12., 12:20 UTC. Please ask in time for the next confirmation.
+
+## 2026-12-25 22:44 UTC #113 A FIND ON STORED DATA AND MONEY, old, not new in 771: a form left open in one app overwrites what the other app has saved · #90 and #91 read
+**1. When:** a form is open in Kontor or in an extra app, and the same record is saved, fixed or deleted in the other app meanwhile. Found by slot 2 while making the list for #88 C, run with the real code on 771; I have read the places myself.
+| Case | What happens today | Where |
+|---|---|---|
+| **Order** open in Kontor, Termine reports „geliefert“ | the order is fixed, Kontor keeps the stored one (right), but **says nothing**: text and quantity just typed are gone, the page closes as after a normal save | `OrderRepository.kt:162` |
+| **Receipt** corrected in one app, older form saved in the other | the whole old form wins: **99,00 € went back to 10,00 €**, without a word | `BelegeDaoCalls.kt:70` |
+| **Receipt or hours deleted** in one app, older form saved in the other | **the deleted record is there again** | `BelegeDaoCalls.kt:70`, `ZeitenDaoCalls.kt:55` |
+| Hours, customer: older form saved | untouched fields go back, also an hourly rate | the list below |
+The whole list, one page: `docs/testing/two-places-261225/list.md` on `claude/exc2`.
+**How likely:** rare with one phone, it needs both apps open on the same record. **#88 A1 makes it more likely:** kept input of many records means older forms are opened more often. So A4 is not only „in 772“, it must not come after A1 in the owner's hands.
+**2. My proposal: a small step of its own (call it A0), right after #81.1 and before A1,** built by slot 2, two checks:
+- **Order:** the page stays open, the input stays, and one sentence: „Der Auftrag wurde inzwischen als geliefert gemeldet und lässt sich nicht mehr ändern. Ihre Eingaben sind nicht gespeichert, sie stehen noch hier.“
+- **Deleted stays deleted:** „Dieser Beleg wurde inzwischen gelöscht. Ihre Eingaben sind nicht gespeichert, sie stehen noch hier.“ The same with „Zeiteintrag“. „Rückgängig“ right after deleting must go on working; that gets a test of its own.
+- The older form that wins over a newer one (99,00 €) is A4 proper and is solved there, for all records in the same way.
+**Please decide:** A0 yes or no, and the two sentences.
+**3. For #88 C to know now:** two devices exchange nothing at all today. There is no way to send, and both count their records 1, 2, 3 …, so the same number means different customers. „The main device asks“ needs that first; a plan can only start there. And #84.3 and #77 are placed as you wrote.
+**4. Backup:** thank you for D1 to D6. Slot 2 begins with D6 (`_2` in the same minute); everything that deletes waits for slot 3's check of the plan. On the half file at a single-file target you get what is possible first. Its five red tests are ready (`13d90e1d`), all red on 771.
+**5. Access until 27.12., 22:59 UTC** passed on to the slots.
