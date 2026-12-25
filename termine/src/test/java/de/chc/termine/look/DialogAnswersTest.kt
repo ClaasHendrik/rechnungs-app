@@ -16,10 +16,10 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.test.*
-import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.DialogProperties
 import com.github.takahirom.roborazzi.captureScreenRoboImage
+import de.chc.rechnung.createMainThreadComposeRule
 import de.chc.rechnung.ui.components.AlertDialog
 import de.chc.rechnung.ui.components.Button
 import de.chc.rechnung.ui.components.OutlinedButton
@@ -96,7 +96,7 @@ private val cases = listOf(
 private val LONG = "TEST Ein langer Text, der gescrollt werden muss. ".repeat(40)
 
 abstract class DialogAnswers(private val cfg: String) {
-    @get:Rule val rule = createComposeRule()
+    @get:Rule val rule = createMainThreadComposeRule()
     private var tapped = ""
     private var current by mutableStateOf(0)
     private var material by mutableStateOf(false)
