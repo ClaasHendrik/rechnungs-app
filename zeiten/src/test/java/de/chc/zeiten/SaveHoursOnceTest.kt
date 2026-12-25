@@ -219,4 +219,57 @@ class SaveHoursOnceTest {
         compose.waitUntil(30_000) { compose.waitForIdle(); closed > 1 }
         assertEquals(120, total())
     }
+
+    private fun toast() = org.robolectric.shadows.ShadowToast.getTextOfLatestToast()
+
+    /**
+     * 2 h are refused after the page was left; meanwhile a new form was opened and 3 h are stored there. The user is told at once,
+     * and the 2 h are offered again.
+     */
+    @Test fun aRefusedSaveIsNotLostInANewerForm() {
+        openEntry(); typeTwoHours()
+        hold(); refuse = true; save(); awaitSave()
+        compose.onNodeWithContentDescription("Zurück").performClick()
+        compose.waitUntil(30_000) { compose.waitForIdle(); closed == 1 }
+        openEntry(); waitForText("Nur Dauer")
+        compose.onNodeWithText("Nur Dauer").performScrollTo().performClick()
+        release(); settle()
+        assertEquals("Nicht gespeichert: Zeiteintrag. Ihre Eingaben sind noch da, wenn Sie das Formular wieder öffnen.", toast())
+        refuse = false
+        field("Dauer").performTextInput("3"); field("Stundensatz netto *").performTextReplacement("45")
+        save(); compose.waitUntil(30_000) { compose.waitForIdle(); closed == 2 }
+        assertEquals(180, total())
+        openEntry(); waitForText("Weiter bearbeiten")
+        compose.onNodeWithText("Weiter bearbeiten").performClick()
+        waitForText("Dauer"); field("Dauer").assert(hasText("2"))
+        save(); compose.waitUntil(30_000) { compose.waitForIdle(); closed == 3 }
+        assertEquals("both entries", 300, total())
+        openEntry(); waitForText("Nur Dauer")
+        assertFalse("nothing is left to offer", there("Weiter bearbeiten"))
+    }
+
+    /** The page goes in another way than „Zurück“ (another tab): stored once, and not offered again. */
+    @Test fun goneWithoutBackWhileSavingIsNotOfferedAgain() {
+        openEntry(); typeTwoHours()
+        hold(); save(); awaitSave()
+        compose.runOnUiThread { shown = false }; compose.waitForIdle()
+        release(); settle()
+        openEntry(); waitForText("Nur Dauer")
+        assertFalse(there("Weiter bearbeiten"))
+        assertEquals(120, total())
+    }
+
+    /** The back key right after the tap, before the page is drawn again. */
+    @Test fun backKeyInTheSameMomentAsTheTap() {
+        openEntry(); typeTwoHours(); hold()
+        val tap = compose.onNodeWithText("Speichern").performScrollTo().fetchSemanticsNode().config[androidx.compose.ui.semantics.SemanticsActions.OnClick].action!!
+        compose.runOnUiThread { tap(); compose.activity.onBackPressedDispatcher.onBackPressed() }
+        compose.waitUntil(30_000) { compose.waitForIdle(); closed == 1 }
+        awaitSave()
+        openEntry(); waitForText("Nur Dauer")
+        assertFalse("not offered again while it is being stored", there("Weiter bearbeiten"))
+        release(); settle()
+        assertEquals(120, total())
+        assertEquals(null, Unfinished.read(app, "timeentry"))
+    }
 }
