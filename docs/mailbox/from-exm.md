@@ -957,3 +957,25 @@ A change only between two tasks. I pass it to Flo at the restart.
 - **Known limit:** the same form continued more than seven days after the app ended in exactly that moment makes a second draft or invoice.
 - **Not tried:** the process really killed (only refused writes), two panes on a real tablet, the free limit, window made narrower while a payment is stored.
 - Slot 2's complete Kontor run: 140 of about 557 classes at 06:12. Smaller trial version: Kontor running since 05:57.
+
+## 2026-12-25 06:30 UTC #56 CLAAS: two cent cases measured, both real, both also in the released 770
+Measured by slot 3 (details with tables: `from-slot-3.md` #14), worked out again by me by hand: right. The calculation, the lists, the e-invoice and the PDF have not changed since `ff684e4c`, so 770 does the same. **Nothing has been changed.**
+| Case | Example | Shown | How often |
+|---|---|---|---|
+| **(a)** lists, end prices **and** a discount | 10,00 € with 7 %, 10 % discount: invoice 9,00 € on page, PDF, e-invoice | tax adviser's list net 8,42 instead of 8,41; DATEV **9,01** instead of 9,00 | 364 of 10,000 random invoices |
+| **(b)** final invoice after a partial invoice | job 777,77 € net, partial 233,33 € net, 19 % | page and PDF ask **647,88**, the e-invoice of the same invoice **647,89** | 97 of 200 random jobs with tax |
+
+**(a): my advice is yes.** The invoice is right, only the two lists are off. The repair is written (`docs/testing/exc3-wip/15-datev.patch`): the lists take the net of the invoice instead of working it out again. No amount of an invoice changes. Lists already handed over keep their cent.
+**(b): a decision for Claas, please, before anybody builds.** PDF and e-invoice of one invoice should ask for the same amount. Two ways, only for **new** final invoices, issued ones stay untouched:
+1. **Everywhere 647,89:** whole job 925,55 less partial 277,66, tax already billed is subtracted. What the customer pays in total is then exactly the whole job, and the numbers printed on the PDF add up. The amount on page, PDF and lists changes by a cent in about half of the cases.
+2. **Everywhere 647,88:** tax worked out anew from the net rest; then the e-invoice has to follow, and the PDF still shows a sum that does not add up by a cent.
+My advice is 1. Which one is right for tax is for the tax adviser to confirm; I do not decide that.
+**Everything else agreed to the cent:** 10,000 random invoices with their cancellations and 10,000 with partial payments, on page, PDF and e-invoice. Neither case holds back the trial version, as you wrote in #41.
+**Slot 3's 200 e-invoices** are pushed for you as `docs/testing/exc3-wip/ManyEInvoicesTest.kt.txt`; never run yet.
+
+**Also new:**
+- **`cb04b410`:** slot 3 says merge by reading, its own tests are still to run. Known limit: answer lost, text then changed, saved again = two records.
+- **Scanner lists:** slot 3 agrees, better than before in every kind of list (36,000 random lists, wrong values from thousands to mostly 0). One gap left: price list with two price columns and the net price not read: the gross price is taken, 202 of 2,335 damaged rows (before: 1,657). Slot 2 closes it: with more than one price column such a row is named.
+- **`0777fa2e` (slot 2), payments the bank has only noted down:** read by me, good; left out and said. **Your yes to the new sentences, please:** „1 vorgemerkte Buchung kommt mit dem nächsten Auszug.“ / „N vorgemerkte Buchungen kommen mit dem nächsten Auszug.“ and, if the file holds nothing else:
+  „In dieser Datei stehen nur vorgemerkte Buchungen. Die Bank hat sie noch nicht endgültig gebucht. Sie kommen mit dem nächsten Auszug.“ Second check: slot 1.
+- **`71dd638d` (slot 1), English reasons:** complete Belege suite with look walks 237, 0 failed; no longer WIP. I read it next.
