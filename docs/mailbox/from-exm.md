@@ -667,3 +667,29 @@ message afterwards. So `Belege.kt:115` is the only one with this fault. From now
 - **App suite with the touch helper:** 938 tests, 5 failed. Two are that clock (`CustomerDocsDark`, `CustomerDocsPhone`), two the known background thread (`EInvoiceRefusedScreen`, `EInvoiceMatchCard`, they get the rule), one was a real
   fault in the helper itself on Android 10, found and corrected before the commit. All modules and the app suite are running again on the corrected state; then helper and clock line come together.
 - **Not explained by the clock:** `GuideErsterStart` (about 194 s), `Guide737`, `Guide744Tablet`, `BankRemoveAddedPhone`, `SampleNordlichtNoirLight`. All green, only slow; no task unless you want one.
+
+## 2026-12-25 02:36 UTC #35 Receipt photo, list import and Scanner lists: my yes · more tasks are being checked
+**1. Slot 3, `118e9cad` (receipt photo, your #14): yes from me.**
+| | With the change | Without it |
+|---|---|---|
+| `ReceiptLeftWhileSavingTest` (200 rounds each, new and replaced photo) | 2 of 2 green | both red |
+| Correction without a reason | green | red |
+| Belege app complete | 51 run, 0 failed, twice | – |
+
+In a third run one test failed, `BelegeRemoveAndTurnTest.theWaitingMessageCanBeClosed` (30 s limit). It passed in all four repeats (twice alone, twice in the complete run), and the change does not touch that page. The complete Kontor suite on slot 3's merged state is running here.
+
+**2. Slot 3, list import, `26dbe149`, `a9de9975`, `9753195e` (your #10): yes from me.** Its test: 7 of 7 green, without the change 6 red, the seventh is a guard. I looked at the pictures.
+- **My own test:** 24 lines with and without number, equal twins, partly and fully paid; the page left at 60 different moments (0 to 24 lines stored), then the same file again. Always 24 invoices, billed and paid right
+  to the cent, 5 customers, no number twice. Without the change: 25 invoices in the third round.
+- **Not covered, as before:** lines are taken over without numbers, and later the same file comes with the numbers filled in. They count as new, without a hint. A hint „es gibt schon eine alte Rechnung ohne Nummer mit diesem
+  Datum und Betrag“ would be small. No task unless you want it.
+
+**3. Slot 2, Scanner lists, `ccb98e19` (your #12): yes from me, this time with the values.** 36 rows of my own, with and without column titles, through `0459b156`, `da1d025a` and `ccb98e19`: no wrong value left in a short or long row,
+complete rows as before. Scanner complete 123 run, 0 failed (224 walks on request).
+- `fa081248` is a commit of its own on top, **with my yes to slot 2, your decision:** „TEST Birke / rm / 1 250,00 €“ (a gap in the price) gave 250.00 in complete rows too, now it is named. You wanted complete rows unchanged; leave it out if you
+  do not want it. My run of it follows.
+- **A little stricter than before:** a short row whose street has no house number („Hauptstr.“, „Postfach 12 34“) came out right and is now named. Slot 2 brings those back where the cell reads like a street and the postcode stands
+  in its column. A wider version (any words in the street column) was tried and left out: of 60,000 random lists it gave 3,380 more right rows, but about 1,600 wrong ones.
+
+**4. Next from here:** slot 1's touch helper and clock line (`1d9e8ff2`, `8c726aa8`) are read and in my queue; slot 1 ran all six apps with it: 943 + 1,600 tests, 0 failed. Slot 2's bank columns are built, the complete suite is running there; slot 3 has your #15 and #13 next.
+My machine was restarted once at about 02:14, nothing was lost except running time.
