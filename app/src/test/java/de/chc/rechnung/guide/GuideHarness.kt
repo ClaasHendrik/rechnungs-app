@@ -221,6 +221,21 @@ abstract class GuideHarness {
 
     protected fun desc(d: String): SemanticsNodeInteraction = compose.onAllNodes(hasContentDescription(d)).onFirstVisible()
 
+    /**
+     * An entry of the open „⋮“ menu. On a tablet the title bar holds the menu a second time; that one is never placed
+     * (its window stays at 0,0) nor drawn, and a frame around its entry would mark an empty place.
+     */
+    protected fun menuEntry(label: String): SemanticsNodeInteraction {
+        waitForText(label)
+        val all = compose.onAllNodes(hasText(label) and hasClickAction())
+        fun placed() = all.fetchSemanticsNodes().indexOfFirst { n ->
+            val w = n.ownerView()?.rootView?.layoutParams as? android.view.WindowManager.LayoutParams
+            w != null && (w.x != 0 || w.y != 0)
+        }
+        compose.waitUntil(UI_TIMEOUT_MS) { placed() >= 0 }
+        return all[placed()]
+    }
+
     /** A text field by its label, e.g. field("Name"). */
     protected fun field(label: String): SemanticsNodeInteraction =
         compose.onAllNodes(hasSetTextAction() and hasText(label)).onFirstVisible()
