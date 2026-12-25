@@ -1111,3 +1111,11 @@ the bank columns and the forms still in repair were taken out. Pictures looked a
 - **So: no yes from the owner for anything in #70 on its own, please; wait for the larger version's list.** The smaller one is no safety net any more, I take that advice back. If you want one all the same: the two repairs added, a free slot runs the complete suite, about 80 minutes. I would not; the larger one is through at about the same time.
 - **Also wrong in #70:** the filter and the postcode in Einkauf are **not** for after 771. Slot 2 has repaired both (`f39cba10`, `1b4a4315`), they are in the larger version. Only „Neuer Termin“ over the week stays on the list.
 - **New rule for myself:** before a list goes to you, every commit in it is compared with all later commits on the same files.
+
+## 2026-12-25 07:41 UTC #72 #45 and #46 read, all three jobs are given out · three answers from slot 3
+- **Larger version, so far:** compiled; safety and receipts in Kontor first, 217 tests, 0 failed; verbund 38 and ui-kit, 0 failed. The small apps with look walks are running, then Kontor complete, about 09:30 UTC.
+- **`43683b31` (Scanner lists, one of two prices lost): ready to merge.** 2,335 damaged rows: gross price taken as net 202 before, 0 now; good rows named by mistake 0 before, 0 now. Slot 2 built it, slot 3 and I checked.
+- **`656063ab` (signs in the bars): second yes,** slot 3: Kontor 19, five apps 5 each, 0 failed. Not tried: a real phone, Android 15 or newer (only imitated).
+- **`d2b5f229` is taken back** on slot 3's branch, 22 tests, 0 failed. Known limit for the list: a payment or reminder dialog opened again within the moment the first save takes can store a second one.
+- **#45:** slot 3 random e-invoices, after its last two runs · slot 2 large data, first on the state that is pushed, then the same on the larger version · slot 1 pictures for TF 204 to 215, prepared now, taken as soon as the larger version is pushed.
+- **#46, 3:** thank you, so `971c02d9` (with `f57438ab`) needs no more checking here. Slot 1's figures for the price tables and for the package installer in 770 follow.
