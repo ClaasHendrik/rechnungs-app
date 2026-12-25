@@ -486,7 +486,13 @@
    "title": "Export für den Steuerberater in drei Schritten",
    "section": "Testfälle aus früheren Versionen",
    "since": "723",
-   "html": "<p><b>App:</b> Kontor (die Haupt-App)</p><ol><li>Geld → „Export für Steuerberater“. <b>1 · Zeitraum wählen</b> (z. B. „Letztes Quartal“).</li></ol><figure><img src=\"img/R96_Export_01_zeitraum.jpg\" alt=\"Schritt 1: Zeitraum\" /><figcaption>Schritt 1: Zeitraum</figcaption></figure><ol start=\"2\"><li><b>2 · Vollständigkeit prüfen</b>: die App nennt offene Punkte (Entwürfe, Nummernlücken, fehlende E-Rechnungsangaben, Überfälliges, Datensicherung). Einen Hinweis antippen öffnet den Eintrag.</li></ol><figure><img src=\"img/R96_Export_02_pruefen.jpg\" alt=\"Schritt 2: Vollständigkeit\" /><figcaption>Schritt 2: Vollständigkeit</figcaption></figure><ol start=\"3\"><li><b>3 · Senden</b>: „Als Datei speichern“ oder „Per E-Mail senden“ – an sich selbst schicken.</li></ol><figure><img src=\"img/R96_Export_03_senden.jpg\" alt=\"Schritt 3: Senden\" /><figcaption>Schritt 3: Senden</figcaption></figure><p><strong>Erwartet:</strong> Eine ZIP-Datei mit Listen (öffnen in Excel) und allen Rechnungen als PDF. Exportieren geht auch mit offenen Hinweisen.</p>"
+   "vorher": {
+    "einstellungen": [
+     "Mehr → „Zusatzbereiche“: „Belege & Ausgaben“ ist eingeschaltet"
+    ],
+    "hinweis": "Sie brauchen eine abgeschlossene TEST-Rechnung und einen TEST-Beleg aus demselben Zeitraum."
+   },
+   "html": "<p><b>App:</b> Kontor (die Haupt-App)</p><ol><li>Geld → „Export für Steuerberater“. <b>1 · Zeitraum wählen</b>: einen Zeitraum, in dem Ihre TEST-Rechnung und Ihr TEST-Beleg liegen, zum Beispiel „Dieses Jahr“ (im Januar „Letztes Jahr“). In einem Zeitraum ohne Rechnungen und Belege sind die Listen leer.</li></ol><figure><img src=\"img/R96_Export_01_zeitraum.jpg\" alt=\"Schritt 1: Zeitraum\" /><figcaption>Schritt 1: Zeitraum</figcaption></figure><ol start=\"2\"><li><b>2 · Vollständigkeit prüfen</b>: die App nennt offene Punkte (Entwürfe, Nummernlücken, fehlende E-Rechnungsangaben, Überfälliges, Datensicherung). Einen Hinweis antippen öffnet den Eintrag.</li></ol><figure><img src=\"img/R96_Export_02_pruefen.jpg\" alt=\"Schritt 2: Vollständigkeit\" /><figcaption>Schritt 2: Vollständigkeit</figcaption></figure><ol start=\"3\"><li><b>3 · An den Steuerberater senden</b>: zum Testen „Als Datei speichern“ antippen, oder „Per E-Mail senden“ und die E-Mail an sich selbst schicken. Kein DATEV? Dann brauchen Sie bei dem Hinweis dazu nichts zu tun.</li></ol><figure><img src=\"img/R96_Export_03_senden.jpg\" alt=\"Schritt 3: Senden\" /><figcaption>Schritt 3: Senden</figcaption></figure><p><strong>Erwartet:</strong> Eine ZIP-Datei mit Listen (öffnen in Excel), Ihrer TEST-Rechnung als PDF und Ihrem TEST-Beleg. Exportieren geht auch mit offenen Hinweisen.</p>"
   },
   {
    "id": "tf41",
