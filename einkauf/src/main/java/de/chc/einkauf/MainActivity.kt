@@ -220,7 +220,7 @@ private fun KontorNotice(state: KontorState, onRetry: () -> Unit) {
     de.chc.rechnung.ui.components.KontorNoticeCard(
         appName = "Einkauf & Lager",
         absence = state.absence() ?: de.chc.rechnung.ui.components.KontorAbsence.SILENT,
-        onRetry = onRetry,
+        onRetry = onRetry, largestShare = de.chc.rechnung.ui.components.NOTICE_SHARE,
         onInstall = { de.chc.verbund.Verbund.openKontorStorePage(context) },
         modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp),
     )

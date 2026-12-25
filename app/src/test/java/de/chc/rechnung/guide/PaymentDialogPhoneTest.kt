@@ -34,7 +34,7 @@ class PaymentDialogAloneTest {
     @Test fun aloneOnPhone() {
         compose.setContent {
             de.chc.rechnung.ui.theme.RechnungTheme {
-                de.chc.rechnung.ui.screens.AddPaymentDialog(onDismiss = {}, onSave = { _, _, _ -> }, openAmount = java.math.BigDecimal("120.00"), invoiceDate = java.time.LocalDate.now())
+                de.chc.rechnung.ui.screens.AddPaymentDialog(onDismiss = {}, onSave = { _, _, _, _ -> }, openAmount = java.math.BigDecimal("120.00"), invoiceDate = java.time.LocalDate.now())
             }
         }
         compose.waitForIdle()

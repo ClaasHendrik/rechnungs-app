@@ -122,12 +122,10 @@ fun OffenePostenScreen(onBack: () -> Unit, onOpenInvoice: (de.chc.rechnung.data.
             invoiceDate = item.invoice.invoiceDate,
             firstPayment = earlier.isEmpty(),
             onDismiss = { payFor = null },
-            onSave = { amount, date, note ->
+            onSave = { amount, date, note, key -> app.invoiceRepository.addPayment(item.invoice.id, amount, date, note, key) },
+            onSaved = {
                 payFor = null
-                scope.launch {
-                    app.invoiceRepository.addPayment(item.invoice.id, amount, date, note)
-                    snackbar.showSnackbar("Zahlung für ${item.invoice.invoiceNumber ?: "die Rechnung"} gespeichert.")
-                }
+                scope.launch { snackbar.showSnackbar("Zahlung für ${item.invoice.invoiceNumber ?: "die Rechnung"} gespeichert.") }
             }
         )
     }

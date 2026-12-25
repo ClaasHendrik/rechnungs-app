@@ -295,6 +295,12 @@ object Fields {
      */
     private fun suits(row: List<String>, t: Table): Boolean {
         val complete = t.body.filterIndexed { i, _ -> t.at(i) !in t.uneven }
+        // Net and gross side by side: with one of them missing the other moves into its place and looks right there.
+        val amountColumns = (0 until t.columns).filter { c ->
+            val filled = complete.map { it[c].trim() }.filter { it.isNotEmpty() }
+            t.roles[c] == Role.PRICE || filled.count { kind(it) == "amount" } * 2 > filled.size
+        }
+        if (amountColumns.size > 1 && amountColumns.any { kind(row[it].trim()) != "amount" }) return false
         return row.withIndex().filter { it.value.isNotBlank() }.all { (c, raw) ->
             val cell = raw.trim()
             val name = kind(cell) == "text" && cell.count(Char::isLetter) >= 2 && !NO_NAME.containsMatchIn(cell)

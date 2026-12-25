@@ -348,10 +348,7 @@ fun ImportedInvoiceScreen(invoiceId: Long, onBack: () -> Unit) {
             openAmount = status?.amountDue,
             firstPayment = status?.amountPaid?.signum() != 1,
             onDismiss = { showAddPayment = false },
-            onSave = { amount, date, note ->
-                showAddPayment = false
-                scope.launch { app.invoiceRepository.addPayment(invoiceId, amount, date, note) }
-            }
+            onSave = { amount, date, note, key -> app.invoiceRepository.addPayment(invoiceId, amount, date, note, key) }
         )
     }
     if (showDelete && inv != null) {

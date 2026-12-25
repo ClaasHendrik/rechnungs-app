@@ -60,7 +60,7 @@ object IssuedArchive {
             ExportLog.record(app, if (late) "Rechnung nachträglich archiviert" else "Rechnung archiviert",
                 inv.invoiceNumber + (if (pdf.isEInvoice) " (E-Rechnung)" else "") + (pdf.eInvoiceError?.let { " – E-Rechnung nicht möglich: $it" } ?: ""), pdf.bytes)
         }.onFailure {
-            ExportLog.record(app, "Archivierung fehlgeschlagen", "${inv.invoiceNumber}: ${it.message ?: it.javaClass.simpleName}")
+            ExportLog.record(app, "Archivierung fehlgeschlagen", "${inv.invoiceNumber}: ${de.chc.rechnung.ui.components.ownReason(it) ?: "Das PDF ließ sich nicht erzeugen oder speichern."}")
         }
         app.database.invoiceDao().getById(invoiceId)
     }

@@ -3,6 +3,7 @@ package de.chc.rechnung.belege
 import android.net.Uri
 import androidx.compose.runtime.Composable
 import de.chc.rechnung.RechnungApp
+import de.chc.verbund.StrictReads
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
@@ -67,8 +68,12 @@ object BelegeEntry {
         app.database.expenseDao().getAll().isNotEmpty() || app.database.bankStatementDao().getAll().isNotEmpty()
     }
 
-    /** Unfinished-input check: the receipt behind a draft still exists. */
-    suspend fun receiptExists(app: RechnungApp, id: Long): Boolean = withContext(Dispatchers.IO) { app.database.expenseDao().getById(id) != null }
+    /** Unfinished-input check: the receipt behind a draft still exists. Without an answer from Kontor: yes, so typed input is never thrown away for that. */
+    suspend fun receiptExists(app: RechnungApp, id: Long): Boolean = withContext(Dispatchers.IO + StrictReads) {
+        try { app.database.expenseDao().getById(id) != null }
+        catch (c: kotlinx.coroutines.CancellationException) { throw c }
+        catch (_: Exception) { true }
+    }
 }
 
 /**

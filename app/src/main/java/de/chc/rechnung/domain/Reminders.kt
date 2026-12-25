@@ -1,5 +1,6 @@
 package de.chc.rechnung.domain
 
+import androidx.room.withTransaction
 import de.chc.rechnung.RechnungApp
 import de.chc.rechnung.data.InvoiceStatus
 import de.chc.rechnung.data.Reminder
@@ -30,8 +31,13 @@ object Reminders {
         return if (last >= Reminder.MAX_LEVEL) null else last + 1
     }
 
-    suspend fun create(app: RechnungApp, invoiceId: Long, today: LocalDate, deadlineDays: Long, fee: Double): Reminder {
+    /** [formKey]: one opened dialog makes one letter; sent again, the first letter comes back instead of the next stage. */
+    suspend fun create(app: RechnungApp, invoiceId: Long, today: LocalDate, deadlineDays: Long, fee: Double, formKey: String? = null): Reminder =
+        app.database.withTransaction { createOnce(app, invoiceId, today, deadlineDays, fee, formKey) }
+
+    private suspend fun createOnce(app: RechnungApp, invoiceId: Long, today: LocalDate, deadlineDays: Long, fee: Double, formKey: String?): Reminder {
         val db = app.database
+        FormKeys.stored(db, formKey)?.let { id -> db.reminderDao().getForInvoice(invoiceId).firstOrNull { it.id == id }?.let { return it } }
         val inv = db.invoiceDao().getById(invoiceId) ?: throw Problem("Rechnung nicht gefunden.")
         if (inv.status != InvoiceStatus.FINALIZED) throw Problem("Nur für abgeschlossene, nicht stornierte Rechnungen.")
         val open = openAmount(app, invoiceId, today)
@@ -40,7 +46,7 @@ object Reminders {
         if (deadlineDays < 1) throw Problem("Die neue Frist muss mindestens einen Tag betragen.")
         if (fee < 0) throw Problem("Die Gebühr darf nicht negativ sein.")
         val r = Reminder(invoiceId = invoiceId, level = level, date = today, deadline = today.plusDays(deadlineDays), fee = fee, openAmount = open.toDouble())
-        return r.copy(id = db.reminderDao().upsert(r))
+        return r.copy(id = db.reminderDao().upsert(r)).also { FormKeys.remember(db, formKey, "reminder", it.id) }
     }
 
 }

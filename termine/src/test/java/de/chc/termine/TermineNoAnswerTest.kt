@@ -23,6 +23,7 @@ import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 import java.time.LocalDate
+import de.chc.verbund.KontorTermineContract as C
 
 /**
  * Kontor gives no answer: week and form say so and offer „Noch einmal versuchen“; nothing looks empty, typed input
@@ -103,6 +104,36 @@ class TermineNoAnswerTest {
     @Test fun aGoneAppointmentIsNotAMissingAnswer() {
         start("edit:999:${today.toEpochDay()}")
         shows("Diesen Termin gibt es nicht mehr"); hides(card); hides("Speichern")
+    }
+
+    /** Cancelled days that could not be read are not „none“: the page says so, and they come with the next answer. */
+    @Test fun theCancelledDaysSayItTooAndComeBack() {
+        fake.skips += C.Skip(3, "2026-12-28")
+        fake.silent += "week"
+        start("termin:3:${today.toEpochDay()}")
+        shows("TEST Kaminholz stapeln"); shows("Die ausgefallenen Tage erscheinen hier, sobald Kontor antwortet.")
+        answerAndRetry()
+        shows("28.12.2026"); shows("Findet doch statt"); hides("Die ausgefallenen Tage erscheinen")
+        // Known days stay when a later answer is missing.
+        fake.silent += "week"
+        rule.runOnUiThread { KontorConnection.retry() }; settle()
+        shows("28.12.2026")
+    }
+
+    /** Brought back, but the list could not be read again: the day is no longer offered. */
+    @Test fun aDayBroughtBackIsGoneAlsoWithoutASecondAnswer() {
+        fake.skips += listOf(C.Skip(3, "2026-12-28"), C.Skip(3, "2027-01-04"))
+        start("termin:3:${today.toEpochDay()}")
+        fake.silent += "week"
+        rule.onNode(androidx.compose.ui.test.hasContentDescription("28.12.2026: findet doch statt", substring = true)).performScrollTo().performClick(); settle()
+        hides("28.12.2026"); shows("04.01.2027")
+        assertTrue(fake.skips.none { it.date == "2026-12-28" && it.skipped })
+    }
+
+    @Test fun aSeriesWithoutCancelledDaysAndASingleOneSayNothing() {
+        fake.silent += "week" // a single appointment has no cancelled days to wait for
+        start("termin:1:${LocalDate.of(2026, 12, 22).toEpochDay()}")
+        shows("TEST Brennholz liefern"); hides("ausgefallenen Tage")
     }
 
     @Test fun ordersAndKnownNamesSayItTooAndComeBack() {

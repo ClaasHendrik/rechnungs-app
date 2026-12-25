@@ -402,10 +402,7 @@ fun InvoicePreviewScreen(
             invoiceDate = loadedInvoice?.invoiceDate,
             firstPayment = paymentStatus?.amountPaid?.signum() != 1,
             onDismiss = { showAddPaymentDialog = false },
-            onSave = { amount, date, note ->
-                showAddPaymentDialog = false
-                scope.launch { app.invoiceRepository.addPayment(invoiceId, amount, date, note) }
-            }
+            onSave = { amount, date, note, key -> app.invoiceRepository.addPayment(invoiceId, amount, date, note, key) }
         )
     }
 
@@ -589,14 +586,23 @@ internal fun PaymentsCard(
 @Composable
 internal fun AddPaymentDialog(
     onDismiss: () -> Unit,
-    onSave: (amount: Double, date: LocalDate, note: String) -> Unit,
+    /** Stores the payment. It finishes even if the page is left; the key belongs to this opened dialog. */
+    onSave: suspend (amount: Double, date: LocalDate, note: String, formKey: String) -> Unit,
     openAmount: java.math.BigDecimal? = null,
     /** Invoice date: a payment is not suggested before it (relevant for invoices dated ahead). */
     invoiceDate: LocalDate? = null,
     /** 768 (Claas): only the first payment gets the open amount pre-filled; later ones start empty with an „Offen“ chip. */
-    firstPayment: Boolean = true
+    firstPayment: Boolean = true,
+    onSaved: () -> Unit = onDismiss
 ) {
     val context = LocalContext.current
+    val saving = de.chc.rechnung.ui.components.rememberDialogSave<Unit>(onSaved = { onSaved() },
+        onError = { toastOnMain(context, de.chc.rechnung.ui.components.ownReason(it) ?: "Die Zahlung konnte nicht gespeichert werden. Bitte versuchen Sie es noch einmal.", long = true) })
+    // The payment being stored lowers the open amount at once; the dialog keeps what it showed until it closes.
+    val before = remember { arrayOf<Any?>(null, null) }
+    if (!saving.running) { before[0] = openAmount; before[1] = firstPayment }
+    @Suppress("NAME_SHADOWING") val openAmount = before[0] as java.math.BigDecimal?
+    @Suppress("NAME_SHADOWING") val firstPayment = before[1] as Boolean
     // Open amount (0 when already fully paid); a payment above it needs a confirmation.
     val open = openAmount?.max(java.math.BigDecimal.ZERO)
     val openText = open?.takeIf { it.signum() > 0 }?.let { String.format(Locale.GERMANY, "%.2f", it) }
@@ -608,7 +614,7 @@ internal fun AddPaymentDialog(
     val tooHigh = open != null && amount != null && java.math.BigDecimal.valueOf(amount) > open
 
     AlertDialog(
-        onDismissRequest = onDismiss,
+        onDismissRequest = { if (!saving.running) onDismiss() },
         title = { Text("Zahlung erfassen") },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -675,12 +681,12 @@ internal fun AddPaymentDialog(
             TextButton(
                 onClick = {
                     val a = amount ?: return@TextButton
-                    if (tooHigh && !confirmOverpay) confirmOverpay = true else onSave(a, date, note)
+                    if (tooHigh && !confirmOverpay) confirmOverpay = true else saving.start { onSave(a, date, note, saving.key) }
                 },
-                enabled = amount != null && amount > 0
+                enabled = amount != null && amount > 0 && !saving.running
             ) { Text(if (confirmOverpay) "Trotzdem speichern" else "Speichern") }
         },
-        dismissButton = { TextButton(onClick = onDismiss) { Text("Abbrechen") } }
+        dismissButton = { TextButton(onClick = onDismiss, enabled = !saving.running) { Text("Abbrechen") } }
     )
 }
 

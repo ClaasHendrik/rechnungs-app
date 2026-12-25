@@ -110,13 +110,19 @@ object PhoneCalendar {
     }
 }
 
+/** What stands in the calendar under a number now. [app] and [mark] are the calendar's columns for the app an entry comes from; no calendar shows them. */
+class Seen(val there: Boolean, val title: String? = null, val start: Long? = null, val app: String? = null, val mark: String? = null)
+
 /** Writes entries into the phone's calendar („immer“). Replaced by a fake in tests (Robolectric has no calendar). */
 interface CalendarStore {
     /** The calendar to write to (the primary writable one), or null if the phone has none we may write to. */
     fun calendarId(): Long?
+    /** Reads the entry before it is touched: its number may belong to something else by now. Null when that did not work. */
+    fun read(eventId: Long): Seen?
     /** Inserts or updates; answers the entry id, or null if it did not work. */
     fun upsert(eventId: Long?, values: ContentValues): Long?
-    fun delete(eventId: Long)
+    /** True when the entry is not there any more (also when somebody had deleted it), false when it did not work. */
+    fun delete(eventId: Long): Boolean
 }
 
 class AndroidCalendarStore(private val context: Context) : CalendarStore {
@@ -135,13 +141,23 @@ class AndroidCalendarStore(private val context: Context) : CalendarStore {
         }
     }.getOrNull()
 
+    override fun read(eventId: Long): Seen? = runCatching {
+        val cols = arrayOf(Events.TITLE, Events.DTSTART, Events.CUSTOM_APP_PACKAGE, Events.CUSTOM_APP_URI, Events.DELETED)
+        context.contentResolver.query(ContentUris.withAppendedId(Events.CONTENT_URI, eventId), cols, null, null, null)?.use { c ->
+            // Deleted by the user and only waiting for the account to be told: not there any more.
+            if (!c.moveToFirst() || c.getInt(4) == 1) Seen(false)
+            else Seen(true, c.getString(0), if (c.isNull(1)) null else c.getLong(1), c.getString(2), c.getString(3))
+        }
+    }.getOrNull()
+
     override fun upsert(eventId: Long?, values: ContentValues): Long? = runCatching {
         val r = context.contentResolver
         if (eventId != null && r.update(ContentUris.withAppendedId(Events.CONTENT_URI, eventId), values, null, null) > 0) eventId
         else r.insert(Events.CONTENT_URI, values)?.let(ContentUris::parseId)
     }.getOrNull()
 
-    override fun delete(eventId: Long) {
-        runCatching { context.contentResolver.delete(ContentUris.withAppendedId(Events.CONTENT_URI, eventId), null, null) }
-    }
+    // Asked directly: a ContentResolver answers 0, as for an entry that is gone, also when the phone has no calendar just now.
+    override fun delete(eventId: Long): Boolean = runCatching {
+        context.contentResolver.acquireContentProviderClient(Events.CONTENT_URI)!!.use { it.delete(ContentUris.withAppendedId(Events.CONTENT_URI, eventId), null, null) }
+    }.isSuccess
 }

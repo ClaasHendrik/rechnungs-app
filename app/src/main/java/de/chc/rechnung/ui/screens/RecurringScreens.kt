@@ -443,6 +443,8 @@ fun RecurringListScreen(onBack: () -> Unit, onOpenPlan: (Long) -> Unit, onOpenDr
                     var ok = 0
                     val failed = mutableListOf<String>()
                     for (inv in drafts) {
+                        // Issued from another page meanwhile: neither „abgeschlossen“ now nor a failure.
+                        if (app.invoiceRepository.isIssued(inv.id)) continue
                         // 747 (module session): free version – over the limit the invoice stays „Zum Prüfen“.
                         if (!de.chc.rechnung.domain.Kostenlos.rechnungMoeglich(app, inv.customerId)) {
                             failed += "${names[inv.customerId] ?: "–"}: kostenlos sind ${de.chc.rechnung.domain.Kostenlos.RECHNUNGEN_JE_KUNDE} Rechnungen je Kunde"

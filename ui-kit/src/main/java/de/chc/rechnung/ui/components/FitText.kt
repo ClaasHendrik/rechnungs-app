@@ -13,6 +13,9 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.isSpecified
 
+/** How far [FitText] shrinks a text, as a share of its style's size. */
+internal const val FIT_TEXT_MIN_SCALE = 0.7f
+
 /**
  * 724: one-line text that shrinks its font (down to [minScale] of the style's size) instead of
  * being cut off. Tester finding on a 360 dp phone with an enlarged display size: „Rechnunger“
@@ -27,7 +30,7 @@ fun FitText(
     modifier: Modifier = Modifier,
     style: TextStyle = LocalTextStyle.current,
     textAlign: TextAlign? = null,
-    minScale: Float = 0.7f,
+    minScale: Float = FIT_TEXT_MIN_SCALE,
     fontWeight: androidx.compose.ui.text.font.FontWeight? = null,
     wrap: Boolean = true
 ) {
