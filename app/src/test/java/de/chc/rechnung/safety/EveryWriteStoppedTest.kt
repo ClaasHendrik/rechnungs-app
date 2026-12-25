@@ -78,10 +78,10 @@ class EveryWriteStoppedTest {
         val before = content(); val filesBefore = files?.list()?.sorted()
         var at = 1
         while (true) {
-            val (_, b) = refused(at, ask)
+            val (stopped, b) = refused(at, ask)
             val after = content()
             if (works(b)) {
-                // Through: with one more ask nothing would tell a lost write, so a lost one shows as fewer changes than asked without a stop.
+                if (stopped) { faults += "$name, stopped at write $at: answered as done"; stops++; at++; if (at < 60) continue }
                 assertTrue("$name writes something", after != before || at > 1)
                 println("SWEEP $name: ${at - 1} writes")
                 return json(b)!!
