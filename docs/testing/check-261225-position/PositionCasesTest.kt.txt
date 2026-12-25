@@ -1,0 +1,144 @@
+package de.chc.rechnung.screens
+
+import androidx.compose.foundation.layout.*
+import androidx.compose.runtime.*
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.semantics.getOrNull
+import androidx.compose.ui.test.*
+import androidx.compose.ui.text.TextRange
+import androidx.compose.ui.unit.dp
+import androidx.test.ext.junit.runners.AndroidJUnit4
+import com.github.takahirom.roborazzi.captureScreenRoboImage
+import de.chc.rechnung.data.*
+import de.chc.rechnung.guide.GuideSeed
+import de.chc.rechnung.ui.components.DraftScope
+import de.chc.rechnung.ui.screens.*
+import de.chc.rechnung.ui.theme.RechnungTheme
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.runBlocking
+import org.junit.Assert.*
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.annotation.Config
+import org.robolectric.annotation.GraphicsMode
+
+abstract class PositionCases(private val name: String, override val systemFontScale: Float) : ScreenWalk() {
+    private val amounts = hasText("Menge") and hasSetTextAction()
+    private fun all() = compose.onAllNodes(amounts).fetchSemanticsNodes()
+    private fun texts() = all().map { it.config[SemanticsProperties.EditableText].text }
+    private fun focused() = compose.onAllNodes(isFocused()).fetchSemanticsNodes().map { it.id }
+    private fun rest() = repeat(20) { compose.mainClock.advanceTimeBy(50); compose.waitForIdle() }
+    private fun pick(article: String) {
+        press(button("Aus Katalog"))
+        val item = hasText(article, substring = true) and hasClickAction() and hasAnyAncestor(isDialog())
+        waitFor(item); scrollTo(compose.onAllNodes(item)[0]); tap(compose.onAllNodes(item)[0]); rest()
+    }
+    private fun say(s: String) = java.io.File(System.getenv("ZOUT")!!).appendText("$name $s\n")
+    private fun customer(): Long { seedCustomer(); return runBlocking { app.database.customerDao().observeAll().first().first { it.name == GuideSeed.TEST_MARIA.name }.id } }
+    private var turn by mutableIntStateOf(0)
+    private var shown by mutableStateOf(true)
+
+    private fun seed(page: String, n: Int): Long {
+        val c = customer()
+        return runBlocking {
+            for (i in 1..12) app.database.productDao().upsert(Product(name = "TEST Holz %02d".format(i), unit = "Ster", defaultUnitPriceNet = 10.0 * i))
+            val q = { i: Int -> i + 1.5 }
+            when (page) {
+                "offer" -> app.offerRepository.saveDraft(app.offerRepository.newDraft(c), (1..n).map { OfferLineItem(offerId = 0, position = it, description = "TEST Pos $it", quantity = q(it), unit = "Ster", unitPriceNet = 9.99 * it, taxRateType = TaxRateType.STANDARD) })
+                "order" -> app.orderRepository.save(Order(customerId = c), (1..n).map { OrderLineItem(orderId = 0, position = it, description = "TEST Pos $it", quantity = q(it), unit = "Ster", unitPriceNet = 9.99 * it, taxRateType = TaxRateType.STANDARD) })
+                else -> GuideSeed.draft(app, c).also { id -> val d = app.invoiceRepository.getInvoiceWithLineItems(id)!!
+                    app.invoiceRepository.saveDraft(d.invoice, (1..n).map { k -> d.lineItems.first().copy(id = 0, position = k, description = "TEST Pos $k", quantity = q(k), unitPriceNet = 9.99 * k) }) }
+            }
+        }
+    }
+    private fun stored(page: String, id: Long): List<String> = runBlocking {
+        when (page) {
+            "offer" -> app.database.offerDao().getWithLineItems(id)!!.lineItems.map { "${it.description}|${it.quantity}|${it.unitPriceNet}" }
+            "order" -> app.orderRepository.getOrderWithLineItems(id)!!.lineItems.map { "${it.description}|${it.quantity}|${it.unitPriceNet}" }
+            else -> app.invoiceRepository.getInvoiceWithLineItems(id)!!.lineItems.map { "${it.description}|${it.quantity}|${it.unitPriceNet}" }
+        }
+    }
+    private fun show(page: String, id: Long) {
+        compose.setContent { RechnungTheme { if (shown) key(turn) { Box(if (turn == 1) Modifier.width(330.dp) else Modifier) { DraftScope(recordId = id, storeKey = "zz") {
+            when (page) { "offer" -> OfferEditorScreen(id, onDone = {}, onOpenInvoice = {}, onOpenOffer = {}); "order" -> OrderEditorScreen(id, onDone = {}); else -> InvoiceEditorScreen(id, onDone = {}, onPreview = {}) }
+        } } } } }
+    }
+    private fun save(page: String) {
+        val b = SemanticsMatcher("save") { n -> n.config.getOrNull(SemanticsProperties.Text)?.any { it.text == (if (page == "order") "Speichern" else "Änderungen speichern (noch keine Nummer)") } == true } and hasClickAction()
+        waitFor(b); press(compose.onAllNodes(b)[0]); rest(); Thread.sleep(500); compose.waitForIdle()
+    }
+    private fun assertNew(i: Int) {
+        val n = all()[i]
+        assertTrue("$i on the screen: ${n.boundsInRoot} of ${n.size}", n.boundsInRoot.height >= n.size.height - 1)
+        assertEquals("cursor in $i", listOf(n.id), focused())
+        assertEquals("selected", TextRange(0, 1), n.config.getOrNull(SemanticsProperties.TextSelectionRange))
+    }
+
+    /** Nine stored positions, a tenth and an eleventh from the catalogue; what is stored in the end. */
+    private fun ten(page: String) {
+        val id = seed(page, 9); val before = stored(page, id); show(page, id)
+        compose.waitUntil(30_000) { all().size == 9 }
+        val old = texts(); val f = compose.onAllNodes(amounts)[2]; scrollTo(f); tap(f)
+        pick("TEST Holz 10"); assertEquals(old + "1", texts())
+        System.getenv("SHOTS")?.let { captureScreenRoboImage("$it/${name}_$page.png") }
+        assertNew(9)
+        val t = compose.onAllNodes(amounts)[9]
+        t.performTextInput("3"); rest(); assertEquals(old + "3", texts())
+        t.performTextInput("4"); rest(); assertEquals("second digit is added", old + "34", texts())
+        pick("TEST Holz 10"); assertEquals(old + "34" + "1", texts()); assertNew(10) // the same article once more, amount left at 1
+        // Turned: the page is built again, narrower.
+        turn = 1; compose.waitForIdle(); compose.waitUntil(30_000) { all().size == 11 }; rest()
+        assertEquals("after the turn", old + "34" + "1", texts()); assertTrue("no jump after the turn ${focused()}", all().none { it.id in focused() })
+        // Left and back.
+        shown = false; compose.waitForIdle(); shown = true; compose.waitForIdle(); compose.waitUntil(30_000) { all().size == 11 }; rest()
+        assertEquals("after coming back", old + "34" + "1", texts()); assertTrue("no jump after coming back", all().none { it.id in focused() })
+        save(page)
+        val after = stored(page, id)
+        assertEquals(before, after.take(9)); assertEquals(listOf("TEST Holz 10|34.0|100.0", "TEST Holz 10|1.0|100.0"), after.drop(9))
+    }
+    @Test fun tenOffer() = ten("offer")
+    @Test fun tenInvoice() = ten("invoice")
+    @Test fun tenOrder() = ten("order")
+
+    /** Same steps, but only what both versions must do alike: typed amounts and what is stored. */
+    private fun sums(page: String) {
+        val id = seed(page, 3); show(page, id); compose.waitUntil(30_000) { all().size == 3 }
+        pick("TEST Holz 07"); pick("TEST Holz 08")
+        for ((i, v) in listOf(1 to "2,75", 3 to "12", 4 to "0,5")) { val f = compose.onAllNodes(amounts)[i]; scrollTo(f); f.performTextReplacement(v); rest() }
+        val n = all().size; press(button("Frei")); rest(); compose.waitUntil(30_000) { all().size == n + 1 }
+        System.getenv("SHOTS")?.let { captureScreenRoboImage("$it/${name}_frei_$page.png") }; say("$page free one shown: ${all().last().boundsInRoot.height} of ${all().last().size.height}")
+        say("$page after Frei: amounts ${texts()} cursor in ${all().indexOfFirst { it.id in focused() }} of ${all().size}")
+        assertEquals(n + 1, all().size)
+        // take the free one out again, then store
+        save(page); val t0 = System.nanoTime(); var ok = stored(page, id).size == 6; while (!ok && System.nanoTime() - t0 < 20_000_000_000L) { Thread.sleep(50); compose.waitForIdle(); ok = stored(page, id).size == 6 }
+        say("$page waited ${if ((System.nanoTime() - t0) / 1_000_000 < 60) "not" else "a little"} ok $ok"); assertTrue("stored in the end", ok); say("$page stored ${stored(page, id)}")
+    }
+    @Test fun sumsOffer() = sums("offer")
+    @Test fun sumsInvoice() = sums("invoice")
+    @Test fun sumsOrder() = sums("order")
+
+    /** Added, then taken away with undo: the cursor does not jump, the amounts are the same. */
+    @Test fun removedAndBack() {
+        val id = seed("invoice", 2); show("invoice", id); compose.waitUntil(30_000) { all().size == 2 }
+        pick("TEST Holz 05"); compose.onAllNodes(amounts)[2].performTextInput("8"); rest(); val t = texts()
+        val del = hasContentDescription("entfernen", substring = true, ignoreCase = true) and hasClickAction()
+        if (compose.onAllNodes(del).fetchSemanticsNodes().isEmpty()) { say("no remove button with a description"); return }
+        press(compose.onAllNodes(del)[2]); rest(); assertEquals(t.dropLast(1), texts())
+        val undo = hasText("Rückgängig") and hasClickAction(); waitFor(undo); tap(compose.onAllNodes(undo)[0]); rest()
+        assertEquals(t, texts()); say("after undo the cursor is in ${all().indexOfFirst { it.id in focused() }}")
+    }
+
+    @Test fun lockedInvoiceHasNoCatalogue() {
+        val id = invoice(customer(), 3); show("invoice", id); rest(); Thread.sleep(500); rest()
+        assertEquals(0, compose.onAllNodes(hasText("Aus Katalog") and hasClickAction() and isEnabled()).fetchSemanticsNodes().size)
+        say("locked: enabled amounts ${compose.onAllNodes(amounts and isEnabled()).fetchSemanticsNodes().size}")
+    }
+}
+private const val P = "w360dp-h740dp-xhdpi"
+@RunWith(AndroidJUnit4::class) @GraphicsMode(GraphicsMode.Mode.NATIVE) @Config(sdk = [34], qualifiers = P) class PositionCasesPhone100Test : PositionCases("p100", 1f)
+@RunWith(AndroidJUnit4::class) @GraphicsMode(GraphicsMode.Mode.NATIVE) @Config(sdk = [34], qualifiers = P) class PositionCasesPhone150Test : PositionCases("p150", 1.5f)
+@RunWith(AndroidJUnit4::class) @GraphicsMode(GraphicsMode.Mode.NATIVE) @Config(sdk = [34], qualifiers = P) class PositionCasesPhone200Test : PositionCases("p200", 2f)
+@RunWith(AndroidJUnit4::class) @GraphicsMode(GraphicsMode.Mode.NATIVE) @Config(sdk = [34], qualifiers = "w360dp-h440dp-xhdpi") class PositionCasesLow150Test : PositionCases("low150", 1.5f)
+@RunWith(AndroidJUnit4::class) @GraphicsMode(GraphicsMode.Mode.NATIVE) @Config(sdk = [34], qualifiers = "w1333dp-h800dp-land-hdpi") class PositionCasesTab100Test : PositionCases("t100", 1f)
+@RunWith(AndroidJUnit4::class) @GraphicsMode(GraphicsMode.Mode.NATIVE) @Config(sdk = [34], qualifiers = "w800dp-h1333dp-port-hdpi") class PositionCasesPort200Test : PositionCases("t200", 2f)

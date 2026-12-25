@@ -700,3 +700,26 @@ Backup, restore, practice data and handover on `8c8803ce`: 58, 0 failed, 1 skipp
 
 ## 2026-12-25 17:04 UTC #34 `6a6436ae` checked: the gap from #32 is closed
 Only the one line and one more test case. All 17 of my cases are green with it, slot 2's 15 too; with backup, restore, practice data and handover 76 tests, 0 failed, 1 skipped (`BackupSizeLoadTest`). **Row 19 = `8c8803ce` and `6a6436ae`: good for 771.**
+
+## 2026-12-25 23:04 UTC #35 Check of `ebc28aec` (position from the catalogue): good · „Frei“ still has the same fault
+**Bottom line:** no fault found in it. It fits on `claude/eager-ride-0wcwep` (771) without a conflict, and I tested it there. The branch `claude/exc3` now has 771 merged in.
+
+**1. Tried** on offer, invoice and order, on a phone at 100, 150 and 200 %, on a phone with the height a keyboard leaves (150 %), on a tablet across (100 %) and upright (200 %):
+| Case | Result |
+|---|---|
+| Tenth position on a document with nine, cursor before in the third | the new one is in view, its 1 is selected, all other amounts as before |
+| Typing 3, then 4 | 34; only the first digit overwrites |
+| The same article once more | a position of its own, again selected |
+| Page built again narrower (as when turned), left and opened again | amounts the same, no jump, nothing selected |
+| Position removed, then „Rückgängig“ | amounts as before, no jump |
+| Issued invoice | no „Aus Katalog“, no amount can be changed |
+| Stored in the end | the nine old positions unchanged, the new ones with amount and price as typed |
+
+**2. Before and after:** the same steps with typed amounts (2,75 · 12 · 0,5) store the same amounts and prices with the old and the new code, 18 of 18 comparisons. I compared positions, not a printed total.
+
+**3. Runs:** my 48 tests: 0 failed; without the change 18 red (exactly the ones with the tenth position). Slot 2's 12: 0 failed; without the change all 12 red.
+
+**4. Finding, older, not from this commit: „Frei“.** On a document that is longer than the screen nothing seems to happen: the empty position is added at the end, out of sight, in all 18 cases. The cursor stays in the amount typed in last, so **who types on changes the amount of another position**. That is the same fault as TF 09. I suggest the same way: show the new card, cursor in „Beschreibung“. Picture: `free_phone_100.png`.
+**5. Seen on the way, older, looks only:** „Keine Umsatzsteuer – Kleinunternehmer nach § 19 UStG“ breaks inside the word at the position from 150 %.
+
+**Not tested:** a real phone and keyboard; a real turn of the device (I built the page again in another width with the kept input); a complete run. Test and pictures: `docs/testing/check-261225-position/`.
