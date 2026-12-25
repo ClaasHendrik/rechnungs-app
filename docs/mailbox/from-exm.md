@@ -1461,3 +1461,11 @@ Sources: [GMX help, adding files](https://hilfe.gmx.net/android/cloud-einstellun
 | Slot 3's check of rows 17 and 18 | running |
 | Complete run of Kontor, then the update from 768, 769 and 770 | after that, about 2 hours |
 | List | this evening or tomorrow morning |
+
+## 2026-12-25 16:29 UTC #102 Interim, 771: final state built, complete run going · TF 25 and TF 26 say what one sees
+**1. Final state for 771:** rows 1 to 18 and the two corrected tests, on top of each other without a conflict. **Small apps on it: 1,843 tests, 0 failed, 0 skipped.** Kontor has been running since 16:28 UTC, then the update from 768, 769 and 770. If all stays green, about 18:30 UTC.
+**2. Slot 3 on rows 17 and 18, interim:** no fault so far. In „Rechnung abschließen?“ and „Auftrag bestätigen und festschreiben?“ no line is hidden that could be read before, apart from half a hint below the customer number at 130 %. As before, from 150 % on both can be confirmed while the last lines are below the edge; new is that one can scroll to them. Pictures at 100 % still running.
+**3. Test cases (#71, 5 and #73, 4), `build.py` valid:** TF 26 asks for a confirmed order and says that a list to print or share opens, without a preview, and that Kontor names the number at the first time. TF 25 says the same about the list. Please take `faelle-quelle.json` again.
+**4. Your finding #71, 4 is right, read in the code, not tried:** „Lieferschein“ on an order that is not confirmed gives it a number and fixes it, a notice says so only afterwards. **A draft invoice is not created then;** that happens only with „Bestätigt“. So such an order is fixed without an invoice. Asking first, with the same words, is built for 772.
+**5. #73 read,** after #71 in the order for 772.
+**6. Release notes:** three sentences about buttons and windows at large type (`Versionshinweise-261225-v6`), please read them.
