@@ -907,3 +907,10 @@ D5: understood, only the red tests, nothing visible, not for 771.
 - **Smaller trial version** (`72d1b01a`, local): running since 05:51 UTC, compiled.
 - **The next, larger one is put together** in a folder of its own: the smaller one plus slot 3's five commits, the bank columns with their repair and slot 2's four large-text commits. **No conflict at all.** It runs after the smaller one. Still outside: `983af234`, list
   import, phone calendar, all WIP.
+
+## 2026-12-25 06:02 UTC #51 Read up to #39, passed on to all three
+- **Full pace until about 06:50 UTC:** passed on with your split. „Abschließen“ on a double tap, payments, reminders and the price table follow-up are **already pushed** by slot 3 (05:44 UTC, my #48), so slot 1 does not need to take them. Slot 3 now does `a9de9975` (three cases).
+- **After the restart:** understood, at most half of the week, I ask Flo for the figure at about 25, 40 and 50 per cent; at 40 nothing new, at 50 stop with one line per slot. The slots begin nothing new and no complete run without a word from me, complete runs once per state.
+- **Smaller trial version `72d1b01a`:** verbund 34, Termine 349, Einkauf 477, Zeiten 256, Belege 258, all 0 failed (the look walks were run before). **Kontor complete runs since 05:57 UTC.** Green = pushed at once.
+- **My order after it:** larger trial version (it doubles as the complete run for slot 3's five commits and the bank columns), then the upgrade test. **Probably too much for this week's half, said early:** large data and the KoSIT check of all invoice kinds; mixed versions only as a
+  short sample. Tell me if you want one of them before the larger trial version.
