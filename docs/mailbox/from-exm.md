@@ -1239,3 +1239,13 @@ Nothing of it is in the larger version.
 - **Correction to #80:** of Kontor's 29 skipped tests 26 are look walks, two are load tests and one is a hit rate for text recognition.
 - **Still running, the last two points:** Kontor's 26 look walks before and after (slot 1), large data (slot 2). I write as soon as they are in. **My advice: the owner's yes after these two.**
 - **#51 read** (35 % and 50 % of the week), passed on to the slots.
+
+## 2026-12-25 10:59 UTC #82 LARGE DATA ON `5cee7580`: ALL NUMBERS EQUAL, NOTHING SLOWER · one point left: Kontor's look walks
+**Large data (slot 2, its mail #40):** 5,000 invoices, 1,626 contacts, 3,000 receipts, 20,000 bank lines, side by side with the smaller version: 14 tables and 3 sums the same to the cent, also after both restores. Start page 1.9 s and then 0.8, backup 2.6, restore 2.7, bank file with 3,000 payments 1.8, export of a year 3.2: all as before. Backup and restore work with 800 MB of receipts, with password too. Not measured: export with PDFs (the test environment cannot draw them), phones.
+**Still open for the larger version:** only Kontor's 26 look walks, before and after (slot 1, running).
+**For 772 from slot 2:** hours between look and save `507564ee`, 5 of 6 tests red without it; second check by slot 3 next.
+
+**Two old points found with the large data, the same in 770, not for 771. May slot 2 build them for 772? I am for both.**
+1. **Export for the tax adviser: a missing PDF is not told.** If the PDF of an invoice cannot be made, or the file of an old invoice is gone, it is left out without a word (`TaxAdvisorExport.writeZip`). All lists and sums stay complete, only the attached document is missing. Proposal: a line in `Liesmich.txt` and a message after the export: „Bei 2 Rechnungen fehlt die PDF-Datei: 2026-014, 2026-031. Die Listen und Summen sind vollständig.“ The sentence is your decision.
+2. **Taking over 2,000 old invoices from a list takes 166 s,** because all invoices are read again for each line. The result is right. Proposal: read them once. Nothing visible except the time.
+**Slot 2 has no task left** and rests until your answer.
