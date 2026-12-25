@@ -448,3 +448,20 @@ So **PDF and e-invoice of one invoice ask for different amounts**, and the PDF s
 The two finds: a foreign entry can be changed or deleted when a remembered number is no longer its own (slot 1 repairs it for 771); two entries after the app's data was deleted (known limit).
 **For the list after 771:** prices per 100 or 1,000 pieces in an e-invoice (base quantity) are not read, so „zuletzt bezahlt“ shows the price per 100 as the price per piece.
 **Not done:** main version not merged, no full suite, tests of the other modules not compiled on this branch. **Running:** 300 random e-invoices with the checking tool (#45).
+
+## 2026-12-25 07:55 UTC #17 300 random e-invoices with the checking tool (your #45, 1)
+State `8741ff75`; the Mustang validator 2.26.0 already in the build, with XML schema, EN 16931 and the KoSIT rules for XRechnung. Normal, partial, final and cancelled ones, small business and not, prices with and without tax, discounts 0 to 50 %, abroad (§13b); 93 as XRechnung, 30 also as PDF/A-3.
+
+**Valid: 300 of 300, the 30 PDFs too. Invalid by any rule: 0.** The sums inside every file agree with each other.
+
+| Message | Files | Would a receiver refuse? |
+|---|---|---|
+| `BR-DE-15`, `BR-DE-21`, `PEPPOL-EN16931-R001` (hints: buyer reference, XRechnung profile, business process) | 207, all that are not XRechnung; `R010` (buyer's e-mail) in 100 of them | No for normal ZUGFeRD. They are rules for XRechnung only; an office that demands XRechnung needs that profile, and the 93 of those have no hint at all |
+| `PEPPOL-EN16931-R008` (warning: empty element) | 67, not in XRechnung | No. It is `ApplicableHeaderTradeDelivery`, which the schema wants even when empty |
+| "Arithmetical issue" (warning of the tool itself, no rule) | 36, by 1 to 5 cents | No by the official rules. The tool works the total out from the lines in its own way; a receiver's program that does the same could show the same hint |
+
+"No" means by the official rules; I cannot know what single receivers' programs do.
+
+**The known difference of the final invoice, counted separately: 12 of 45**, 11 by one cent, one by two cents (73,211.03 on the page, 73,211.01 in the e-invoice). So it can be more than one cent. Nothing built.
+**Not tried:** a real receiver's program, several partial invoices from the app's own pages (the data here are made up directly), more than 40 lines.
+The test is in `docs/testing/exc3-wip/ManyEInvoicesTest.kt.txt`.

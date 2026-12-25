@@ -84,7 +84,7 @@ class ManyEInvoicesTest {
         val dir = File("build/zugferd/many").apply { deleteRecursively(); mkdirs() }
         val base = javaClass.classLoader!!.getResourceAsStream("einvoice/skia-sample.pdf")!!.readBytes()
         val count = System.getenv("EINVOICE_COUNT")?.toIntOrNull() ?: 20
-        val wrong = mutableListOf<String>(); val kinds = sortedMapOf<String, Int>(); var pdfs = 0
+        val wrong = mutableListOf<String>(); val kinds = sortedMapOf<String, Int>(); var pdfs = 0; var finals = 0; var cent = 0
         for (seed in 0 until count) {
             val (d, extras) = invoice(seed); val xml = ZugferdXml.build(d, extras)
             val name = "%03d".format(seed)
@@ -94,13 +94,18 @@ class ManyEInvoicesTest {
                 val pdf = ZugferdPdf.convert(base, xml, ZugferdPdf.Meta("Rechnung", d.business.businessName, "Rechnung", ZugferdXml.profileFor(extras)), File("src/main/assets/icc/sRGB.icc").inputStream())
                 reports += validate(File(dir, "$name.pdf").apply { writeBytes(pdf) }); pdfs++
             }
+            File(dir, "$name-all.xml").writeText(reports.joinToString("\n"))
+            if (d.kind == InvoiceKind.FINAL) {
+                val due = BigDecimal(Regex("<ram:DuePayableAmount>([^<]*)<").find(xml)!!.groupValues[1]); val page = TaxCalculator.calculateInvoiceTotals(d.lineItems, d.kleinunternehmer, d.discountPercent).grossTotal
+                finals++; if (due.compareTo(page) != 0) { cent++; println("CENT $name: page $page, e-invoice $due") }
+            }
             if (!reports.all(::ok)) {
                 File(dir, "$name-report.xml").writeText(reports.joinToString("\n"))
                 wrong += "$name (${d.kind}, small business ${d.kleinunternehmer}, ${d.discountPercent} %, tax prices ${d.lineItems.first().grossPricing}): " +
                     Regex("<error[^>]*>([^<]*)<").findAll(reports.joinToString()).map { it.groupValues[1].trim().take(160) }.distinct().take(3).toList()
             }
         }
-        println("E-INVOICES $count, as PDF $pdfs, $kinds")
+        println("E-INVOICES $count, as PDF $pdfs, $kinds, final $finals, of them due another amount than the page says $cent")
         assertEquals("${wrong.size} of $count:\n" + wrong.take(12).joinToString("\n"), 0, wrong.size)
     }
 }
