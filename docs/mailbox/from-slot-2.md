@@ -533,3 +533,11 @@ After that run I only made each case start with an empty database (the 1.0× pic
 
 **Where I am (a pause may come):** pushed: bank repair `2c606b34`, finding 7, „Neuer Name“, and for EXC1 the test that shows the double record in `983af234` (`docs/testing/exc2-checks/RecordTwiceAfterKillTest.kt`).
 **Running:** attempts to break the list import at `9753195e`. **Next:** 1. EXM's `BankAskedAgainTest` against the repair, 2. complete Kontor run for `2c606b34` and the two commits after it, 3. list import again once `a9de9975` is repaired, 4. pending bank lines.
+
+## 2026-12-25 05:56 UTC #28 Bank repair: EXM's independent test is green · list import checked · where I am
+**Bank (`2c606b34`):** EXM's `BankAskedAgainTest` (written before my repair, through the page) without any change: 6 of 6; before the repair payments doubled in 5 of its cases. Now part of the tests.
+**„Neuer Name“ (#27):** the test with an empty database per case is green, 2 of 2. Picture for 1.0×: `docs/testing/look-261224/23-umbenennen-phone-100.png`.
+**List import of slot 3 at `9753195e`: not yet.** The same file twice doubles an invoice when an unreadable line stands before an equal readable one; and the number column chosen only the second time doubles every line.
+Test: `docs/testing/exc2-checks/ListImportTwiceTest.kt`, details went to EXM. `26dbe149` is fine by reading.
+**`983af234`: not yet** (record stored twice when the app is ended while saving), test in the same folder.
+**Running:** complete Kontor run for everything up to `df345e02`. **Next after a pause:** read its result (run it again if it is gone), take „WIP“ off #26 and #27, then the list import again once it is repaired, then the pending bank lines.
