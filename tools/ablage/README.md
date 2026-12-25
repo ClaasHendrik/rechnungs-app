@@ -5,7 +5,8 @@ straight from the container (no tokens per file); Claas downloads them in any br
 
 - Address: `https://www.chc-advisory.com/storage/` (folder on the main domain – the Strato „Single Domain“ certificate
   doesn't cover subdomains, Claas 21.12.2026)
-- Folders: the same seven as on Drive (`docs/drive-ablage.md`).
+- Folders: the same seven as on Drive (`docs/drive-ablage.md`), plus `08 External Work/Gemini/01 Tasks` and `…/02 Results`
+  (25.12.2026): work for external AI models, one folder per model. The list is fixed in `lib.php`; a new folder is a new line there.
 - Files are never overwritten or deleted by the upload; every version stays.
 - Never upload: real customer data, keystores/keys, `Tester-Links.txt`, `codes.php`, Steven's tax-advisor data.
 
@@ -21,7 +22,7 @@ straight from the container (no tokens per file); Claas downloads them in any br
 | `.htaccess`, `daten/.htaccess`, `robots.txt` | no listing, HTTPS, storage folder closed, no search engines |
 
 ## „00 Archiv“ (23.12.2026)
-- Same seven sub-folders. It is filled only by moving: after each upload the server keeps the newest file of a series in
+- Same sub-folders as the active area. It is filled only by moving: after each upload the server keeps the newest file of a series in
   the active folder and moves the others. Nothing is deleted or overwritten; uploads can't write into the archive.
 - A series is `CHC-KON-<content>-<yymmdd>-v<version>[-suffix].<ext>` without date, version and numeric build suffix.
   Other suffixes (`-unterwegs`, `-DE`) and file types stay separate. All source zips count as one series.

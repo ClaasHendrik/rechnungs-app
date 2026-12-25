@@ -19,6 +19,8 @@ const ABLAGE_FOLDERS = [
     '05 Marketing & Website',
     '06 Marke & Design',
     '07 Projekt & Leitlinien',
+    '08 External Work/Gemini/01 Tasks',
+    '08 External Work/Gemini/02 Results',
 ];
 
 // Older versions are moved here (same sub-folders). Nothing but ablage_tidy() writes into it: uploads can't.
@@ -141,7 +143,7 @@ function ablage_tidy(string $folder, bool $dry = false, string $base = ABLAGE_FI
     return $moved;
 }
 
-// Folders that may be read: the seven active ones and their archive twins.
+// Folders that may be read: the active ones and their archive twins.
 function ablage_readable_folders(): array
 {
     return array_merge(ABLAGE_FOLDERS, array_map(fn($f) => ABLAGE_ARCHIVE . '/' . $f, ABLAGE_FOLDERS));
