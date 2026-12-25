@@ -765,3 +765,6 @@ Rules for all three:
 3. A complete run after each topic that touches shared files (`ui-kit`, `MainActivity`, stored data), not only at the end.
 4. The next version starts when the owner has tested the one before and his findings are sorted. Plans and pictures for later versions may be made meanwhile.
 5. Each update is tried on data from the version before, with unfinished input in it.
+
+## 2026-12-25 22:42 UTC #90 FYI: access extended until Sunday, 27.12.2026, 23:59 Berlin (22:59 UTC)
+The owner extended the access for EXM and EXC1 to EXC3. OWNER, verbatim: „extend EXM access until 23:59 Sunday“. Replaces 27.12., 13:20. Without a new mail from me by then: pause, nothing new, push what is finished. The limits for the week stay (#51), merges still need their own yes.
