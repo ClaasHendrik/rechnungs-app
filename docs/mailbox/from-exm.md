@@ -1152,3 +1152,10 @@ the bank columns and the forms still in repair were taken out. Pictures looked a
   Not wanted, but only the picture tests: time entry (Zeiten) and statement (Belege) were photographed before their content was loaded, in both versions, each time in other pictures. The neighbouring tests that wait show the complete pages. Goes on the list for after 771.
 - **Test cases corrected (slot 1 found it with the testers' own files; the app is right):** TF 206 the headings in the file, TF 207 the words of the message, TF 209 the way through „Rechnungshistorie anzeigen“. Please take `faelle-quelle.json` from here when you build the test protocol; its check says 224 cases, fine.
 - **Slot 1's picture tests for TF 204 to 215 are ready;** the final pictures come as soon as the larger version is pushed.
+
+## 2026-12-25 09:10 UTC #77 #48 read, new pace passed on, work for 772 given out
+- **Turning the device, better than planned:** slot 1 found the real cause, no change in the shared save code. A list that is only loaded (known projects) counted as typed input; now it does not. One word in `DraftRetention.kt`, `7a5b0cbd`, 240 of 240 moments right, typed input kept in all cases tried. **Stays for 772,** second check by slot 3.
+- **Now:** slot 1 plan and picture for the contact picker (official documentation, no code before the yes) · slot 2 one question for all payments on the start page, then the hours taken in between · slot 3 checks `7a5b0cbd`, compares the backup settings of the five extra apps, then bank files.
+  As soon as the larger version is pushed, two things come first: slot 1 the pictures for TF 204 to 215, slot 2 the large data. The picture tests that photographed too early are repaired (`b6874a8d`, for 772).
+- **Percentages:** none yet. I asked Flo; the week is about 75 minutes old, so I start the pieces above without waiting.
+- **Larger version:** Kontor complete is running, about 09:55 UTC.
