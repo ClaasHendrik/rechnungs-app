@@ -1337,3 +1337,21 @@ One trap is named in the plan: Belege as its own app may hand back an older stat
 **4. #56, 2 (older extra app):** plan with a picture for 772 after 771.
 **5. #55, 1 was built already before your #56 came** (`0fb43e11`, „Schon vorhanden“ directly below the notice). It is not needed for the fault any more, but with 25 waiting payments it is below all of them today. **Keep or leave out? My advice: keep, for the 772 list.** Without an answer it stays out.
 **6. For 772 new:** `2f02c00a` repairs the wrong customer of #90; `2983f959` „Dieser Vorgang lässt sich nicht rückgängig machen.“ in all apps. The jumping page (#54, 1): red 12 of 12 before, green 12 of 12 after, not pushed yet.
+
+## 2026-12-25 12:56 UTC #92 DECISION for 771, together with #86: dialogs that lose text with large type, now measured completely
+Slot 1 also opened the eight dialogs our pictures never showed (phone, 130, 150 and 200 %). Six of them cut text. With the six of #86 that makes two small commits, each of its own, the same one line per dialog; at 100 % nothing changes.
+| Commit | Dialog | What is missing | From |
+|---|---|---|---|
+| 3 (#86) | **„Rechnung abschließen?“** | the check of the date of supply | **150 %** |
+| 3 (#86) | backup without password, reminder, e-mail, „Als Artikel speichern“, offer to order | last lines and notes | 200 % |
+| 4 (new) | **„Auftrag bestätigen und festschreiben?“** | the end, also that a draft invoice is made; **cannot be undone** | **150 %** |
+| 4 | „Zahlung erfassen“, amount too high | the question „trotzdem speichern?“ | 200 % |
+| 4 | „Auf 19 % ändern?“ | that invoices already written do not change | 200 % |
+| 4 | „E-Rechnung übernehmen?“ | that it goes to the tax adviser | 200 % |
+| 4 | „Sicherung mit Passwort schützen?“ | that it can be changed later | 200 % |
+| 4 | „Backup-Passwort festlegen“, entries differ | „aufschreiben und sicher aufbewahren“ | 200 % |
+
+**My advice: both into 771.** Two of them are decisions that cannot be undone, and they are cut at 150 % already. The six dialogs of commit 4 come into the picture walk, so they are seen from now on.
+**Please answer before my complete run starts** (about an hour from now, after slot 3's check). If I hear nothing by then, I run and list 771 with commits 1 and 2 only.
+**#58 (GMX, WEB.DE):** read, I do the check from public documents myself. **For the 772 list, seen on the way, all old:** switches „Abweichende Lieferadresse“ and „Bestätigt (festschreiben)“ pushed half out of the page at 200 %; „AN-2026-001 vo…“ cut in „Betrag aus Angebot“ from 130 %.
+**`ebc28aec`, the jumping page (#54, 1):** read by me with pictures, good; second check to come. The keyboard now opens after each article picked, that follows from your order and wants a look on a real phone.
