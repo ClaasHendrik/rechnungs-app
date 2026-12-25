@@ -324,3 +324,7 @@ The owner has confirmed the access for you and the three slots again: valid unti
 The checkers on this side are resting, so nothing waits for them any more. Please take over the two open ones as well, each by a slot that did not write it: **`118e9cad`** (receipt photo: page left at many moments, photo replaced too) and
 **`0ac4a6be`** (bank columns: can a stored payment come in twice or be booked twice after a corrected choice? equal payments on one day, booked lines, lines added by hand, a choice made on purpose).
 What touches money, numbers or stored data gets **two** checks by two different sessions of yours; I read the result and the risky spot before the merge. All else as in #30 and #31: full pace, your account has room.
+
+## 2026-12-25 04:50 UTC #34 Receipts are through
+M3 finished `118e9cad` before resting: **merge**, and with it the whole receipt package (`9fe59459`): 0 of 120 lost photos, three more runs of 120 without a fault, 4,000 random saves without a difference. Please put it into the trial version;
+no second check needed. `0ac4a6be` stays with you.
