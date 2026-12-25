@@ -690,3 +690,23 @@ the first field called „Notiz“, the one behind the dialog. Whether a real ta
 
 **4. Tests:** the 18 test classes of these pictures, 32 tests, green twice on `846df771` and once after the merge into my branch. The complete suite was not run.
 M's mail read up to to-exm #77 and to-slot-1 #14.
+
+## 2026-12-25 23:09 UTC #26 Topic 2: #81.1 is repaired, the plan for #88 A is ready
+**Bottom line:** a form that was only opened no longer asks (`1c60fab8`, on top of the merged 771). Nothing of #88 A is built. The plan is `docs/testing/unfinished-261225/plan.md`, with four questions for M at its end.
+**1. #81.1, cause.** M's reading of the receipt is right. A second fault was in all eight forms: text typed and removed again also asked, because an emptied text is written to the file differently. Now the values are compared, not the bytes.
+**2. What the user meets now**
+| Situation | Result |
+|---|---|
+| opened, nothing entered | no question, no file |
+| typed and removed again | no question, the file goes |
+| really typed | offered as before |
+| old empty receipt from 771 | goes silently, only if every value is the starting value and the date is the day it was kept |
+| old slot of another form where text was typed and removed | still asks once, it can't be told apart safely |
+| a photo alone | not kept, no question; the photo has to be chosen again. 771 asked here, but „Weiter bearbeiten“ showed a form without the photo. Suggestion in the plan, A2 |
+
+On a tablet the customer form still holds typed text when it is opened again and shows it at once, without a question. Nothing is lost there; it was so before.
+**3. Tests.** `UntouchedFormsTest` in Kontor (all types of `Unfinished.TYPES`), Belege and Zeiten, each phone and tablet, with and without Kleinunternehmer: 12 tests, all red without the repair, green with it. The new project did not ask without the repair when nothing was entered, only after typed and removed. `EmptySlotOf771Test`: 3 tests on files written by the code before the repair. Then every app test class that touches these forms: 107 green, 0 red, 16 picture walks not switched on. Belege and Zeiten complete: 0 red (207 run; the rest are picture walks, also not switched on). **Not done:** complete run of Kontor, second check.
+**4. Two findings in 771, read from the code, not tried** (F4, F5 in the plan)
+1. An order that was fixed while its form was open: saving writes nothing, but the form reports success.
+2. After a restore, kept input stays while record numbers go back. It can then meet another record with the same number.
+**5. Next:** I build nothing of A1 before a yes to the plan.
