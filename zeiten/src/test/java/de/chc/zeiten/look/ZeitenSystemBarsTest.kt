@@ -5,12 +5,12 @@ import androidx.activity.ComponentActivity
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.luminance
-import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.core.view.WindowCompat
 import androidx.test.core.app.ActivityScenario
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import de.chc.rechnung.RechnungApp
+import de.chc.rechnung.createMainThreadAndroidComposeRule
 import de.chc.rechnung.ui.theme.DarkChoice
 import de.chc.rechnung.ui.theme.RechnungTheme
 import de.chc.zeiten.MainActivity
@@ -28,7 +28,7 @@ private const val NIGHT = "w360dp-h740dp-night-xhdpi"
 /** Clock, battery and navigation buttons of Zeiten stand out from what is really behind them (Android 14). */
 @RunWith(AndroidJUnit4::class) @Config(sdk = [34], qualifiers = DAY)
 class ZeitenSystemBarsTest {
-    @get:Rule val rule = createAndroidComposeRule<ComponentActivity>()
+    @get:Rule val rule = createMainThreadAndroidComposeRule<ComponentActivity>()
 
     private fun choose(dark: String) = runBlocking {
         ApplicationProvider.getApplicationContext<RechnungApp>().settingsRepository.setUiChoice(DarkChoice.KEY, dark)

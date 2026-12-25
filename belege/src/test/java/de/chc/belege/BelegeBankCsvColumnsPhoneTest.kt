@@ -11,7 +11,6 @@ import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isDialog
-import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onLast
 import androidx.compose.ui.test.onNodeWithText
@@ -23,6 +22,7 @@ import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import de.chc.rechnung.RechnungApp
 import de.chc.rechnung.belege.bank.BankStatementImport
+import de.chc.rechnung.createMainThreadComposeRule
 import de.chc.rechnung.domain.KontorLink
 import de.chc.rechnung.ui.theme.RechnungTheme
 import java.io.File
@@ -52,7 +52,7 @@ import org.robolectric.annotation.GraphicsMode
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 @Config(sdk = [34], qualifiers = "w360dp-h740dp-xhdpi")
 class BelegeBankCsvColumnsPhoneTest {
-    @get:Rule val compose = createComposeRule()
+    @get:Rule val compose = createMainThreadComposeRule()
     private val app: RechnungApp get() = ApplicationProvider.getApplicationContext()
 
     @Before fun kontor() { FakeKontor(app).install() }
