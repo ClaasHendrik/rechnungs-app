@@ -352,3 +352,20 @@ one, and every uneven row was either taken or named.
 - A row is judged by the look of its cells: a missing cell between two of the same kind cannot be seen.
 - No new pictures: only the wording that was already there names more rows.
 - New test cases are in `FieldsTest.kt`, no new file.
+
+## 2026-12-25 02:12 UTC #19 Scanner lists: a price torn by a gap is named, in complete rows too (a commit of its own, EXM's yes)
+**This is the only change that touches rows with all their cells**, which you wanted unchanged in #12. If you do not want it, leave this one commit out;
+#18 works without it.
+
+| Input (Artikel, Einheit, Preis) | Before | Now |
+|---|---|---|
+| TEST Birke / rm / 1 250,00 € | TEST Birke, rm, **250.00** | named as „nicht erkannt“ |
+| TEST Birke / 1 / 250,00 € | TEST Birke, 1, **250.00** | named |
+| the same in a list whose other rows have „100“, „1000“ there | TEST Birke, 1, 250.00 | the same |
+| TEST Birke / 1 / 50,00 €; TEST Birke / 1 / € 250,00 | 50.00; 250.00 | the same (cannot be the rest of a thousand) |
+| TEST Birke / rm / 1.250,00 € or € 250,00 or EUR 250,00 or ab 250,00 € | 1250.00; 250.00 | the same |
+
+**Tests:** 3 new cases in `FieldsTest.kt`, 2 red before (the third holds what must stay), 37 of 37 green now. Scanner complete: 350, 0 failed, 224 skipped (walks).
+40,000 random price lists, old against new: only rows of these two kinds come out differently, each of them is named, nothing else changed.
+**Limit:** an article with a number as unit in a list of words („1“ among „rm“) and a price from 100 to 999 € is named although it may be right. The
+user sees it and can type it in.

@@ -317,8 +317,29 @@ object Fields {
     /** Position in [Table.body] → position in [Table.rows], which [Table.uneven] counts by. */
     private fun Table.at(bodyRow: Int) = bodyRow + if (header) 1 else 0
 
+    private val DIGITS_BEFORE_AMOUNT = Regex("""\d\s+${AMOUNT.pattern}""")
+    private val THREE_DIGITS_AMOUNT = Regex("""^\d{3},\d{2}(?!\d)""")
+    private fun isNumber(cell: String) = cell.isNotEmpty() && cell.all(Char::isDigit)
+
+    /**
+     * Rows whose price may have lost its thousands to a gap: „1 250,00 €“ in one cell, or „1“ in the cell before and
+     * „250,00 €“ behind it, unless that column holds plain numbers anyway („100“ pieces). Named, not guessed.
+     */
+    private fun tornPrice(t: Table): (List<String>) -> Boolean {
+        val price = t.roles.indexOf(Role.PRICE)
+        if (price < 0) return { false }
+        val numbersBefore = price > 0 && t.body.map { it[price - 1].trim() }.filter { it.isNotEmpty() }.let { b -> b.count(::isNumber) * 2 > b.size }
+        return { r ->
+            DIGITS_BEFORE_AMOUNT.containsMatchIn(r[price]) ||
+                (price > 0 && !numbersBefore && isNumber(r[price - 1].trim()) && THREE_DIGITS_AMOUNT.containsMatchIn(r[price].trim()))
+        }
+    }
+
     /** The rows to take: the complete ones, and those with fewer or more cells where it is clear what is what. */
-    private fun taken(t: Table): List<IndexedValue<List<String>>> = t.body.withIndex().filter { (i, r) -> t.at(i) !in t.uneven || suits(r, t) }
+    private fun taken(t: Table): List<IndexedValue<List<String>>> {
+        val torn = tornPrice(t)
+        return t.body.withIndex().filter { (i, r) -> (t.at(i) !in t.uneven || suits(r, t)) && !torn(r) }
+    }
 
     /** Applies the (possibly user-corrected) roles. Rows without a name / product are skipped. */
     fun fromTable(t: Table, art: Art, pages: Int = 1): ScannerHandover {

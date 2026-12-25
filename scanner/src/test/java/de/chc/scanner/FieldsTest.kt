@@ -280,6 +280,26 @@ class FieldsTest {
         prices("Nr  Artikel  Einheit  Preis\n1  TEST Buche  rm  95,00 €\n2  TEST Eiche  rm  105,00 €", "TEST Birke  85,00 €"))
     @Test fun currencyInItsOwnCellIsStillAPrice() = assertEquals((threeRead + listOf(listOf("TEST Birke", "rm", "85.00"))) to emptyList<String>(), prices(three, "TEST Birke  rm  85,00  €"))
 
+    // ---- a gap inside the price, in a row with all its cells: 1 250,00 € must not become 250,00 € ----
+    private fun assertPriceNamed(list: String, row: String) =
+        assertEquals(prices(list, "TEST Ende  rm  5,00 €").first.dropLast(1) to listOf(row), prices(list, row))
+    @Test fun digitsBeforeThePrice() = listOf("TEST Birke  rm  1 250,00 €", "TEST Birke  rm  12 250,00", "TEST Birke  rm  1 250,00 EUR").forEach { assertPriceNamed(three, it) }
+    @Test fun digitsInTheUnitBeforeThePrice() {
+        assertPriceNamed(three, "TEST Birke  1  250,00 €")
+        assertPriceNamed("Artikel  Einheit  Preis  Lager\nTEST Buche  rm  95,00 €  4\nTEST Eiche  rm  105,00 €  2", "TEST Birke  1  250,00 €  3")
+    }
+    @Test fun usualPricesStay() {
+        for ((written, price) in listOf("1.250,00 €" to "1250.00", "€ 250,00" to "250.00", "EUR 250,00" to "250.00", "250,00" to "250.00", "ab 250,00 €" to "250.00"))
+            assertEquals((threeRead + listOf(listOf("TEST Birke", "rm", price))) to emptyList<String>(), prices(three, "TEST Birke  rm  $written"))
+        // Two digits before the comma cannot be the rest of a thousand.
+        assertEquals((threeRead + listOf(listOf("TEST Birke", "1", "50.00"))) to emptyList<String>(), prices(three, "TEST Birke  1  50,00 €"))
+        // The sign between the digits: nothing was torn.
+        assertEquals((threeRead + listOf(listOf("TEST Birke", "1", "250.00"))) to emptyList<String>(), prices(three, "TEST Birke  1  € 250,00"))
+        // A list that has numbers there: „100“, „1000“ pieces.
+        val pieces = "Artikel  Einheit  Preis\nTEST Buche  100  95,00 €\nTEST Eiche  1000  105,00 €"
+        assertEquals(listOf("TEST Birke", "1", "250.00") to emptyList<String>(), prices(pieces, "TEST Birke  1  250,00 €").let { it.first.last() to it.second })
+    }
+
     @Test fun emptyTextGivesEmptySuggestion() {
         val h = Fields.document("", Art.BELEG, today = today)
         assertNull(h.gross); assertNull(h.party)
