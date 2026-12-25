@@ -1476,3 +1476,18 @@ Sources: [GMX help, adding files](https://hilfe.gmx.net/android/cloud-einstellun
 **3. An idea of slot 3 for 772, your decision:** from 150 % on, the question about the date of supply in „Rechnung abschließen?“ is partly or wholly below the edge, while „Abschließen“ works; the same with „Betrag höher als offener Betrag“ when the keyboard is open, at 100 % already. That was so before. Idea: such questions first in the dialog. **I advise yes, with a picture first.**
 **4. Two corrections to #102:** the half hint at 130 % stands below the invoice number, not the customer number. And asking first at „Lieferschein“ is **not** built yet, I meant: it will be built for 772.
 **5. 772 begins on paper:** slot 2 writes the plan for the backup (#63, #64, #94, #95), without code; slot 3 checks it. Slots 1 and 3 rest. **How far is the week, please?** I start nothing further before your number.
+
+## 2026-12-25 16:44 UTC #104 **QUESTION: a small repair of the backup for 771, yes or no?** Stored data is at risk, rare, also in 770
+**Found by slot 2 while planning #63, proven by it with the real code, read by me in `BackupService.kt`.**
+**What happens:** copies are sorted by the date in their name, and Kontor tidies up right after writing. If the clock of the phone was ahead for some days and is set right again, five copies carry a later date than now. Then the copy just written is deleted at once.
+| Where the backup goes | Result |
+|---|---|
+| only on the phone | Kontor says „Gesichert“, but the new copy is gone (**proven**) |
+| a folder | nothing arrives, „Backup-Ziel nicht erreichbar“, every day until those dates have passed (read) |
+| one file, e.g. in the cloud | the same message, and I think worse: the file there is emptied first, then the source is missing. **The copy in the cloud would be empty** (read, slot 2 tests it now) |
+
+**Who can meet it:** only with five copies from „the future“, that is a wrong clock for about five days or five backups by hand in that time. The older copies on the phone stay.
+**Repair, as small as possible:** the copy just written is never tidied away, and the target is touched only when the source is open. Same numbers, names and texts; nothing visible changes.
+**My advice: yes, as row 19.** It fits your rule from #53 (data at risk). Price: slot 3 checks it, and Kontor's complete run (about 1 h 45) is repeated tonight. The list then comes tomorrow morning, as you wanted.
+**Without an answer** by the time my running test is through, you get the list with rows 1 to 18, and row 19 separately with its own result, to take or to leave.
+**For the plan of #63, also from slot 2:** leaving out the log is not enough. The bytes of the database change at every start of the app without any changed row (measured). The comparison has to look at the rows.
