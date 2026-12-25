@@ -1,6 +1,6 @@
 diff --git a/app/src/test/java/de/chc/rechnung/guide/Guide771Test.kt b/app/src/test/java/de/chc/rechnung/guide/Guide771Test.kt
 new file mode 100644
-index 00000000..42080505
+index 00000000..82691673
 --- /dev/null
 +++ b/app/src/test/java/de/chc/rechnung/guide/Guide771Test.kt
 @@ -0,0 +1,212 @@
@@ -152,7 +152,7 @@ index 00000000..42080505
 +        runBlocking {
 +            val c = GuideSeed.addCustomer(app, GuideSeed.TEST_MARIA)
 +            listOf(140.0, 260.0).forEachIndexed { i, x -> app.offerRepository.saveDraft(Offer(customerId = c, offerDate = java.time.LocalDate.of(2026, 12, 14 + i)),
-+                listOf(OfferLineItem(offerId = 0, position = 0, description = "TEST Angebotsposten", unitPriceNet = x, taxRateType = TaxRateType.STANDARD))) }
++                listOf(OfferLineItem(offerId = 0, position = 0, description = "TEST Angebotsposten", unitPriceNet = x, taxRateType = TaxRateType.STANDARD))).also { id -> if (i == 1) app.offerRepository.finalize(id) } }
 +            app.orderRepository.save(Order(customerId = c), listOf(OrderLineItem(orderId = 0, position = 0, description = "TEST Auftragsposten", unitPriceNet = 260.0, taxRateType = TaxRateType.STANDARD)))
 +        }
 +        startApp(); goTo("Kunden")
@@ -169,7 +169,7 @@ index 00000000..42080505
 +    @Test fun tf215() {
 +        seedTest()
 +        runBlocking { app.settingsRepository.save(app.settingsRepository.settingsFlow.first().copy(landingPage = "HOME")); app.invoiceRepository.finalize(GuideSeed.draft(app, GuideSeed.addCustomer(app, GuideSeed.TEST_MARIA))) }
-+        startApp(); shot(n("N771_09_dunkel_start"))
++        startApp(); waitForText("To Do"); shot(n("N771_09_dunkel_start"))
 +        goTo("Kunden"); waitForText(GuideSeed.TEST_MARIA.name); shot(n("N771_10_dunkel_liste"))
 +    }
 +}

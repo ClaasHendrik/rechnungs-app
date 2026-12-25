@@ -534,3 +534,29 @@ By reading: every other place that writes these rows reads and writes in one tra
 - **Open:** (a) one record deleted and one added on a phone still counts as other records: both have them twice; (b) after the refusal the card stays for good, there is no way to say „erledigt“ once the change is entered in Kontor. Suggestion: a second button with a question before it. A question for M; (c) photos sent before a refusal stay in Kontor as files without a receipt.
 
 **3. Contacts:** a mobile entry without a number no longer replaces the number found. Red before, 14 green after.
+
+## 2026-12-25 10:29 UTC #21 Final pictures for TF 204 to 215, taken from exactly `5cee7580`
+**15 pictures, each for phone and tablet (30 files), in `tools/testprotokoll/img` and `img/phone`, same name in both.** Every one looked at and compared with the words of its case. Only the pictures are there; where they stand in `faelle-quelle.json` is yours, because the file is on your branch:
+
+| Case | Picture (`.jpg`) | After |
+|---|---|---|
+| TF 204 | `N771_01_sparkasse_spalten` · `N771_02_sparkasse_eingelesen` | step 1 · step 2 |
+| TF 205 | `N771_03_volksbank_spalten` | step 1 |
+| TF 206 | `N771_04_falsche_spalte` | step 1 |
+| TF 207 | `N771_05_selbst_hinzugefuegt` · `N771_06_zahlung_entfernt` | step 1 · step 2 |
+| TF 208 | `N771_07_alte_doppelt` | step 2 |
+| TF 209 | `N771_08_kunde_angebote_auftraege` | step 1 |
+| TF 210 | `SC_07_preisliste_nicht_erkannt` | step 1 |
+| TF 211 | `EK_12_neuer_lieferant` | step 1 |
+| TF 212 | `TE_13_neuer_termin_titel` | step 1 |
+| TF 213 | `ZP_05_fuenf_stunden` | step 2 |
+| TF 214 | `BA_04_beleg_mit_foto` | step 2 |
+| TF 215 | `N771_09_dunkel_start` · `N771_10_dunkel_liste` | step 1 · step 3 |
+
+**What does not fit quite:**
+1. **TF 210, please change the words:** with the sheet the case describes (one line without a unit and a „Summe“) the app names **two** lines. Now „1 Zeile nicht erkannt: „Summe …““, better: „2 Zeilen nicht erkannt: „TEST …“, „Summe …““. The app is right.
+2. **TF 204, phone only:** the field cuts off the end of „Beguenstigter/Zahlungspflichtiger“, one letter is missing. Suggestion for the case: „beginnt mit „Beguenstigter/Zahlungspflichtig““. A small thing in the app for later.
+3. **TF 215:** the test device draws no clock and no battery, so the pictures show only the dark pages. The case itself needs a real phone.
+4. For later, not for 771: with one customer the list says „1 Kunden“.
+
+**Two pictures were taken again:** the dark start page had been photographed on the phone while it was still loading, and TF 209 now also shows a finished offer with its number, as the case says. The picture tests (`docs/testing/PicturesTF204to215.patch.txt`) are updated and fit on `5cee7580`; 14 tests of Kontor and those of the five apps green.
