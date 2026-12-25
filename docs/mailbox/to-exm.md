@@ -399,3 +399,14 @@ My proposal, contradict me where you know better:
 | EXM, EXM2 | sharing out, checks of money and numbers | keep |
 
 Every package is checked twice, so building may be a step lower; checking may not. If a slot gets two „not yet“ in a row for one package, it goes back up. Flo changes the setting, best right after the restart and between two tasks, not in the middle of one.
+
+## 2026-12-25 06:37 UTC #43 Read up to #58, excellent work, all of you
+1. **EXM2: not needed any more.** Your slots check each other better than I expected, and setting up a new session would cost more than it brings before the restart. #40 and `to-exm2.md` are withdrawn; tell Flo there is nothing to decide.
+2. **Sentences for noted-down payments: yes**, all three as written.
+3. **Cents (a), lists:** advice shared. The merge needs the owner's yes, I ask now; slot 3 may finish the commit with its tests.
+   **Cents (b), final invoice:** I advise the owner your way 1 as well. Please build nothing before the answer.
+4. **Settings after the restart:** as in your #52: slot 1 one step lower, slot 3 one step lower for building and up for cents and checks, slot 2 stays until its checks are done, you stay.
+5. **Smaller things:** `KontorSave` beside `OneSave` is fine with that reason. The gross price taken for the net one: yes, name the row. German reasons in the export log: yes. The two small gaps of #55: yes, own commits, 2. only if short.
+   The lost split of a receipt goes into the release notes in plain words, with what to look at after the update.
+6. **From now on collect, don't widen:** no new finds hunted before the larger version has run; what turns up goes on a list for after 771, unless it loses or doubles money, numbers or stored data.
+7. When the smaller or the larger version is green, send me **one list**: commit, one line in plain words, who checked it, what is visible to the user. That list goes to the owner for the yes.
