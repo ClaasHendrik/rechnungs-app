@@ -136,6 +136,170 @@ class FieldsTest {
         assertEquals("Sack", p[2].unit)
     }
 
+    // ---- rows with fewer or more columns than the rest (TEST data) ----
+
+    private val customers = """
+        Name            Straße            PLZ      Ort             Telefon
+        TEST Anna       Birkenweg 3       12345    TEST-Dorf       0123 456789
+        TEST Kurz       Lindenweg 4
+        TEST Bernd      Eichenallee 10    23456    TEST-Stadt      0170 1234567
+    """.trimIndent()
+
+    @Test fun shortRowIsKeptWithEmptyCells() {
+        val t = Fields.table(customers, Art.KUNDEN)
+        val taken = Fields.fromTable(t, Art.KUNDEN).customers
+        assertEquals(listOf("TEST Anna", "TEST Kurz", "TEST Bernd"), taken.map { it.name })
+        assertEquals("Lindenweg 4", taken[1].street)
+        assertEquals(listOf("", "", ""), taken[1].let { listOf(it.postalCode, it.city, it.phone) })
+        assertEquals(emptyList<String>(), Fields.unread(t, Art.KUNDEN))
+    }
+
+    @Test fun rowWithFarTooManyCellsIsNamed() {
+        val t = Fields.table("$customers\nTEST Lang  Weg 1  a  34567  TEST-Ort  0170 7654321  b", Art.KUNDEN)
+        assertEquals(3, Fields.fromTable(t, Art.KUNDEN).customers.size)
+        assertEquals(listOf("TEST Lang  Weg 1  a  34567  TEST-Ort  0170 7654321  b"), Fields.unread(t, Art.KUNDEN))
+    }
+
+    @Test fun oneCellTooManyStaysInTheLastColumn() {
+        val t = Fields.table("$customers\nTEST Dora  Weg 1  34567  TEST-Ort  0170  7654321", Art.KUNDEN)
+        assertEquals("0170 7654321", Fields.fromTable(t, Art.KUNDEN).customers.last().phone)
+    }
+
+    @Test fun emptyRowsAreNoRows() {
+        val t = Fields.table(customers.replace("TEST Kurz", "\n   \n;;\nTEST Kurz"), Art.KUNDEN)
+        assertEquals(3, Fields.fromTable(t, Art.KUNDEN).customers.size)
+        assertEquals(emptyList<String>(), Fields.unread(t, Art.KUNDEN))
+    }
+
+    @Test fun headingsAboveTheTableAreNoCustomers() {
+        val t = Fields.table("TEST Kundenliste\nStand  24.12.2026\n$customers", Art.KUNDEN)
+        assertTrue("the column titles are still found", t.header)
+        assertEquals(listOf("TEST Anna", "TEST Kurz", "TEST Bernd"), Fields.fromTable(t, Art.KUNDEN).customers.map { it.name })
+        assertEquals(listOf("TEST Kundenliste", "Stand  24.12.2026"), Fields.unread(t, Art.KUNDEN))
+    }
+
+    private val untitled = """
+        TEST Anna       Birkenweg 3       12345    TEST-Dorf       0123 456789
+        TEST Mitte      Lindenweg 4
+        TEST Bernd      Eichenallee 10    23456    TEST-Stadt      0170 1234567
+        TEST Carla      Buchenweg 7       12345    TEST-Dorf       0123 456781
+        TEST Dora       Erlenweg 9        34567    TEST-Ort        0123 456782
+        TEST Ende       Ahornweg 5
+    """.trimIndent()
+
+    @Test fun headingAboveAListWithoutColumnTitlesIsNoCustomer() {
+        val t = Fields.table("Stand  24.12.2026\n$untitled", Art.KUNDEN)
+        assertEquals(false, t.header)
+        // Short rows further down stay customers.
+        assertEquals(listOf("TEST Anna", "TEST Mitte", "TEST Bernd", "TEST Carla", "TEST Dora", "TEST Ende"), Fields.fromTable(t, Art.KUNDEN).customers.map { it.name })
+        assertEquals(listOf("Stand  24.12.2026"), Fields.unread(t, Art.KUNDEN))
+    }
+
+    /** The price of it: a short first customer cannot be told from a heading. It is named, so it can be typed in. */
+    @Test fun shortFirstRowWithoutColumnTitlesIsNamed() {
+        val t = Fields.table("TEST Erste  Ulmenweg 1\n$untitled", Art.KUNDEN)
+        assertEquals("TEST Anna", Fields.fromTable(t, Art.KUNDEN).customers.first().name)
+        assertEquals(listOf("TEST Erste  Ulmenweg 1"), Fields.unread(t, Art.KUNDEN))
+    }
+
+    @Test fun rowWithoutTheNameColumnIsNamed() {
+        val t = Fields.table("""
+            PLZ      Ort           Straße            Name
+            12345    TEST-Dorf     Birkenweg 3       TEST Anna
+            23456    TEST-Stadt
+            34567    TEST-Ort      Eichenallee 10    TEST Bernd
+        """.trimIndent(), Art.KUNDEN)
+        assertEquals(2, Fields.fromTable(t, Art.KUNDEN).customers.size)
+        assertEquals(listOf("23456  TEST-Stadt"), Fields.unread(t, Art.KUNDEN))
+        // No column is the name yet: the user still has to choose one, no row is to blame.
+        assertEquals(emptyList<String>(), Fields.unread(t.copy(roles = t.roles.map { Role.IGNORE }), Art.KUNDEN))
+    }
+
+    @Test fun shortRowInAPriceList() {
+        val t = Fields.table("Artikel  Einheit  Preis  Lager\nTEST Buche  rm  95,00 €  4\nTEST Eiche  rm\nTEST Fichte  rm  65,00 €  2", Art.ARTIKEL)
+        assertEquals(listOf("TEST Buche", "TEST Eiche", "TEST Fichte"), Fields.fromTable(t, Art.ARTIKEL).products.map { it.name })
+    }
+
+    // ---- a short or long row is taken only if every filled cell suits its column: better named than wrong (TEST data) ----
+
+    private val five = """
+        TEST Anna       Birkenweg 3       12345    TEST-Dorf       0123 456789
+        TEST Bernd      Eichenallee 10    23456    TEST-Stadt      0170 1234567
+        TEST Carla      Buchenweg 7       12345    TEST-Dorf       0123 456781
+    """.trimIndent()
+
+    /** [row] in the list of five columns, with and without column titles: named, and the complete rows as ever. */
+    private fun assertNamed(row: String) {
+        for (list in listOf("Name  Straße  PLZ  Ort  Telefon\n$five", five)) {
+            val all = Fields.fromTable(Fields.table(list, Art.KUNDEN), Art.KUNDEN).customers
+            assertEquals(3, all.size)
+            val t = Fields.table("$list\n$row", Art.KUNDEN)
+            assertEquals("complete rows are as without „$row“", all, Fields.fromTable(t, Art.KUNDEN).customers)
+            assertEquals(listOf(row), Fields.unread(t, Art.KUNDEN))
+        }
+    }
+    @Test fun phoneInTheStreetColumn() = assertNamed("TEST Mia  0151 7654321")
+    @Test fun townInTheStreetColumn() = assertNamed("TEST Mia  TEST-Ort  0151 7654321")
+    @Test fun secondAddressLine() = assertNamed("34567  TEST-Ort")
+    @Test fun pageNumberBelowTheList() = assertNamed("Seite 1  von 3")
+    @Test fun sumBelowTheList() = assertNamed("Summe  3 Kunden")
+    /** One missing cell moves the rest to the left; that was wrong before the short rows came in, too. */
+    @Test fun missingStreet() = assertNamed("TEST Mia  34567  TEST-Ort  0151 7654321")
+    @Test fun missingTown() = assertNamed("TEST Mia  Lindenweg 4  34567  0151 7654321")
+    @Test fun nameInTwoCells() = assertNamed("TEST  Mia Muster  Lindenweg 4  34567  TEST-Ort  0151 7654321")
+
+    @Test fun rowsThatOnlyEndEarlyAreTaken() {
+        val rows = listOf("TEST Mia  Lindenweg 4", "TEST Mia  Lindenweg 4  34567", "TEST Mia  Lindenweg 4  34567  TEST-Ort", "TEST Mia  Lindenweg 4  34567  TEST-Ort  0151  7654321")
+        for (row in rows) {
+            val t = Fields.table("Name  Straße  PLZ  Ort  Telefon\n$five\n$row", Art.KUNDEN)
+            assertEquals(row, row.replace("0151  ", "0151 ").split("  ") + List(maxOf(0, 5 - row.split("  ").size)) { "" },
+                Fields.fromTable(t, Art.KUNDEN).customers.last().let { listOf(it.name, it.street, it.postalCode, it.city, it.phone) })
+            assertEquals(emptyList<String>(), Fields.unread(t, Art.KUNDEN))
+        }
+    }
+
+    /** The columns as chosen now count: with „Ort“ chosen for the fourth one, a row that ends there is right; as „Telefon“ it is not. */
+    @Test fun theChosenColumnsCount() {
+        val t = Fields.table("$five\nTEST Mia  Lindenweg 4  34567  TEST-Ort", Art.KUNDEN)
+        fun with(role: Role) = t.copy(roles = listOf(Role.NAME, Role.STREET, Role.PLZ, role, Role.IGNORE))
+        assertEquals("TEST-Ort", Fields.fromTable(with(Role.CITY), Art.KUNDEN).customers.last().city)
+        assertEquals(listOf("TEST Mia  Lindenweg 4  34567  TEST-Ort"), Fields.unread(with(Role.PHONE), Art.KUNDEN))
+    }
+
+    private fun prices(list: String, row: String): Pair<List<List<String?>>, List<String>> {
+        val t = Fields.table("$list\n$row", Art.ARTIKEL)
+        return Fields.fromTable(t, Art.ARTIKEL).products.map { listOf(it.name, it.unit, it.price) } to Fields.unread(t, Art.ARTIKEL)
+    }
+    private val three = "Artikel  Einheit  Preis\nTEST Buche  rm  95,00 €\nTEST Eiche  rm  105,00 €"
+    private val threeRead = listOf(listOf("TEST Buche", "rm", "95.00"), listOf("TEST Eiche", "rm", "105.00"))
+
+    @Test fun priceWithAGapInside() = assertEquals(threeRead to listOf("TEST Kamin  Stk  1  250,00 €"), prices(three, "TEST Kamin  Stk  1  250,00 €"))
+    @Test fun priceInTheUnitColumn() = assertEquals(threeRead to listOf("TEST Birke  85,00 €"), prices(three, "TEST Birke  85,00 €"))
+    @Test fun unitInTheNameColumn() = assertEquals(threeRead to listOf("rm  85,00 €"), prices(three, "rm  85,00 €"))
+    @Test fun priceAsArticle() = assertEquals(threeRead to listOf("TEST Birke  85,00 €"),
+        prices("Nr  Artikel  Einheit  Preis\n1  TEST Buche  rm  95,00 €\n2  TEST Eiche  rm  105,00 €", "TEST Birke  85,00 €"))
+    @Test fun currencyInItsOwnCellIsStillAPrice() = assertEquals((threeRead + listOf(listOf("TEST Birke", "rm", "85.00"))) to emptyList<String>(), prices(three, "TEST Birke  rm  85,00  €"))
+
+    // ---- a gap inside the price, in a row with all its cells: 1 250,00 € must not become 250,00 € ----
+    private fun assertPriceNamed(list: String, row: String) =
+        assertEquals(prices(list, "TEST Ende  rm  5,00 €").first.dropLast(1) to listOf(row), prices(list, row))
+    @Test fun digitsBeforeThePrice() = listOf("TEST Birke  rm  1 250,00 €", "TEST Birke  rm  12 250,00", "TEST Birke  rm  1 250,00 EUR").forEach { assertPriceNamed(three, it) }
+    @Test fun digitsInTheUnitBeforeThePrice() {
+        assertPriceNamed(three, "TEST Birke  1  250,00 €")
+        assertPriceNamed("Artikel  Einheit  Preis  Lager\nTEST Buche  rm  95,00 €  4\nTEST Eiche  rm  105,00 €  2", "TEST Birke  1  250,00 €  3")
+    }
+    @Test fun usualPricesStay() {
+        for ((written, price) in listOf("1.250,00 €" to "1250.00", "€ 250,00" to "250.00", "EUR 250,00" to "250.00", "250,00" to "250.00", "ab 250,00 €" to "250.00"))
+            assertEquals((threeRead + listOf(listOf("TEST Birke", "rm", price))) to emptyList<String>(), prices(three, "TEST Birke  rm  $written"))
+        // Two digits before the comma cannot be the rest of a thousand.
+        assertEquals((threeRead + listOf(listOf("TEST Birke", "1", "50.00"))) to emptyList<String>(), prices(three, "TEST Birke  1  50,00 €"))
+        // The sign between the digits: nothing was torn.
+        assertEquals((threeRead + listOf(listOf("TEST Birke", "1", "250.00"))) to emptyList<String>(), prices(three, "TEST Birke  1  € 250,00"))
+        // A list that has numbers there: „100“, „1000“ pieces.
+        val pieces = "Artikel  Einheit  Preis\nTEST Buche  100  95,00 €\nTEST Eiche  1000  105,00 €"
+        assertEquals(listOf("TEST Birke", "1", "250.00") to emptyList<String>(), prices(pieces, "TEST Birke  1  250,00 €").let { it.first.last() to it.second })
+    }
+
     @Test fun emptyTextGivesEmptySuggestion() {
         val h = Fields.document("", Art.BELEG, today = today)
         assertNull(h.gross); assertNull(h.party)

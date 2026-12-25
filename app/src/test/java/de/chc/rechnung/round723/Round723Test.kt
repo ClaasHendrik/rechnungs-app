@@ -4,7 +4,6 @@ import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.hasScrollToNodeAction
 import androidx.compose.ui.test.performScrollToNode
-import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.performClick
@@ -14,6 +13,7 @@ import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.github.takahirom.roborazzi.captureScreenRoboImage
 import de.chc.rechnung.RechnungApp
+import de.chc.rechnung.createMainThreadComposeRule
 import de.chc.rechnung.data.Product
 import de.chc.rechnung.data.TaxRateType
 import de.chc.rechnung.domain.FirewoodVat
@@ -37,7 +37,7 @@ import org.robolectric.annotation.GraphicsMode
 /** Build 723: firewood VAT question (F14b), bulk price change (F12), Warengruppe (F2), TEST products (F6). */
 @RunWith(AndroidJUnit4::class) @GraphicsMode(GraphicsMode.Mode.NATIVE) @Config(qualifiers = MARKETING_PHONE)
 class Round723Test {
-    @get:Rule val compose = createComposeRule()
+    @get:Rule val compose = createMainThreadComposeRule()
     private val dir = "build/guide-shots/723"
     private val app: RechnungApp get() = ApplicationProvider.getApplicationContext()
 

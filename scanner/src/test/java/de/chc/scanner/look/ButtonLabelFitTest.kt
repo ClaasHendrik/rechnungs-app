@@ -2,7 +2,7 @@ package de.chc.scanner.look
 
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.test.*
-import androidx.compose.ui.test.junit4.createComposeRule
+import de.chc.rechnung.createMainThreadComposeRule
 import de.chc.rechnung.ui.theme.RechnungTheme
 import de.chc.scanner.core.PageText
 import de.chc.scanner.ui.FieldsScreen
@@ -25,7 +25,7 @@ import org.robolectric.annotation.GraphicsMode
 /** Look finding 2: the labels of the big Scanner buttons are complete at large text. TEST data only. */
 @RunWith(RobolectricTestRunner::class) @GraphicsMode(GraphicsMode.Mode.NATIVE) @Config(sdk = [34], qualifiers = PAGE)
 class ButtonLabelFitTest {
-    @get:Rule val rule = createComposeRule()
+    @get:Rule val rule = createMainThreadComposeRule()
 
     private fun cut(label: String, content: @Composable () -> Unit): List<String> {
         rule.setContent { RechnungTheme { content() } }; rule.waitForIdle()

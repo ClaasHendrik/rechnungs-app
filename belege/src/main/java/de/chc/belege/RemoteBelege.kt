@@ -16,6 +16,7 @@ import de.chc.rechnung.belege.ExpenseCorrection
 import de.chc.rechnung.belege.ExpenseDao
 import de.chc.rechnung.belege.ExpenseLine
 import de.chc.rechnung.belege.ExpenseLineDao
+import de.chc.rechnung.belege.ReceiptSave
 import de.chc.verbund.KontorBelegeContract as C
 import de.chc.verbund.KontorConnection
 import de.chc.verbund.StrictReadsKey
@@ -194,6 +195,29 @@ class RemoteBelegeData(private val context: Context) {
         override suspend fun get(signature: String): String? = try { dao(C.MAPPING_GET) { put("signature", signature) } as String? } catch (e: KontorRefused) { null }
         override suspend fun put(m: BankCsvMapping) { dao(C.MAPPING_PUT) { put("row", J.mapping(m)) } }
     }
+
+    /**
+     * One receipt in one call. [newFile] is in Kontor already; its fingerprint makes a repeat with another photo another save.
+     * An older Kontor does not know the call and has stored nothing: it gets the single steps, corrections first.
+     */
+    suspend fun saveReceipt(save: ReceiptSave, newFile: String?): Long {
+        val build: JSONObject.() -> Unit = {
+            put("row", J.expense(save.row)); put("lines", save.lines?.let { J.array(it, J::line) } ?: JSONObject.NULL)
+            put("corrections", J.array(save.corrections, J::correction)); put("photo", newFile?.let(::fingerprint) ?: "")
+        }
+        return try { long(if (save.row.id == 0L) create(C.EXPENSE_SAVE, build) else dao(C.EXPENSE_SAVE, build)) } catch (e: KontorRefused) {
+            if (e.message != C.UNKNOWN_CALL) throw e
+            save.corrections.forEach { expenses.insertCorrection(it) }
+            val id = expenses.upsert(save.row).let { if (save.row.id != 0L) save.row.id else it }
+            save.lines?.let { rows ->
+                if (save.row.id != 0L) lines.deleteFor(id)
+                if (rows.isNotEmpty()) lines.insertAll(rows.map { it.copy(id = 0, expenseId = id) })
+            }
+            id
+        }
+    }
+    private fun fingerprint(name: String): String = File(Belege.dir(context), name).takeIf { it.isFile }?.readBytes()
+        ?.let { java.security.MessageDigest.getInstance("SHA-256").digest(it).joinToString("") { b -> "%02x".format(b) } }.orEmpty()
 
     // Same accessor names as the Room database, so the shared code (app.database.expenseDao() …) compiles unchanged.
     fun expenseDao(): ExpenseDao = expenses

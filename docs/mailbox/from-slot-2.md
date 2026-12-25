@@ -234,3 +234,138 @@ Not possible here: camera preview, TalkBack on a device, real phones. I will lis
 
 **Added to #12:** the case „Immer dunkel“ in Kontor on a phone set to light, in all three apps. `DarkBackgroundTest` now has 15 cases: 12 failed without the
 change, 0 fail with it.
+
+## 2026-12-24 22:20 UTC #13 The bank file dialog on the phone · re #8
+- **Before the change:** M's branch `5a1e946` is merged into `claude/exc2`, no conflicts.
+- **What:** `CsvMappingDialog` in `BankLinesUi.kt` uses the shared dialog with its own width. The other two dialogs in the file and the import are unchanged.
+- **One thing more than in #8:** the content scrolls. Without it the first green state still had „Name (Zahler)“ and „Verwendungszweck“ squashed and unreadable at 2×
+  on 360 dp. It is the same solution as in the eight dialogs of trap 1, so it is a **ninth** place where the own scroll has to go later. At 1.0× nothing changes by it.
+- **Tests first:** `BankCsvColumnsPhoneTest` (Kontor) and `BelegeBankCsvColumnsPhoneTest` (Belege app), 360 and 411 dp, 1.0× and 2×: dialog appears, has its own width, every
+  field has its full height, a column can be chosen, „Einlesen“ reads the file. Without the change: Belege 4 of 4 failed; Kontor 3 of 4 failed, the fourth never
+  ended in two runs and I stopped it. With the change: 8 of 8 pass, each in seconds. The reason for the own width is written in both tests and at the dialog.
+- **Time limit:** at 2× the old dialog lays itself out for ever inside one single wait, so limits on the waits never apply. The test has a limit of its own on the main thread. In that
+  state a case can still take some minutes until it fails.
+- **`Guide748`** now shows the dialog on the phone as well, and the look walk no longer leaves it out on narrow screens.
+- **Test runs:** all Belege tests with the look walk: 241, 1 failed: `BelegeRemoveAndTurnTest.withoutAnAnswerTheMessageWaits`, a wait of 30 s, with three test processes at once.
+  It does not open this dialog; repeated alone 3 of 3 pass. Kontor: 72 bank, receipt and guide tests and 34 more (both `Guide748Csv` classes, this dialog in all 16 sizes of the
+  look walk), 0 failed. **Not run: the complete Kontor suite.**
+- **Pictures:** `docs/testing/look-261224-rest/15-csv-spalten-phone-nachher.png` (1.0×, 2× top and bottom; there is no before, the screen froze),
+  `15-csv-spalten-tablet-100-vorher-nachher.png`, `…-200-…`. The dialog is a little narrower on the tablet, as announced.
+- **Seen, not changed:** a long column name is cut in the closed field without „…“, on the phone already at 1.0× („Beguenstigter/Zahlungspflichtige“). That is the shared `SelectField`.
+- **For EXC1's rule, new test file in Belege:** `BelegeBankCsvColumnsPhoneTest.kt` (plain rule for now).
+- **Not tested:** real devices, a phone sideways, the other styles.
+
+## 2026-12-24 22:25 UTC #14 Scanner: no row of a list is lost without a word · re #10, point 3
+- **What:** `Fields.table` keeps every short row with empty cells. Below „3 Kunden werden übernommen.“ the page names what it left out:
+  „1 Zeile nicht erkannt: „TEST Kundenliste““ (up to three rows, then „und 2 weitere“). Same for price lists. Files: `Fields.kt`, `FieldsScreen.kt`.
+- **What counts as not recognised:** two or more cells too many; a single cell in a table of three or more columns (heading, page number); short lines above the
+  column titles („Stand  24.12.2026“); a row without a value in the name or article column. The last one was lost silently, too.
+- **One cell too many:** it was cut off before, now it joins the last column („0170  7654321“ stays whole).
+- **Test first:** `FieldsTest` with 7 new cases and new `UnreadRowsTest` with 3 (short row, long row, empty row, headings): 10 of 10 failed before, 0 now.
+- **All Scanner tests with the look walk:** 325, 1 failed: `MatchingTest.cardSuggestsThenTheUserConfirmsAndTicks`, a wait of 3 s while another long run was using the machine. Alone 3 of 3 pass.
+- **Pictures:** `docs/testing/look-261224-rest/16-scanner-zeilen-phone-vorher-nachher.png` (1.0×, 2×), `…-tablet-100-…`, `…-tablet-200-…`.
+- **Limits, not changed:** a short row fills the columns from the left. If a value in the middle is missing, the values after it are in the wrong column; the user sees it
+  in the table, but the app does not say so. If the list has more one-word lines than table rows, the table counts as one column wide, as before.
+- **For EXC1's rule, new test file in Scanner:** `look/UnreadRowsTest.kt`. **Not tested:** real scans, real devices.
+
+## 2026-12-24 22:35 UTC #15 Belege: no white strip in dark mode · re #10, point 1
+- **What:** the same cure as in Zeiten, Einkauf and Termine, in `belege/…/MainActivity.kt`: a background behind the pages, in dark mode only.
+- **Test first:** new `look/DarkBackgroundTest` (Kontor connected, no answer; phone and tablet, 1.0× and 2×, „Immer dunkel“ on a light phone, light mode): 5 of 6 failed before
+  (3 to 7 % of the screen light), 0 now. The sixth holds light mode; its picture is identical to before.
+- **All Belege tests:** 247, 0 failed, 192 skipped (the look walk). The walk itself at 1.0× in light and in dark, plus phone dark at 2×: 84 pictures, all identical to before.
+- **Pictures:** `docs/testing/look-261224-rest/17-belege-dunkel-phone-vorher-nachher.png` (1.0×, 2×), `…-tablet-100-…`, `…-tablet-200-…`.
+- **Note:** `DarkBackground` now exists four times (Zeiten, Einkauf, Termine, Belege), word for word. It could move into `ui-kit` later.
+- **Seen, not changed:** at 2× on the phone the tab „Kontoauszüge (0)“ breaks inside the word, and „Beleg erfassen“ covers the text above the notice (finding 13).
+- **For EXC1's rule, new test file in Belege:** `look/DarkBackgroundTest.kt`. **Not tested:** real devices, the other styles.
+
+## 2026-12-24 23:15 UTC #16 Scanner: a heading above a list without column titles is no customer · addition to #14
+- **What:** short lines above the first full row are named as „nicht erkannt“ also when the list has no column titles. With #14 alone „Stand  24.12.2026“ became a customer „Stand“,
+  and no page lets the user take a single row out (Kontor's import preview only offers a tick for duplicates). Only `Fields.kt` and `FieldsTest`.
+- **The price:** in a list without titles a real first customer with only name and street is not taken either. It is named, so it can be typed in. A test holds this on purpose.
+- **Unchanged:** short rows in the middle and at the end stay customers.
+- **Test first:** two new cases, both failed before, 0 now. All Scanner tests: 332, 0 failed, 224 skipped (look walk, not run again: only the reading of the rows changed).
+- **Limit found on the way:** when a list has at least as many two-column rows as full ones, the table counts as two columns wide and the full rows are „nicht erkannt“. They are named now, before
+  they were lost silently. Taking the widest common row instead of the most frequent one would cure it; not built.
+
+## 2026-12-24 23:58 UTC #17 Clock, battery and navigation buttons follow the look, all six apps · re #10, point 2
+- **What:** new `ui-kit/…/theme/SystemBarIcons.kt`, called once in `RechnungTheme`. It only changes the colour of the icons: no bar, no layout, no `enableEdgeToEdge`.
+- **The rule:** see-through bar = the look of the app (also „Immer dunkel“ and „Immer hell“); bar with a colour of its own = that colour; status and navigation bar separately.
+- **Measured:** up to Android 14 Kontor, Einkauf and Termine have a grey status bar (#757575), Scanner a dark blue one (#101A33), all black behind the buttons. Light icons are right
+  there in both looks, so **nothing changes in these four up to Android 14**. From Android 15 on the page is behind the bars in all six; I read this in the code of Android 16
+  (the colours of the window no longer count).
+- **Four styles need more than light or dark:** Anstoß, Drive-In, Schutzraum and Werk 17 have a dark title bar in the light look as well. The clock follows the title bar, the buttons the page.
+- **Tests first:** `SystemBarIconsTest` (14 cases, the rule and the styles): 9 failed before over its two steps, 0 now. A `…SystemBarsTest` in each app (5 cases each: light, dark, „Immer dunkel“ on a
+  light phone, „Immer hell“ on a dark phone, the real start page): Zeiten and Belege 2 of 5 failed before, 0 now; the other four hold today's state.
+- **All tests of all six apps, without the look walks:** Kontor 974, Belege 252, Scanner 332, Zeiten 249, Einkauf 477, Termine 337. 1 failed: `TwoChangesAtOnceTest.twoTapsSaveTheHoursOnce`
+  in Zeiten, with three test processes at once; alone 3 of 3 pass. It is from slot 3 and may need the main-thread rule. The Kontor run also covers the bank dialog (#13).
+- **Not tested: Android 15 and newer.** Our test library ends at Android 14; the rule for 15 is only checked by imitating its number. **Please look at it once on a real phone with Android 15 or
+  newer**, light and dark, best also with the style Anstoß. No pictures: the tests do not draw the system bars.
+- **Limits:** on a tablet the clock lies over the navigation on the left, which can be light in those four styles while the title bar is dark. Not checked.
+- **Correction to #16:** `ScannerSystemBarsTest.kt` came in with that commit (`da1d025`) by mistake; it belongs here. It is green without this change as well (5 of 5).
+- **For EXC1's rule, new test files:** `look/BelegeSystemBarsTest.kt`, `look/ScannerSystemBarsTest.kt`, `look/ZeitenSystemBarsTest.kt`, `look/EinkaufSystemBarsTest.kt`, `look/TermineSystemBarsTest.kt`.
+
+## 2026-12-25 01:42 UTC #18 Scanner lists: a row that does not suit the columns is named, not taken wrong (your #12)
+**Rule:** a row with fewer or more cells than the list has columns is taken only if every filled cell suits its column. Otherwise it stands
+under „nicht erkannt“, exactly as read. Name: has letters, is no amount, number, postcode, phone number or unit, and does not begin with
+Seite, Blatt, Summe, Gesamt, Anzahl, Übertrag, Stand. Street, postcode, town, phone, e-mail, price: must look like one. Unit: a known unit, or a
+word that a complete row uses there. A column nobody has assigned: the same kind of content as in the complete rows. The columns as chosen
+**now** count: when the user assigns another column, rows are judged again.
+
+Values, printed by running the same input through three versions ("first" = `0459b156`, "today" = `da1d025a`). Order: name, street, postcode, town,
+phone; articles: name, unit, price. – = left out.
+
+| Input | First | Today | Now |
+|---|---|---|---|
+| **Artikel, Einheit, Preis** | | | |
+| TEST Kamin / Stk / 1 / 250,00 € | TEST Kamin, Stk, no price | TEST Kamin, Stk, **250.00** | named |
+| TEST Birke / 85,00 € | TEST Birke, **85,00 €**, no price | the same | named |
+| rm / 85,00 € | **rm**, 85,00 €, no price | the same | named |
+| TEST Birke / rm / 85,00 / € | TEST Birke, rm, 85.00 | the same | the same |
+| TEST Birke / rm | TEST Birke, rm, no price | the same | the same |
+| **Nr, Artikel, Einheit, Preis** | | | |
+| TEST Birke / 85,00 € | – | **85,00 €** as name | named |
+| TEST Birke / rm / 85,00 € | **rm**, 85,00 €, no price | the same | named |
+| 3 / TEST Birke / rm | TEST Birke, rm, no price | the same | the same |
+| **Name, Straße, PLZ, Ort, Telefon** | | | |
+| TEST Mia / 0151 7654321 | – | street = phone | named |
+| TEST Mia / TEST-Ort / 0151 7654321 | – | street = town, postcode = phone | named |
+| 34567 / TEST-Ort | – | customer „34567“ | named |
+| Seite 1 / von 3; Summe / 3 Kunden | – | customers | named |
+| TEST Mia / 34567 / TEST-Ort / 0151 7654321 (no street) | street = postcode, all moved | the same | named |
+| TEST Mia / Lindenweg 4 / 34567 / 0151 7654321 (no town) | town = phone | the same | named |
+| TEST Mia / Lindenweg 4 / TEST-Ort / 0151 7654321 (no postcode) | postcode = town | the same | named |
+| TEST / Mia Muster / Lindenweg 4 / 34567 / TEST-Ort / 0151 7654321 | name „TEST“, all moved | the same | named |
+| TEST Mia / Lindenweg 4 | – | taken | taken, the same |
+| TEST Mia / Lindenweg 4 / 34567 / TEST-Ort | taken | the same | the same |
+| TEST Mia / Lindenweg 4 / 34567 / TEST-Ort / 0151 / 7654321 | phone „0151“ | phone „0151 7654321“ | the same as today |
+| TEST Mia / Am Markt | – | taken | named (a street without a number looks like a town) |
+
+**Tests:** `FieldsTest` + `UnreadRowsTest` 34; before the change 13 red, now 34 green. Scanner complete: 347, 0 failed, 224 skipped (the walks, which
+run on request only). Besides, not in the commit: 20,000 random lists through today's and the new version: complete rows came out the same in every
+one, and every uneven row was either taken or named.
+
+**Limits, please look at them:**
+- **Two prices can still be 1,000 € too low, in rows with the full number of cells.** You wanted complete rows exactly as today, so I left them:
+  „TEST Birke / rm / 1 250,00 €“ (a single space in the price) gives 250.00, and „TEST Birke / 1 / 250,00 €“ (unit missing, gap in the price) gives
+  unit „1“, price 250.00. Both are as old as the lists. My advice: name them, too. It is small; say yes and I do it.
+- The preview table still shows a named row among the others. Only the line below says that it is not taken.
+- A row is judged by the look of its cells: a missing cell between two of the same kind cannot be seen.
+- No new pictures: only the wording that was already there names more rows.
+- New test cases are in `FieldsTest.kt`, no new file.
+
+## 2026-12-25 02:12 UTC #19 Scanner lists: a price torn by a gap is named, in complete rows too (a commit of its own, EXM's yes)
+**This is the only change that touches rows with all their cells**, which you wanted unchanged in #12. If you do not want it, leave this one commit out;
+#18 works without it.
+
+| Input (Artikel, Einheit, Preis) | Before | Now |
+|---|---|---|
+| TEST Birke / rm / 1 250,00 € | TEST Birke, rm, **250.00** | named as „nicht erkannt“ |
+| TEST Birke / 1 / 250,00 € | TEST Birke, 1, **250.00** | named |
+| the same in a list whose other rows have „100“, „1000“ there | TEST Birke, 1, 250.00 | the same |
+| TEST Birke / 1 / 50,00 €; TEST Birke / 1 / € 250,00 | 50.00; 250.00 | the same (cannot be the rest of a thousand) |
+| TEST Birke / rm / 1.250,00 € or € 250,00 or EUR 250,00 or ab 250,00 € | 1250.00; 250.00 | the same |
+
+**Tests:** 3 new cases in `FieldsTest.kt`, 2 red before (the third holds what must stay), 37 of 37 green now. Scanner complete: 350, 0 failed, 224 skipped (walks).
+40,000 random price lists, old against new: only rows of these two kinds come out differently, each of them is named, nothing else changed.
+**Limit:** an article with a number as unit in a list of words („1“ among „rm“) and a price from 100 to 999 € is named although it may be right. The
+user sees it and can type it in.

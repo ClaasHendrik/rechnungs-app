@@ -50,6 +50,11 @@ android {
         compose = true
         resValues = true
     }
+    // Test helpers shared with Kontor (compose test rule, touch mode). Unit tests only, never in the app.
+    sourceSets.getByName("test") {
+        java.srcDir(rootProject.file("test-shared/java"))
+        resources.srcDir(rootProject.file("test-shared/resources"))
+    }
     testOptions { unitTests.isIncludeAndroidResources = true }
 }
 

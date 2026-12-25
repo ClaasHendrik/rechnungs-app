@@ -3,7 +3,6 @@ package de.chc.zeiten
 import android.os.Bundle
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasText
-import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
@@ -11,6 +10,7 @@ import androidx.compose.ui.test.performTextInput
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import de.chc.rechnung.RechnungApp
+import de.chc.rechnung.createMainThreadAndroidComposeRule
 import de.chc.rechnung.ui.theme.RechnungTheme
 import de.chc.rechnung.zeiten.Project
 import de.chc.rechnung.zeiten.TimeEntry
@@ -52,7 +52,7 @@ import java.util.concurrent.TimeUnit
 @RunWith(AndroidJUnit4::class)
 @Config(sdk = [34], qualifiers = "w411dp-h891dp-xxhdpi")
 class TwoChangesAtOnceTest {
-    @get:Rule val compose = createAndroidComposeRule<androidx.activity.ComponentActivity>()
+    @get:Rule val compose = createMainThreadAndroidComposeRule<androidx.activity.ComponentActivity>()
     private val app: RechnungApp get() = ApplicationProvider.getApplicationContext()
     private val day = LocalDate.of(2026, 12, 2)
     private lateinit var kontor: FakeKontor
@@ -127,11 +127,12 @@ class TwoChangesAtOnceTest {
     @Test fun aChangeMeanwhileIsKept() = runBlocking {
         val id = record(600)
         val first = firstMatching()
-        val second = background.launch { Zeiten.saveEntries(app, entry(600).copy(id = id, description = "TEST korrigiert"), listOf("")) }
+        val second = background.launch { Zeiten.saveEntries(app, entry(600).copy(id = id, description = "TEST korrigiert"), listOf(""), opened = entry(600).copy(id = id)) }
         aMoment()
         answer.countDown()
         withTimeout(30_000) { joinAll(first, second) }
         assertEquals("TEST korrigiert", entries().first { it.id == id }.description)
+        assertEquals("all hours, once", 600, entries().sumOf { it.minutes })
         assertEquals(480, entries().filter { it.invoiceId == 77L }.sumOf { it.minutes })
     }
 

@@ -1,7 +1,6 @@
 package de.chc.belege.look
 
 import androidx.compose.ui.test.*
-import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import de.chc.belege.FakeKontor
 import de.chc.belege.KontorStatus
 import de.chc.belege.MainActivity
@@ -9,6 +8,7 @@ import de.chc.rechnung.RechnungApp
 import de.chc.rechnung.belege.BankLine
 import de.chc.rechnung.belege.BankStatement
 import de.chc.rechnung.belege.Expense
+import de.chc.rechnung.createMainThreadAndroidComposeRule
 import java.time.LocalDate
 import kotlinx.coroutines.runBlocking
 import org.junit.After
@@ -24,7 +24,7 @@ import org.robolectric.annotation.GraphicsMode
 /** Belege & Ausgaben: list, a new receipt (also with several tax rates, the longest form), statements. TEST data only. */
 abstract class BelegeLook(private val cfg: String, scale: Float) {
     @get:Rule(order = 0) val textSize = TextSize(scale)
-    @get:Rule(order = 1) val compose = createAndroidComposeRule<MainActivity>()
+    @get:Rule(order = 1) val compose = createMainThreadAndroidComposeRule<MainActivity>()
 
     @Before fun setUp() {
         assumeTrue("measuring walk, set LOOK_AUDIT=1", looking)

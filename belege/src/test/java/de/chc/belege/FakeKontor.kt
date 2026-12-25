@@ -3,6 +3,7 @@ package de.chc.belege
 import android.os.Bundle
 import android.os.ParcelFileDescriptor
 import androidx.room.Room
+import androidx.room.withTransaction
 import de.chc.rechnung.RechnungApp
 import de.chc.rechnung.belege.BelegeDaoCalls
 import de.chc.verbund.KontorBelegeContract as C
@@ -24,6 +25,8 @@ class FakeKontor(private val app: RechnungApp) {
     /** Answer for [C.HANDBACK] (tests set it); null = Kontor does not answer. */
     @Volatile var handback: (JSONObject) -> JSONObject? = { null }
     val requests = mutableListOf<String>()
+    /** False = a Kontor from before the receipt was saved in one step. */
+    @Volatile var knowsSave = true
 
     private fun json(o: JSONObject) = Bundle().apply { putString(C.KEY_JSON, o.toString()) }
 
@@ -37,7 +40,8 @@ class FakeKontor(private val app: RechnungApp) {
                 C.DAO -> runBlocking {
                     val request = JSONObject(arg!!)
                     VerbundPaging.request(extras)?.let { BelegeDaoCalls.page(db.belegePageDao(), request, it) }
-                        ?: json(BelegeDaoCalls.run(db.expenseDao(), db.bankStatementDao(), db.expenseLineDao(), db.bankLineDao(), db.bankCsvMappingDao(), request))
+                        ?: if (!knowsSave && request.getString("op") == C.EXPENSE_SAVE) json(JSONObject().put("error", C.UNKNOWN_CALL))
+                        else json(db.withTransaction { BelegeDaoCalls.run(db.expenseDao(), db.bankStatementDao(), db.expenseLineDao(), db.bankLineDao(), db.bankCsvMappingDao(), request) })
                 }.also { bus.tryEmit(Unit) }
                 C.ADD_FILE -> {
                     val pfd = extras!!.getParcelable<ParcelFileDescriptor>(C.KEY_FILE)!!

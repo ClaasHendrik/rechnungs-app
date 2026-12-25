@@ -3,7 +3,6 @@ package de.chc.rechnung.round758
 
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasText
-import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
@@ -12,6 +11,7 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.github.takahirom.roborazzi.captureScreenRoboImage
 import de.chc.rechnung.Modules
 import de.chc.rechnung.RechnungApp
+import de.chc.rechnung.createMainThreadComposeRule
 import de.chc.rechnung.data.Customer
 import de.chc.rechnung.data.Invoice
 import de.chc.rechnung.data.InvoiceKind
@@ -58,7 +58,7 @@ class OpenProjectNamesTest {
 
 @RunWith(AndroidJUnit4::class) @GraphicsMode(GraphicsMode.Mode.NATIVE) @Config(qualifiers = MARKETING_PHONE)
 class VorhabenSuggestionTest {
-    @get:Rule val compose = createComposeRule()
+    @get:Rule val compose = createMainThreadComposeRule()
     private val was = Modules.zeiten
     @After fun reset() { Modules.zeiten = was }
 

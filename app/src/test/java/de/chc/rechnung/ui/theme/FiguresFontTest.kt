@@ -2,11 +2,11 @@ package de.chc.rechnung.ui.theme
 
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.CompositionLocalProvider
-import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.sp
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import de.chc.rechnung.createMainThreadComposeRule
 import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test
@@ -15,7 +15,7 @@ import org.junit.runner.RunWith
 /** 756 (A8): amounts in the style's figures font – Teko only from 22 sp, never with „Besonders gut lesbar“. */
 @RunWith(AndroidJUnit4::class)
 class FiguresFontTest {
-    @get:Rule val compose = createComposeRule()
+    @get:Rule val compose = createMainThreadComposeRule()
 
     private fun familyFor(style: AppStyle, size: Float, legible: Boolean = false): FontFamily? {
         var out: FontFamily? = null
@@ -35,7 +35,7 @@ class FiguresFontTest {
 
 @RunWith(AndroidJUnit4::class)
 class FiguresFontTekoTest {
-    @get:Rule val compose = createComposeRule()
+    @get:Rule val compose = createMainThreadComposeRule()
     @Test fun anstossOnlyBig() {
         var small: FontFamily? = null; var big: FontFamily? = null
         compose.setContent {
@@ -52,7 +52,7 @@ class FiguresFontTekoTest {
 
 @RunWith(AndroidJUnit4::class)
 class FiguresFontLegibleTest {
-    @get:Rule val compose = createComposeRule()
+    @get:Rule val compose = createMainThreadComposeRule()
     @Test fun legibleWins() {
         var f: FontFamily? = null
         compose.setContent {

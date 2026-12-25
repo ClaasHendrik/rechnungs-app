@@ -36,6 +36,17 @@ internal object BelegeHost {
         BelegeDaoCalls.removeAdded(app.database.bankLineDao(), bankLineId) { app.database.outgoingDao().linksOfPayment(it).isNotEmpty() }
     }
 
+    /** Kontor keeps the file where it is. */
+    @Suppress("UNUSED_PARAMETER") suspend fun handOver(app: de.chc.rechnung.RechnungApp, name: String): String = name
+
+    /** Receipt, split and corrections together or not at all. Returns the id. */
+    @Suppress("UNUSED_PARAMETER")
+    suspend fun saveReceipt(app: de.chc.rechnung.RechnungApp, save: ReceiptSave, newFile: String?): Long = app.database.withTransaction {
+        val answer = BelegeDaoCalls.saveReceipt(app.database.expenseDao(), app.database.expenseLineDao(), save)
+        if (answer.has("error")) throw Belege.Locked(answer.getString("error"))
+        answer.getLong("ok")
+    }
+
     /** This device's id for level-B correction records. */
     fun deviceId(context: Context): String = de.chc.rechnung.data.ChangeStamps.deviceId(context)
 

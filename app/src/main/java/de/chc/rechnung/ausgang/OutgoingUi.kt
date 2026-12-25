@@ -14,7 +14,6 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ArrowBack
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -46,6 +45,7 @@ import de.chc.rechnung.ausgang.OutgoingMatch.Rule
 import de.chc.rechnung.ausgang.OutgoingPayments.Entry
 import de.chc.rechnung.ausgang.OutgoingPayments.Share
 import de.chc.rechnung.belege.BelegePaymentSource
+import de.chc.rechnung.ui.components.AlertDialog
 import de.chc.rechnung.ui.components.Button
 import de.chc.rechnung.ui.components.Card
 import de.chc.rechnung.ui.components.Checkbox
@@ -206,6 +206,7 @@ private fun Review(state: State?, onClose: () -> Unit) {
                 text = { Text("Die Zahlung ist kleiner als der offene Betrag der Rechnung. Ist die Rechnung damit bezahlt, zum Beispiel wegen Skonto?") },
                 confirmButton = { TextButton(onClick = { question = null; link(q.lineId, q.shares.map { it.copy(settled = it.kind == Kind.RECEIVED_INVOICE) }) }) { Text("Rechnung ist bezahlt") } },
                 dismissButton = { TextButton(onClick = { question = null; link(q.lineId, q.shares) }) { Text("Rest ist noch offen") } },
+                ownWidth = false,
             )
         }
     }

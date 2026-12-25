@@ -1,7 +1,6 @@
 package de.chc.rechnung.round721
 
 import androidx.compose.ui.test.hasText
-import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.performScrollTo
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
@@ -10,6 +9,7 @@ import androidx.work.testing.SynchronousExecutor
 import androidx.work.testing.WorkManagerTestInitHelper
 import com.github.takahirom.roborazzi.captureScreenRoboImage
 import de.chc.rechnung.RechnungApp
+import de.chc.rechnung.createMainThreadComposeRule
 import de.chc.rechnung.domain.backup.BackupConfig
 import de.chc.rechnung.guide.MARKETING_PHONE
 import org.junit.Rule
@@ -21,7 +21,7 @@ import org.robolectric.annotation.GraphicsMode
 /** Visual check of the reworked backup screen at phone size (721), with a missed planned backup. */
 @RunWith(AndroidJUnit4::class) @GraphicsMode(GraphicsMode.Mode.NATIVE) @Config(qualifiers = MARKETING_PHONE)
 class BackupScreenShotsTest {
-    @get:Rule val compose = createComposeRule()
+    @get:Rule val compose = createMainThreadComposeRule()
 
     @Test fun backupScreenPhone() {
         val app: RechnungApp = ApplicationProvider.getApplicationContext()

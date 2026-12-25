@@ -1,6 +1,5 @@
 package de.chc.termine
 
-import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithContentDescription
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onFirst
@@ -9,6 +8,7 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.test.core.app.ApplicationProvider
 import com.github.takahirom.roborazzi.captureScreenRoboImage
+import de.chc.rechnung.createMainThreadAndroidComposeRule
 import de.chc.rechnung.ui.theme.RechnungTheme
 import org.junit.Before
 import org.junit.Rule
@@ -27,7 +27,7 @@ import de.chc.verbund.KontorTermineContract as C
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 abstract class TermineShotsBase(private val device: String) {
-    @get:Rule val rule = createAndroidComposeRule<androidx.activity.ComponentActivity>()
+    @get:Rule val rule = createMainThreadAndroidComposeRule<androidx.activity.ComponentActivity>()
     private val fake = FakeTermineSource()
     private lateinit var app: TermineApp
     private val today = LocalDate.of(2026, 12, 21)
@@ -35,6 +35,7 @@ abstract class TermineShotsBase(private val device: String) {
 
     @Before fun setUp() {
         app = ApplicationProvider.getApplicationContext()
+        de.chc.verbund.KontorConnection.retry() // as at every start of the app: no notice left over from another test
         app.source = fake
         app.kontor = { KontorState.CONNECTED }
         app.view = null

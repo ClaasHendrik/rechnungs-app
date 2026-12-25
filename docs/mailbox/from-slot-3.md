@@ -261,3 +261,35 @@ start. **Noted for later:** „Rechnung erstellen“ further left on short cards
 - **Tests:** both GAP tests turned round; in the Belege app a stop before and after each call, a lost answer, an exported receipt with and without a
   reason, a photo that is too large, and an older Kontor. The existing tests for corrections, locks and lost answers stay green.
 - **Question:** is the way for an older Kontor right for you, or do you prefer to raise `NEEDS_KONTOR`? I recommend it as written: nobody has to update.
+
+## 2026-12-24 20:19 UTC #9 The three ways to double hours are closed · next: receipts
+**Commit `971c02d9`**, then your branch merged (`5a1e9460`). You were right about all three; I saw 720 instead of 600 minutes in both apps.
+- **1. Old length in an open form:** the form passes the entry as it was opened. Time untouched: the stored, shorter time stays and the rest of the input is
+  saved. Time changed by the user: nothing is saved, the form shows the new state and says „Die Zeit dieses Eintrags hat sich inzwischen geändert, zum Beispiel
+  weil der Auftrag einen Teil der Stunden abdeckt. Oben steht jetzt der neue Stand. Bitte prüfen Sie ihn und speichern Sie dann noch einmal.“
+- **2. Phone turned:** the form still knows that a save is on its way, „Speichern“ stays grey, the page closes by itself once.
+- **3. „Zurück“, arrow and back key:** still possible at once. The save finishes, the input is not offered again. If Kontor then refuses the save, the
+  input is offered again with „Weiter bearbeiten“.
+- **The project form** had the same fault and uses the same way now.
+- **Stored data of existing users:** nothing is changed. Hours that were already doubled stay doubled.
+
+**Tests**, always on the total of all minutes; `aChangeMeanwhileIsKept` checks it now too. New: `SaveHoursOnceTest` (Zeiten app, 7) and
+`SaveHoursOnceKontorTest` (Kontor, 6). Without the fix 6 of 7 and 6 of 6 failed, with it all pass. The seventh, the refused save, passed before too: it guards
+the new way. Zeiten app 115 tests and Kontor's Zeiten and safety tests 184, 0 failed; unit tests of all modules compile.
+**Unstable, seen in 6 full runs of the Zeiten app on this code:** `TimeEntryLabelsTest` twice („Hinzufügen“ still grey, your #23) and `LongNamesTest.phone200` once
+(waiting for the overview, before any form is open). EXC1: the second one is new for your list.
+
+**Not covered, said openly**
+- After case 1 with untouched time, other changes (rate, activity, billable) reach only the shortened part, not the part split off.
+- „Zurück“ during a save that is then refused: if Android ends the app in between, the typed input is gone.
+- „Zurück“ in the very same moment as the tap, before the page is drawn again, still counts as an ordinary „Zurück“; I did not test it.
+- The form for receipts keeps `saving` over a turn already, but I have not checked what a turn or „Zurück“ does to its save. I look at it with places 5 and 6.
+  The forms for customers, articles, orders, offers and invoices are not checked either.
+- Not tested: a real device, two real apps.
+
+**How a user could notice the old data that is not repaired (your #21)**
+- **Paid old invoice without its payment:** the invoice stands in the list as open or overdue although it was entered as paid. Entering the payment by
+  hand puts it right.
+- **First start that was cut off:** units or forms that others have are missing when a line or a form is chosen. They can be added by hand; Kontor does not add them itself.
+
+**Place 9 again:** a new user sees nothing different. **Next:** receipts, places 5 and 6 and the price table, on your branch as merged here; then `entries.matchOrder`.

@@ -1,12 +1,12 @@
 package de.chc.einkauf.look
 
 import androidx.compose.ui.test.*
-import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.test.core.app.ApplicationProvider
 import de.chc.einkauf.EinkaufApp
 import de.chc.einkauf.EinkaufRoot
 import de.chc.einkauf.FakeEinkaufSource
 import de.chc.einkauf.KontorState
+import de.chc.rechnung.createMainThreadAndroidComposeRule
 import de.chc.rechnung.ui.theme.RechnungTheme
 import org.junit.Assume.assumeTrue
 import org.junit.Before
@@ -20,7 +20,7 @@ import org.robolectric.annotation.GraphicsMode
 /** Einkauf & Lager: the area lists, the forms behind them, a new order (the longest form). TEST data only. */
 abstract class EinkaufLook(private val cfg: String, scale: Float) {
     @get:Rule(order = 0) val textSize = TextSize(scale)
-    @get:Rule(order = 1) val rule = createAndroidComposeRule<androidx.activity.ComponentActivity>()
+    @get:Rule(order = 1) val rule = createMainThreadAndroidComposeRule<androidx.activity.ComponentActivity>()
 
     @Before fun setUp() {
         assumeTrue("measuring walk, set LOOK_AUDIT=1", looking)
