@@ -96,17 +96,18 @@ class DraftStore : ViewModel() {
     /** The file this editor writes to; null until something was written or continued. */
     internal var file: String? = null
 
-    /** Snapshot of all named values as bytes (stable order), or null if a value can't be stored. */
+    /**
+     * Snapshot of all named values as bytes (stable order). Every value is written on its own, so one that can't be stored
+     * leaves only a mark ([Unfinished.NOT_KEPT]) and never costs the others.
+     */
     fun snapshot(): ByteArray? {
-        val map = java.util.TreeMap<String, Array<Any?>>()
+        val map = java.util.TreeMap<String, ByteArray>()
         for ((key, id) in named) {
             if (Unfinished.isTransient(id)) continue
             val v = values[key]
-            map[key] = Unfinished.pack(v) ?: if (Unfinished.isFormState(v)) return null else continue
+            map[key] = Unfinished.pack(v)?.let { Unfinished.bytes(it) } ?: if (Unfinished.isFormState(v)) Unfinished.NOT_KEPT else continue
         }
-        return runCatching {
-            ByteArrayOutputStream().also { bos -> ObjectOutputStream(bos).use { it.writeObject(map) } }.toByteArray()
-        }.getOrNull()
+        return Unfinished.bytes(map)
     }
 
     /** Writes the slot if the input differs from what was loaded; clears it again if the user undid every change. */
@@ -132,7 +133,7 @@ class DraftStore : ViewModel() {
 
     /** Ids of form state that can't be written to disk (should be empty; checked by tests). */
     fun unstorable(): List<String> = named.filter { (key, id) ->
-        !Unfinished.isTransient(id) && Unfinished.isFormState(values[key]) && Unfinished.pack(values[key]) == null
+        !Unfinished.isTransient(id) && Unfinished.isFormState(values[key]) && Unfinished.pack(values[key])?.let { Unfinished.bytes(it) } == null
     }.values.sorted()
 
     /** After saving/deleting: the slot goes, what is on screen now is the new "unchanged" state. */
@@ -404,9 +405,10 @@ object Unfinished {
      * Retained values that are never written to a slot: open dialogs, progress flags, messages, and pictures/files
      * picked from the camera or the file manager (a bitmap is too big, and a picked file's permission does not
      * survive a restart – the user picks it again). „known…“: lists that were only loaded. They load again after a turn,
-     * also while a stored form is closing, and must not count as new input then.
+     * also while a stored form is closing, and must not count as new input then. „suggestion…“: what was read from a picked
+     * file; the file is not kept either, and what the user took over is in the fields.
      */
-    private val TRANSIENT_PREFIXES = listOf("show", "pending", "confirm", "saving", "message", "preview", "attachment", "reasonFor", "known")
+    private val TRANSIENT_PREFIXES = listOf("show", "pending", "confirm", "saving", "message", "preview", "attachment", "reasonFor", "known", "suggestion")
 
     /** Form state (a value the user edits); other retained objects (focus handles …) are skipped when not storable. */
     fun isFormState(v: Any?) = v is MutableState<*> || v is SnapshotStateList<*> || v is SnapshotStateMap<*, *>
@@ -437,11 +439,34 @@ object Unfinished {
         }
     }
 
-    /** Reads a payload; null if it can't be read (e.g. written by an older app version with other classes). */
-    @Suppress("UNCHECKED_CAST")
-    fun unpackAll(payload: ByteArray): Map<String, Any?>? = runCatching {
-        SafeObjectInput(ByteArrayInputStream(payload)).use { it.readObject() as Map<String, Any?> }
+    /** Stands for a value that could not be written. */
+    internal val NOT_KEPT = ByteArray(0)
+
+    internal fun bytes(v: Any): ByteArray? = runCatching {
+        ByteArrayOutputStream().also { bos -> ObjectOutputStream(bos).use { it.writeObject(v) } }.toByteArray()
     }.getOrNull()
+
+    private fun readObject(bytes: ByteArray): Any? = SafeObjectInput(ByteArrayInputStream(bytes)).use { it.readObject() }
+
+    /** What a payload holds, and whether [some] of its values could not be written or read. */
+    private class Values(val all: Map<String, Any?>, val some: Boolean)
+
+    /** Null if nothing can be read. Up to 771 the values were written together; there one unreadable value still costs all. */
+    @Suppress("UNCHECKED_CAST")
+    private fun values(payload: ByteArray): Values? = runCatching {
+        val out = HashMap<String, Any?>(); var some = false
+        for ((key, v) in readObject(payload) as Map<String, Any?>) {
+            if (v !is ByteArray) out[key] = v
+            else runCatching { readObject(v) }.onSuccess { out[key] = it }.onFailure { some = true }
+        }
+        Values(out, some)
+    }.getOrNull()
+
+    /** The values of a payload that can be read; null if none can (e.g. written by an older app version with other classes). */
+    fun unpackAll(payload: ByteArray): Map<String, Any?>? = values(payload)?.all
+
+    /** Is a value missing in [slot], because it could not be written or read? */
+    fun incomplete(slot: Slot): Boolean = values(slot.payload)?.some != false
 
     /**
      * The same input? The bytes alone do not say so: a text that was typed and removed again is another empty text than the
@@ -450,8 +475,7 @@ object Unfinished {
     fun sameInput(a: ByteArray?, b: ByteArray?): Boolean {
         if (a == null || b == null) return a === b
         if (a.contentEquals(b)) return true
-        val x = unpackAll(a) ?: return false
-        val y = unpackAll(b) ?: return false
+        val (x, y) = listOf(a, b).map { p -> values(p)?.takeIf { !it.some }?.all ?: return false }
         return x.keys == y.keys && x.all { (k, v) -> arrayOf(v).contentDeepEquals(arrayOf(y[k])) }
     }
 
@@ -461,6 +485,7 @@ object Unfinished {
      */
     fun nothingEntered(slot: Slot): Boolean {
         if (slot.type != "expense" || slot.recordId != 0L) return false
+        if (incomplete(slot)) return false
         val values = unpackAll(slot.payload) ?: return false
         val day = Instant.ofEpochMilli(slot.savedAt).atZone(ZoneId.systemDefault()).toLocalDate()
         return values.isNotEmpty() && values.all { (key, packed) ->
@@ -519,6 +544,8 @@ fun UnfinishedPrompt(slot: Unfinished.Slot, onBack: () -> Unit, onContinue: () -
                         else "Ihre Änderungen vom ${Unfinished.savedAtText(slot.savedAt)} sind noch nicht gespeichert.",
                         style = MaterialTheme.typography.bodyLarge
                     )
+                    if (remember(slot) { Unfinished.incomplete(slot) })
+                        Text("Einzelne Angaben konnten nicht gemerkt werden. Bitte prüfen Sie alle Felder.", style = MaterialTheme.typography.bodyLarge)
                     Button(onClick = onContinue, modifier = Modifier.fillMaxWidth()) { FitText("Weiter bearbeiten", fontWeight = FontWeight.Bold) }
                     OutlinedButton(
                         onClick = { confirm = true }, modifier = Modifier.fillMaxWidth(),
