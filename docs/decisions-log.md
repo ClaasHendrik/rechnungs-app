@@ -3421,3 +3421,5 @@ Rechnungen, Termine and Scanner keep their names. The same name is used under th
 Only the app names change: inside, „Projekt“ (a job for a customer with its hours), „Beleg“ (the single receipt), „Bestand“ and
 „Ware/Material“ stay. Package names, module folders, stored data and setting keys stay as they are.
 Icon of „Material“ from 772 on: a parcel with a strip of tape instead of the shopping cart; colour, tile, corner marks and band stay.
+Changed the same day (Claas): not the parcel but **three separate flat boxes** (3a in `CHC-KON-Icon-Material-261225-v2.png`, storage folder 06).
+Reason: a parcel looks like mail or sending; three boxes can be boxes or drawers in a store room.

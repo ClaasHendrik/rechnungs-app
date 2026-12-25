@@ -545,3 +545,9 @@ Take the next free TF numbers. If you find a fault in the app while writing, rep
 2. The same symbol wherever the module's cart is shown: tiles in Kontor, `brand/tools/module_glyphs.json` („einkauf-lieferanten“), start screen of the app, test case pictures. A cart that means „buy“ in another place stays; list those.
 3. Check in a folder next to the other five and as a one-colour icon (Android „themed icons“). Picture with the hand-over.
 (The times on #57 to #59 are up to two hours ahead; the order is right.)
+
+## 2026-12-25 13:13 UTC #61 ORDER for 772: replaces the drawing in #60, three boxes instead of the parcel (owner's decision)
+**Bottom line:** the parcel looks like mail; the owner chose three separate flat boxes. Points 2 and 3 of #60 stay.
+Path, same group (24 grid), **stroke 1.8** instead of 2.1, round caps and joins, `#F5F6F8`:
+`M8,2.6 H16 V9.6 H8 Z M2.4,13.4 H10.4 V20.8 H2.4 Z M13.6,13.4 H21.6 V20.8 H13.6 Z M12,2.6 V5.4 M6.4,13.4 V16.2 M17.6,13.4 V16.2`
+The gaps between the boxes must stay visible at the smallest size (tiles in Kontor, notification). If they close there, tell me, do not thin the lines yourself.
