@@ -84,6 +84,7 @@ class FakeCalendarStore(var calendar: Long? = 7) : CalendarStore {
         val id = eventId?.takeIf { it in events } ?: next++
         events[id] = values; return id
     }
+    override fun read(eventId: Long) = events[eventId]?.let { Seen(true, it.getAsString(Events.TITLE), it.getAsLong(Events.DTSTART), it.getAsString(Events.CUSTOM_APP_PACKAGE), it.getAsString(Events.CUSTOM_APP_URI)) } ?: Seen(false)
     override fun delete(eventId: Long): Boolean { events.remove(eventId); return true }
 }
 
