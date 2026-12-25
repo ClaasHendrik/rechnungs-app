@@ -1,12 +1,12 @@
 package de.chc.zeiten
 
-import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performScrollTo
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import de.chc.rechnung.RechnungApp
+import de.chc.rechnung.createMainThreadAndroidComposeRule
 import de.chc.rechnung.data.KontorRefused
 import de.chc.rechnung.ui.theme.RechnungTheme
 import de.chc.rechnung.zeiten.Project
@@ -33,7 +33,7 @@ import java.time.LocalDate
 @RunWith(AndroidJUnit4::class)
 @Config(sdk = [34], qualifiers = "w411dp-h891dp-xxhdpi")
 class AllOrNothingTest {
-    @get:Rule val compose = createAndroidComposeRule<androidx.activity.ComponentActivity>()
+    @get:Rule val compose = createMainThreadAndroidComposeRule<androidx.activity.ComponentActivity>()
     private val app: RechnungApp get() = ApplicationProvider.getApplicationContext()
     private lateinit var kontor: FakeKontor
 

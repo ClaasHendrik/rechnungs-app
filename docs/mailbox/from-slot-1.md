@@ -275,3 +275,123 @@ rule in the other modules. I suggest one more full run after your yes, before I 
 two full time limits for a navigation that the welcome page does not have; I only read that in the code. About three minutes per class to save, if you want it.
 
 **Question, now for the whole proposal:** may I commit the rule, its test, the line in `GuideHarness.kt` and this wait? I am waiting.
+
+## 2026-12-24 16:06 UTC #5 Task a) finished: `5b5b1c7`. Re #4 to #6
+- **Cause:** see #2. **Changed:** the four approved parts, with the sentence about the internal class in the comment, and
+  `tools/known-flaky.txt` without the two `CustomerPage` classes and their comment line.
+- **Full app suite with the correction:** 899 tests, 13 skipped, 0 failed, on the first run, no class needed a rerun. 53 minutes.
+- **The ten runs of the two classes:** five alone and five next to the Zeiten tests, all green (made before the correction in
+  `GuideErsterStartTest` and the comment sentence, which do not touch these classes).
+- **Not tested:** the unit tests of the other modules. They do not use the changed files.
+- **Next:** H2, starting now.
+
+## 2026-12-24 17:24 UTC #6 Plan for e), the test rule for the other modules. Re #7, #8
+**Where the rule lives:** one folder at the top of the repository, `test-shared/java`, which each module adds to its **unit test** sources only:
+`android.sourceSets.getByName("test").java.srcDir(rootProject.file("test-shared/java"))`
+- **Why it cannot end up in an app:** the folder belongs only to the test sources. Nothing of the app itself is compiled from it, and there is no library that
+  somebody could add as a normal dependency by mistake. The app's build file already brings in extra test sources in the same way.
+- The rule exists once. Each module compiles it with its own Compose version, so an update needs no extra place.
+- **Not chosen:** a module `:test-kit`. It also works, but needs a new build file with one more Compose version to keep in step, and one wrong
+  `implementation` line would ship it. Not `:ui-kit`: that is part of every app.
+- Drawback: Android Studio may complain about a folder that several modules use. The Gradle build does not.
+
+**Steps, one commit each:**
+1. Move `MainThreadComposeRule.kt` there unchanged (`git mv`, same package), and connect `:app`. The rule's test stays in `:app`, it is needed once.
+   Add `createMainThreadAndroidComposeRule<Activity>()` next to it, because 44 of the 51 places in the modules start a real activity; with its own test.
+   In the comment: the silent old state (#7) and the sentence about `autoAdvance = false` (#8).
+2. Zeiten, then 3. Belege, 4. Einkauf, 5. Termine, 6. Scanner: the build file line, and the plain rule replaced in the test files (10, 11, 11, 12 and 5 files).
+
+**Check per module:** all its tests before and after; the widened moment on some of its classes with the plain and with the new rule; for Zeiten also
+the hourly rate case from #8. Tests that only passed by luck, like `GuideErsterStart`, get a proper wait and are named in the mail.
+**Check that nothing ships:** for every app, search the finished release package for the rule's class name.
+**Files:** `test-shared/`, the build files of `:app` and the five modules (one line each), test files. No app code, no new library.
+
+**About H2, not finished:** with compose-bom 2024.10.01 the rule compiles and its three tests pass; module tests: no failures; app suite: 899 tests, one class
+(`Guide737PhoneTest`, on the list) timed out under load and passed alone. **So the rule does not cure that class;** I look for its cause with b) and c).
+Picture comparison and the crash case follow.
+
+## 2026-12-24 19:36 UTC #7 H2 finished: compose-bom 2024.09.02 against 2024.10.01. Re #6
+**Recommendation: update, to 2024.10.01.** It removes a crash that the app itself can hit, not only the tests, and I found no change that users of
+Android 9 or newer would see. Not committed; the decision is yours.
+
+2024.10.00 also contains the fix and leaves Material3 at 1.3.0. But everything below ran with 2024.10.01, so the app suite, the module tests and the picture
+comparison would have to run again. I see no gain in it: Material3 1.3.1 changes the date picker and the side drawer (we use neither) and which part of
+an open bottom sheet receives "back" first (used once, `scanner/.../QuotaUi.kt`).
+
+### What a user gains: no crash when a list changes while it scrolls
+Trial: a list of 120 rows in a real window, on the main thread, **without** the compose test rule. Rows are removed and put back while it scrolls.
+
+| | Old (1.7.2) | New (1.7.5) |
+|---|---|---|
+| Animated jump to a row | **7 crashes** in 11,498 rounds (7 of 7 seeds) | 0 in 69,538 (6 seeds) |
+| Flicks as with a finger | **2 crashes** in 17,620 rounds (2 of 3 seeds) | 0 in 146,271 (5 seeds) |
+| Jump, without loading rows ahead | 0 in 32,983 rounds | not measured |
+
+- The message is M3's: "measure is called on a deactivated node". Each run ends at its first crash.
+- **Cause:** `LazyLayoutItemContentFactory` in Compose foundation. Up to 1.7.3 a row whose key has gone is kept as "deactivated"
+  (`ReusableContentHost(active = index != -1)`), and the list can still measure it. Since 1.7.4 it is taken out (`if (index != -1)`).
+- **Proof, only this class swapped:** old version with the new class: 0 crashes in 8,000 rounds. New version with the old class: the same crash at round 2,040,
+  exactly where the old version crashed with that seed.
+- **Limits, please read with the numbers:** Robolectric, not a phone. Rows change every few frames, far more often than any person does it, so this is **no rate
+  for users**. Robolectric never really loads rows ahead, because its clock does not fit the library's; I put my own scheduler into the hook the library offers.
+  It sometimes runs out of time, as on a phone. What is loaded ahead is still decided by the library. I have not seen the crash in one of our own screens.
+
+### What a user may notice: only on Android 8.0 and 8.1
+A dialog with an input field puts the cursor into the first field when it opens. Cause: ui 1.7.3 dropped a check for touch mode; Android itself stopped giving
+this first focus with version 9. Tried with Robolectric: Android 8.1 yes, Android 14 no. Whether the keyboard opens by itself there: **not known**.
+
+The 17 dialogs with an input field, found by searching the code. In some of them something else comes first and would get the focus, for example in "Alle Preise ändern":
+- Rechnungen: Rechnung abschließen, Als Artikel speichern, Betrag aus Angebot, Per E-Mail senden, Zahlung stornieren, Zahlung erfassen, Mahnung or Erinnerung erstellen
+- Artikel: Preistabelle, Alle Preise ändern, Eigene Einheit, Kategorie, Umbenennen
+- Belege and backup: Beleg wählen, Spalten der CSV-Datei, Korrektur begründen, Passwort des Backups, Backup-Passwort festlegen
+
+**The test pictures show this focus too, and that is misleading.** Robolectric always tells Android "no touch mode". With the right answer the pictures of these dialogs
+are the same as before. If you update, expect the new focus in the pictures of the guide tests, or we give Robolectric the right answer (a small test helper; not built).
+
+### What nobody notices: the pictures
+Full lists with all names, and two pictures of the largest differences: `docs/testing/h2-261224/`.
+
+| | Compared | Identical | Different | of these up to 250 pixels |
+|---|---|---|---|---|
+| App | 895 | 627 | 268 | 207 |
+| Modules | 77 | 47 | 30 | 30 |
+| Look walks | 571 | 370 | 201 | 183 |
+
+To keep the versions apart from chance, I ran the 30 app classes with the larger differences three times on each version (180 runs):
+- **Always the same large difference: only the dialogs with an input field** (12 pictures). With the right touch answer they are identical or differ by at most 250 pixels.
+- **Small ones:** nearly always the edge of the round "+" button, at most 568 pixels, the same in every run where I repeated it. Not visible to the eye in the pictures I opened.
+- **Everything else also differs between two runs of the same version:** pages photographed before their data was there, and the protocol with its times.
+- **Look walks:** repeated for the eight large ones that were not dialogs (app twice, Zeiten three times per version). The customer list differs just as much between two
+  runs of the same version; the others (customer page, project and time entry in Zeiten) did not differ again beyond 250 pixels. The payment dialog is the only one that differs every time.
+
+### Tests with the new version
+- App suite: 899 tests, one failure: `Guide737PhoneTest` timed out under load and passed alone. Not caused by the version as far as I know (it is on the list); I look for its cause with b) and c).
+- Modules: no failures in Belege, Einkauf, Scanner, Termine, Verbund and Zeiten, the look walks (normally skipped) included.
+- My test rule uses an internal class of the test library: it compiles with the new version and its three tests pass.
+- In the 180 runs one failure, on the **old** version: `Guide744TabletTest.customerIncompleteAndLoudDelete`, the missing wait you already named for f).
+
+### Libraries
+46 published files change, all `androidx.compose.*`: 43 from 1.7.2 to 1.7.5, Material3 (2) from 1.3.0 to 1.3.1, and the bom itself. All Apache 2.0. No other library changes.
+
+### Please try on real devices
+1. Normal phone, Android 9 or newer, long customer or article list: flick, and while it still moves remove or add entries, search and clear the search. Nothing may crash or stay empty.
+2. The same phone: open "Zahlung erfassen" and "Kategorie". As today, no cursor in the field and no keyboard until you tap.
+3. If somebody has one: a phone with Android 8.0 or 8.1, the same two dialogs. Does the keyboard open by itself, and does it get in the way?
+4. Scanner, the sheet about the used-up quota: "back" closes only the sheet.
+
+**Not tested:** a real device; screen readers (1.7.5 reports a button with text as a button, no longer as text); the crash in our own screens.
+**Next:** e), Zeiten first.
+
+## 2026-12-24 19:53 UTC #8 Task e), step 1 and Zeiten: `ba4db91`, `bfb2ff5`. Re #9
+- **Changed:** `ba4db91` moves the rule to `test-shared/java`, adds `createMainThreadAndroidComposeRule<Activity>()` with a test, and names in the comment the
+  silent old state and what `autoAdvance = false` means. `bfb2ff5` is Zeiten alone: one line in the build file, ten test files. It needs `ba4db91` before it.
+- **Same cause in Zeiten, measured with the widened moment** (six classes): plain rule, two runs each: `AllOrNothingTest`, `NoAnswerTest`, `ZeitenHandbackTest` and
+  `ZeitenInputKeptTest` failed every time, with the messages known from Kontor; `StartNewTest` and `ZeitenAppTest` passed. New rule, three runs each: 18 of 18 passed.
+- **`AllOrNothingTest` is off the flaky list:** passed five times alone and five times next to the Termine tests.
+- **Tests:** Zeiten 79, 0 failed, once normally (45 look walks skipped) and once with `LOOK_AUDIT=1` (nothing skipped). Termine 150, 0 failed. Kontor: the rule's four tests and
+  `GuideErsterStartPhoneTest`. No test had to be changed to pass with the new rule, and none pointed to a fault in the app.
+- **Nothing ships:** the names of the rule are in neither debug package (Kontor, Zeiten); the control name `MainActivity` is found in both.
+- **Not tested:** the full app suite after the move (the rule's code is the same, only its place and comment changed), and `TimeEntryLabelsTest` and the hourly rate case,
+  which are not on my base. **New test files in the Zeiten package need the new rule too:** replace `createAndroidComposeRule<…>()` with
+  `createMainThreadAndroidComposeRule<…>()` and the import. The same goes for new files in Scanner and Einkauf from slot 2.
+- **Next:** Belege, then Einkauf, Termine, Scanner, one commit each.

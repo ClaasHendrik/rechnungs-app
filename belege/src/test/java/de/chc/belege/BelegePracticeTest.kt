@@ -3,7 +3,6 @@ package de.chc.belege
 import androidx.compose.ui.test.hasAnyDescendant
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasText
-import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onLast
 import androidx.compose.ui.test.performClick
@@ -11,6 +10,7 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import de.chc.rechnung.RechnungApp
 import de.chc.rechnung.belege.BelegeHandoverContract
 import de.chc.rechnung.belege.Expense
+import de.chc.rechnung.createMainThreadAndroidComposeRule
 import kotlinx.coroutines.runBlocking
 import org.junit.After
 import org.junit.Assert.assertEquals
@@ -25,7 +25,7 @@ import java.time.LocalDate
 @RunWith(AndroidJUnit4::class)
 @Config(sdk = [34], qualifiers = "w411dp-h891dp-xxhdpi")
 class BelegePracticeTest {
-    @get:Rule val compose = createAndroidComposeRule<MainActivity>()
+    @get:Rule val compose = createMainThreadAndroidComposeRule<MainActivity>()
     private val app get() = compose.activity.application as RechnungApp
 
     private fun waitForText(t: String) = compose.waitUntil(30_000) {

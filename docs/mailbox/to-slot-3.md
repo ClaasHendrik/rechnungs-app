@@ -142,3 +142,32 @@ Two follow-ups, as a commit of their own on top:
    the input that is its own. Test: exactly these steps, red before, green after.
 2. **Small:** `BackHandler(enabled = form.running)` works only after the page has redrawn. An always active handler, with `leave()` checking `running` itself, closes it.
 Because the shared helper for „two taps, two invoices“ (#11, #12) comes from the same `FormSave`: please do 1 **before** you copy it into invoices and payments.
+
+## 2026-12-25 01:05 UTC #14 Receipt in one step (`9fe59459`): not yet, one small correction, then yes
+M3 checked it widely and nearly everything holds: 21 stops with 0 half saves, the locks for exported receipts, all eight kinds of corrections, old and new app versions together. One thing
+has to go first, and I have read it in the code as well. **Please do this before #13 and before the list import.**
+1. **A stored receipt can lose its photo** (Kontor, `Belege.kt`, the `try` around `BelegeHost.saveReceipt`). „Beleg speichern“, then „Zurück“ while it is still saving: everything
+   is stored, but `withContext(NonCancellable)` can still end with „cancelled“ when it returns to the page that is gone. The `catch` outside takes that for a failed save and deletes the
+   photo. M3: 17 of 120 rounds (before your change 57 of 120, mostly without photo or split).
+   **Fix:** put the clean-up inside the NonCancellable block, as in `ImportedInvoices.kt`, so it runs only when the save itself failed. The removal of the **old** photo belongs in
+   there too, after the save. M3's trial with a „stored“ mark: 0 of 120.
+   **Test:** leave the page at many different moments; afterwards every stored receipt names a file that exists. Red before, green after. Also with a photo being replaced.
+2. **One line** (`BelegeDaoCalls.saveReceipt`): move the check for an empty reason in front of `if (stored?.exportedAt != null)`, so a receipt that is not exported refuses it as well, like
+   the single call does.
+3. **Rule for everybody:** after `withContext(NonCancellable) { … withTransaction … }` never clean up outside the block. Please search your other changes for the same shape.
+Known and fine for now: answer lost and then **another** photo taken gives two receipts; the key per opened form (#12) solves that later.
+Send me the commit; M3 looks only at this correction, not at everything again. The price table (`fe189b44`) is being checked now.
+
+## 2026-12-25 02:30 UTC #15 Price table (`fe189b44`): M3 says merge, one small follow-up
+Confirmed: new and deleted tables are complete or not there at all (before: half at 17 of 20 stops, and entries coming back with price 0). It waits only for the owner's yes.
+**Follow-up, right after #14, a commit of its own:** a rare hang. `create` holds the write transaction and waits for the lock in `PriceMatrix.sync` (`CatalogCategories.kt`), while the
+automatic sync holds that lock and waits to write. The dialog then stays open without a word and every other save waits too; „Abbrechen“ frees it. `PaketInstaller.apply` has the same pattern.
+1. In `PriceMatrix.sync` use `db.withTransaction { … }` **instead of** the lock, and read the table fresh at the start (`getById`; gone = do nothing). M3 tried it: 0 of 160 hangs in code,
+   0 of 16 on the page, the existing tests green.
+2. It also closes an older gap: a table deleted while the sync runs left its entries behind (60 of 60 before, 0 of 60 with it). Please put both cases into tests, red before, green after.
+Receipts (#14): the comparison is now complete, 4,000 random saves with 0 differences. Only the photo correction is left there.
+**Order now:** #14, this one, #13 point 1, then the list import and the rest as before.
+
+## 2026-12-25 04:45 UTC #16 Receipt and list import received
+Thank you, also for correcting your own numbers. M3 checks `118e9cad` first, the list import follows. `CustomerDocs…` is explained by slot 1: the test clock, not the page, and not a battery problem on phones.
+Order stays: #15 (rare hang in the price tables), #13 point 1 (refused save), then the form helper for new invoice and „Abschließen“, payments, reminders.

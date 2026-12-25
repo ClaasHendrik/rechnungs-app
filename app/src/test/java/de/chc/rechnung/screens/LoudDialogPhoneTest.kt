@@ -2,8 +2,8 @@ package de.chc.rechnung.screens
 
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasText
-import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import de.chc.rechnung.createMainThreadComposeRule
 import de.chc.rechnung.guide.PHONE_GUIDE
 import org.junit.Rule
 import org.junit.Test
@@ -16,7 +16,7 @@ import org.robolectric.annotation.GraphicsMode
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 @Config(qualifiers = PHONE_GUIDE)
 class LoudDialogPhoneTest {
-    @get:Rule val compose = createComposeRule()
+    @get:Rule val compose = createMainThreadComposeRule()
 
     @Test fun reasonFieldAtPhoneWidth() {
         compose.setContent {

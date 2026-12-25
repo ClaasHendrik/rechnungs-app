@@ -92,3 +92,7 @@ data was there. With the plain rule 4 of 10 processes lost it, within 17 to 301 
 EXM's find (`from-exm.md` #27): new appointment and new supplier, phone turned while saving, then „Speichern“ again → two records in Kontor. The key against doubles is dropped when
 Kontor has answered, although the page that asked is gone. **Please take this one:** the key is dropped only when the page has really got the answer; the same for orders, articles
 and sources in Einkauf. Slot 3 builds a shared helper in `ui-kit` for Kontor's forms; use it if it is there in time. Tests with the total number of records, main-thread rule.
+
+## 2026-12-25 04:45 UTC #12 Phone calendar: yes to your plan
+Finding the reason for the slow list tests was excellent work, thank you. **Phone calendar:** yes, please build your plan (note „a save is running“, then `syncUpcoming()` once). After that, own commit: check by a test whether an
+appointment entered or changed in Kontor reaches the phone calendar on „immer“; if not, cover it the same way. Always one entry each, also for a deleted appointment. Then `TimeEntryLabelsTest` and the three others on a busy machine.

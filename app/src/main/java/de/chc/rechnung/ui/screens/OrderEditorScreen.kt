@@ -189,6 +189,18 @@ fun OrderEditorScreen(orderId: Long, onDone: () -> Unit, onOpenInvoice: (Long) -
         TaxCalculator.calculateInvoiceTotals(lines.map { it.toInvoiceLineItemShape() }, businessSettings.isKleinunternehmer, 0)
     }
 
+    var saves by remember { mutableStateOf(0) }
+    val saving = de.chc.rechnung.ui.components.rememberOneSave<Long>("OrderEditorScreen.OrderEditorScreen", onSaved = { saves++; onDone() },
+        onError = { toastOnMain(context, de.chc.rechnung.ui.components.ownReason(it) ?: "Der Auftrag konnte nicht gespeichert werden. Bitte versuchen Sie es noch einmal.", long = true) }, onBack = onDone)
+
+    // Still here a moment after a save: the same order can be saved again. While the page goes, nothing can be tapped.
+    val lifecycle = androidx.lifecycle.compose.LocalLifecycleOwner.current.lifecycle
+    LaunchedEffect(saves) {
+        if (saves == 0) return@LaunchedEffect
+        kotlinx.coroutines.delay(500)
+        if (lifecycle.currentState.isAtLeast(androidx.lifecycle.Lifecycle.State.RESUMED)) saving.ready()
+    }
+
     suspend fun persist(): Long? {
         val cust = customerId ?: return null
         // 770: a number that cannot be right is never stored as 0. A fixed order keeps its stored positions anyway.
@@ -202,7 +214,7 @@ fun OrderEditorScreen(orderId: Long, onDone: () -> Unit, onOpenInvoice: (Long) -
             bestaetigtAt = bestaetigtAt, unterwegsAt = unterwegsAt, geliefertAt = geliefertAt,
             invoiceId = invoiceId
         )
-        return app.orderRepository.save(order, lines.mapIndexed { i, l -> l.toOrderLineItem(0, i) }).also { savedId = it; discardUnfinished() }
+        return app.orderRepository.save(order, lines.mapIndexed { i, l -> l.toOrderLineItem(0, i) }, saving.key).also { savedId = it; discardUnfinished() }
     }
 
     val snackbar = remember { androidx.compose.material3.SnackbarHostState() }
@@ -256,7 +268,7 @@ fun OrderEditorScreen(orderId: Long, onDone: () -> Unit, onOpenInvoice: (Long) -
                     val customerName = customers.find { it.id == customerId }?.name
                     Text((if (savedId == 0L) "Neuer Auftrag" else "Auftrag") + (customerName?.let { " · $it" } ?: ""), maxLines = 1)
                 },
-                navigationIcon = { IconButton(onClick = onDone) { Icon(Icons.Filled.ArrowBack, contentDescription = "Zurück") } },
+                navigationIcon = { IconButton(onClick = { saving.leave(); onDone() }) { Icon(Icons.Filled.ArrowBack, contentDescription = "Zurück") } },
                 actions = {
                     // 0.8.0: Lieferschein for the customer (quantities, no prices, signature line).
                     if (customerId != null && lines.isNotEmpty()) {
@@ -397,8 +409,8 @@ fun OrderEditorScreen(orderId: Long, onDone: () -> Unit, onOpenInvoice: (Long) -
 
             Spacer(Modifier.height(8.dp))
             if (!fixed) Button(
-                onClick = { scope.launch { if (persist() != null) onDone() } },
-                enabled = customerId != null,
+                onClick = { saving.start { persist() } },
+                enabled = customerId != null && !saving.running,
                 modifier = Modifier.actionButton()
             ) { de.chc.rechnung.ui.components.FitText("Speichern", fontWeight = FontWeight.Bold) }
 

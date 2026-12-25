@@ -2,11 +2,11 @@ package de.chc.scanner
 
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
 import com.github.takahirom.roborazzi.captureRoboImage
+import de.chc.rechnung.createMainThreadComposeRule
 import de.chc.scanner.core.PageText
 import de.chc.scanner.ui.Kind
 import de.chc.scanner.ui.ResultScreen
@@ -26,7 +26,7 @@ import java.nio.file.Files
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 @Config(sdk = [34], qualifiers = "w411dp-h891dp-xxhdpi")
 class ScannerScreensTest {
-    @get:Rule val rule = createComposeRule()
+    @get:Rule val rule = createMainThreadComposeRule()
     private val shots = "build/scanner-shots"
 
     @Test fun startScreen() {

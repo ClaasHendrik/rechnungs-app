@@ -60,7 +60,8 @@ object KontorZeitenHandlers {
             C.INVOICES -> C.bundle(C.invoicesJson(db.invoiceDao().getAll().map(::invoice)))
             // 771: a failure inside Kontor is answered as one (nothing is stored); without an answer the app would say Kontor cannot be reached.
             C.DRAFT_FROM_PROJECT -> try {
-                C.bundle(RequestKeys.once(db, extras?.getString(de.chc.verbund.PendingRequests.EXTRA)) { C.draftResultJson(draft(app, C.draftRequest(arg))) })
+                C.bundle(RequestKeys.once(db, extras?.getString(de.chc.verbund.PendingRequests.EXTRA),
+                    made = { listOf(it.optLong("invoiceId")) }, exists = { db.invoiceDao().getById(it) != null }) { C.draftResultJson(draft(app, C.draftRequest(arg))) })
             } catch (e: Exception) {
                 C.bundle(C.draftResultJson(C.DraftResult(false, error = C.calm(e.message?.takeIf { e is Zeiten.Locked }, "Kontor konnte den Entwurf nicht anlegen. Bitte versuchen Sie es noch einmal."))))
             }
@@ -85,10 +86,22 @@ object KontorZeitenHandlers {
         }
     }
 
+    /** The new records of a saving call; none when one of its rows was stored before. */
+    private fun made(r: org.json.JSONObject, answer: org.json.JSONObject): List<Long> = when (r.getString("op")) {
+        C.PROJECT_UPSERT, C.ENTRY_UPSERT -> if (r.getJSONObject("row").optLong("id") == 0L) listOf(answer.getLong("ok")) else emptyList()
+        C.ENTRIES_UPSERT_ALL -> {
+            val rows = r.getJSONArray("rows"); val ids = answer.getJSONArray("ok")
+            if ((0 until rows.length()).all { rows.getJSONObject(it).optLong("id") == 0L }) (0 until ids.length()).map(ids::getLong) else emptyList()
+        }
+        else -> emptyList()
+    }
+
     private suspend fun dao(db: de.chc.rechnung.data.AppDatabase, r: org.json.JSONObject, extras: Bundle?): Bundle {
         val page = VerbundPaging.request(extras)
         return page?.let { de.chc.rechnung.zeiten.ZeitenDaoCalls.page(db.zeitenPageDao(), r, it) }
-            ?: C.bundle(RequestKeys.once(db, extras?.getString(de.chc.verbund.PendingRequests.EXTRA)) {
+            ?: C.bundle(RequestKeys.once(db, extras?.getString(de.chc.verbund.PendingRequests.EXTRA), made = { made(r, it) }, exists = {
+                if (r.getString("op") == C.PROJECT_UPSERT) db.projectDao().getById(it) != null else db.timeEntryDao().getById(it) != null
+            }) {
                 db.withTransaction {
                     de.chc.rechnung.zeiten.ZeitenDaoCalls.run(de.chc.rechnung.zeiten.OfferAwareProjectDao(db), db.timeEntryDao(), r) { db.invoiceDao().getById(it)?.status?.name }
                 }.toString()

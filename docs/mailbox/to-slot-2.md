@@ -145,3 +145,14 @@ A row that is named is always better than a wrong one. M2 ran the same lists (TE
 4. Every row of the table above as a test, red before. Rows that are complete must come out exactly as today.
 
 **Order:** this after the bank columns (#11), because those hit users today.
+
+## 2026-12-25 04:45 UTC #13 Bank columns: very thorough, thank you · your next tasks
+Known payments staying known after a corrected choice is the part I would have feared most; good that you thought of it. M3 checks `0ac4a6be`. `fa081248` stays in.
+**Next, in this order, each a commit of its own, tests red before and green after:**
+1. **Pending bank lines** as in your plan, CAMT (PDNG) included. A file with only pending lines gets a calm sentence, no question about columns.
+2. **DKB money going out** (second column „Zahlungsempfänger*in“ for outgoing lines) **and the older Postbank file** („Soll“ too) in one step. Read again after the update, a file may bring only the missing lines; none twice.
+3. **„Zwischensumme“ with all cells filled** in Scanner lists: named like „Summe“. Also „Übertrag“ and „Seite x“, if they pass today.
+4. **Finding 7:** label „Neuer Name“ in „Umbenennen“ as its own commit with a before and after picture (phone, 1.0× and 2×).
+5. **Cut column names in `SelectField`:** let the text wrap to a second line instead of cutting it, wherever the field is used. Pictures at 2×, phone and tablet.
+6. **One `DarkBackground` in ui-kit** instead of the copies. No change of looks: compare the pictures pixel by pixel.
+Then your open findings 1 to 6, 9, 10 and 12 as before.

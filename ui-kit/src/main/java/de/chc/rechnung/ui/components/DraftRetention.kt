@@ -182,11 +182,16 @@ fun DraftScope(
     if (persistAs != null) {
         var decided by remember { mutableStateOf(store.decided) }
         var slot by remember { mutableStateOf<Unfinished.Slot?>(null) }
+        var refused by remember { mutableStateOf<Unfinished.Slot?>(null) }
         if (!decided) {
             LaunchedEffect(Unit) {
                 val s = Unfinished.read(context, persistAs)
-                if (s != null && s.recordId == recordId && (recordId == 0L || stillEditable(recordId))) slot = s
+                val r = Unfinished.refused(context, persistAs, recordId)
+                val editable = (s?.recordId == recordId || r != null) && (recordId == 0L || stillEditable(recordId))
+                if (editable && s?.recordId == recordId) slot = s
+                else if (editable) { slot = r; refused = r } // not saved after the page was left
                 else {
+                    r?.let { Unfinished.forgetRefused(context, it) }
                     if (s != null && s.recordId == recordId) Unfinished.clear(context, persistAs, recordId)
                     store.decided = true; decided = true
                 }
@@ -196,12 +201,13 @@ fun DraftScope(
                 slot = s,
                 onBack = onBack,
                 onContinue = {
+                    refused?.let { Unfinished.write(context, it); Unfinished.forgetRefused(context, it) }
                     val values = Unfinished.unpackAll(s.payload)
                     if (values != null) { store.restored = values; store.fromSlot = true; store.lastWritten = s.payload }
                     else Unfinished.clear(context, persistAs, recordId)
                     store.decided = true; decided = true
                 },
-                onDiscard = { Unfinished.clear(context, persistAs, recordId); store.decided = true; decided = true }
+                onDiscard = { refused?.let { Unfinished.forgetRefused(context, it) } ?: Unfinished.clear(context, persistAs, recordId); store.decided = true; decided = true }
             )
             return
         }
@@ -283,8 +289,9 @@ object Unfinished {
     private fun dir(context: Context) = File(context.filesDir, "unfinished").apply { mkdirs() }
     private fun file(context: Context, type: String) = File(dir(context), "$type.bin")
 
-    fun write(context: Context, slot: Slot) {
-        val target = file(context, slot.type)
+    fun write(context: Context, slot: Slot) = write(file(context, slot.type), slot)
+
+    private fun write(target: File, slot: Slot) {
         val tmp = File(target.parentFile, target.name + ".tmp")
         DataOutputStream(tmp.outputStream()).use { out ->
             out.writeInt(MAGIC); out.writeUTF(slot.type); out.writeLong(slot.recordId); out.writeLong(slot.savedAt)
@@ -293,8 +300,9 @@ object Unfinished {
         if (!tmp.renameTo(target)) { target.delete(); tmp.renameTo(target) }
     }
 
-    fun read(context: Context, type: String): Slot? = runCatching {
-        val f = file(context, type)
+    fun read(context: Context, type: String): Slot? = read(file(context, type))
+
+    private fun read(f: File): Slot? = runCatching {
         if (!f.exists()) return null
         DataInputStream(f.inputStream()).use { inp ->
             if (inp.readInt() != MAGIC) return null
@@ -309,6 +317,20 @@ object Unfinished {
         val s = read(context, type)
         if (s == null || s.recordId == recordId) file(context, type).delete()
     }
+
+    /** Removes the slot of [type] if it holds exactly this input, e.g. because it has just been saved. */
+    fun clearSaved(context: Context, type: String, payload: ByteArray) {
+        if (read(context, type)?.payload?.contentEquals(payload) == true) file(context, type).delete()
+    }
+
+    // Input that could not be saved after its page was left. It has its own files: a newer form of the same type neither
+    // overwrites nor clears it, and it is offered the next time such a form is opened.
+    private fun refusedFile(context: Context, s: Slot) = File(dir(context), "${s.type}.${s.recordId}.${s.savedAt}.refused")
+    fun keepRefused(context: Context, slot: Slot) = write(refusedFile(context, slot), slot)
+    fun forgetRefused(context: Context, slot: Slot) { refusedFile(context, slot).delete() }
+    /** The oldest one, or null. */
+    fun refused(context: Context, type: String, recordId: Long): Slot? = dir(context).listFiles().orEmpty()
+        .filter { it.name.startsWith("$type.$recordId.") && it.name.endsWith(".refused") }.sortedBy { it.name }.firstNotNullOfOrNull { read(it) }
 
     fun clearAll(context: Context) { dir(context).listFiles()?.forEach { it.delete() } }
 

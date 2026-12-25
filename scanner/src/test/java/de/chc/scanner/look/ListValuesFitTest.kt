@@ -5,8 +5,8 @@ import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsNode
 import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.hasText
-import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.text.TextLayoutResult
+import de.chc.rechnung.createMainThreadComposeRule
 import de.chc.rechnung.ui.theme.RechnungTheme
 import de.chc.scanner.ui.FieldsScreen
 import de.chc.verbund.ScannerHandover.Art
@@ -23,7 +23,7 @@ import org.robolectric.annotation.GraphicsMode
 /** Look finding 9: values of a read list wrap (up to three lines) instead of ending in „…“. TEST data only. */
 @RunWith(RobolectricTestRunner::class) @GraphicsMode(GraphicsMode.Mode.NATIVE) @Config(sdk = [34], qualifiers = PAGE)
 class ListValuesFitTest {
-    @get:Rule val rule = createComposeRule()
+    @get:Rule val rule = createMainThreadComposeRule()
 
     // Every word fits the column at 2× (a wider word would need a fourth line there and still end in „…“).
     private val long = "TEST Holzhandel Eichental"

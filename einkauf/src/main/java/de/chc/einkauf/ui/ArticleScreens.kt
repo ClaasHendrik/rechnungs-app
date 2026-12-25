@@ -185,10 +185,11 @@ fun NewArticleScreen(onBack: () -> Unit, onSaved: (Long) -> Unit) {
     var unit by rememberSaveable { mutableStateOf("Stück") }
     var tax by rememberSaveable { mutableStateOf("STANDARD") }
     var error by remember { mutableStateOf<String?>(null) }
-    var saving by remember { mutableStateOf(false) }
+    val form = de.chc.rechnung.ui.components.rememberKontorSave(true)
+    var saving by form
     LaunchedEffect(saving) {
         if (!saving) return@LaunchedEffect
-        val a = app.source.saveArticle(C.ArticleUse(0, name.trim(), unit.trim().ifBlank { "Stück" }, tax))
+        val a = form.ask { app.source.saveArticle(C.ArticleUse(0, name.trim(), unit.trim().ifBlank { "Stück" }, tax)) }
         saving = false
         if (a.ok) onSaved(a.value!!.id) else error = a.error
     }
@@ -221,7 +222,8 @@ fun SourceEditorScreen(id: Long, articleId: Long, onBack: () -> Unit, onSaved: (
     var notes by rememberSaveable { mutableStateOf("") }
     var leadTime by rememberSaveable { mutableStateOf("") }
     var error by remember { mutableStateOf<String?>(null) }
-    var saving by remember { mutableStateOf(false) }
+    val form = de.chc.rechnung.ui.components.rememberKontorSave(id == 0L)
+    var saving by form
     var deleting by remember { mutableStateOf(false) }
     var askDelete by remember { mutableStateOf(false) }
     /** The fields are filled once; a rebuilt screen (rotation, background) keeps what was typed. */
@@ -254,7 +256,7 @@ fun SourceEditorScreen(id: Long, articleId: Long, onBack: () -> Unit, onSaved: (
             preferred = preferred, priceDate = LocalDate.now().toString().takeIf { base?.purchasePriceNet != Money.wire(Money.parse(price)) } ?: base?.priceDate,
             notes = notes.trim(), leadTimeDays = leadTime.trim().toIntOrNull(),
         )
-        val a = app.source.saveSource(s)
+        val a = form.ask { app.source.saveSource(s) }
         saving = false
         if (a.ok) onSaved() else error = a.error
     }

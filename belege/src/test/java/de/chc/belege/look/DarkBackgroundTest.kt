@@ -2,13 +2,13 @@ package de.chc.belege.look
 
 import android.graphics.Bitmap
 import android.graphics.Canvas
-import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.test.core.app.ApplicationProvider
 import de.chc.belege.BelegeAppRoot
 import de.chc.belege.FakeKontor
 import de.chc.belege.KontorStatus
 import de.chc.rechnung.RechnungApp
+import de.chc.rechnung.createMainThreadAndroidComposeRule
 import de.chc.rechnung.ui.theme.DarkChoice
 import de.chc.rechnung.ui.theme.RechnungTheme
 import de.chc.verbund.KontorConnection
@@ -28,7 +28,7 @@ private const val TABLET_NIGHT = "w1333dp-h800dp-land-night-hdpi"
 /** Look finding 8 in Belege: Kontor is there but gives no answer; the notice at the bottom has no light strip around it. TEST data only. */
 @RunWith(RobolectricTestRunner::class) @GraphicsMode(GraphicsMode.Mode.NATIVE) @Config(sdk = [34], qualifiers = PHONE_NIGHT)
 class DarkBackgroundTest {
-    @get:Rule val rule = createAndroidComposeRule<androidx.activity.ComponentActivity>()
+    @get:Rule val rule = createMainThreadAndroidComposeRule<androidx.activity.ComponentActivity>()
     private val app: RechnungApp get() = ApplicationProvider.getApplicationContext()
 
     private fun start(choice: String = DarkChoice.SYSTEM) {

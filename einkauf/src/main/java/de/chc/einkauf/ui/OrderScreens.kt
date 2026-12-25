@@ -182,7 +182,8 @@ fun OrderEditorScreen(id: Long, onBack: () -> Unit, onSaved: (Long) -> Unit, reo
     /** The fields are filled once; a rebuilt screen (rotation, background) keeps what was typed. */
     var filled by rememberSaveable { mutableStateOf(false) }
     var error by remember { mutableStateOf<String?>(null) }
-    var saving by remember { mutableStateOf(false) }
+    val form = de.chc.rechnung.ui.components.rememberKontorSave(id == 0L)
+    var saving by form
     val retries = kontorRetries()
     LaunchedEffect(id, retries) {
         app.source.suppliers()?.let { suppliers = it }
@@ -229,7 +230,7 @@ fun OrderEditorScreen(id: Long, onBack: () -> Unit, onSaved: (Long) -> Unit, reo
                     Money.wire(Money.parse(l.price)) ?: "0.00", l.taxRate, supplierItemNumber = l.itemNo.trim())
             },
         )
-        val a = app.source.saveOrder(o)
+        val a = form.ask { app.source.saveOrder(o) }
         if (a.ok) { saving = false; onSaved(a.value!!.id); return@LaunchedEffect }
         // Refused: a removed line from which goods have arrived comes back by itself (also when the delivery is newer than this form).
         val back = if (id == 0L) emptyList() else linesToPutBack(app.source.orders()?.firstOrNull { it.id == id }, o)
@@ -434,12 +435,13 @@ fun OrderScreen(id: Long, reload: Int, onBack: () -> Unit, onEdit: () -> Unit, o
             }
         }
     }
-    if (askCancel) AlertDialog(
+    if (askCancel) de.chc.rechnung.ui.components.AlertDialog(
         onDismissRequest = { askCancel = false },
         title = { Text("Bestellung stornieren?") },
         text = { Text("Die Bestellung behält ihre Nummer und bleibt in der Liste. Sie können sie später wieder öffnen.") },
         confirmButton = { TextButton(onClick = { askCancel = false; val oid = id; action = { app.source.setOrderStatus(C.StatusChange(oid, "STORNIERT")) } }) { Text("Bestellung stornieren") } },
         dismissButton = { TextButton(onClick = { askCancel = false }) { Text("Nicht stornieren") } },
+        ownWidth = false,
     )
 }
 

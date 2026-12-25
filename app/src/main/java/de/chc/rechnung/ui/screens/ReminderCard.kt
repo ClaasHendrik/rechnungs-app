@@ -98,27 +98,28 @@ fun ReminderCard(invoiceId: Long, invoiceNumber: String?, isOpen: Boolean, isOve
         CreateReminderDialog(
             title = Reminder.levelTitle((reminders.maxOfOrNull { it.level } ?: 0) + 1),
             onDismiss = { showCreate = false },
-            onCreate = { days, fee ->
-                showCreate = false
-                scope.launch {
-                    runCatching { Reminders.create(app, invoiceId, LocalDate.now(), days, fee) }
-                        .onSuccess { share(it) }
-                        .onFailure { onMessage(de.chc.rechnung.ui.components.ownReason(it) ?: "Erstellen fehlgeschlagen. Bitte versuchen Sie es noch einmal.") }
-                }
-            }
+            onCreate = { days, fee, key -> Reminders.create(app, invoiceId, LocalDate.now(), days, fee, key) },
+            onCreated = { showCreate = false; share(it) },
+            onError = { showCreate = false; onMessage(de.chc.rechnung.ui.components.ownReason(it) ?: "Erstellen fehlgeschlagen. Bitte versuchen Sie es noch einmal.") }
         )
     }
 }
 
 @Composable
-private fun CreateReminderDialog(title: String, onDismiss: () -> Unit, onCreate: (Long, Double) -> Unit) {
+private fun CreateReminderDialog(
+    title: String, onDismiss: () -> Unit, onCreate: suspend (Long, Double, String) -> Reminder, onCreated: (Reminder) -> Unit, onError: (Exception) -> Unit
+) {
+    val saving = de.chc.rechnung.ui.components.rememberDialogSave(onSaved = onCreated, onError = onError)
+    // As soon as the letter is stored the next stage would show here; the dialog keeps its title until it closes.
+    val shown = remember { arrayOf(title) }
+    if (!saving.running) shown[0] = title
     var days by remember { mutableStateOf(Reminders.DEFAULT_DEADLINE_DAYS.toString()) }
     var fee by remember { mutableStateOf("") }
     val daysValue = days.trim().toLongOrNull()
     val feeValue = fee.trim().replace(".", "").replace(',', '.').ifBlank { "0" }.toDoubleOrNull()
     AlertDialog(
-        onDismissRequest = onDismiss,
-        title = { Text("$title erstellen") },
+        onDismissRequest = { if (!saving.running) onDismiss() },
+        title = { Text("${shown[0]} erstellen") },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Text("Datum: heute. Die App speichert das Schreiben und öffnet es danach zum Drucken, Speichern oder Versenden.",
@@ -139,9 +140,9 @@ private fun CreateReminderDialog(title: String, onDismiss: () -> Unit, onCreate:
             }
         },
         confirmButton = {
-            TextButton(enabled = daysValue != null && daysValue >= 1 && feeValue != null && feeValue >= 0,
-                onClick = { onCreate(daysValue!!, feeValue!!) }) { Text("Erstellen") }
+            TextButton(enabled = !saving.running && daysValue != null && daysValue >= 1 && feeValue != null && feeValue >= 0,
+                onClick = { val d = daysValue; val f = feeValue; if (d != null && f != null) saving.start { onCreate(d, f, saving.key) } }) { Text("Erstellen") }
         },
-        dismissButton = { TextButton(onClick = onDismiss) { Text("Abbrechen") } }
+        dismissButton = { TextButton(onClick = onDismiss, enabled = !saving.running) { Text("Abbrechen") } }
     )
 }

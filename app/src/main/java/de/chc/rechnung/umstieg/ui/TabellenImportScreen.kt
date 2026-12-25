@@ -84,12 +84,14 @@ fun TabellenImportScreen(art: Art, onBack: () -> Unit, onOpenList: () -> Unit) {
     var ergebnis by remember { mutableStateOf<TabellenImport.Ergebnis?>(null) }
     var messageText by remember { mutableStateOf<String?>(null) }
     var saving by remember { mutableStateOf(false) }
+    /** Taken over by earlier taps that stopped half way: lines and new customers. */
+    var before by remember { mutableStateOf(0 to 0) }
 
     fun load(name: String, bytes: ByteArray) {
         runCatching { TabellenLeser.read(bytes, name) }
             .onSuccess { t ->
                 if (t.rows.isEmpty()) { messageText = "In „$name“ steht nur die Kopfzeile – keine Einträge zum Übernehmen."; return }
-                fileName = name; table = t; mapping = TabellenImport.guess(art, t.header); messageText = null; schritt = Schritt.SPALTEN
+                fileName = name; table = t; mapping = TabellenImport.guess(art, t.header); messageText = null; before = 0 to 0; schritt = Schritt.SPALTEN
             }
             .onFailure { e -> messageText = (e as? TabellenLeser.NichtLesbar)?.message ?: "Die Datei ließ sich nicht lesen." }
     }
@@ -225,11 +227,25 @@ fun TabellenImportScreen(art: Art, onBack: () -> Unit, onOpenList: () -> Unit) {
                         }
                     }
                     Button(onClick = {
-                        saving = true
+                        if (saving) return@Button
+                        saving = true; messageText = null
                         scope.launch {
                             runCatching { TabellenImport.apply(app, v, takeDuplicates) }
-                                .onSuccess { ergebnis = it; schritt = Schritt.FERTIG }
-                                .onFailure { e -> messageText = de.chc.rechnung.ui.components.failureText(e, "Übernehmen fehlgeschlagen", "Das Übernehmen hat nicht geklappt. Bitte versuchen Sie es noch einmal.") }
+                                .onSuccess {
+                                    ergebnis = TabellenImport.Ergebnis(it.created + before.first, it.skipped - before.first, it.newCustomers + before.second)
+                                    schritt = Schritt.FERTIG
+                                }
+                                .onFailure { e ->
+                                    val stored = (e as? TabellenImport.Abgebrochen)?.stored.orEmpty()
+                                    if (stored.isEmpty()) messageText = de.chc.rechnung.ui.components.failureText(e.cause.takeIf { e is TabellenImport.Abgebrochen } ?: e, "Übernehmen fehlgeschlagen", "Das Übernehmen hat nicht geklappt. Bitte versuchen Sie es noch einmal.")
+                                    else {
+                                        // What is in is marked: the same button now takes only the rest, nothing comes in twice.
+                                        vorschau = TabellenImport.rest(v, stored); takeDuplicates = takeDuplicates - stored
+                                        before = before.first + stored.size to before.second + (e as TabellenImport.Abgebrochen).newCustomers
+                                        messageText = "Das hat nur zum Teil geklappt: ${stored.size} von $take sind übernommen. " +
+                                            "Bitte versuchen Sie es noch einmal, dann ${if (take - stored.size == 1) "kommt der fehlende Eintrag" else "kommen die fehlenden ${take - stored.size}"} dazu. Es wird nichts doppelt übernommen."
+                                    }
+                                }
                             saving = false
                         }
                     }, enabled = take > 0 && !saving, modifier = Modifier.actionButton()) {

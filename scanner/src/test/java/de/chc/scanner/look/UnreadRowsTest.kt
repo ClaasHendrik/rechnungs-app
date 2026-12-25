@@ -1,10 +1,10 @@
 package de.chc.scanner.look
 
 import androidx.compose.ui.test.assertCountEquals
-import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performScrollTo
+import de.chc.rechnung.createMainThreadComposeRule
 import de.chc.rechnung.ui.theme.RechnungTheme
 import de.chc.scanner.ui.FieldsScreen
 import de.chc.verbund.ScannerHandover.Art
@@ -18,7 +18,7 @@ import org.robolectric.annotation.GraphicsMode
 /** A read list: no row is left out without a word. TEST data only. */
 @RunWith(RobolectricTestRunner::class) @GraphicsMode(GraphicsMode.Mode.NATIVE) @Config(sdk = [34], qualifiers = PAGE)
 class UnreadRowsTest {
-    @get:Rule val rule = createComposeRule()
+    @get:Rule val rule = createMainThreadComposeRule()
 
     private val list = "Name  Straße  PLZ  Ort  Telefon\nTEST Anna  TEST-Weg 3  12345  TEST-Dorf  0123 456789\n" +
         "TEST Kurz  TEST-Weg 4\nTEST Bernd  TEST-Allee 10b  23456  TEST-Stadt  0170 1234567"

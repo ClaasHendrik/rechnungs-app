@@ -4,12 +4,12 @@ import android.app.AlarmManager
 import android.app.NotificationManager
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasText
-import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextInput
 import androidx.test.core.app.ApplicationProvider
+import de.chc.rechnung.createMainThreadAndroidComposeRule
 import de.chc.rechnung.ui.theme.RechnungTheme
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
@@ -96,7 +96,7 @@ class RemindersRunTest {
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [34], qualifiers = "w411dp-h891dp-xxhdpi")
 class RemindersFormTest {
-    @get:Rule val rule = createAndroidComposeRule<androidx.activity.ComponentActivity>()
+    @get:Rule val rule = createMainThreadAndroidComposeRule<androidx.activity.ComponentActivity>()
     @Test fun formOffersTheReminder() {
         val app: TermineApp = ApplicationProvider.getApplicationContext()
         val fake = FakeTermineSource()

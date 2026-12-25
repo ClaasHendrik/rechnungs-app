@@ -152,7 +152,10 @@ class OrderRepository(
     suspend fun getOrderWithLineItems(id: Long): OrderWithLineItems? = db.orderDao().getWithLineItems(id)
 
     /** Creates or updates an order and replaces its line items, all in one transaction (same reasoning as [InvoiceRepository.saveDraft]). */
-    suspend fun save(order: Order, lineItems: List<OrderLineItem>): Long = db.withTransaction {
+    suspend fun save(input: Order, lineItems: List<OrderLineItem>, formKey: String? = null): Long = db.withTransaction {
+        // Saved from the same form again: the same order, never a second one.
+        val same = FormKeys.stored(db, formKey)?.takeIf { input.id == 0L && db.orderDao().getById(it) != null }
+        val order = if (same != null) input.copy(id = same) else input
         // The editor rebuilds the Order from its fields; keep the repository-owned delivery-note number.
         val stored = if (order.id == 0L) null else db.orderDao().getById(order.id)
         // 0.9.4: a fixed order never changes through save (enforced here, not only in the screen).
@@ -168,6 +171,7 @@ class OrderRepository(
         val id = if (order.id != 0L) order.id else returned
         db.orderLineItemDao().deleteForOrder(id)
         db.orderLineItemDao().upsertAll(lineItems.mapIndexed { index, item -> item.copy(orderId = id, position = index) })
+        FormKeys.remember(db, formKey, "order", id)
         id
     }
 
