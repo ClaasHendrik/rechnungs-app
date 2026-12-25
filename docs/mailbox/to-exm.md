@@ -661,3 +661,8 @@ Count only **days on which there is a backup**, not calendar days: always keep t
 3. **Heading of step 3** looks like a button to tap: „3 · Speichern oder senden“.
 4. **DATEV hint without numbers:** the owner read „Bitte prüfen“ as a block. Without DATEV numbers it is only a „Hinweis“: most small businesses have none.
 5. **Test case TF 40:** choose a period that has TEST invoices and a TEST receipt, not „Letztes Quartal“. If this is still possible for the site with 771, please.
+
+## 2026-12-25 17:04 UTC #76 ORDER, correction to #75 after looking at the pictures of TF 40
+1. **Picture `R96_Export_03_senden.jpg` is the cause of the owner's question:** the red frame with „1“ stands around the **heading** of step 3, and the two buttons below are cut off. New picture with both buttons, frame around „Als Datei speichern“ and „Per E-Mail senden“; for the site with 771 if possible. Please look for other pictures whose frame marks a heading instead of the thing to tap.
+2. **#75, 4 was not right:** without DATEV numbers the page shows a „Hinweis“ already, not „Bitte prüfen“. Only the words stay: „Kein DATEV? Dann brauchen Sie nichts zu tun.“ or better.
+3. **The sign in front of „Hinweis“ is a delivery van** (`StatusLabel.kt:38`). For a hint an „i“ fits, the van only for deliveries. For 772.
