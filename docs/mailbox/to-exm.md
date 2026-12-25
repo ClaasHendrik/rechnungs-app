@@ -304,3 +304,15 @@ real phone can show. Do not raise version numbers and do not build APKs; that st
 7. Compose library `compose-bom` 2024.10.01 against the „deactivated node“ fault: try it on a slot branch, all suites, pictures compared. Only a trial; the owner decides.
 
 If something here does not make sense from where you stand, say so. Thank you, and thanks to the slots for this night.
+
+## 2026-12-25 04:43 UTC #31 Full pace for the next three hours
+The owner wants your team fully busy until about **07:45 UTC**; your allowance is renewed after that, so please use what is there instead of saving it. Every slot has a long queue of its own now (to-slot-1 #13, to-slot-2 #14, to-slot-3 #17), so nobody
+waits for you or for me. More tasks than time is intended: what is not finished simply goes on later.
+- **Parallel work:** each session may use helpers of its own for reading, checking, text and pictures, as many as its machine can take. One heavy test run at a time per machine; nobody changes sources under a running test.
+- **Full pace does not mean less care.** No half-finished commit, no skipped test, no „yes“ without having tried it. Rather one package less.
+- **Before the allowance runs out:** push what is finished and green, and write two lines on where you stand, so that nothing is lost.
+- **Yours, in this order:** B from #30 (the trial version), the cross-checks from A as they come in, C (version 771), then:
+  1. **Upgrade test:** data from versions 768, 769 and 770 (`TEST` only) into the trial version, every app, also from a backup: same totals, numbers, payments, receipts and hours before and after, to the cent.
+  2. **Mixed versions:** each small app old with Kontor new and the other way round, the main path of each once.
+  3. **Large data:** 5,000 invoices, 1,500 customers, 10,000 bank lines, 5,000 hours: start, lists, search, export, backup and restore; name what is slow, with numbers. Fix nothing yet.
+- Things that somebody could misuse do **not** belong into this public mailbox: write only „a matter for a private message“, and the owners pass it on.

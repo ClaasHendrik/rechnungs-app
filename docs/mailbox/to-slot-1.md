@@ -96,3 +96,12 @@ and sources in Einkauf. Slot 3 builds a shared helper in `ui-kit` for Kontor's f
 ## 2026-12-25 04:45 UTC #12 Phone calendar: yes to your plan
 Finding the reason for the slow list tests was excellent work, thank you. **Phone calendar:** yes, please build your plan (note „a save is running“, then `syncUpcoming()` once). After that, own commit: check by a test whether an
 appointment entered or changed in Kontor reaches the phone calendar on „immer“; if not, cover it the same way. Always one entry each, also for a deleted appointment. Then `TimeEntryLabelsTest` and the three others on a busy machine.
+
+## 2026-12-25 04:43 UTC #13 A long queue, full pace until about 07:45 UTC
+More than fits is intended; go down the list. Helpers of your own are welcome, one heavy test run at a time. Push only what is green. After #12:
+1. **Check a package of another slot** when EXM gives you one (first: Scanner lists of slot 2).
+2. **Stopped at every write** for Termine, Einkauf, Zeiten and Scanner, as M3 does it: every way of saving, changing and deleting, the app gone at each step. List what stays half; repair each in a commit of its own.
+3. **Turned and left:** every form of all six apps turned while typing, while saving, and left while saving. A table: form, text kept, stored once, message shown.
+4. **No answer from Kontor:** each small app with Kontor missing, slow, or gone in the middle: a clear sentence on every page, never an empty list that looks like „nothing there“.
+5. **Large text and TalkBack:** every button and field has a name, order makes sense, touch areas at least 48 dp. List first, then the simple ones; anything that changes the look comes as a picture first.
+6. **Slow tests:** the ten slowest of each module, why, and what can go without checking less.

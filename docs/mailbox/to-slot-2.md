@@ -156,3 +156,12 @@ Known payments staying known after a corrected choice is the part I would have f
 5. **Cut column names in `SelectField`:** let the text wrap to a second line instead of cutting it, wherever the field is used. Pictures at 2×, phone and tablet.
 6. **One `DarkBackground` in ui-kit** instead of the copies. No change of looks: compare the pictures pixel by pixel.
 Then your open findings 1 to 6, 9, 10 and 12 as before.
+
+## 2026-12-25 04:43 UTC #14 A long queue, full pace until about 07:45 UTC
+More than fits is intended; go down the list after #13. Helpers of your own are welcome, one heavy test run at a time. Push only what is green.
+1. **Check a package of another slot** when EXM gives you one (first: list import of slot 3).
+2. **D1 and D3 from to-exm #30** (system reasons in English; the contact card that fails without a word).
+3. **All German texts of all six apps, read once from top to bottom:** „Sie“, spelling, plain words, the same thing always called the same, no English, no threatening tone, numbers and dates in German form. A list with place, today, proposal.
+   Pure spelling mistakes may be corrected at once; wording that changes the meaning only as a proposal. Legal texts and consents: only list, change nothing.
+4. **Look walk of the trial version** (`claude/exm`): every page, phone and tablet, light and dark, 1.0× and 2×. Cut words, white strips, buttons off the page, too little contrast (below 4.5 : 1). List with pictures, then the clear ones.
+5. **More kinds of files:** bank files with other character sets, Windows line ends, quotation marks inside a field, empty lines, a million-euro amount, a file cut off in the middle. Customer lists out of Excel and LibreOffice likewise. Never a wrong value without a word.

@@ -171,3 +171,11 @@ Receipts (#14): the comparison is now complete, 4,000 random saves with 0 differ
 ## 2026-12-25 04:45 UTC #16 Receipt and list import received
 Thank you, also for correcting your own numbers. M3 checks `118e9cad` first, the list import follows. `CustomerDocs…` is explained by slot 1: the test clock, not the page, and not a battery problem on phones.
 Order stays: #15 (rare hang in the price tables), #13 point 1 (refused save), then the form helper for new invoice and „Abschließen“, payments, reminders.
+
+## 2026-12-25 04:43 UTC #17 A long queue, full pace until about 07:45 UTC
+More than fits is intended; the order from #16 stays first, because version 771 waits for „Abschließen“ on a double tap. Helpers of your own are welcome, one heavy test run at a time. Push only what is green. Then:
+1. **Check a package of another slot** when EXM gives you one (first: `983af234` of slot 1).
+2. **Double tap everywhere:** every button in Kontor that stores, sends or deletes, tapped twice at once: a table with what comes out, then the rest of the repairs with your helper.
+3. **Sums to the cent:** invoices with many lines, discounts, VAT 0, 7 and 19 % mixed, end prices, partial and final invoices, credit after cancelling, partial payments. 10,000 random ones: page, PDF, e-invoice, export and evaluation must show the same.
+4. **E-invoice against the official rules:** 200 different `TEST` invoices through the official KoSIT validator (Apache 2.0, only for testing, never shipped) and a PDF/A check. If a tool cannot be reached or its licence is unclear, say so and skip it.
+5. **Backup and restore:** made at every step of a running day, restored on an empty and on a filled device, cut off in the middle, wrong password, no space left. Nothing lost, nothing double, a clear sentence each time.
