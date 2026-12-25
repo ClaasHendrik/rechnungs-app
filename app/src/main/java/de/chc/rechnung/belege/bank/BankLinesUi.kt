@@ -59,7 +59,8 @@ private val dmy = DateTimeFormatter.ofPattern("dd.MM.yyyy")
 
 private fun resultText(r: BankImport.Result) =
     (if (r.added == 1) "1 neue Buchung eingelesen" else "${r.added} neue Buchungen eingelesen") +
-        (if (r.skipped == 1) ", 1 war schon da" else if (r.skipped > 1) ", ${r.skipped} waren schon da" else "") + "."
+        (if (r.skipped == 1) ", 1 war schon da" else if (r.skipped > 1) ", ${r.skipped} waren schon da" else "") + "." +
+        (if (r.pending == 1) " 1 vorgemerkte Buchung kommt mit dem nächsten Auszug." else if (r.pending > 1) " ${r.pending} vorgemerkte Buchungen kommen mit dem nächsten Auszug." else "")
 
 private fun failure(e: Throwable): String =
     (e as? BankImport.NotReadable)?.message ?: de.chc.rechnung.belege.BelegeHost.refusal(e) ?: "Die Datei konnte nicht gelesen werden."
