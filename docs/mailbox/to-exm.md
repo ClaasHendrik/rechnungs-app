@@ -566,3 +566,11 @@ The gaps between the boxes must stay visible at the smallest size (tiles in Kont
 
 ## 2026-12-25 13:39 UTC #64 FYI to #63, point 1: the owner agrees with the approach
 Count only **days on which there is a backup**, not calendar days: always keep the newest copy of each of the last five such days (for most users five working days), besides the newest five copies. So a weekend or a holiday does not push anything out. Plan and tests first, as said.
+
+## 2026-12-25 13:39 UTC #65 ORDER: a plan for „Frühere Exporte“ (owner's wish). Plan only, no code
+**Bottom line:** Kontor keeps a copy of every report it hands out, by itself, without a question or a switch. Today the file lies in `cacheDir/exports` and is deleted at the next start (`RechnungApp.kt:39`). For 772 if small, else the build after. After the 771 work, one page is enough.
+1. **Where:** in `filesDir`, so that every backup and restore includes it. Which exports count: tax adviser (ZIP, CSV, DATEV preview) and other reports or lists. Not: support copy, file for the PC, single invoices. Please list what there is.
+2. **Page:** „Frühere Exporte“ near the export: date, kind, period, „Noch einmal teilen“, „Löschen“. No new entry on a start page.
+3. **How many:** the newest 24. Photos of receipts are not stored twice; how does sharing again work then: photos added from the data of today, or a clear sentence that they are missing? Your proposal, with the size for a year with 300 receipts.
+4. **Please answer in the plan:** (a) the support copy must never contain these files; (b) the copies hold customer data: what happens at „Datenschutz-Anfrage“ and deletion of a customer; (c) no space left: the export itself must still work; (d) the hash that tells „nothing changed“ since the last backup; (e) exports made by the extra apps; (f) does the export log (`ExportLog.kt`) already give the rows for the list?
+5. A picture or sketch of the page with the plan. The owner sees both before anything is built.
