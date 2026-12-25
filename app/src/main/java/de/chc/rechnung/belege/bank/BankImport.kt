@@ -35,8 +35,8 @@ object BankImport {
         val booking: Int = -1, val whole: Parsed? = null,
         /** 0, 1, 2 …: counts equal payments inside one collective booking. */
         val copy: Int = 0,
-        /** CSV: the same line as it was read and stored with the bank's earlier choice of columns ([corrected]). */
-        val before: Parsed? = null)
+        /** CSV: the same line as it was read and stored with the bank's earlier choices of columns ([rows]). */
+        val before: List<Parsed> = emptyList())
 
     data class Result(val added: Int, val skipped: Int, val format: String) {
         /** The [skipped] ones: already stored, shown as „Schon vorhanden“ so the user can add one anyway ([addAnyway]). */
@@ -217,19 +217,26 @@ object BankImport {
         return norm.toDoubleOrNull()?.takeIf(BelegeHost::isPlausibleAmount)
     }
 
-    fun rows(csv: Csv, m: CsvMapping): List<Parsed> = csv.rows.mapNotNull { r ->
-        val date = r.getOrNull(m.date)?.let(::csvDate) ?: return@mapNotNull null
-        val amount = r.getOrNull(m.amount)?.let(::csvAmount) ?: return@mapNotNull null
-        val fixed = corrected(csv, m)
-        fun read(c: CsvMapping) = Parsed(date, amount, r.getOrNull(c.counterparty).orEmpty(), r.getOrNull(c.iban).orEmpty(), r.getOrNull(c.reference).orEmpty())
-        read(fixed).let { if (fixed == m) it else it.copy(before = read(m)) }
+    /**
+     * The payments of [csv] with the choice [m]. Each also says how it was read with the [earlier] choices of this bank
+     * and with [m] before 772 ([corrected]), as far as the amount is the same ([Parsed.before]): so later files, too, are
+     * compared with what was stored then. Otherwise every known payment would come in once more under its new name.
+     */
+    fun rows(csv: Csv, m: CsvMapping, earlier: List<CsvMapping> = emptyList()): List<Parsed> {
+        val now = corrected(csv, m)
+        val others = (listOf(m) + earlier).flatMap { listOf(it, corrected(csv, it)) }.distinct() - now
+        fun read(r: List<String>, c: CsvMapping): Parsed? {
+            val date = r.getOrNull(c.date)?.let(::csvDate) ?: return null
+            val amount = r.getOrNull(c.amount)?.let(::csvAmount) ?: return null
+            return Parsed(date, amount, r.getOrNull(c.counterparty).orEmpty(), r.getOrNull(c.iban).orEmpty(), r.getOrNull(c.reference).orEmpty())
+        }
+        return csv.rows.mapNotNull { r ->
+            val p = read(r, now) ?: return@mapNotNull null
+            p.copy(before = others.mapNotNull { read(r, it) }.filter { cents(it.amount) == cents(p.amount) && it.content != p.content }.distinctBy { it.content })
+        }
     }
 
-    /**
-     * [m] with today's proposal for payer and IBAN where it names the user's own account: that was proposed (and then
-     * remembered) before 772. The remembered choice itself stays, so that later files too are compared with what was
-     * stored with it ([Parsed.before]); otherwise every payment would come in a second time under the right name.
-     */
+    /** [m] with today's proposal for payer and IBAN where it names the user's own account: that was proposed (and then remembered) before 772. */
     private fun corrected(csv: Csv, m: CsvMapping): CsvMapping {
         fun own(i: Int) = csv.header.getOrNull(i)?.let(::isOwnAccount) == true
         if (!own(m.counterparty) && !own(m.iban)) return m
@@ -237,11 +244,31 @@ object BankImport {
         return m.copy(counterparty = if (own(m.counterparty)) guess?.counterparty ?: -1 else m.counterparty, iban = if (own(m.iban)) guess?.iban ?: -1 else m.iban)
     }
 
+    /** The choice [last] with only the date or amount column replaced that cannot be right; null when nothing can be read that way either. */
+    fun repaired(csv: Csv, last: CsvMapping): CsvMapping? {
+        val guess = guessMapping(csv.header)?.takeIf { it.amount >= 0 } ?: return null
+        val m = corrected(csv, last)
+        val amount = if (hasWrongAmount(csv, last) || csv.rows.none { r -> r.getOrNull(m.amount)?.let(::csvAmount) != null }) guess.amount else m.amount
+        val date = if (csv.rows.none { r -> r.getOrNull(m.date)?.let(::csvDate) != null }) guess.date else m.date
+        return listOf(m.copy(date = date, amount = amount), m.copy(date = guess.date, amount = guess.amount)).firstOrNull { rows(csv, it).isNotEmpty() }
+    }
+
+    /** A wrong amount column was proposed before 772; it may even read a line now and then. Wrong only when there is a better one. */
+    private fun hasWrongAmount(csv: Csv, m: CsvMapping): Boolean {
+        val better = guessMapping(csv.header)?.amount ?: -1
+        return better >= 0 && better != m.amount && csv.header.getOrNull(m.amount)?.let(::isOtherAmount) == true
+    }
+
     /** The bank's confirmed CSV layout, kept in the database (travels with the backup). */
     suspend fun rememberedMapping(app: RechnungApp, csv: Csv): CsvMapping? =
         CsvMapping.decode(app.database.bankCsvMappingDao().get(csv.signature))
     suspend fun rememberMapping(app: RechnungApp, csv: Csv, m: CsvMapping) =
         app.database.bankCsvMappingDao().put(de.chc.rechnung.belege.BankCsvMapping(csv.signature, m.encode()))
+
+    /** Choices this bank had before the remembered one, in a row of their own; an older version of the app does not look for it. */
+    private suspend fun earlierMappings(app: RechnungApp, csv: Csv): List<CsvMapping> =
+        app.database.bankCsvMappingDao().get(csv.signature + EARLIER)?.split(';')?.mapNotNull(CsvMapping::decode).orEmpty()
+    private const val EARLIER = "|#earlier"
 
     /** Outcome of [openFrom]: either imported, or a CSV whose columns the user confirms once. */
     sealed interface Opened {
@@ -252,7 +279,10 @@ object BankImport {
 
     /** Reads [csv] with the columns the user confirmed. Null when not one line can be read with them; then they are not remembered. */
     suspend fun importCsv(app: RechnungApp, csv: Csv, m: CsvMapping): Result? {
-        val lines = rows(csv, m).ifEmpty { return null }
+        val earlier = (earlierMappings(app, csv) + listOfNotNull(rememberedMapping(app, csv))).distinct() - m
+        val lines = rows(csv, m, earlier).ifEmpty { return null }
+        // The earlier ones first: stopped in between, nothing is lost.
+        if (earlier.isNotEmpty()) app.database.bankCsvMappingDao().put(de.chc.rechnung.belege.BankCsvMapping(csv.signature + EARLIER, earlier.joinToString(";") { it.encode() }))
         rememberMapping(app, csv, m)
         return store(app, lines, "CSV")
     }
@@ -272,10 +302,7 @@ object BankImport {
         val csv = parseCsv(bytes)
         if (csv.rows.isEmpty()) throw NotReadable("In dieser Datei stehen keine Buchungen. Vielleicht gab es im gewählten Zeitraum keine.")
         val known = rememberedMapping(app, csv) ?: return Opened.NeedsMapping(csv)
-        // A wrong amount column was proposed before 772; it may even read a line now and then. Asked only when there is a better one.
-        val better = guessMapping(csv.header)?.amount ?: -1
-        val wrong = better >= 0 && better != known.amount && csv.header.getOrNull(known.amount)?.let(::isOtherAmount) == true
-        val lines = if (wrong) emptyList() else rows(csv, known)
+        val lines = if (hasWrongAmount(csv, known)) emptyList() else rows(csv, known, earlierMappings(app, csv))
         return if (lines.isEmpty()) Opened.NeedsMapping(csv, last = known) else Opened.Imported(store(app, lines, "CSV"))
     }
 
@@ -310,7 +337,7 @@ object BankImport {
         // Same reference, day, amount and name or IBAN, only the text reads differently (banks change it between statements).
         fun byRef(p: Parsed) = take(p) { it.hasRef(p.bankRef) && (plain(it.counterparty) == plain(p.counterparty) || (p.iban.isNotBlank() && plain(it.iban) == plain(p.iban))) }
         // Stored from a CSV with the earlier choice of columns; a CAMT line never had the own bank as payer.
-        fun before(p: Parsed) = p.before != null && take(p) { it.dedupeKey.startsWith("CSV:") && it.content == p.before.content }
+        fun before(p: Parsed) = p.before.any { b -> take(b) { it.dedupeKey.startsWith("CSV:") && it.content == b.content } }
         fun withoutRef(p: Parsed) = take(p) { it.content == p.content && hasNoRef(it) } || (p.bankRef.isEmpty() && take(p) { it.content == p.content })
 
         val known = mutableListOf<Parsed>()

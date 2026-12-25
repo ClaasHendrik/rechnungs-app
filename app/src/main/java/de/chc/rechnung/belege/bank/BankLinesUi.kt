@@ -158,14 +158,10 @@ private enum class Why(val text: String) {
 /** One question; a new object = asked anew, with [proposal] filled in. */
 private class ColumnQuestion(val csv: BankImport.Csv, val why: Why, val proposal: BankImport.CsvMapping?)
 
-/** Today's proposal, unless it reads nothing either: then the choice the user made stays filled in. */
+/** A new bank: today's proposal. A choice that is wrong: that choice with only the wrong column changed, or as it was when nothing can be read that way either. */
 private fun firstQuestion(n: BankImport.Opened.NeedsMapping): ColumnQuestion {
-    val guess = BankImport.guessMapping(n.csv.header)
-    return when {
-        n.last == null -> ColumnQuestion(n.csv, Why.NEW_BANK, guess)
-        guess != null && BankImport.rows(n.csv, guess).isNotEmpty() -> ColumnQuestion(n.csv, Why.WRONG_BEFORE, guess)
-        else -> ColumnQuestion(n.csv, Why.NOTHING_READ, n.last)
-    }
+    val last = n.last ?: return ColumnQuestion(n.csv, Why.NEW_BANK, BankImport.guessMapping(n.csv.header))
+    return BankImport.repaired(n.csv, last)?.let { ColumnQuestion(n.csv, Why.WRONG_BEFORE, it) } ?: ColumnQuestion(n.csv, Why.NOTHING_READ, last)
 }
 
 @Composable
