@@ -1,8 +1,8 @@
 package de.chc.termine.look
 
 import androidx.compose.ui.test.*
-import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.test.core.app.ApplicationProvider
+import de.chc.rechnung.createMainThreadAndroidComposeRule
 import de.chc.rechnung.ui.theme.RechnungTheme
 import de.chc.termine.FakeTermineSource
 import de.chc.termine.KontorState
@@ -23,7 +23,7 @@ import org.robolectric.annotation.GraphicsMode
 /** Look finding 3: at double text size the two answers of the delivery dialog stay apart. TEST data only. */
 @RunWith(RobolectricTestRunner::class) @GraphicsMode(GraphicsMode.Mode.NATIVE) @Config(sdk = [34], qualifiers = PHONE)
 class DeliveredDialogTest {
-    @get:Rule val rule = createAndroidComposeRule<androidx.activity.ComponentActivity>()
+    @get:Rule val rule = createMainThreadAndroidComposeRule<androidx.activity.ComponentActivity>()
     private val today = LocalDate.of(2026, 12, 21)
     private val changes = kotlinx.coroutines.flow.MutableSharedFlow<Unit>(replay = 1).apply { tryEmit(Unit) }
 

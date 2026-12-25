@@ -2,13 +2,13 @@ package de.chc.termine
 
 import android.provider.CalendarContract.Events
 import androidx.compose.ui.test.hasText
-import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.test.core.app.ApplicationProvider
+import de.chc.rechnung.createMainThreadAndroidComposeRule
 import de.chc.rechnung.ui.theme.RechnungTheme
 import de.chc.verbund.KontorConnection
 import kotlinx.coroutines.runBlocking
@@ -28,7 +28,7 @@ import de.chc.verbund.KontorTermineContract as C
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [34], qualifiers = "w411dp-h891dp-xxhdpi")
 class CalendarNoAnswerTest {
-    @get:Rule val rule = createAndroidComposeRule<androidx.activity.ComponentActivity>()
+    @get:Rule val rule = createMainThreadAndroidComposeRule<androidx.activity.ComponentActivity>()
     private val fake = FakeTermineSource()
     private val store = FakeCalendarStore()
     private lateinit var app: TermineApp

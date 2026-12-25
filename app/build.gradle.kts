@@ -123,8 +123,9 @@ val syncE2eClients by tasks.registering(Sync::class) {
     from(rootProject.file("termine/src/main/java")) { include("de/chc/termine/TermineSource.kt") }
 }
 android.sourceSets.getByName("test").java.srcDir(e2eClientsDir)
-// Test helpers shared with the extra apps (compose test rule). Unit tests only, never in an app.
+// Test helpers shared with the extra apps (compose test rule, touch mode). Unit tests only, never in an app.
 android.sourceSets.getByName("test").java.srcDir(rootProject.file("test-shared/java"))
+android.sourceSets.getByName("test").resources.srcDir(rootProject.file("test-shared/resources"))
 tasks.matching { it.name.contains("UnitTest") && (it.name.startsWith("compile") || it.name.startsWith("ksp") || it.name.startsWith("kapt")) }
     .configureEach { dependsOn(syncE2eClients) }
 

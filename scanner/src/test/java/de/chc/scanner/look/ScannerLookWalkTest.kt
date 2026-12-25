@@ -2,7 +2,7 @@ package de.chc.scanner.look
 
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.test.*
-import androidx.compose.ui.test.junit4.createComposeRule
+import de.chc.rechnung.createMainThreadComposeRule
 import de.chc.rechnung.ui.theme.RechnungTheme
 import de.chc.scanner.core.PageText
 import de.chc.scanner.ui.FieldsScreen
@@ -37,7 +37,7 @@ private const val LIST = "Name      Straße        PLZ Ort           Telefon\nTE
 /** Scanner: start, pages, recognised text, the fields forms (the longest), the match card. TEST data only. */
 abstract class ScannerLook(private val cfg: String, scale: Float) {
     @get:Rule(order = 0) val textSize = TextSize(scale)
-    @get:Rule(order = 1) val rule = createComposeRule()
+    @get:Rule(order = 1) val rule = createMainThreadComposeRule()
 
     @Before fun setUp() = assumeTrue("measuring walk, set LOOK_AUDIT=1", looking)
 
