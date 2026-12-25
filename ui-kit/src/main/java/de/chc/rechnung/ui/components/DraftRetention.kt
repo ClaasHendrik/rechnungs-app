@@ -112,11 +112,11 @@ class DraftStore : ViewModel() {
         val t = type ?: return
         if (baseline == null && !fromSlot) return // editor not loaded yet
         val now = snapshot() ?: return
-        if (!fromSlot && now.contentEquals(baseline)) {
+        if (!fromSlot && Unfinished.sameInput(now, baseline)) {
             if (lastWritten != null) { Unfinished.clear(context, t, recordId); lastWritten = null }
             return
         }
-        if (now.contentEquals(lastWritten)) return
+        if (Unfinished.sameInput(now, lastWritten)) return
         Unfinished.write(context, Unfinished.Slot(t, recordId, System.currentTimeMillis(), now))
         lastWritten = now
     }
@@ -185,7 +185,7 @@ fun DraftScope(
         var refused by remember { mutableStateOf<Unfinished.Slot?>(null) }
         if (!decided) {
             LaunchedEffect(Unit) {
-                val s = Unfinished.read(context, persistAs)
+                val s = Unfinished.read(context, persistAs)?.let { if (Unfinished.nothingEntered(it)) { Unfinished.clear(context, persistAs, it.recordId); null } else it }
                 val r = Unfinished.refused(context, persistAs, recordId)
                 val editable = (s?.recordId == recordId || r != null) && (recordId == 0L || stillEditable(recordId))
                 if (editable && s?.recordId == recordId) slot = s
@@ -320,7 +320,7 @@ object Unfinished {
 
     /** Removes the slot of [type] if it holds exactly this input, e.g. because it has just been saved. */
     fun clearSaved(context: Context, type: String, payload: ByteArray) {
-        if (read(context, type)?.payload?.contentEquals(payload) == true) file(context, type).delete()
+        if (sameInput(read(context, type)?.payload, payload)) file(context, type).delete()
     }
 
     // Input that could not be saved after its page was left. It has its own files: a newer form of the same type neither
@@ -379,6 +379,42 @@ object Unfinished {
     fun unpackAll(payload: ByteArray): Map<String, Any?>? = runCatching {
         SafeObjectInput(ByteArrayInputStream(payload)).use { it.readObject() as Map<String, Any?> }
     }.getOrNull()
+
+    /**
+     * The same input? The bytes alone do not say so: a text that was typed and removed again is another empty text than the
+     * one the form started with, and is written differently. What can't be read counts as different, so it is kept.
+     */
+    fun sameInput(a: ByteArray?, b: ByteArray?): Boolean {
+        if (a == null || b == null) return a === b
+        if (a.contentEquals(b)) return true
+        val x = unpackAll(a) ?: return false
+        val y = unpackAll(b) ?: return false
+        return x.keys == y.keys && x.all { (k, v) -> arrayOf(v).contentDeepEquals(arrayOf(y[k])) }
+    }
+
+    /**
+     * Up to 771 a new receipt that was only opened left a slot. It goes without a question, but only if every single value is
+     * the one an empty receipt starts with, and the date is the day it was kept; anything else, or anything unknown, is offered.
+     */
+    fun nothingEntered(slot: Slot): Boolean {
+        if (slot.type != "expense" || slot.recordId != 0L) return false
+        val values = unpackAll(slot.payload) ?: return false
+        val day = Instant.ofEpochMilli(slot.savedAt).atZone(ZoneId.systemDefault()).toLocalDate()
+        return values.isNotEmpty() && values.all { (key, packed) ->
+            val v = (packed as? Array<*>)?.getOrNull(1)
+            when (key.substringBeforeLast(':').substringAfterLast('.')) {
+                "supplier", "receiptNumber", "amountText", "note", "reason" -> v == ""
+                "existing", "suggestion" -> v == null
+                "corrections", "splitRows" -> v is List<*> && v.isEmpty()
+                "date" -> v == day
+                "rate" -> (v as? Enum<*>)?.name == "STANDARD"
+                "category" -> (v as? Enum<*>)?.name == "FUEL"
+                "paidWith" -> (v as? Enum<*>)?.name == "CASH"
+                "loaded", "draftLoaded", "kleinunternehmer" -> true // set by the app, not by the user
+                else -> false
+            }
+        }
+    }
 
     /** Only plain value classes may be read back (no gadget classes from libraries). */
     private class SafeObjectInput(input: InputStream) : ObjectInputStream(input) {

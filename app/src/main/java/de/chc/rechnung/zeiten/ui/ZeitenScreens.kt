@@ -488,7 +488,7 @@ fun ProjectEditorScreen(id: Long, onDone: (Long?) -> Unit, onNewCustomer: () -> 
     val customers by app.database.customerDao().observeAll().collectAsState(initial = emptyList())
     val offers by app.database.offerDao().observeAll().collectAsState(initial = emptyList())
     val orders by app.database.orderDao().observeAll().collectAsState(initial = emptyList())
-    var loaded by retain(id = "ZeitenScreens.ProjectEditorScreen.loaded") { mutableStateOf(id == 0L) }
+    var loaded by retain(id = "ZeitenScreens.ProjectEditorScreen.loaded") { mutableStateOf(false) }
     var existing by retain(id = "ZeitenScreens.ProjectEditorScreen.existing") { mutableStateOf<Project?>(null) }
     var name by retain(id = "ZeitenScreens.ProjectEditorScreen.name") { mutableStateOf("") }
     var customerId by retain(id = "ZeitenScreens.ProjectEditorScreen.customerId") { mutableStateOf<Long?>(null) }
@@ -794,7 +794,8 @@ fun TimeEntryEditorScreen(id: Long, projectId: Long, onDone: () -> Unit, onNewPr
         if (knownProjects.isNotEmpty() && project == null) (ids - knownProjects).maxOrNull()?.let { project = it }
         knownProjects.clear(); knownProjects.addAll(ids.ifEmpty { setOf(-1L) })
     }
-    var editableCovered by retain(id = "ZeitenScreens.TimeEntryEditorScreen.editableCovered") { mutableStateOf(false) }
+    // Read from the order, not entered: kept in memory only, or looking at such an entry would count as a change.
+    var editableCovered by retain { mutableStateOf(false) }
     LaunchedEffect(existing) { editableCovered = existing?.let { Zeiten.coveredByOrderDraft(app, it) } ?: false }
     val locked = existing?.isBilled == true && !editableCovered
     val start = Zeiten.parseClock(fromText)
