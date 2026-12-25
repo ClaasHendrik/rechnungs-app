@@ -846,3 +846,22 @@ In the same run `BackupWrongClockTest`: 15 of 15 green on 771.
 **„Rückgängig“ after deleting a receipt or an hour does not exist** (searched in Kontor, Belege and Zeiten; „Rückgängig“ is there for order steps, payments, matches and invoice positions). So „deleted stays deleted“ breaks nothing. If it comes later, it needs a call of its own („bring back“) instead of the normal save, then the two can always be told apart. For receipts also the photo: it is deleted at once today.
 
 **Half a file at a single-file target:** the half page is in `plan.md` and in mail #50.
+
+## 2026-12-25 23:40 UTC #52 „Frei“ and the cursor in a foreign amount · one more fault of this kind, also older
+**`69dc8058`**, on top of `ebc28aec`: `LineEditorRows.kt`, the three editors, new `PositionCursorScreenTest.kt`. Visible change, for the run after the one going now.
+
+| Way | Before | Now |
+|---|---|---|
+| „Frei“ | new card out of sight, cursor in another amount | card shown, cursor in „Beschreibung“, nothing selected |
+| **Position removed while the cursor is in its amount** | **cursor in the amount of the next position** | cursor nowhere |
+| **An earlier position removed** | **cursor slips one position on** | stays in its own |
+| „Rückgängig“ | slips as well | stays in its own |
+| „Betrag aus Angebot berechnen …“ (invoice) | new one out of sight, cursor in another amount | first new one shown, cursor nowhere |
+
+The bold two are new finds: whoever typed on after removing changed a neighbour's amount. Typed text is only at risk when typing on; stored documents are not changed by this.
+
+- **Other ways:** duplicating, template, hours and delivery note add no position to an open page; they open a new one, without a cursor.
+- **Tests:** 40 new (phone and tablet, 1.0x and 2x, nine positions): 40 red before, 40 green. With „Frei“ the nine stored positions are compared before and after: the same. My 12 and slot 3's 48 for `ebc28aec`: 0 failed. Around it 128: 0 failed, 16 skipped (picture tests that need a folder).
+- **For the check:** the `key(line.uiKey)` must stand directly in the loop. My first version had it inside the `if` in the offer; every card was then built anew and the cursor was lost. A test caught it.
+- **Pictures, before and after, 1.0x and 2x:** `docs/testing/position-261226/`.
+- **Not tested:** real phone and keyboard, complete run, merge with 772.
