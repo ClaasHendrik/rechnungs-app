@@ -46,7 +46,7 @@ The new picker exists only on Android 17 and newer; Google does not bring it to 
 - `ACTION_PICK_CONTACTS`: the reference names no condition on the app's target version, only „Android 17 or higher“ for the phone. **Not said in so many words**, so this is the first thing to try on a real phone.
 - For the older `ACTION_PICK` it is said: an app with a lower target gets the new picker with `EXTRA_USE_SYSTEM_CONTACTS_PICKER`.
 - `compileSdk` can stay at 36: the action and the extras are plain texts, written into our code as such.
-- If the phone does not answer: no crash, the message for the unread contact.
+- If the phone does not answer: no crash; the phone's own contact list opens and gives the name. Without any list: the message for the unread contact.
 - Once we target 17, Google wants a declaration from every app that asks for the permission; whether an entry only up to Android 16 is exempt is not said.
 
 ## Sources

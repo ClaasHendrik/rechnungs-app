@@ -1,10 +1,19 @@
 package de.chc.rechnung.ui.components
 
 import android.Manifest
+import android.app.Activity
+import android.content.ActivityNotFoundException
 import android.content.Context
+import android.content.Intent
 import android.content.pm.PackageManager
+import android.database.Cursor
 import android.net.Uri
+import android.os.Build
 import android.provider.ContactsContract
+import android.provider.ContactsContract.CommonDataKinds.Email
+import android.provider.ContactsContract.CommonDataKinds.Phone
+import android.provider.ContactsContract.CommonDataKinds.StructuredPostal
+import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.runtime.Composable
@@ -17,31 +26,69 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
 /**
- * "Aus Telefonkontakten übernehmen": opens the phone's contact picker and hands
- * back name, phone, e-mail and address of the chosen contact. The contacts
- * permission is asked only at that moment; without it only the name can be
- * taken over. Nothing is read in the background and nothing leaves the phone.
+ * "Aus Telefonkontakten übernehmen": opens the phone's contact picker and hands back name, phone, e-mail and address of the
+ * chosen contact. Nothing is read in the background and nothing leaves the phone.
+ *
+ * Android 17 and newer (772): Android's own picker gives exactly the chosen contact, no permission is needed or asked for.
+ * Up to Android 16 there is no such picker: the contacts permission is asked only at that moment; without it only the name
+ * can be taken over. A contact that can't be read is said, the form stays as it is.
  */
 @Composable
 fun rememberPhoneContactPicker(onPicked: (VCard.Contact) -> Unit): () -> Unit {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
-    val pick = rememberLauncherForActivityResult(ActivityResultContracts.PickContact()) { uri: Uri? ->
-        if (uri != null) scope.launch {
-            val contact = withContext(Dispatchers.IO) { runCatching { PhoneContacts.read(context, uri) }.getOrNull() }
-            if (contact != null) onPicked(contact)
+    fun unread() = Toast.makeText(context, PhoneContacts.UNREAD, Toast.LENGTH_LONG).show()
+    fun take(read: () -> VCard.Contact?) {
+        scope.launch {
+            val contact = withContext(Dispatchers.IO) { runCatching(read).getOrNull() }
+            if (contact != null) onPicked(contact) else unread()
         }
     }
+    val pick = rememberLauncherForActivityResult(ActivityResultContracts.PickContact()) { uri: Uri? ->
+        if (uri != null) take { PhoneContacts.read(context, uri) }
+    }
+    fun openList() = try { pick.launch(null) } catch (e: ActivityNotFoundException) { unread() }
     val permission = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { _ ->
-        pick.launch(null) // with or without permission — without it only the name is available
+        openList() // with or without permission — without it only the name is available
+    }
+    val systemPick = rememberLauncherForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
+        if (result.resultCode == Activity.RESULT_OK) take { result.data?.data?.let { PhoneContacts.readPicked(context, it) } }
     }
     return {
-        if (ContextCompat.checkSelfPermission(context, Manifest.permission.READ_CONTACTS) == PackageManager.PERMISSION_GRANTED) pick.launch(null)
+        if (PhoneContacts.systemPicker) {
+            // No picker on this phone after all: its contact list still gives the name.
+            try { systemPick.launch(PhoneContacts.pickIntent()) } catch (e: ActivityNotFoundException) { openList() }
+        } else if (ContextCompat.checkSelfPermission(context, Manifest.permission.READ_CONTACTS) == PackageManager.PERMISSION_GRANTED) openList()
         else permission.launch(Manifest.permission.READ_CONTACTS)
     }
 }
 
 object PhoneContacts {
+    const val UNREAD = "Der Kontakt konnte nicht gelesen werden. Bitte tragen Sie die Angaben ein."
+
+    /** Android 17 (API 37) brought the picker. Must match maxSdkVersion of READ_CONTACTS in the manifest. Changed only by tests. */
+    internal var systemPicker = Build.VERSION.SDK_INT >= 37
+
+    // android.provider.ContactsPickerSessionContract, written out because it needs compileSdk 37.
+    internal const val ACTION_PICK_CONTACTS = "android.provider.action.PICK_CONTACTS"
+    internal const val EXTRA_DATA_FIELDS = "android.provider.extra.PICK_CONTACTS_REQUESTED_DATA_FIELDS"
+
+    /** One contact with whatever it has of phone, e-mail and address. */
+    internal fun pickIntent() = Intent(ACTION_PICK_CONTACTS)
+        .putStringArrayListExtra(EXTRA_DATA_FIELDS, arrayListOf(Phone.CONTENT_ITEM_TYPE, Email.CONTENT_ITEM_TYPE, StructuredPostal.CONTENT_ITEM_TYPE))
+
+    private val COLUMNS = arrayOf(ContactsContract.Data.MIMETYPE, ContactsContract.Data.DATA1, ContactsContract.Data.DATA2,
+        StructuredPostal.STREET, StructuredPostal.POSTCODE, StructuredPostal.CITY, StructuredPostal.COUNTRY)
+
+    /** The answer of Android's own picker: only the chosen contact's data. It refuses any selection of its own. */
+    fun readPicked(context: Context, session: Uri): VCard.Contact? =
+        context.contentResolver.query(session, COLUMNS + ContactsContract.Data.DISPLAY_NAME_PRIMARY, null, null, null)?.use { c ->
+            if (!c.moveToFirst()) return null
+            val name = c.getString(COLUMNS.size).orEmpty()
+            c.moveToPosition(-1)
+            details(c, name)
+        }
+
     fun read(context: Context, contactUri: Uri): VCard.Contact? {
         val resolver = context.contentResolver
         var id: Long? = null
@@ -50,28 +97,22 @@ object PhoneContacts {
             if (c.moveToFirst()) { id = c.getLong(0); name = c.getString(1).orEmpty() }
         }
         val contactId = id ?: return null
-        var phone = ""; var email = ""; var street = ""; var postal = ""; var city = ""; var country = ""
         val granted = ContextCompat.checkSelfPermission(context, Manifest.permission.READ_CONTACTS) == PackageManager.PERMISSION_GRANTED
-        if (granted) {
-            resolver.query(
-                ContactsContract.Data.CONTENT_URI,
-                arrayOf(ContactsContract.Data.MIMETYPE, ContactsContract.Data.DATA1, ContactsContract.Data.DATA2,
-                    ContactsContract.CommonDataKinds.StructuredPostal.STREET, ContactsContract.CommonDataKinds.StructuredPostal.POSTCODE,
-                    ContactsContract.CommonDataKinds.StructuredPostal.CITY, ContactsContract.CommonDataKinds.StructuredPostal.COUNTRY),
-                "${ContactsContract.Data.CONTACT_ID} = ?", arrayOf(contactId.toString()), null
-            )?.use { c ->
-                while (c.moveToNext()) {
-                    when (c.getString(0)) {
-                        ContactsContract.CommonDataKinds.Phone.CONTENT_ITEM_TYPE -> {
-                            val isMobile = c.getInt(2) == ContactsContract.CommonDataKinds.Phone.TYPE_MOBILE
-                            if (phone.isEmpty() || isMobile) phone = c.getString(1).orEmpty()
-                        }
-                        ContactsContract.CommonDataKinds.Email.CONTENT_ITEM_TYPE -> if (email.isEmpty()) email = c.getString(1).orEmpty()
-                        ContactsContract.CommonDataKinds.StructuredPostal.CONTENT_ITEM_TYPE -> if (street.isEmpty() && city.isEmpty()) {
-                            street = c.getString(3).orEmpty(); postal = c.getString(4).orEmpty()
-                            city = c.getString(5).orEmpty(); country = c.getString(6).orEmpty()
-                        }
-                    }
+        if (!granted) return VCard.Contact(name = name)
+        return resolver.query(ContactsContract.Data.CONTENT_URI, COLUMNS, "${ContactsContract.Data.CONTACT_ID} = ?", arrayOf(contactId.toString()), null)
+            ?.use { details(it, name) } ?: VCard.Contact(name = name)
+    }
+
+    /** All rows of one contact, in the order of [COLUMNS]: a mobile number before others, otherwise the first of each kind. */
+    private fun details(c: Cursor, name: String): VCard.Contact {
+        var phone = ""; var email = ""; var street = ""; var postal = ""; var city = ""; var country = ""
+        while (c.moveToNext()) {
+            when (c.getString(0)) {
+                Phone.CONTENT_ITEM_TYPE -> if (phone.isEmpty() || c.getInt(2) == Phone.TYPE_MOBILE) phone = c.getString(1).orEmpty()
+                Email.CONTENT_ITEM_TYPE -> if (email.isEmpty()) email = c.getString(1).orEmpty()
+                StructuredPostal.CONTENT_ITEM_TYPE -> if (street.isEmpty() && city.isEmpty()) {
+                    street = c.getString(3).orEmpty(); postal = c.getString(4).orEmpty()
+                    city = c.getString(5).orEmpty(); country = c.getString(6).orEmpty()
                 }
             }
         }
