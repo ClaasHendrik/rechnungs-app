@@ -1,24 +1,26 @@
 # Plan: unfinished input (to-exm #88 A, topic 2 of 772)
 
-State: plan only, nothing built. Read from the code of `claude/exc1` with 771 in it.
-**Order:** A1 → A2 with the line of #86.1 → A3 → pictures → A4 (own step, own second check) → A5. A4 stays in 772; if time gets short, A2 and A3 wait (#91).
+State: **A1 is built** (`d532c64a`, `ff546ec5`), the rest is a plan. Second version, F2, F5 and A1 corrected.
+**Order:** A1 → A2 with the line of #86.1 → A3 → pictures → A4 (own step, own second check) → A5. A4 stays in 772; if time gets short, A2 waits (#91). **A1 and A3 go to the user together:** without A3 a second unsaved new invoice would lie there unseen.
 
 ## What the code does today, and what the plan has to repair
 | | Finding | Where |
 |---|---|---|
 | F1 | One file per form type, the newest wins without a word | `Unfinished.file` |
-| F2 | Input for a record that is locked or deleted meanwhile is thrown away silently | `DraftScope`, `stillEditable` false → `clear`, `forgetRefused` |
+| F2 | Input for a record that is locked or deleted meanwhile was thrown away silently. In the Zeiten app also when Kontor just did not answer. **Repaired with A1**; the sentence why is still missing | `DraftScope`, `stillEditable` |
 | F3 | Every form writes the whole record as it stood when the form was opened. This also happens without unfinished input: article open, prices raised elsewhere, „Speichern“ → old price is back | table under A4 |
 | F4 | Saving an order that was fixed meanwhile writes nothing, returns the id, so the form reports success. Read from the code, not tried | `OrderRepository.save`, l. 162 |
-| F5 | Restoring a backup leaves kept input in place, but the record numbers go back. Input for customer 57 can then meet another customer 57. Read from the code, not tried | `BackupService`; no mention of `unfinished/` |
+| F5 | Restore. **Kontor is right today:** kept input is part of the backup and goes back with the record numbers (test). **Belege and Zeiten were wrong:** their kept input lies in their own folder. Tried: input for a 10 € receipt overwrote another receipt of 55 € with the same number. **Repaired with A1** | `KeptInputAfterRestoreTest`, `KeptInputAfterKontorRestoreTest` |
 
-## A1 One per record
-**Files:** `DraftRetention.kt`, `OneSave.kt` (`clearSaved`, `keepRefused`), `BackupService.kt` (F5). No screen changes.
-**Stored data:** `files/unfinished/<type>.<recordId>.bin`; a new record gets `<type>.new-<time first kept>.bin`, so two new invoices can wait side by side. Added to the content: version, name of the record, the values the form loaded (for A4).
-**Files of 771:** `<type>.bin` is read and renamed at the first start, never rewritten before the user acts; `.refused` files stay as they are and are listed too. An unreadable file stays on disk and „To Do“ says so.
-**Limit, suggestion:** nothing is deleted by age or number. A file has 1 to 10 KB (measured: receipt 1.5 KB). „To Do“ shows the newest three and „Alle anzeigen“; from 30 days on a line also names the date. Only the user removes something.
-**F2:** locked or deleted record: kept until the user has seen one sentence why, with the entered values to read. **F5:** a restore marks all kept input „von vor der Wiederherstellung“; it is then opened only as something to read or as a new record, never on top of a record.
-**Risk:** medium, stored data. **Tests:** two orders, two new invoices, update from real 771 files (fixtures exist since #81.1), `.refused`, unreadable file, app ended by Android, restore, move to a new phone (`data_extraction_rules.xml` takes the folder along already).
+## A1 One per record (built)
+**Files:** `DraftRetention.kt`, `OneSave.kt`; for F5 `BelegeEntry.kt` and the `MainActivity` of Belege and Zeiten. `BackupService` needs nothing.
+**Stored data:** `files/unfinished/<type>.<record>.bin`; a new record gets `<type>.new-<time>.bin`. Content and format as in 771. The name of the record and the loaded values are added at the end of the file with A3 and A4.
+**Files of 771:** `<type>.bin` is only renamed, whenever it is met, so also after restoring a backup of 771. `.refused` files stay. An unreadable file stays; „To Do“ has to say so (A3).
+**Never lost:** a form overwrites and removes only what it has written itself. Other input for the same record is set aside as `.refused` and offered too.
+**Nothing is deleted by age or number.** A file has 1 to 10 KB (receipt 1.5, order 1.9, invoice 4.0 KB measured).
+**Until A2 and A3:** the question page offers the newest; below it „Weitere nicht gespeicherte Eingaben: 2“ and the button „Die nächste ansehen“. Both texts are new. „Neu beginnen“ deletes only the input shown, after the question, as today.
+**F5:** the small apps offer input only if number and creation time of the record are the same. Otherwise, or if Kontor does not say, it stays on the disk.
+**Still open, sentences as proposals (with A3):** locked: „Dieser Auftrag ist inzwischen bestätigt. Ihre Eingaben wurden nicht übernommen.“ · deleted: „Diesen Kunden gibt es nicht mehr. Ihre Eingaben können Sie hier noch lesen.“ · other record after a restore: „Diese Eingaben gehören zu einem Beleg, den es nach der Wiederherstellung nicht mehr gibt.“ Until then such input is kept, but the user cannot see it.
 
 ## A2 Shown at once, line at the top, with #86.1
 **Files:** `DraftRetention.kt` (`UnfinishedPrompt` goes), all eight forms (one shared line component in `ui-kit`), guide texts and test cases that name „Weiter bearbeiten“.
@@ -58,7 +60,7 @@ State: plan only, nothing built. Read from the code of `claude/exc1` with 771 in
 **Files:** `PriceToolsUi.kt` (preview), `BulkPriceChange`. The preview counts kept article input whose entered price differs from its loaded price: „Bei 2 Artikeln haben Sie einen Preis eingegeben und noch nicht gespeichert.“ It does not stop the change. On return only A4 asks. **Risk:** small, needs A1 and A4. **Test:** price raised in between, other field changed in between.
 
 ## Decisions wanted from M
-1. No deletion by age or number, only the user removes (A1)? I recommend yes.
+1. The three sentences under A1, for locked, deleted and restored? I recommend them as they are.
 2. „Neu beginnen“ without a question, the other input stays in „To Do“ (A2)? I recommend yes.
 3. Keep the photo of an unfinished receipt too (A2)? I recommend yes, as a commit of its own; it can wait for 773.
-4. F4 and F5 exist in 771. Repair with A4 and A1, or earlier as a commit of their own? I recommend F5 with A1, F4 at once.
+4. F4 is with slot 2 (its own finding, tried); nothing for me to decide here any more.

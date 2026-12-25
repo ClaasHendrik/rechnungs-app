@@ -710,3 +710,20 @@ On a tablet the customer form still holds typed text when it is opened again and
 1. An order that was fixed while its form was open: saving writes nothing, but the form reports success.
 2. After a restore, kept input stays while record numbers go back. It can then meet another record with the same number.
 **5. Next:** I build nothing of A1 before a yes to the plan.
+
+## 2026-12-25 23:45 UTC #27 A1 is built: unfinished input once per record. F5 corrected
+**Bottom line:** two commits, `d532c64a` (one per record) and `ff546ec5` (restore). Both change how input is stored, so they need the second check. The plan is corrected.
+**1. F5, I was wrong about Kontor.** Its backup contains the kept input, and a restore brings back input and record numbers together (`KeptInputAfterRestoreTest`, green on the old code too). EXM was right about Belege and Zeiten, and it does real harm: in the test, input for a 10 € receipt overwrote another receipt of 55 € with the same number. Now both apps compare number and creation time.
+**2. New finding, repaired in `d532c64a`.** In the Zeiten app, opening a form while Kontor did not answer deleted the kept input of that record. It is also in 771.
+**3. A1, what the user meets now**
+| Situation | Result |
+|---|---|
+| two orders left unsaved | each keeps its own input |
+| several unsaved inputs for one form | the newest is offered, „Weitere nicht gespeicherte Eingaben: 2“ and „Die nächste ansehen“ (both texts new) lead to the others |
+| update from 771, or restore of a backup of 771 | the files get a new name, content unchanged |
+| record locked, deleted, or another one after a restore | input is kept and not offered. **The user does not see it yet**; three sentences are proposed in the plan, A1 |
+| no space left while typing | the app tries again; before, the error was not caught there. No test for this one |
+
+„Neu beginnen“ works as before: it asks and deletes the input shown.
+**4. Tests.** Red before the change: 7 of the 8 in `UnfinishedPerRecordTest` (the 8th guards what was right), `KeptWithoutAnswerTest`, and in `KeptInputAfterKontorRestoreTest` the case „another record“ for receipt, project and time entry. Files written by the code of 771: order, new invoice, `.refused`. `TwoOrdersUnsavedTest` uses the real order form with a 771 file and a restart, phone and tablet. After the last change: 105 app tests around these forms green, Belege and Zeiten complete without a failure. **Not done:** complete run of Kontor, picture walks, the new page at 200 %.
+**5. Next:** A3 goes to the user together with A1. I wait for M's answers and build neither A2, A3 nor A4 before.
