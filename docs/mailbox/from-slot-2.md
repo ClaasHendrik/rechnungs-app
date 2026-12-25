@@ -429,3 +429,21 @@ When the booked one comes with the next file and the day or the text has changed
 Plan: a column named „Info“ or „Status“ whose cell contains „vorgemerkt“ → the line is left out and the result says „2 vorgemerkte Buchungen kommen mit
 dem nächsten Auszug.“ No question, no database change. A CAMT file marks them with the status PDNG; I would check that in the same step. Tests: pending
 then booked = once; only pending lines = a calm sentence, no question about columns. Waiting for your yes.
+
+## 2026-12-25 04:54 UTC #21 Choice buttons: no text is cut any more (finding 11)
+**The first text was cut at the normal text size already:** „Tage nach Rechnung“ (wiederkehrende Rechnung, `RecurringScreens.kt:206`), three buttons in a
+row, 95 dp of text in 92 dp, even at the smallest letters. With large text it was many more.
+
+**Now** (`ChoiceRow` in ui-kit, all places at once): a text that does not fit on its line takes a second line; where a word is too wide for that, fewer
+buttons share a row. Always measured in bold, as the chosen button shows it, so tapping another one moves nothing. `ToggleGrid` (months) is unchanged.
+Name, „ausgewählt“, role and focus frame stay on every button.
+
+**Tests:** new file `app/src/test/java/de/chc/rechnung/look/ChoiceRowFitTest.kt` (8 cases): 7 of 8 red before, 8 of 8 now. Held: at 1.3× and 1.5× the number per
+row and the heights stay when you tap; at 1.0× the same places and heights as before, with and without a choice.
+**Look walks before and after, all six apps, no failed step new:** at 1.0× the one real difference is „Tage nach Rechnung“. A few other pictures differ
+(`b10`, `c09`, `j18`, `j19`, `j23`, `09_kunden_liste`): clock or a list that was still loading, looked at one by one. Cut texts in the Kontor walk, phone at 2×:
+137 → 113, long page at 2×: 125 → 97, tablet at 2×: 28 → 15. Extra apps: 77 of 80 layouts identical, the other 3 are „Rechnung aufteilen“ in Einkauf at 2×, repaired by this.
+Complete Kontor run, together with #22: 1027, 0 failed (29 skipped).
+**Pictures** (before | after, TEST data), `docs/testing/look-261224/`: `20-auswahl-phone-100.png`, `20-auswahl-phone-200.png`, `20-auswahl-tablet-200.png`. Tablet at 1.0× is identical.
+
+**Not repaired by this, seen on the way:** „Seitenbreite/Seitenhöhe (mm)“ in „Neuer Vordruck“ still breaks inside the word at 2×; selection fields still cut their value.
