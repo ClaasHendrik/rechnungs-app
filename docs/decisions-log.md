@@ -3407,4 +3407,4 @@ Not tested on a real device. The next code change starts version 771.
 Claas likes how the installed apps look side by side in a folder: the same dark tile, corner marks and bottom band,
 told apart by one colour and one symbol per app. Keep this pattern for icons of new apps and in any later change of the
 brand; check a new colour next to all the others, in a folder at real size. Reference picture: storage area, folder
-06, `CHC-KON-App-Icons-Ordner-261225-v1.png`.
+06, `CHC-KON-App-Icons-Ordner-261225-v2.png` (all six apps).
