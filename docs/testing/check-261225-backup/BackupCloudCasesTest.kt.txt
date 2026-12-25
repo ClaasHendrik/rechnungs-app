@@ -26,16 +26,17 @@ class Cloud : ContentProvider() {
     private fun e(u: Uri) = all.firstOrNull { it.id == DocumentsContract.getDocumentId(u) }
     override fun query(uri: Uri, projection: Array<out String>?, s: String?, a: Array<out String>?, o: String?): Cursor {
         val c = MatrixCursor(projection!!)
-        fun row(id: String, name: String, dir: Boolean) { c.newRow().add(Document.COLUMN_DOCUMENT_ID, id).add(Document.COLUMN_DISPLAY_NAME, name)
+        fun row(id: String, name0: String, dir: Boolean) { val name = if (mode == "noname" && "new" in id) null else if (mode == "renames" && "new" in id) "Kopie von " + name0 else name0; c.newRow().add(Document.COLUMN_DOCUMENT_ID, id).add(Document.COLUMN_DISPLAY_NAME, name)
             .add(Document.COLUMN_MIME_TYPE, if (dir) Document.MIME_TYPE_DIR else "application/zip")
-            .add(Document.COLUMN_FLAGS, if (dir) Document.FLAG_DIR_SUPPORTS_CREATE else Document.FLAG_SUPPORTS_WRITE or Document.FLAG_SUPPORTS_DELETE) }
+            .add(Document.COLUMN_FLAGS, if (dir) (if (mode == "readonly") 0 else Document.FLAG_DIR_SUPPORTS_CREATE) else Document.FLAG_SUPPORTS_WRITE or Document.FLAG_SUPPORTS_DELETE) }
         if (uri.lastPathSegment == "children") all.filter { !(mode == "late" && it.id.startsWith("new")) }.forEach { row(it.id, it.name, false) }
-        else if (DocumentsContract.getDocumentId(uri) == "root") row("root", "root", true) else e(uri)?.let { row(it.id, it.name, false) }
+        else if (DocumentsContract.getDocumentId(uri) == "root") { if (mode != "gone") row("root", "root", true) } else e(uri)?.let { row(it.id, it.name, false) }
         return c
     }
     override fun call(method: String, arg: String?, extras: Bundle?): Bundle? {
         @Suppress("DEPRECATION") val uri = extras!!.getParcelable<Uri>("uri")!!
         if (method == "android:deleteDocument") { all.remove(e(uri)); return Bundle() }
+        if (mode == "nocreate") throw IllegalStateException("TEST")
         val n = E("new" + ++count, extras.getString(Document.COLUMN_DISPLAY_NAME)!!, File(dir, "f$count").apply { createNewFile() }); all += n
         return Bundle().apply { putParcelable("uri", DocumentsContract.buildDocumentUriUsingTree(uri, n.id)) }
     }
@@ -84,4 +85,45 @@ class BackupCloudCasesTest {
     @Test fun bigCopiesAndTheBudget() { val d = File(app.cacheDir, "p").apply { deleteRecursively(); mkdirs() }
         val f = (1..5).map { File(d, "2099-0$it").apply { writeBytes(ByteArray(100)) } }; val n = File(d, "2026-01").apply { writeBytes(ByteArray(900)) }
         BackupService.prune(f + n, 5, 200, n); assertEquals(listOf("2026-01", "2099-05"), d.list()!!.sorted()) }
+
+    private fun say(s: String) = File(System.getenv("ZOUT")!!).appendText(s + "\n")
+    @Test fun storageGivesNoName() { later(10); Cloud.mode = "noname"; val r = run(); assertTrue(r is BackupService.RunResult.Done); assertTrue(newOnes().any { whole(it.f) }); assertTrue("old ones ${Cloud.all.size}", Cloud.all.size in 10..11) }
+    @Test fun storageRenames() { later(10); Cloud.mode = "renames"; val r = run(); assertTrue(r is BackupService.RunResult.Done); assertTrue(newOnes().any { whole(it.f) }); assertTrue("${Cloud.all.size}", Cloud.all.size in 10..11) }
+    @Test fun foreignFilesStay() {
+        val foreign = listOf("Steuer 2099.zip", "Foto.jpg", "RechnungsApp_Backup_Notiz.txt", "Kontor_fuer_PC_2099-01-01.zip", "ZZZ.rabk")
+        foreign.forEach { Cloud.all += Cloud.E("foreign$it", it, File(Cloud.dir, "x$it").apply { writeText("TEST") }) }; later(10); check(15)
+        assertEquals(foreign, Cloud.all.filter { it.id.startsWith("foreign") }.map { it.name })
+    }
+    @Test fun mixedPasswordAndNot() { later(9); Cloud.all += Cloud.E("oldr", "${BackupService.FILE_PREFIX}2099-02-01_2100_auto.rabk", File(Cloud.dir, "or").apply { writeText("TEST") })
+        BackupConfig(app).password = "TEST-Passwort-1234"; run(); assertEquals(1, newOnes().size); BackupConfig(app).password = null
+        run(); assertTrue(newOnes().any { it.name.endsWith(".zip") && whole(it.f) }); assertEquals(10, Cloud.all.size) }
+    /** Five days one after another; old copies with a later date everywhere. */
+    @Test fun fiveDays() { later(10); (1..5).forEach { File(local, "${BackupService.FILE_PREFIX}2099-01-0${it}_2100_auto.zip").writeText("TEST") }
+        for (d in 5 downTo 1) { runBlocking { app.database.customerDao().upsert(Customer(name = "TEST Tag $d")) }; run()
+            // the copies made so far become older by one day, in the name and by their number
+            val back = { n: String -> Regex("20\\d\\d-\\d\\d-\\d\\d").replace(n) { java.time.LocalDate.parse(it.value).minusDays(1).toString() } }
+            say("day ${6 - d}: phone ${local.list()!!.sorted().map { it.removePrefix(BackupService.FILE_PREFIX) }} folder new ${newOnes().size} of ${Cloud.all.size}")
+            if (d > 1) { local.listFiles()!!.filter { "2099" !in it.name }.forEach { it.renameTo(File(local, back(it.name))) }
+                Cloud.all.toList().forEach { if ("2099" !in it.name) { Cloud.all.remove(it); Cloud.all += Cloud.E(it.id, back(it.name), it.f) } } }
+        }
+        assertTrue(newOnes().any { whole(it.f) }) }
+    @Test fun messages() { later(3); for (m in listOf("gone", "readonly", "nocreate", "broken")) { Cloud.mode = m; val r = run(); say("$m: ${(r as BackupService.RunResult.Failed).message}"); assertEquals(3, Cloud.all.size) }
+        Cloud.mode = ""; BackupConfig(app).setTarget(BackupConfig.TargetKind.FILE, Uri.parse("content://zz.nowhere/document/1"), "TEST weg"); say("file gone: ${(run() as BackupService.RunResult.Failed).message}")
+        val x = Cloud.E("one", "Kontor.zip", File(Cloud.dir, "one").apply { writeText("TEST gut") }); Cloud.all += x; Cloud.mode = "broken"
+        BackupConfig(app).setTarget(BackupConfig.TargetKind.FILE, DocumentsContract.buildDocumentUri("zz.cloud", "one"), "TEST Datei"); say("file broken: ${(run() as BackupService.RunResult.Failed).message}"); assertEquals("TEST gut", x.f.readText()) }
+    @Test fun rightClockFolderAsBefore() { val now = LocalDateTime.now(); (1..13).forEach { Cloud.all += Cloud.E("old$it", BackupService.fileName(it % 2 == 0, now.minusDays(it.toLong()), it % 3 == 0), File(Cloud.dir, "o$it").apply { writeText("TEST") }) }
+        run(); assertEquals((1..9).map { "old$it" }.toSet() + "new1", Cloud.all.map { it.id }.toSet()) }
+    /** Later-dated safety copies; restore, then restore the safety copy itself: the replaced data is back. */
+    @Test fun safetyCopyBringsTheDataBack() {
+        fun names() = runBlocking { app.database.customerDao().let { d -> app.database.openHelper.readableDatabase.query("SELECT name FROM customers ORDER BY name").use { c -> buildList { while (c.moveToNext()) add(c.getString(0)) } } } }
+        fun restore(f: File) = runBlocking { BackupService.restore(app, (BackupService.inspect(app, f, null) as BackupService.Inspection.Ok).contents) }
+        val first = File(app.cacheDir, "TEST.zip").also { f -> runBlocking { BackupService.collect(app).use { BackupService.writeChecked(it, f, null) } } }
+        runBlocking { app.database.customerDao().upsert(Customer(name = "TEST Nur hier")) }; val full = names()
+        (1..3).forEach { File(local, "${BackupService.SAFETY_PREFIX}2099-01-0${it}_210000.zip").writeText("TEST") }
+        val safety = restore(first)
+        assertTrue("safety copy is there", File(local, safety).exists())
+        val copy = File(app.cacheDir, "S.zip").also { File(local, safety).copyTo(it, true) }
+        assertTrue("TEST Nur hier" in full); AppDatabase.closeAndReset(); restore(copy); AppDatabase.closeAndReset()
+        say("after both: " + android.database.sqlite.SQLiteDatabase.openDatabase(app.getDatabasePath(BackupService.DB_NAME).path, null, 0).use { d -> d.rawQuery("SELECT name FROM customers ORDER BY name", null).use { c -> buildList { while (c.moveToNext()) add(c.getString(0)) } } } + " wanted " + full)
+    }
 }

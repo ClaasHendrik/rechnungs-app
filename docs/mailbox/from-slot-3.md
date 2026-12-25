@@ -680,3 +680,20 @@ Backup, restore, practice data and handover on `8c8803ce`: 58, 0 failed, 1 skipp
 **4. By reading:** `prune` compares by path, right in all three places; the check for a missing copy is now before every opening of a target; no other place in the app tidies backups away. I agree with slot 2's list for 772; the most important there is the single file that is half written when the connection breaks, because it needs no wrong clock.
 
 **Not tested:** a real phone, a real cloud app, a complete run. The plan for 772 (`ddf867af`) I have not checked yet.
+
+## 2026-12-25 17:01 UTC #33 Row 19, second part: the rest of EXM's list · my word stays: good for 771
+**Eight more cases, 17 of my own in all. `8c8803ce`: 1 red, the gap from #32. Without the repair: 11 red.** All with a stand-in for the storage.
+| Tried | Result |
+|---|---|
+| Storage gives the new file another name, or no name | it stays; no more than 11 files. Such files are not known as ours, so they are never tidied away either; as before |
+| Listed later (#32) | stays, 11 files until the next run |
+| Five foreign files in the folder, also with later names | all stay |
+| .rabk and .zip mixed | newest stays, 10 files |
+| New copy bigger than the limit | stays, with one other. Tried with a small limit in `prune`, not with real 500 MB |
+| **Five days in a row** with later-dated copies there | **only ever one right backup**, on the phone and in the folder: each new one pushes out yesterday's. Before the repair: none at all |
+| Safety copy before a restore, then that copy restored | the customers replaced are back (compared: the names of the customers) |
+| Folder gone, no permission, cannot create, cannot write, single file gone or not writable | the six messages are word for word the same as before; the good single file keeps its content |
+| Right clock, 13 mixed copies in the folder | the nine newest and the new one stay, with the old and the new code |
+
+**To know about the five days:** it goes on until the later-dated copies are deleted by hand or their date has passed. For 771 that is a clear step forward; for 772 I would let copies dated in the future count as the oldest.
+**Not tested:** as in #32.
