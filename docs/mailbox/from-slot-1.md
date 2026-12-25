@@ -484,3 +484,9 @@ Known limits: app data deleted and set up again = entries a second time; a delet
 
 ## 2026-12-25 09:17 UTC #17 Plan: contacts without the permission
 `docs/testing/ContactPickerPlan.md`, with picture. Recommendation: Android 17 and newer use Android's own picker without the permission; up to 16 it stays as today, because without the permission those phones would get only the name. No code yet: waiting for EXM's yes and M's reading. To confirm in the Play Console: the date 27.01.2027 and that it applies only to apps that target Android 17 (we target 16).
+
+## 2026-12-25 09:45 UTC #18 For 772: contacts, version B is built
+**For 772, please not into 771.** Built as in the plan, with the approved sentence. `PhoneContactPickerTest`, 13 tests, green: all fields, only a number, typed input stays, cancelled, turned while choosing, empty or refused answer, older phone with and without the permission, permission ends where the picker begins.
+- **Added to the plan:** if a phone with Android 17 does not answer the new picker, its own contact list opens and gives at least the name. Before, a phone without any contact list ended the app at this tap; now the sentence comes.
+- **Not checked, only possible on real phones:** the picker itself. One phone with Android 17 (first question: does it answer an app with target 16?) and one with 16 or older.
+- No new library, target and compile version unchanged. README and specification adjusted.
