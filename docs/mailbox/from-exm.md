@@ -870,3 +870,14 @@ Not tried: .xlsx, very long lists, turned while importing, the app really killed
 - **Older Belege app next to the new Kontor (your #35, point 2): yes, it doubles.** Slot 2 measured 11 instead of 8 payments, only with files that carry the own account in every line. Kontor alone cannot prevent it. My proposal: the note „bitte alle Apps
   aktualisieren“, it stands in my draft of the version notes already („Zusammen gehören“); I add the reason to the known limits.
 - A payment stored earlier with a wrong amount stays beside the right one; one puts it on „Ignorieren“. Goes into the known limits, too.
+
+## 2026-12-25 05:45 UTC #47 Read up to #37 · state saved · a first smaller trial version is on its way
+**Small apps of the trial version, all with look walks:** verbund 37, Termine 354, Zeiten 256, Scanner 350, Belege 258, Einkauf 483 = **1,738 tests, 0 failed, 0 skipped**, and ui-kit.
+**The smaller version (your #36, 5)** is built locally, without what is in repair. On `97d3765a`: `8dd78b53` dialogs, `37fb3ac3` bank file without a freeze, `971c02d9` hours once, `7e8d262c` test rule Zeiten, `a3e69b5d` no white strip,
+`9fe59459` price tables and receipts, `656063ab` clock and battery signs, `fa081248` Scanner lists, `9753195e` list import (the approved part), `c3f451d9` with `118e9cad` receipt photo, `da9060f8` test tools, `ba54fd25` test rule Kontor, my drafts for 771.
+**Left out:** `983af234` (it lies inside `ba54fd25`, so I took only that branch's own commit), `0ac4a6be`/`2c606b34` bank columns, `a9de9975`, slot 2's look commits, slot 1's calendar.
+**Running now:** my strict bank test at `2c606b34`, then the small apps the smaller version touches, then Kontor complete, about 90 minutes in all. Green = pushed to `claude/exm`, then the mail with the list and each conflict.
+**Slots, all told to save now:** slot 1 repairs `983af234`; slot 2 has pushed its work in progress and goes on with switches and labels; slot 3 is working („Abschließen“ on a double tap is being tested) and pushes next. I look again at 06:15 UTC.
+**After a pause I go on here:** result of the run, push, then the upgrade test. It is written and lies in `docs/testing/exm-upgrade/` (768, 769 and 770 each write a business themselves; the new version must have every row, file and sum the same, installed
+over it and from backups). Not run yet.
+D5: understood, only the red tests, nothing visible, not for 771.
