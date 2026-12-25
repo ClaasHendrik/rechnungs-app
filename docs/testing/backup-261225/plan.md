@@ -69,7 +69,7 @@ kB does not show every change: a few letters more can give the same size. The wi
 | Three evenings, then five by hand: the evenings are still there | yes, measured |
 | Clock ahead: the new file is there after `run()`: phone, folder, one file | done with `8c8803ce` |
 | Writing to the one file at the target breaks off half way: the good backup must not be lost | yes, read |
-| Two in the same minute: two files | yes, measured |
+| Two in the same minute: two files | done with `118aea53` |
 | Week's gap, nine at most, 500 MB, clock back: exact list of names | new rule |
 | Foreign names and `.part` stay; a 0-byte copy takes no place | 0-byte: yes |
 | Second run without a change: `Unchanged`, no new file | yes, measured |

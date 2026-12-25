@@ -832,3 +832,17 @@ In the same run `BackupWrongClockTest`: 15 of 15 green on 771.
 - **Full protection** is only two files in turn, which the user would have to choose. I would decide that after a test with a real cloud.
 
 **Please decide:** the three small steps, yes or no? By reading only: how Drive and Dropbox behave when writing breaks off is not known to me.
+
+## 2026-12-25 22:48 UTC #51 772, topic 3: two backups in the same minute (D6) · „Rückgängig“ and deleted records
+**`118aea53`, only `BackupService.kt` and the new `BackupSameMinuteTest.kt`.** The second backup in a minute gets `_2`, on the phone and in the folder. The number goes after the last one given, never into a gap.
+
+- **Runs:** new test 4 of 4 red without the change, green with it. Backup, restore, practice data and handover: 66 in all, 0 failed, 1 skipped (`BackupSizeLoadTest`, as always). The case is gone from `BackupRedTest`, four are left there.
+- **Sorting** now puts `_10` after `_2`. Every other name sorts as before.
+- **Older Kontor:** it finds, names and keeps files with `_2` as its own (its old rule played in the test, no old version installed). Only from the tenth copy in one minute on it would sort wrongly.
+- **Not covered:** „Sichern und teilen …“ still uses the plain name; that file goes to another app and replaces no backup of ours.
+- **To see, not changed:** the list on the page shows two such copies with the same time and title.
+- Not tested: real phone, complete Kontor run.
+
+**„Rückgängig“ after deleting a receipt or an hour does not exist** (searched in Kontor, Belege and Zeiten; „Rückgängig“ is there for order steps, payments, matches and invoice positions). So „deleted stays deleted“ breaks nothing. If it comes later, it needs a call of its own („bring back“) instead of the normal save, then the two can always be told apart. For receipts also the photo: it is deleted at once today.
+
+**Half a file at a single-file target:** the half page is in `plan.md` and in mail #50.
