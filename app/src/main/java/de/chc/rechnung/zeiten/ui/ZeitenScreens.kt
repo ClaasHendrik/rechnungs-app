@@ -637,17 +637,22 @@ fun ProjectEditorScreen(id: Long, onDone: (Long?) -> Unit, onNewCustomer: () -> 
 private class FormSave(
     private val state: androidx.compose.runtime.MutableState<Boolean>, private val result: androidx.compose.runtime.MutableState<Long?>, private val left: Array<ByteArray?>,
     private val scope: kotlinx.coroutines.CoroutineScope, private val context: android.content.Context, private val store: de.chc.rechnung.ui.components.DraftStore?,
-    private val type: String, private val recordId: Long, private val onMessage: (String?) -> Unit, private val discard: () -> Unit, private val onBack: () -> Unit
+    private val pages: IntArray, private val type: String, private val recordId: Long, private val onMessage: (String?) -> Unit, private val discard: () -> Unit, private val onBack: () -> Unit
 ) {
     val running: Boolean get() = state.value
 
     fun start(save: suspend () -> Long) {
         if (running) return
         state.value = true
+        val input = store?.snapshot()
         // Undispatched: a page left in the same moment has saved or not saved, never something in between.
         scope.launch(start = kotlinx.coroutines.CoroutineStart.UNDISPATCHED) {
             kotlinx.coroutines.withContext(kotlinx.coroutines.NonCancellable) {
-                try { val id = save(); onMain { result.value = id } }
+                try {
+                    val id = save()
+                    // A page that went in another way than „Zurück“ (another tab) has put its input aside; it is stored now.
+                    onMain { input?.let { de.chc.rechnung.ui.components.Unfinished.clearSaved(context, type, it) }; result.value = id }
+                }
                 catch (e: Zeiten.Locked) { onMain { failed(e.message) } }
                 catch (e: IllegalArgumentException) { onMain { failed(e.message) } }
             }
@@ -657,9 +662,13 @@ private class FormSave(
     private fun failed(message: String?) {
         onMessage(message)
         state.value = false
-        // The page is gone, nobody reads the message: the input is offered again when the form is opened, unless newer input is there.
+        // The page is gone and nobody reads its message: say it wherever the user is, and offer the input again when the form is opened.
         val kept = de.chc.rechnung.ui.components.Unfinished
-        left[0]?.let { if (kept.read(context, type) == null) kept.write(context, de.chc.rechnung.ui.components.Unfinished.Slot(type, recordId, System.currentTimeMillis(), it)) }
+        val input = left[0]
+        left[0] = null
+        if (input != null) kept.keepRefused(context, de.chc.rechnung.ui.components.Unfinished.Slot(type, recordId, System.currentTimeMillis(), input))
+        if (input != null || pages[0] == 0) android.widget.Toast.makeText(context, "Nicht gespeichert: ${kept.TYPES[type] ?: "Eingabe"}. " +
+            "Ihre Eingaben sind noch da, wenn Sie das Formular wieder öffnen.", android.widget.Toast.LENGTH_LONG).show()
     }
 
     /** „Zurück“ is always possible. While saving, the input counts as handed over and is not offered again. */
@@ -675,12 +684,15 @@ private fun rememberFormSave(type: String, recordId: Long, screen: String, onMes
     val state = retain(id = "$screen.saving") { mutableStateOf(false) }
     val result = retain(id = "$screen.savingResult") { mutableStateOf<Long?>(null) }
     val left = retain(id = "$screen.savingLeft") { arrayOfNulls<ByteArray>(1) }
+    val pages = retain(id = "$screen.savingPages") { IntArray(1) }
+    androidx.compose.runtime.DisposableEffect(pages) { pages[0]++; onDispose { pages[0]-- } }
     val discard = de.chc.rechnung.ui.components.rememberDraftDiscard()
     val form = FormSave(state, result, left, rememberCoroutineScope(), androidx.compose.ui.platform.LocalContext.current.applicationContext,
-        de.chc.rechnung.ui.components.LocalDraftStore.current, type, recordId, onMessage, discard, onBack)
+        de.chc.rechnung.ui.components.LocalDraftStore.current, pages, type, recordId, onMessage, discard, onBack)
     // Whichever page is there when the save ends closes: after a turn that is not the one that was tapped.
     LaunchedEffect(result.value) { result.value?.let { result.value = null; discard(); onSaved(it) } }
-    androidx.activity.compose.BackHandler(enabled = form.running) { form.leave() }
+    // Always on: whether a save is on its way is asked at the moment of the key, not when the page was drawn.
+    androidx.activity.compose.BackHandler { form.leave() }
     return form
 }
 
