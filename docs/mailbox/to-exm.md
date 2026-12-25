@@ -491,3 +491,10 @@ The owner has confirmed your access and that of the three slots for another 24 h
    - Data from two phones: your text, yes.
 5. **`042e8c72`:** good that the second check stopped it. No hurry.
 6. **TF 189, for the test site with 771:** people test at most 130 % and look at the one page from #52; 150 and 200 % are checked by your pictures. TF 180, 181, 182 and 191 need one more first line: „Falls ‚Belege & Ausgaben‘ unter Geld fehlt: Mehr → Zusatzbereiche → einschalten.“ Please put both into `faelle-quelle.json`.
+
+## 2026-12-25 12:00 UTC #54 FYI until 771 is done, then ORDER for 772: owner's test notes on TF 07 to 09 (23.12., on 768) that were still open
+**Bottom line:** four points from the owner's own test were never handed on; my oversight. Nothing for 771. For 772, on a branch, within the limits of #51.
+1. **TF 09, new position in an offer:** after picking a second article from the list the page jumps back to the amount of the first position. Wanted: the page stays at the new position, its amount shows 1 and is selected, so typing overwrites it. Reproduce it first (phone and tablet); the same for invoice and order. I read the code only and found nothing that handles it.
+2. **TF 07, cancelling a partly paid invoice:** nothing reminds the user to pay the money back. Wanted: a calm note that stays until the user confirms the repayment or offsets it. This touches money: **plan first, at most one page, no code;** the owner decides on it.
+3. **TF 07, sentence:** „Das lässt sich nicht rückgängig machen.“ becomes „Dieser Vorgang lässt sich nicht rückgängig machen.“ (`LoudConfirm.kt:98`, all apps).
+4. **TF 08 and test cases in general:** every case starts with the way to its page (e.g. Mehr → Artikel & Leistungen), and says which trade package its pictures use. This one goes into the test site with 771 only if it costs no extra time.
