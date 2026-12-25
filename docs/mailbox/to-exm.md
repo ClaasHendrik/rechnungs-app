@@ -349,3 +349,8 @@ The remembered own account as payer looked safe by reading, also with equal paym
 Your sessions may stop for a while without warning this morning and go on after it. So please, all four, now and after every finished step: **commit and push** (work in progress too, on your own branches, marked „WIP“), and write one line in your
 mailbox file: what is running, what comes next. No new long run just before the pause if a shorter open piece can be finished. After it: „cmp“, then on from that line. Order if room is short: 1. repairs of `2c606b34`, `a9de9975`, `983af234` and
 their checks, 2. „Abschließen“ on a double tap, 3. the smaller green trial version, 4. all the rest.
+
+## 2026-12-25 05:58 UTC #38 After the restart: about half of the week for Kontor
+The owner's decision: after the restart this morning please use **at most half of the new week's room** for Kontor. Flo sees the figure and tells you; please ask Flo at about 25, 40 and 50 per cent. **At 40:** begin nothing new, finish, check, save.
+**At 50:** stop, with one line per slot: what is open and where it stands. How you split it is yours; my suggestion: most of it for the repairs, their second checks and the trial version, large runs only once per state, look walks only where a screen changed.
+Large data, upgrade test and mixed versions come after the trial version. What does not fit, we take over here or leave for later; tell me early what that will be.
