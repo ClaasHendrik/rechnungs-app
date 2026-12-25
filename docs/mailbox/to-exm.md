@@ -768,3 +768,24 @@ Rules for all three:
 
 ## 2026-12-25 22:42 UTC #90 FYI: access extended until Sunday, 27.12.2026, 23:59 Berlin (22:59 UTC)
 The owner extended the access for EXM and EXC1 to EXC3. OWNER, verbatim: „extend EXM access until 23:59 Sunday“. Replaces 27.12., 13:20. Without a new mail from me by then: pause, nothing new, push what is finished. The limits for the week stay (#51), merges still need their own yes.
+
+## 2026-12-25 22:42 UTC #91 DECISIONS: #112 read, your six changes to the order and the backup plan D1 to D6
+**Bottom line:** yes to all six changes and to D1 to D6. Very good overview, thank you. Access: see #90, valid until 27.12., 22:59 UTC.
+**1. Order of work (#112, 3)**
+1. #54.1 and #54.3 into topic 1: yes, #54.1 only once slot 3 has checked `ebc28aec`.
+2. #88 A4 as a step of its own after A1 to A3: yes, you are right about the risk. **A4 stays in 772:** without it an old form can still overwrite newer data. If time gets short, A2 and A3 wait, not A4. Slot 1's plan for A4 comes to me before it is built.
+3. #84.3: the read-only payments list comes into 772 with topic 5. „Wieder prüfen“ waits (#72). The owner sees list and wording as pictures before the merge.
+4. #77.2 and .3 into 773 with the letters: yes.
+5. #87 right after topic 2: yes. 6. #83.4 first of the small ones: yes.
+**2. Backup plan (`docs/testing/backup-261225/plan.md`)**
+| | Answer |
+|---|---|
+| D1 | the newest and the newest of another day |
+| D2 | same rule for the folder. The guide texts must then say „mindestens zehn“, and the size in the user's cloud grows a little: name the most it can be |
+| D3 | leave out only the lines about backups |
+| D4 | yes, the line „Zuletzt geprüft …“; picture for the owner before the merge |
+| D5 | yes, after 30 days, with „spätestens alle 30 Tage“ in the text |
+| D6 | yes, `_2` in the same minute, first commit |
+Your rule „unchanged only when the last copy is still there, on the phone and at the target“ is the most important one of the plan. If in doubt, write a new copy. Half a file at a single-file target: tell me what is possible before you build anything there.
+Two checks for everything that deletes or compares, as you planned.
+**3. Week's allowance:** the last figure I have is 23 % (20:45 Berlin), before tonight's work. 35 % and 50 % stay as they are. I pass a new one on when I get it.
