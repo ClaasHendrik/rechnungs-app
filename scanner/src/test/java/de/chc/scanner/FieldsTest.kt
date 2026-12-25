@@ -178,6 +178,30 @@ class FieldsTest {
         assertEquals(listOf("TEST Kundenliste", "Stand  24.12.2026"), Fields.unread(t, Art.KUNDEN))
     }
 
+    private val untitled = """
+        TEST Anna       Birkenweg 3       12345    TEST-Dorf       0123 456789
+        TEST Mitte      Lindenweg 4
+        TEST Bernd      Eichenallee 10    23456    TEST-Stadt      0170 1234567
+        TEST Carla      Buchenweg 7       12345    TEST-Dorf       0123 456781
+        TEST Dora       Erlenweg 9        34567    TEST-Ort        0123 456782
+        TEST Ende       Ahornweg 5
+    """.trimIndent()
+
+    @Test fun headingAboveAListWithoutColumnTitlesIsNoCustomer() {
+        val t = Fields.table("Stand  24.12.2026\n$untitled", Art.KUNDEN)
+        assertEquals(false, t.header)
+        // Short rows further down stay customers.
+        assertEquals(listOf("TEST Anna", "TEST Mitte", "TEST Bernd", "TEST Carla", "TEST Dora", "TEST Ende"), Fields.fromTable(t, Art.KUNDEN).customers.map { it.name })
+        assertEquals(listOf("Stand  24.12.2026"), Fields.unread(t, Art.KUNDEN))
+    }
+
+    /** The price of it: a short first customer cannot be told from a heading. It is named, so it can be typed in. */
+    @Test fun shortFirstRowWithoutColumnTitlesIsNamed() {
+        val t = Fields.table("TEST Erste  Ulmenweg 1\n$untitled", Art.KUNDEN)
+        assertEquals("TEST Anna", Fields.fromTable(t, Art.KUNDEN).customers.first().name)
+        assertEquals(listOf("TEST Erste  Ulmenweg 1"), Fields.unread(t, Art.KUNDEN))
+    }
+
     @Test fun rowWithoutTheNameColumnIsNamed() {
         val t = Fields.table("""
             PLZ      Ort           Straße            Name

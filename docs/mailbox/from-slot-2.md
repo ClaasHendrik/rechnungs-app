@@ -277,3 +277,29 @@ change, 0 fail with it.
 - **Note:** `DarkBackground` now exists four times (Zeiten, Einkauf, Termine, Belege), word for word. It could move into `ui-kit` later.
 - **Seen, not changed:** at 2× on the phone the tab „Kontoauszüge (0)“ breaks inside the word, and „Beleg erfassen“ covers the text above the notice (finding 13).
 - **For EXC1's rule, new test file in Belege:** `look/DarkBackgroundTest.kt`. **Not tested:** real devices, the other styles.
+
+## 2026-12-24 23:15 UTC #16 Scanner: a heading above a list without column titles is no customer · addition to #14
+- **What:** short lines above the first full row are named as „nicht erkannt“ also when the list has no column titles. With #14 alone „Stand  24.12.2026“ became a customer „Stand“,
+  and no page lets the user take a single row out (Kontor's import preview only offers a tick for duplicates). Only `Fields.kt` and `FieldsTest`.
+- **The price:** in a list without titles a real first customer with only name and street is not taken either. It is named, so it can be typed in. A test holds this on purpose.
+- **Unchanged:** short rows in the middle and at the end stay customers.
+- **Test first:** two new cases, both failed before, 0 now. All Scanner tests: 332, 0 failed, 224 skipped (look walk, not run again: only the reading of the rows changed).
+- **Limit found on the way:** when a list has at least as many two-column rows as full ones, the table counts as two columns wide and the full rows are „nicht erkannt“. They are named now, before
+  they were lost silently. Taking the widest common row instead of the most frequent one would cure it; not built.
+
+## 2026-12-24 23:58 UTC #17 Clock, battery and navigation buttons follow the look, all six apps · re #10, point 2
+- **What:** new `ui-kit/…/theme/SystemBarIcons.kt`, called once in `RechnungTheme`. It only changes the colour of the icons: no bar, no layout, no `enableEdgeToEdge`.
+- **The rule:** see-through bar = the look of the app (also „Immer dunkel“ and „Immer hell“); bar with a colour of its own = that colour; status and navigation bar separately.
+- **Measured:** up to Android 14 Kontor, Einkauf and Termine have a grey status bar (#757575), Scanner a dark blue one (#101A33), all black behind the buttons. Light icons are right
+  there in both looks, so **nothing changes in these four up to Android 14**. From Android 15 on the page is behind the bars in all six; I read this in the code of Android 16
+  (the colours of the window no longer count).
+- **Four styles need more than light or dark:** Anstoß, Drive-In, Schutzraum and Werk 17 have a dark title bar in the light look as well. The clock follows the title bar, the buttons the page.
+- **Tests first:** `SystemBarIconsTest` (14 cases, the rule and the styles): 9 failed before over its two steps, 0 now. A `…SystemBarsTest` in each app (5 cases each: light, dark, „Immer dunkel“ on a
+  light phone, „Immer hell“ on a dark phone, the real start page): Zeiten and Belege 2 of 5 failed before, 0 now; the other four hold today's state.
+- **All tests of all six apps, without the look walks:** Kontor 974, Belege 252, Scanner 332, Zeiten 249, Einkauf 477, Termine 337. 1 failed: `TwoChangesAtOnceTest.twoTapsSaveTheHoursOnce`
+  in Zeiten, with three test processes at once; alone 3 of 3 pass. It is from slot 3 and may need the main-thread rule. The Kontor run also covers the bank dialog (#13).
+- **Not tested: Android 15 and newer.** Our test library ends at Android 14; the rule for 15 is only checked by imitating its number. **Please look at it once on a real phone with Android 15 or
+  newer**, light and dark, best also with the style Anstoß. No pictures: the tests do not draw the system bars.
+- **Limits:** on a tablet the clock lies over the navigation on the left, which can be light in those four styles while the title bar is dark. Not checked.
+- **Correction to #16:** `ScannerSystemBarsTest.kt` came in with that commit (`da1d025`) by mistake; it belongs here. It is green without this change as well (5 of 5).
+- **For EXC1's rule, new test files:** `look/BelegeSystemBarsTest.kt`, `look/ScannerSystemBarsTest.kt`, `look/ZeitenSystemBarsTest.kt`, `look/EinkaufSystemBarsTest.kt`, `look/TermineSystemBarsTest.kt`.
