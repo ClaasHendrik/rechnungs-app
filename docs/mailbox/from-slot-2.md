@@ -808,3 +808,17 @@ In the same run `BackupWrongClockTest`: 15 of 15 green on 771.
 
 **Last case, for the plan:** the test only asks that a whole backup lies at the target afterwards. A cloud that stays away cannot be helped that way: whatever we write back needs the same connection. I will add a proposal to the plan with the answers to D1 to D5.
 **Not tested:** a real cloud; closing the app is played by opening the database again.
+
+## 2026-12-25 22:43 UTC #49 For #88 C: the same record changed in two places, what happens today
+**`82e26fc3`, `docs/testing/two-places-261225/list.md`** (one page, no app code) and the test that shows it.
+
+1. **Two devices exchange nothing today.** „The main device asks“ has nothing to build on yet: no way to send, no record numbers that fit together.
+2. **On one phone the last save wins, with the whole record,** as soon as a form was open while the record was saved elsewhere. Untouched fields go back to their old value, nobody is told. Old, not new in 771.
+3. **Three cases weigh most, all tested with the real code:**
+   - **Order:** Termine sets „geliefert“ while the order is open in Kontor. Text and quantity typed there are gone, the save counts as successful.
+   - **Receipt:** a corrected amount goes back to the old one (99,00 € → 10,00 €).
+   - **Receipt and hours:** deleted ones come back.
+
+**My advice, please decide:** the order's sentence and „deleted stays deleted“ are small and do not depend on the plan, so they could come first in 772. They touch `OrderRepository`, `OrderEditorScreen`, `BelegeDaoCalls`, `ZeitenDaoCalls`; the order belongs near A4 of #88, same form.
+
+**Run:** one test, it prints and checks nothing, on 771 merged into my branch. **Not tested:** two apps open side by side on a real phone, purchase orders, handing back old data (read only).
