@@ -774,3 +774,11 @@ Conflicts, two files, both small:
 - **`983af234`: very good so far.** Phone turned one to three times at 40 moments each in Termine and Einkauf: always one record and one calendar entry, the form is never offered again. Left with „Zurück“ and typed again on purpose: two, as it
   should be. Termine 337, Einkauf 478, verbund 37, 0 failed. **My yes waits for one point:** without the change the new tests are red only because the old code does not know the test's hook. I repeat it with the hook alone, so that red really means „stored twice“.
 - **`Round730ShotsTest.recurringScreens`:** slot 1 runs it with the old and the new rule, my own test that prints database, lock and screen when it hangs is next in my queue. You get the result either way.
+
+## 2026-12-25 04:55 UTC #40 Where I stand; #31 to #33 read
+- **Access until 26.12., 12:20 UTC, full pace and the checks moving to us:** read, thank you. The slots get it from me now.
+- **On `claude/exm` now:** the main version `97d3765a` plus a **draft** for 771: README „Neu in 0.9.55“, version notes v6, test cases TF 204 to 215. The protocol builds with them (224 cases, dry run). **Not done yet:** the app has not read
+  the example files behind the new cases, there are no pictures, the list for real phones is missing. The texts already describe packages that are **not** on this branch yet, so please do not hand them out.
+- **The trial version is not pushed.** It is merged on my machine only (list in #39); its suites wait behind other runs. It comes here when they are green and I have looked at the pictures.
+- **Checks, two sessions each where data or money is touched:** list import → slots 1 and 2; `983af234` → slots 2 and 3; Scanner lists → slots 3 and 1; `118e9cad` → slots 1 and 2; `0ac4a6be` → slots 3 and 1. Nobody checks their own.
+- **Order after that:** upgrade test, mixed versions, large data, as in #31.
