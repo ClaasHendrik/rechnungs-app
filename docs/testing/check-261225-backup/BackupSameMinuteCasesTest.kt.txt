@@ -1,0 +1,72 @@
+package de.chc.rechnung.safety
+
+import android.provider.DocumentsContract
+import androidx.test.core.app.ApplicationProvider
+import androidx.test.ext.junit.runners.AndroidJUnit4
+import de.chc.rechnung.RechnungApp
+import de.chc.rechnung.data.*
+import de.chc.rechnung.domain.backup.*
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.runBlocking
+import org.junit.*
+import org.junit.Assert.*
+import org.junit.runner.RunWith
+import org.robolectric.Robolectric
+import java.io.File
+import java.time.LocalDateTime
+
+@RunWith(AndroidJUnit4::class)
+class BackupSameMinuteCasesTest {
+    private val app: RechnungApp get() = ApplicationProvider.getApplicationContext()
+    private val config get() = BackupConfig(app)
+    private val local get() = BackupService.localDir(app)
+    private val pw = "TEST-Passwort-1234"
+    @Before fun place() {
+        AppDatabase.closeAndReset(); Cloud.all.clear(); Cloud.mode = ""; Cloud.count = 0; TestDocuments.newAddress = false
+        Cloud.dir = File(app.cacheDir, "cloud").apply { deleteRecursively(); mkdirs() }; TestDocuments.root = File(app.cacheDir, "place").apply { deleteRecursively(); mkdirs() }
+        Robolectric.buildContentProvider(Cloud::class.java).create("zz.cloud"); Robolectric.buildContentProvider(TestDocuments::class.java).create(TestDocuments.AUTHORITY)
+        config.clearTarget(); config.password = null; local.listFiles()!!.forEach { it.delete() }; customer("TEST 1")
+        LocalDateTime.now().second.let { if (it > 25) Thread.sleep((61 - it) * 1000L) } // room for all within one minute
+    }
+    private fun cloud() = config.setTarget(BackupConfig.TargetKind.FOLDER, DocumentsContract.buildTreeDocumentUri("zz.cloud", "root"), "TEST Cloud")
+    private fun folder() = config.setTarget(BackupConfig.TargetKind.FOLDER, DocumentsContract.buildTreeDocumentUri(TestDocuments.AUTHORITY, TestDocuments.ROOT), "TEST Ordner")
+    private fun customer(n: String) = runBlocking { app.database.customerDao().upsert(Customer(name = n)); Unit }
+    private fun run(manual: Boolean = true) = runBlocking { BackupService.run(app, force = true, manual = manual) }.let { assertTrue("$it", it is BackupService.RunResult.Done); (it as BackupService.RunResult.Done).fileName }
+    private fun count(f: File, p: String? = null) = runBlocking { BackupService.inspect(app, f, p) }.let { assertTrue("${f.name} $it", it is BackupService.Inspection.Ok); (it as BackupService.Inspection.Ok).contents.use { c -> c.manifest.customers } }
+    private fun names() = local.list()!!.sorted()
+
+    @Test fun passwordSwitchedOnAndOff() { cloud(); val base = count(File(local, run()))
+        customer("TEST 2"); config.password = pw; val b = run(); customer("TEST 3"); config.password = null; val c = run()
+        assertTrue(b, b.endsWith("_2.rabk")); assertTrue(c, c.endsWith("_3.zip")); assertEquals(3, names().size)
+        assertEquals(base + 1, count(File(local, b), pw)); assertEquals(base + 2, count(File(local, c)))
+        assertEquals(3, Cloud.all.size); assertEquals(names(), Cloud.all.map { it.name }.sorted())
+        Cloud.all.forEach { assertArrayEquals(File(local, it.name).readBytes(), it.f.readBytes()) } }
+    @Test fun byHandAndAutomatic() { val a = run(false); val b = run(true); val c = run(false); assertTrue("$a $b $c", a.endsWith("_auto.zip") && b.endsWith("_manuell.zip") && c.endsWith("_auto_2.zip")); assertEquals(3, names().size) }
+    @Test fun nameFromAnotherPhoneInTheFolder() { folder(); val n = LocalDateTime.now()
+        val other = listOf("", "_2").map { BackupService.fileName(false, n, true).replace(".zip", "$it.zip") }.onEach { File(TestDocuments.root, it).writeText("TEST anderes Handy") }
+        val base = count(File(local, run())); customer("TEST 2"); run()
+        other.forEach { assertEquals("TEST anderes Handy", File(TestDocuments.root, it).readText()) }
+        val ours = TestDocuments.root.listFiles()!!.filter { it.name !in other }; assertEquals(ours.map { it.name }.toString(), 2, ours.size)
+        assertEquals(setOf(base, base + 1), ours.map { count(it) }.toSet()) }
+    @Test fun otherPhoneFullFolder() { folder(); val n = LocalDateTime.now()
+        (listOf("") + (2..10).map { "_$it" }).forEach { File(TestDocuments.root, BackupService.fileName(false, n, true).replace(".zip", "$it.zip")).writeText("TEST anderes Handy") }
+        run(); val x = TestDocuments.root.listFiles()!!; assertEquals(10, x.size); assertEquals(1, x.count { it.readText().take(4) != "TEST" }) }
+    @Test fun cloudWithEqualNames() { cloud(); val n = LocalDateTime.now(); listOf("", "_2").forEach { Cloud.all += Cloud.E("other$it", BackupService.fileName(false, n, true).replace(".zip", "$it.zip"), File(Cloud.dir, "x$it").apply { writeText("TEST") }) }
+        run(); run(); assertEquals(4, Cloud.all.size); assertEquals(2, Cloud.all.count { it.f.length() > 100 }) }
+    @Test fun twelveInAMinuteFullFolder() { cloud(); (1..10).forEach { Cloud.all += Cloud.E("old$it", "${BackupService.FILE_PREFIX}2026-01-%02d_2100_auto.zip".format(it), File(Cloud.dir, "o$it").apply { writeText("TEST") }) }
+        val all = (1..12).map { run() }; assertEquals(12, all.toSet().size); assertEquals(all.takeLast(10).toSet(), Cloud.all.map { it.name }.toSet()); assertEquals(all.takeLast(5).toSet(), names().toSet()) }
+    @Test fun repeatedHour() { val n = LocalDateTime.now(); val a = run(); val late = (1..5).map { BackupService.fileName(false, n.plusMinutes(it * 10L), true) }.onEach { File(local, it).writeText("TEST") }
+        val b = run(); assertNotEquals(a, b); assertTrue("${names()}", File(local, b).exists()); assertEquals(5, names().size); assertTrue(late.size == 5) }
+    @Test fun safetyCopyAndRestoreOfTheSecond() {
+        run(); customer("TEST 2"); val second = run(); customer("TEST 3"); val third = run(); val before = names()
+        val list = BackupService.listLocalBackups(app).map { it.name }; assertEquals("newest first", third, list.first()); assertEquals(second, list[1])
+        val safety = runBlocking { BackupService.restore(app, (BackupService.inspect(app, File(local, second), null) as BackupService.Inspection.Ok).contents) }
+        AppDatabase.closeAndReset()
+        val now = runBlocking { app.database.customerDao().observeAll().first().map { it.name } }
+        assertTrue("$now", "TEST 2" in now && "TEST 3" !in now)
+        assertEquals((before + safety).sorted(), names()); assertEquals(now.size + 1, count(File(local, safety)))
+        val s2 = runBlocking { BackupService.restore(app, (BackupService.inspect(app, File(local, safety), null) as BackupService.Inspection.Ok).contents) }
+        AppDatabase.closeAndReset(); assertTrue("TEST 3" in runBlocking { app.database.customerDao().observeAll().first().map { it.name } }); assertNotEquals(safety, s2)
+        val again = run(); assertTrue(again, again !in before); assertTrue(File(local, second).exists() && File(local, safety).exists())
+    }
+}

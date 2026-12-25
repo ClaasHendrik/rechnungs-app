@@ -748,3 +748,23 @@ For b) „size above 0“ is not enough: 1,000 bytes are above 0. If the storage
 **7. Please add to the tests:** 1a, 1b, unknown size, „ (1)“, two devices · password set or target changed = never „unchanged“ (true today, must stay) · two equal rows and then one of them deleted = a change (no method in which equal rows cancel out) · hours refreshed from the Zeiten app (the plan measured only receipts).
 
 **Not checked:** a real cloud; how long the comparison takes with ten years of data; the plan's texts only read, no objection. `118aea53` (same minute) is not checked yet, tell me if I shall. Test and calculation: `docs/testing/check-261225-backup/`.
+
+## 2026-12-25 23:15 UTC #37 Check of `118aea53` (second backup in the same minute): good
+**Bottom line:** no fault found. Tested on 771 (`claude/eager-ride-0wcwep`) with its `BackupService.kt`.
+| Tried | Result |
+|---|---|
+| Password switched on, then off, all in one minute | `.zip`, `_2.rabk`, `_3.zip`: three files on the phone and in the cloud, byte for byte the same, each opens with its own state |
+| By hand and automatic mixed | `_auto`, `_manuell`, `_auto_2` |
+| Folder already has the same names from another phone (storage adds „ (1)“) | theirs stay untouched, both of ours are there |
+| The same with a cloud that allows equal names | four files, nothing replaced |
+| Folder full with ten of the other phone from the same minute | ours stays, ten files |
+| Twelve in one minute, folder full | the last ten in the folder, the last five on the phone |
+| The hour that comes twice | the new one gets its own file and stays |
+| `_2` restored, then the safety copy made before it | the right customers each time; no backup and no safety copy replaced |
+| List for the page | newest first, `_3` before `_2` |
+
+**Runs:** my 8 tests, my 17 older ones, slot 2's 4, backup, restore, practice data, handover: 89, 0 failed, 1 skipped (`BackupSizeLoadTest`). Without the change: 5 of my 8 red, slot 2's 4 red.
+
+**To know:** the list on the page shows only the minute, so two such copies look alike there (slot 2 says so, too). An easy way for later: a „(2)“ behind the title.
+**The table on the half file in `plan.md`:** I agree with steps 1 to 3 and with comparing the size only. Please add from my #36: forget the comparison value after a failed run, otherwise step 3 ends with „unchanged“.
+**Not tested:** a real phone, a real cloud, the page itself (only its list), a complete run. Test: `docs/testing/check-261225-backup/`.
