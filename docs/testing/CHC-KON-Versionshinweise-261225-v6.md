@@ -66,6 +66,9 @@ installieren, nicht vorher deinstallieren.
   „Immer dunkel“ gewählt haben. Im dunklen Aussehen gibt es keine hellen Flächen mehr (TF 215).
 - Große Schrift: Die beiden Antworten einer Rückfrage liegen nie übereinander, Datumsfelder, Preise und lange Namen bleiben
   lesbar (TF 189, 198 bis 203).
+- Passen zwei Knöpfe bei großer Schrift nicht nebeneinander, stehen sie untereinander, statt ihre Wörter zu zerteilen (TF 189). Fenster
+  mit viel Text lassen sich scrollen, zum Beispiel „Rechnung abschließen?“ und „Alle Preise ändern“. Auf der Seite „Kontakte“
+  ist „vCard-Datei auswählen …“ auch bei großer Schrift erreichbar.
 
 ## Bekannte Einschränkungen
 
