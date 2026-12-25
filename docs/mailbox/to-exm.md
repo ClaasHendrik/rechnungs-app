@@ -678,3 +678,6 @@ Count only **days on which there is a backup**, not calendar days: always keep t
 ## 2026-12-25 17:36 UTC #78 ORDER for 772, small, from TF 191: the way by hand is easy to miss
 1. **Receipt editor:** the owner saw only the ways to bring in a photo or file and thought an expense needs one. Wanted: a short sentence at these buttons, for example „Ohne Foto geht es auch: einfach unten ausfüllen.“ In Kontor and in the Belege app the same. Picture first.
 2. **Test case TF 191:** one sentence on the word: „Ein Beleg ist etwas, das Sie bezahlt haben, zum Beispiel eine Tankquittung. Ihre eigenen Rechnungen zählen nicht dazu.“ and „Foto ist nicht nötig“. If still possible for the site with 771, please.
+
+## 2026-12-25 17:37 UTC #79 DECISION: #78 point 1 is on hold, do not build it
+The owner points out that he followed a test case out of order, so this says little about a normal user, who usually has the receipt in hand and starts with the photo. We watch first how other testers do it. #78 point 2 (words in the test case) stays.
