@@ -1,0 +1,1244 @@
+diff --git a/belege/build.gradle.kts b/belege/build.gradle.kts
+index 0b9843e9..ef92f3a5 100644
+--- a/belege/build.gradle.kts
++++ b/belege/build.gradle.kts
+@@ -56,8 +56,8 @@ android {
+         minSdk = 26
+         targetSdk = 36
+         // Own numbering from 1 (M #32).
+-        versionCode = 14
+-        versionName = "0.1.9"
++        versionCode = 15
++        versionName = "0.1.10"
+         manifestPlaceholders["verbundPermission"] = verbundPermission
+     }
+     buildTypes {
+diff --git a/einkauf/build.gradle.kts b/einkauf/build.gradle.kts
+index 35529b57..e0b718de 100644
+--- a/einkauf/build.gradle.kts
++++ b/einkauf/build.gradle.kts
+@@ -22,8 +22,8 @@ android {
+         applicationId = "de.chc.einkauf" // final (Claas 20.12.)
+         minSdk = 26
+         targetSdk = 36
+-        versionCode = 9
+-        versionName = "0.1.0"
++        versionCode = 10
++        versionName = "0.1.1"
+         manifestPlaceholders["verbundPermission"] = verbundPermission
+     }
+ 
+diff --git a/scanner/build.gradle.kts b/scanner/build.gradle.kts
+index 9291d4f1..660aa245 100644
+--- a/scanner/build.gradle.kts
++++ b/scanner/build.gradle.kts
+@@ -24,9 +24,9 @@ android {
+         applicationId = "de.chc.scanner" // final (Claas 20.12.)
+         minSdk = 26
+         targetSdk = 36
+-        versionCode = 12
++        versionCode = 13
+         manifestPlaceholders["verbundPermission"] = verbundPermission
+-        versionName = "0.1.0"
++        versionName = "0.1.1"
+         // Phones only (Tesseract native libs); x86 emulators are not a target.
+         ndk { abiFilters += listOf("arm64-v8a", "armeabi-v7a") }
+         // v1 placeholder for Play Billing (M #28 point 7): test builds are unlocked.
+diff --git a/termine/build.gradle.kts b/termine/build.gradle.kts
+index 5ea0e1e3..a2c89d17 100644
+--- a/termine/build.gradle.kts
++++ b/termine/build.gradle.kts
+@@ -22,8 +22,8 @@ android {
+         applicationId = "de.chc.termine" // final (Claas 20.12.)
+         minSdk = 26
+         targetSdk = 36
+-        versionCode = 6
+-        versionName = "0.1.0"
++        versionCode = 7
++        versionName = "0.1.1"
+         manifestPlaceholders["verbundPermission"] = verbundPermission
+     }
+ 
+diff --git a/tools/testprotokoll/Anleitung-Hochladen.txt b/tools/testprotokoll/Anleitung-Hochladen.txt
+index 1e731734..a84e72b3 100644
+--- a/tools/testprotokoll/Anleitung-Hochladen.txt
++++ b/tools/testprotokoll/Anleitung-Hochladen.txt
+@@ -44,6 +44,11 @@ Dabei passiert:
+   - Alle bisherigen Einträge der Tester bleiben erhalten (Ordner "daten" wird nicht angefasst).
+   - Die Links bleiben gleich.
+ 
++NACH DEM HOCHLADEN EINMAL: die Testseite im Browser öffnen und mit Strg + F5 neu laden (Telefon: Seite nach
++unten ziehen). Ab Version 771 meldet die Seite selbst, wenn sie veraltet ist, und zeigt "Neu laden".
++
++Auch die Datei .htaccess muss mit hochgeladen werden (siehe A 2: versteckte Dateien anzeigen).
++
+ Nicht tun: den Ordner "testing" auf dem Server vorher löschen – damit wären die Ergebnisse weg.
+ Zur Sicherheit können Sie den Ordner "daten" vorher nach links (auf Ihren Computer) ziehen.
+ 
+@@ -53,6 +58,10 @@ C) ERGEBNISSE ANSEHEN
+ Admin-Link öffnen: Übersicht je Testfall und Tester (Punkt = Ergebnis, Sprechblase = Notiz),
+ oben Build wählen, "Alle Einträge als CSV" lädt alles für Excel herunter.
+ 
++Angehängte Bilder und Dateien der Tester stehen in der Übersicht beim Eintrag. Sie liegen auf dem Server
++im Ordner daten/anhang/<Nummer>/; dieser Ordner entsteht beim ersten Anhang von selbst und ist wie "daten"
++von außen gesperrt. Grenzen je Tester: 12 MB je Datei, 500 Dateien, 400 MB zusammen.
++
+ 
+ D) SPÄTER: MEHR TESTER
+ ----------------------
+diff --git a/tools/testprotokoll/README.md b/tools/testprotokoll/README.md
+index cdc58b54..174ea32e 100644
+--- a/tools/testprotokoll/README.md
++++ b/tools/testprotokoll/README.md
+@@ -12,7 +12,7 @@ General for all testers; testers are identified only by a pre-assigned number in
+ | `img/`, `img/phone/` | Screenshots (tablet / phone). New ones come from the Robolectric guide tests, e.g. `app/src/test/.../guide/Guide735Test.kt` (phone shots are prefixed `phone__`; convert PNG → JPG into these folders). |
+ | `testing/index.html` | Single-page UI (tester view + admin view). System fonts only, no external requests. |
+ | `testing/api.php` | PHP 8 storage API. One JSON file per tester in `daten/`; saves **append** to a log, never overwrite. Creates `daten/` + deny-all `.htaccess` itself. |
+-| `testing/.htaccess` | No listing, `X-Robots-Tag: noindex`, blocks `codes*.php`. |
++| `testing/.htaccess` | No listing, `X-Robots-Tag: noindex`, blocks `codes*.php`; `index.html` and `faelle.json` are never served from a stale cache. |
+ | `build.py` | Assembles the upload folder. `--codes N` only for the first install (writes `codes.php` with SHA-256 hashes and `Tester-Links.txt` next to `testing/`). |
+ | `hochgeladen.json` | SHA-256 of every file as it is on the server. Update packages contain only files that differ (Claas 17.12.: copy "everything" in FileZilla without risk). Updated by each `build.py` run unless `--dry`. |
+ | `Anleitung-Hochladen.txt` | German upload guide for Claas (goes into the zip). |
+@@ -30,5 +30,18 @@ General for all testers; testers are identified only by a pre-assigned number in
+ **Never commit** `Tester-Links.txt` or a generated `codes.php` that is tied to links you do not keep (the hashes alone are
+ harmless, but there is no reason to keep them in git). Never put real customer data or tester names in cases.
+ 
++## Since build 771
++
++- **Saving by itself:** the page saves 2.5 s after typing stops, at once when a result is picked or the case is left, and
++  keeps unsent text in the browser (`localStorage`) until the server has it. One visit = one log entry that grows
++  (`sid`); if the text shrinks to less than half, a new entry starts, so nothing written is lost.
++- **Attachments:** `a=datei` (raw body, tester code in header `X-Code`), `a=dateiweg`, `a=bild`. Type by content, not by
++  name: pictures, PDF, text, ZIP, MP4. Files live in `daten/anhang/<nr>/` (denied from outside); a tester reads only
++  their own, the admin all. Photos are shrunk in the browser, which also drops location data.
++- **`area`** per entry (`app`, `text`, `seite`; optional) and the CSV columns „Betrifft“ and „Anhang“ (last columns).
++- **`"site"`** at the top level of `faelle-quelle.json` must equal `SITE` in `index.html`; raise both when `index.html`
++  changes. An open old page then offers „Neu laden“.
++- **`"vorher"`** per case (`apps`, `einstellungen`, `faelle`, `hinweis`) feeds the box „Vorher“; leave it out if nothing is needed.
++
+ Results are stored per build: a tester's latest entry for (case, build) is "the" result; earlier entries stay in the log
+ and in the CSV export.
+diff --git a/tools/testprotokoll/faelle-quelle.json b/tools/testprotokoll/faelle-quelle.json
+index 1618eab1..bb10523d 100644
+--- a/tools/testprotokoll/faelle-quelle.json
++++ b/tools/testprotokoll/faelle-quelle.json
+@@ -8,22 +8,22 @@
+    "section": "Testwoche",
+    "app": "alle",
+    "kind": "info",
+-   "title": "Testwoche 21.–24.12.: was an welchem Tag",
+-   "html": "<p>Pro Tag ein Block von 1–2 Stunden. Zuerst das Neue seit Build 763. Was nicht fertig wird, rutscht auf den nächsten Tag.</p><p><b>Montag 21.12. – Zusatz-Apps in Kontor:</b> TF 148, 153, 154 · TF 142, 146 · TF 147, 149 (nur mit alten Daten) · TF 144, 150, 155, 164 · TF 143, 145, 151, 152</p><p><b>Neu ab Build 768:</b> zuerst TF 3, 4, 5, 6 noch einmal (geänderte Texte und Bilder), dann TF 171 und 172 – danach weiter wie geplant.</p><p><b>Neu ab Build 769:</b> TF 174 bis 177. Was Sie mit Build 768 schon getestet haben, müssen Sie nicht wiederholen.</p><p><b>Neu ab Build 770:</b> TF 178 bis 191, zuerst TF 180 bis 182 (Kontoauszug) und TF 185 bis 188 (Drehen).</p><p><b>Neu ab Build 771:</b> TF 192 bis 219, zuerst TF 204 bis 208 (Kontoauszug und alte Rechnungen) und TF 211 bis 214 (beim Speichern drehen). TF 216 bis 219 (Sicherung in die Cloud) nur, wenn Sie den Dienst schon nutzen.</p><p><b>Dienstag 22.12. – Termine:</b> TF 156, 157 · TF 168 · TF 158, 163, 167 · TF 159 · TF 160, 161, 162</p><p><b>Mittwoch 23.12. – Einkauf, Scanner, Kunden:</b> TF 170 · TF 166 · TF 169 · TF 165 (wenn Zeit ist)</p><p><b>Donnerstag 24.12. – Nachtesten:</b> alles „Teilweise“ oder „Nicht bestanden“ im neuesten Build noch einmal, dann die Allgemeinen Fragen.</p><p>Vorher einmal: zuerst Kontor installieren, dann die Zusatz-Apps; eine Datensicherung machen; nur TEST-Daten verwenden.</p>"
++   "title": "Womit anfangen? Vorschlag in kleinen Runden",
++   "html": "<p>Zwei oder drei Testfälle am Stück reichen. Danach eine Pause, dann die nächste Runde. Vorher einmal: eine Datensicherung machen, zuerst Kontor installieren, dann die Zusatz-Apps, und nur TEST-Daten verwenden.</p>\n<p><b>Neu in Build 771</b></p><ul>\n<li>Runde 1 – Kontoauszug: TF 204, TF 205, TF 207</li>\n<li>Runde 2 – Beim Speichern drehen: TF 211, TF 212, TF 214</li>\n<li>Runde 3 – Kunden und alte Rechnungen: TF 209, TF 208</li>\n<li>Runde 4 – Große Schrift: TF 189, TF 198, TF 199</li>\n<li>Runde 5 – Aussehen und Scanner: TF 215, TF 210</li>\n<li>Sicherung in die Cloud, nur wenn Sie den Dienst schon nutzen: TF 216 (Google Drive), TF 217 (Dropbox), TF 218 (OneDrive) oder TF 219 (Nextcloud)</li></ul>\n<p><b>Noch einmal testen</b></p><ul><li>Alles, was links einen gelben oder roten Ring hat: Dort war Ihr letztes Ergebnis „Teilweise“ oder „Nicht bestanden“.</li>\n<li>TF 148 und TF 153 erst mit der nächsten Version, dort ändert sich noch etwas.</li></ul>\n<p><b>Neu in Build 770</b></p><ul><li>TF 178 bis TF 191, zuerst TF 180, TF 181 und TF 182 (Kontoauszug), dann TF 185 bis TF 188 (Drehen)</li></ul>\n<p><b>Zusatz-Apps</b></p><ul>\n<li>Termine: TF 156, TF 157, TF 168 · TF 158, TF 163, TF 167 · TF 159, TF 160, TF 161, TF 162</li>\n<li>Einkauf, Scanner, Kunden: TF 170, TF 166 · TF 169, TF 165</li>\n<li>Belege und Zeiten: TF 142, TF 146 · TF 144, TF 150, TF 155, TF 164 · TF 143, TF 145, TF 151, TF 152</li></ul>\n<p>Zum Schluss, wenn Sie mögen, die „Allgemeinen Fragen“.</p>"
+   },
+   {
+    "id": "wasistneu",
+    "section": "Testwoche",
+    "app": "alle",
+    "kind": "info",
+-   "title": "Was ist neu in Build 760 bis 769",
+-   "html": "<p>Für Testerinnen und Tester. Je Build steht hier, was Sie in der App bemerken. Die Testfälle (TF) im Testprotokoll\nzeigen, wie Sie es prüfen. Auch als Vorlage für die „Neuigkeiten“ im Play Store gedacht.</p>\n<p><b>Build 769 (Kontor 0.9.53) – mehr „Rückgängig“, klarere Texte</b></p>\n<ul>\n<li>Eine entfernte Position holen Sie in Rechnung, Angebot und Auftrag mit „Rückgängig“ zurück (TF 174).</li>\n<li>„Unterwegs“ und „Geliefert“ lassen sich beim Auftrag direkt nach dem Setzen zurücknehmen. Die Bestätigung bleibt\n  endgültig (TF 175).</li>\n<li>„Artikel löschen“ fragt vorher nach und sagt, was erhalten bleibt (TF 176).</li>\n<li>Die Rechnungsliste zeigt nur Filter, in denen etwas steht. „Alle“ und der gewählte Filter bleiben immer sichtbar\n  (TF 177).</li>\n<li>Leere Listen haben einen Knopf für den ersten Eintrag, zum Beispiel „Ersten Kunden anlegen“.</li>\n<li>„Belege &amp; Ausgaben“: Eine ignorierte Zahlung aus dem Kontoauszug holen Sie mit „Rückgängig“ zurück.</li>\n<li>Die „Kundendatenbank“ heißt jetzt „Kunden“, wie in der Leiste. Die Vorschau einer Rechnung ohne Nummer heißt\n  „Entwurf – Vorschau“.</li>\n</ul>\n<p><b>Build 768 (Kontor 0.9.52) – Eingaben, Firmendaten, Zahlungen (aus Ihren Rückmeldungen)</b></p>\n<ul>\n<li>Die Leiste zeigt „Rechnungen“ statt „Verkauf“; die Seite heißt „Angebote &amp; Rechnungen“ (TF 4).</li>\n<li>Namen, Straßen und Orte beginnen von selbst mit Großbuchstaben. Bei E-Mail-Adressen fügt die Tastatur nach einem Punkt\n  kein Leerzeichen mehr ein (TF 3).</li>\n<li>Die Hausnummer hat die Zahlentastatur und daneben ein Feld „Zusatz“ für Buchstaben wie „a“ (TF 3, TF 171).</li>\n<li>Firmendaten: Pflichtfelder haben einen Stern. „Vollständig“ heißt jetzt auch: Rechnungen lassen sich abschließen.\n  Das Telefonfeld ist leer und zeigt, wie die Nummer gespeichert wird (TF 171).</li>\n<li>Fehlt für eine Rechnung noch etwas, ist „Rechnung abschließen“ grau und sagt, was fehlt. Nach dem Ergänzen der\n  Firmendaten kommen Sie zurück zur Rechnung (TF 5, TF 171).</li>\n<li>Ab der zweiten Zahlung ist „Betrag“ leer; „Offen: … – übernehmen“ trägt den Rest ein (TF 6).</li>\n<li>Beim ersten Start bleibt die Zurück-Taste im Rundgang: ein Schritt zurück statt aus der App (TF 172).</li>\n<li>Scanner: Eine entfernte Seite holen Sie mit „Rückgängig“ zurück (TF 173).</li>\n<li>Zusatz-Apps: Knöpfe sagen, was passiert, zum Beispiel „Bestellung stornieren“. „Unter dem Mindestbestand“ steht in der\n  Warnfarbe.</li>\n</ul>\n<p><b>Build 767 (Kontor 0.9.51) – mehrere Adressen, IBAN, Kontakte erkennen</b></p>\n<ul>\n<li>Kunden können weitere Adressen haben, zum Beispiel ein Lager als Lieferadresse. Eine davon ist die Rechnungsadresse.\n  Beim Auftrag wählen Sie eine gespeicherte Lieferadresse aus (TF 170).</li>\n<li>Bei Kunden und Lieferanten lässt sich eine IBAN eintragen. Eine eingefügte IBAN wird übersichtlich in Vierergruppen\n  angezeigt.</li>\n<li>Bei gescannten Dokumenten und E-Rechnungen schlägt Kontor vor, zu welchem Kontakt sie gehören. Ergänzt wird nur,\n  wenn Sie zustimmen (TF 169).</li>\n<li>In „Termine“ werden beim Ort die Lieferadressen des Kunden angeboten.</li>\n</ul>\n<p><b>Build 766 (Kontor 0.9.50) – Bestellvorschlag, Termine</b></p>\n<ul>\n<li>Bei einer Lieferantenrechnung schlägt Kontor die passende offene Bestellung vor. Zugeordnet wird erst, wenn Sie\n  „Übernehmen“ und „Speichern“ tippen (TF 166).</li>\n<li>In „Termine“ lässt sich ein einzelner Tag einer Reihe als erledigt markieren (TF 167).</li>\n<li>Ist „Termine“ installiert, zeigt Kontor „Termine“ auf der Startseite und „Termin planen“ beim Kunden und beim Auftrag\n  (TF 168).</li>\n</ul>\n<p><b>Build 765 (Kontor 0.9.49) – Feinschliff</b></p>\n<ul>\n<li>„Termine“: Ein abgesagter Tag einer Reihe lässt sich mit „Findet doch statt“ zurückholen (TF 163).</li>\n<li>„Zeiten &amp; Projekte“ speichert ganz oder gar nicht; über „Speichern“ steht ein kurzer Hinweis (TF 164).</li>\n<li>Die Zusatz-Apps lesen mit der Vorlesefunktion (TalkBack) Knöpfe und Karten verständlich vor (TF 165).</li>\n</ul>\n<p><b>Build 764 (Kontor 0.9.48) – neue Zusatz-App „Termine“</b></p>\n<ul>\n<li>Termine und Einsätze planen: Wochenansicht oder je Mitarbeiter, ein Termin braucht nur Titel und Datum,\n  wiederkehrende Termine mit einzeln absagbaren Tagen (TF 156–158).</li>\n<li>„Erledigt“ bei einem Auftrag fragt, ob er als geliefert gilt, und legt den Rechnungsentwurf an (TF 159).</li>\n<li>Telefon-Kalender und Erinnerungen sind zunächst aus; die App fragt erst nach Berechtigungen, wenn Sie sie einschalten\n  (TF 161, 162).</li>\n</ul>\n<p><b>Build 763 (Kontor 0.9.47) – alle Daten in Kontor</b></p>\n<ul>\n<li>„Belege &amp; Ausgaben“ und „Zeiten &amp; Projekte“ speichern jetzt in Kontor: eine Datensicherung für alles. Hatte eine App\n  eigene Daten, bietet sie einmal „Daten an Kontor zurückgeben“ an (TF 146–150).</li>\n<li>Startseite: „Neue Rechnung“ über die ganze Breite, darunter vier gleich große Knöpfe (TF 148).</li>\n<li>„Beleg erfassen“ und „Zeit erfassen“ öffnen die installierte Zusatz-App; „Zurück“ führt dorthin, woher Sie kamen.\n  Installierte Zusatz-Apps stehen oben unter „Mehr“ (TF 151–155).</li>\n</ul>\n<p><b>Build 762 (Kontor 0.9.46) – „Mehr“ statt „Betrieb“</b></p>\n<ul>\n<li>Der fünfte Punkt der unteren Leiste heißt jetzt „Mehr“. Der Inhalt ist unverändert (TF 141).</li>\n</ul>\n<p><b>Build 761 (Kontor 0.9.45) – alle Zusatz-Apps zum Testen</b></p>\n<ul>\n<li>Kontor zusammen mit „Einkauf &amp; Lager“, „Belege &amp; Ausgaben“, „Scanner“ und „Zeiten &amp; Projekte“. Im Testprotokoll\n  wählen Sie oben die App, deren Testfälle Sie sehen möchten.</li>\n</ul>\n<p><b>Build 760 (Kontor 0.9.44) – Lieferanten und Einkauf</b></p>\n<ul>\n<li>Jeder Kontakt ist Kunde, Lieferant oder beides. Reine Lieferanten stehen nicht in der Kundenauswahl von Rechnungen\n  und zählen nicht zu den drei kostenlosen Kunden.</li>\n<li>Artikel gibt es für Verkauf, Einkauf oder beides. Reine Einkaufsartikel erscheinen nicht in der Artikelauswahl\n  von Rechnungen.</li>\n<li>Doppelte E-Rechnungen erkennt Kontor jetzt an Rechnungsnummer und Steuernummer des Absenders.</li>\n<li>Erste Fassung der Zusatz-App „Einkauf &amp; Lager“: Lieferanten, Bestellungen, Lieferantenrechnungen und Lagerbestand.</li>\n</ul>"
++   "title": "Was ist neu in Build 760 bis 771",
++   "html": "<p>Für Testerinnen und Tester. Je Build steht hier, was Sie in der App bemerken. Die Testfälle (TF) im Testprotokoll\nzeigen, wie Sie es prüfen. Auch als Vorlage für die „Neuigkeiten“ im Play Store gedacht.</p>\n<p><b>Build 771 (Kontor 0.9.55) – Kontoauszug, nichts doppelt, große Schrift</b></p> <ul>\n<li><b>Bitte einmal ansehen:</b> Belege mit zwei Steuersätzen, die Sie später in „Belege &amp; Ausgaben“ noch einmal geändert haben. In seltenen Fällen ging dort die Aufteilung verloren. Fehlt sie, teilen Sie den Beleg neu auf.</li>\n<li>Kontoauszug: Bei den üblichen Banken schlägt Kontor gleich die richtigen Spalten vor, und die eigene Bank steht nicht mehr als Zahler da (TF 204, TF 205, TF 206).</li>\n<li>Eine selbst hinzugefügte Zahlung können Sie wieder entfernen (TF 207). Nur vorgemerkte Zahlungen liest Kontor noch nicht ein und sagt, wie viele es sind.</li>\n<li>Rechnungen, Aufträge, Zahlungen, Mahnungen, Termine, Bestellungen und Stunden entstehen genau einmal, auch bei doppeltem Tippen oder wenn Sie beim Speichern drehen (TF 211 bis TF 213).</li>\n<li>Ein Beleg und sein Foto bleiben zusammen (TF 214). Alte Rechnungen ohne Nummer kommen nicht doppelt (TF 208).</li>\n<li>Beim Kunden sehen Sie seine Angebote und Aufträge (TF 209).</li>\n<li>Der Scanner nennt Zeilen, die er nicht sicher lesen kann, statt sie falsch zu übernehmen (TF 210).</li>\n<li>„Termine“ erinnert weiter, auch wenn Kontor nicht läuft (TF 193). Ist der Handy-Kalender auf „immer“ gestellt, folgt er auch Änderungen, die Sie in Kontor machen.</li>\n<li>Uhrzeit und Akku bleiben lesbar, dunkel gibt es keine hellen Flächen mehr (TF 215). Bei großer Schrift liegen Knöpfe nie übereinander (TF 189, TF 198 bis TF 203).</li></ul>\n<p><b>Build 770 (Kontor 0.9.54) – Angebote zu Aufträgen, Ausgaben vom Konto, sichere Daten</b></p> <ul>\n<li>Aus einem Angebot wird ein Auftrag oder eine Rechnung, nicht beides (TF 178). Stunden werden nur einmal abgerechnet (TF 179).</li>\n<li>Zwei gleiche Zahlungen an einem Tag werden beide gezählt; was schon da ist, steht unter „Schon vorhanden“ (TF 180).</li>\n<li>Ausgaben aus dem Kontoauszug lassen sich einem Beleg oder einer Lieferantenrechnung zuordnen und wieder lösen (TF 181).</li>\n<li>Eine Bestellung behält beim Ändern die angekommene Ware (TF 183). Ein viel zu großer Betrag wird mit einer klaren Meldung abgelehnt (TF 184).</li>\n<li>Eingaben bleiben beim Drehen des Geräts erhalten, auch in den Zusatz-Apps (TF 185 bis TF 188).</li>\n<li>Ein Beleg, der schon beim Steuerberater ist, bleibt geschützt (TF 191).</li></ul>\n<p><b>Build 769 (Kontor 0.9.53) – mehr „Rückgängig“, klarere Texte</b></p>\n<ul>\n<li>Eine entfernte Position holen Sie in Rechnung, Angebot und Auftrag mit „Rückgängig“ zurück (TF 174).</li>\n<li>„Unterwegs“ und „Geliefert“ lassen sich beim Auftrag direkt nach dem Setzen zurücknehmen. Die Bestätigung bleibt\n  endgültig (TF 175).</li>\n<li>„Artikel löschen“ fragt vorher nach und sagt, was erhalten bleibt (TF 176).</li>\n<li>Die Rechnungsliste zeigt nur Filter, in denen etwas steht. „Alle“ und der gewählte Filter bleiben immer sichtbar\n  (TF 177).</li>\n<li>Leere Listen haben einen Knopf für den ersten Eintrag, zum Beispiel „Ersten Kunden anlegen“.</li>\n<li>„Belege &amp; Ausgaben“: Eine ignorierte Zahlung aus dem Kontoauszug holen Sie mit „Rückgängig“ zurück.</li>\n<li>Die „Kundendatenbank“ heißt jetzt „Kunden“, wie in der Leiste. Die Vorschau einer Rechnung ohne Nummer heißt\n  „Entwurf – Vorschau“.</li>\n</ul>\n<p><b>Build 768 (Kontor 0.9.52) – Eingaben, Firmendaten, Zahlungen (aus Ihren Rückmeldungen)</b></p>\n<ul>\n<li>Die Leiste zeigt „Rechnungen“ statt „Verkauf“; die Seite heißt „Angebote &amp; Rechnungen“ (TF 4).</li>\n<li>Namen, Straßen und Orte beginnen von selbst mit Großbuchstaben. Bei E-Mail-Adressen fügt die Tastatur nach einem Punkt\n  kein Leerzeichen mehr ein (TF 3).</li>\n<li>Die Hausnummer hat die Zahlentastatur und daneben ein Feld „Zusatz“ für Buchstaben wie „a“ (TF 3, TF 171).</li>\n<li>Firmendaten: Pflichtfelder haben einen Stern. „Vollständig“ heißt jetzt auch: Rechnungen lassen sich abschließen.\n  Das Telefonfeld ist leer und zeigt, wie die Nummer gespeichert wird (TF 171).</li>\n<li>Fehlt für eine Rechnung noch etwas, ist „Rechnung abschließen“ grau und sagt, was fehlt. Nach dem Ergänzen der\n  Firmendaten kommen Sie zurück zur Rechnung (TF 5, TF 171).</li>\n<li>Ab der zweiten Zahlung ist „Betrag“ leer; „Offen: … – übernehmen“ trägt den Rest ein (TF 6).</li>\n<li>Beim ersten Start bleibt die Zurück-Taste im Rundgang: ein Schritt zurück statt aus der App (TF 172).</li>\n<li>Scanner: Eine entfernte Seite holen Sie mit „Rückgängig“ zurück (TF 173).</li>\n<li>Zusatz-Apps: Knöpfe sagen, was passiert, zum Beispiel „Bestellung stornieren“. „Unter dem Mindestbestand“ steht in der\n  Warnfarbe.</li>\n</ul>\n<p><b>Build 767 (Kontor 0.9.51) – mehrere Adressen, IBAN, Kontakte erkennen</b></p>\n<ul>\n<li>Kunden können weitere Adressen haben, zum Beispiel ein Lager als Lieferadresse. Eine davon ist die Rechnungsadresse.\n  Beim Auftrag wählen Sie eine gespeicherte Lieferadresse aus (TF 170).</li>\n<li>Bei Kunden und Lieferanten lässt sich eine IBAN eintragen. Eine eingefügte IBAN wird übersichtlich in Vierergruppen\n  angezeigt.</li>\n<li>Bei gescannten Dokumenten und E-Rechnungen schlägt Kontor vor, zu welchem Kontakt sie gehören. Ergänzt wird nur,\n  wenn Sie zustimmen (TF 169).</li>\n<li>In „Termine“ werden beim Ort die Lieferadressen des Kunden angeboten.</li>\n</ul>\n<p><b>Build 766 (Kontor 0.9.50) – Bestellvorschlag, Termine</b></p>\n<ul>\n<li>Bei einer Lieferantenrechnung schlägt Kontor die passende offene Bestellung vor. Zugeordnet wird erst, wenn Sie\n  „Übernehmen“ und „Speichern“ tippen (TF 166).</li>\n<li>In „Termine“ lässt sich ein einzelner Tag einer Reihe als erledigt markieren (TF 167).</li>\n<li>Ist „Termine“ installiert, zeigt Kontor „Termine“ auf der Startseite und „Termin planen“ beim Kunden und beim Auftrag\n  (TF 168).</li>\n</ul>\n<p><b>Build 765 (Kontor 0.9.49) – Feinschliff</b></p>\n<ul>\n<li>„Termine“: Ein abgesagter Tag einer Reihe lässt sich mit „Findet doch statt“ zurückholen (TF 163).</li>\n<li>„Zeiten &amp; Projekte“ speichert ganz oder gar nicht; über „Speichern“ steht ein kurzer Hinweis (TF 164).</li>\n<li>Die Zusatz-Apps lesen mit der Vorlesefunktion (TalkBack) Knöpfe und Karten verständlich vor (TF 165).</li>\n</ul>\n<p><b>Build 764 (Kontor 0.9.48) – neue Zusatz-App „Termine“</b></p>\n<ul>\n<li>Termine und Einsätze planen: Wochenansicht oder je Mitarbeiter, ein Termin braucht nur Titel und Datum,\n  wiederkehrende Termine mit einzeln absagbaren Tagen (TF 156–158).</li>\n<li>„Erledigt“ bei einem Auftrag fragt, ob er als geliefert gilt, und legt den Rechnungsentwurf an (TF 159).</li>\n<li>Telefon-Kalender und Erinnerungen sind zunächst aus; die App fragt erst nach Berechtigungen, wenn Sie sie einschalten\n  (TF 161, 162).</li>\n</ul>\n<p><b>Build 763 (Kontor 0.9.47) – alle Daten in Kontor</b></p>\n<ul>\n<li>„Belege &amp; Ausgaben“ und „Zeiten &amp; Projekte“ speichern jetzt in Kontor: eine Datensicherung für alles. Hatte eine App\n  eigene Daten, bietet sie einmal „Daten an Kontor zurückgeben“ an (TF 146–150).</li>\n<li>Startseite: „Neue Rechnung“ über die ganze Breite, darunter vier gleich große Knöpfe (TF 148).</li>\n<li>„Beleg erfassen“ und „Zeit erfassen“ öffnen die installierte Zusatz-App; „Zurück“ führt dorthin, woher Sie kamen.\n  Installierte Zusatz-Apps stehen oben unter „Mehr“ (TF 151–155).</li>\n</ul>\n<p><b>Build 762 (Kontor 0.9.46) – „Mehr“ statt „Betrieb“</b></p>\n<ul>\n<li>Der fünfte Punkt der unteren Leiste heißt jetzt „Mehr“. Der Inhalt ist unverändert (TF 141).</li>\n</ul>\n<p><b>Build 761 (Kontor 0.9.45) – alle Zusatz-Apps zum Testen</b></p>\n<ul>\n<li>Kontor zusammen mit „Einkauf &amp; Lager“, „Belege &amp; Ausgaben“, „Scanner“ und „Zeiten &amp; Projekte“. Im Testprotokoll\n  wählen Sie oben die App, deren Testfälle Sie sehen möchten.</li>\n</ul>\n<p><b>Build 760 (Kontor 0.9.44) – Lieferanten und Einkauf</b></p>\n<ul>\n<li>Jeder Kontakt ist Kunde, Lieferant oder beides. Reine Lieferanten stehen nicht in der Kundenauswahl von Rechnungen\n  und zählen nicht zu den drei kostenlosen Kunden.</li>\n<li>Artikel gibt es für Verkauf, Einkauf oder beides. Reine Einkaufsartikel erscheinen nicht in der Artikelauswahl\n  von Rechnungen.</li>\n<li>Doppelte E-Rechnungen erkennt Kontor jetzt an Rechnungsnummer und Steuernummer des Absenders.</li>\n<li>Erste Fassung der Zusatz-App „Einkauf &amp; Lager“: Lieferanten, Bestellungen, Lieferantenrechnungen und Lagerbestand.</li>\n</ul>"
+   },
+   {
+    "id": "info-start",
+    "title": "Vor dem Start",
+    "section": "Hinweise",
+-   "html": "<p>Willkommen beim Testprotokoll für <b>Kontor</b>. Diese Seite gehört zu Ihrem persönlichen Link – bitte nicht weitergeben.</p>\n<h3>Installation</h3><ol>\n<li>Die APK-Datei von Claas (<b>Version 0.9.54, Build 770</b>) aufs Gerät laden und öffnen. Einmalig erlauben, dass der Browser bzw. die Dateien-App Apps installieren darf (kein Entwicklermodus nötig).</li>\n<li>Ist schon eine Testversion installiert: die neue <b>darüber</b> installieren, <b>nicht</b> deinstallieren (das löscht alle Daten).</li>\n<li>Android 8.0 oder neuer.</li>\n<li>Die Zusatz-Apps (Belege, Zeiten, Scanner, Einkauf &amp; Lager, Termine) wählen Sie oben über die Knöpfe mit dem App-Namen; siehe „Zusatz-Apps: Installation“.</li></ol>\n<h3>Nur mit Testdaten arbeiten</h3>\n<p>Bitte für alle Tests Kunden anlegen, deren Name mit <b>„TEST“</b> beginnt (z. B. „TEST Maria Beispiel“). Diese Version ist noch kein fertiges Produkt.</p>\n<h3>So funktioniert dieses Protokoll</h3><ul>\n<li>Links (auf dem Telefon über „Testfälle“) stehen alle Testfälle. Der Punkt davor zeigt Ihr Ergebnis für den aktuellen Build: grün = bestanden, gelb = teilweise, rot = nicht bestanden, grau = nicht getestet.</li>\n<li>Unter jedem Testfall wählen Sie ein Ergebnis, schreiben bei Bedarf eine Notiz und tippen „Speichern“. Sie können jederzeit unterbrechen und später weitermachen.</li>\n<li>Kommt eine neue App-Version, wird dieses Protokoll ergänzt. Ihre bisherigen Einträge bleiben erhalten; Sie sehen sie unter jedem Testfall.</li>\n<li>Testfälle, die nicht mehr gelten, stehen unten unter „Nicht mehr aktiv“. Die Nummern ändern sich nie.</li>\n<li>Sie müssen nicht alles testen. Lieber wenige Testfälle gründlich als viele flüchtig.</li></ul>\n<p class=\"msg\">Hinweis: Mit Build 768 wurden fast alle Bilder neu aufgenommen, auf dem Tablet und auf dem Telefon. Ältere Testfälle (vor allem TF 1 bis TF 68) können im Text noch alte Namen nennen, zum Beispiel „Verkauf“ statt „Rechnungen“ – das ist kein Fehler. Bilder aus Build 768 zeigen in der Rechnungsliste noch alle Filter, auch leere. Bitte nur melden, wenn etwas nicht funktioniert.</p>"
++   "html": "<p>Willkommen beim Testprotokoll für <b>Kontor</b>. Diese Seite gehört zu Ihrem persönlichen Link – bitte nicht weitergeben.</p>\n<h3>Installation</h3><ol>\n<li>Die APK-Datei von Claas (<b>Version 0.9.55, Build 771</b>) aufs Gerät laden und öffnen. Einmalig erlauben, dass der Browser bzw. die Dateien-App Apps installieren darf (kein Entwicklermodus nötig).</li>\n<li>Ist schon eine Testversion installiert: die neue <b>darüber</b> installieren, <b>nicht</b> deinstallieren (das löscht alle Daten).</li>\n<li>Android 8.0 oder neuer.</li>\n<li>Die Zusatz-Apps (Belege, Zeiten, Scanner, Einkauf &amp; Lager, Termine) wählen Sie oben über die Knöpfe mit dem App-Namen; siehe „Zusatz-Apps: Installation“.</li></ol>\n<h3>Nur mit Testdaten arbeiten</h3>\n<p>Bitte für alle Tests Kunden anlegen, deren Name mit <b>„TEST“</b> beginnt (z. B. „TEST Maria Beispiel“). Diese Version ist noch kein fertiges Produkt.</p>\n<h3>So funktioniert dieses Protokoll</h3><ul>\n<li>Links (auf dem Telefon über „Testfälle“) stehen alle Testfälle. Der volle Punkt zeigt Ihr Ergebnis für den aktuellen Build: grün = bestanden, gelb = teilweise, rot = nicht bestanden, grau = nicht getestet. Ein farbiger <b>Ring</b> zeigt Ihr Ergebnis aus einem früheren Build.</li>\n<li>Oben im Feld „TF-Nummer“ eine Nummer eingeben, zum Beispiel 168: Der Testfall öffnet sich, auch wenn er zu einer Zusatz-App gehört.</li>\n<li>Der Kasten „Vorher“ sagt, was für einen Testfall schon da sein sollte. Er ist nur ein Hinweis.</li>\n<li>Unter jedem Testfall wählen Sie ein Ergebnis und schreiben bei Bedarf eine Bemerkung. Beides wird <b>von selbst gespeichert</b>. Ohne Verbindung bleibt Ihr Text im Browser und wird später gesendet.</li>\n<li>Mit „Bild oder Datei anhängen“ fügen Sie Bildschirmfotos oder Dateien hinzu. Bitte nur mit TEST-Daten.</li>\n<li>„Worum geht es?“ ist freiwillig: die App selbst, die Testanleitung oder diese Testseite.</li>\n<li>Kommt eine neue App-Version, wird dieses Protokoll ergänzt. Ihre bisherigen Einträge und Bemerkungen bleiben sichtbar.</li>\n<li>Testfälle, die nicht mehr gelten, stehen unten unter „Nicht mehr aktiv“. Die Nummern ändern sich nie.</li>\n<li>Sie müssen nicht alles testen. Lieber wenige Testfälle gründlich als viele flüchtig.</li></ul>\n<p class=\"msg\">Hinweis: Mit Build 768 wurden fast alle Bilder neu aufgenommen, auf dem Tablet und auf dem Telefon. Ältere Testfälle (vor allem TF 1 bis TF 68) können im Text noch alte Namen nennen, zum Beispiel „Verkauf“ statt „Rechnungen“ – das ist kein Fehler. Bilder aus Build 768 zeigen in der Rechnungsliste noch alle Filter, auch leere. Bitte nur melden, wenn etwas nicht funktioniert.</p>"
+   },
+   {
+    "id": "info-aufdemtelefo",
+@@ -212,7 +212,7 @@
+    "title": "Rechnung stornieren",
+    "section": "Testfälle aus früheren Versionen",
+    "since": "723",
+-   "html": "<p><b>App:</b> Kontor (die Haupt-App)</p><p><strong>Ziel:</strong> eine abgeschlossene Rechnung korrigieren, ohne\nsie zu löschen.</p>\n<p><strong>2.</strong> In der Vorschau über “⋮” → “Stornieren …”.</p>\n<figure>\n<img src=\"img/T18_02_stornieren.jpg\" alt=\"Stornieren\" />\n<figcaption aria-hidden=\"true\">Stornieren</figcaption>\n</figure>\n<p><strong>3.</strong> Bestätigungsdialog — “Stornorechnung\nerstellen”.</p>\n<figure>\n<img src=\"img/T18_03_dialog.jpg\" alt=\"Dialog\" />\n<figcaption aria-hidden=\"true\">Dialog</figcaption>\n</figure>\n<p><strong>4.</strong> Es entsteht eine neue Stornorechnung mit eigener\nNummer, die auf die Original-Rechnung verweist und deren Mengen negiert\nzeigt.</p>\n<figure>\n<img src=\"img/T18_04_stornorechnung.jpg\" alt=\"Stornorechnung\" />\n<figcaption aria-hidden=\"true\">Stornorechnung</figcaption>\n</figure>\n<p><strong>5.</strong> In der Liste erscheinen jetzt beide — Original\nund Storno, beide als “storniert” markiert, keine zählt mehr zu offenen\nBeträgen.</p>\n<figure>\n<img src=\"img/T18_05_liste.jpg\" alt=\"Liste\" />\n<figcaption aria-hidden=\"true\">Liste</figcaption>\n</figure>\n<p><strong>Korrektur:</strong> über “Duplizieren” aus der stornierten\nRechnung einen neuen, korrigierten Entwurf erzeugen und erneut\nabschließen.</p>\n"
++   "html": "<p><b>App:</b> Kontor (die Haupt-App)</p><p><strong>Ziel:</strong> eine abgeschlossene Rechnung korrigieren, ohne\nsie zu löschen.</p>\n<p><strong>1.</strong> Unten (Tablet: links) „Rechnungen“ → „Rechnungen“ → eine abgeschlossene TEST-Rechnung antippen. Sie öffnet sich in der Vorschau.</p> <p><strong>2.</strong> In der Vorschau über “⋮” → “Stornieren …”.</p>\n<figure>\n<img src=\"img/T18_02_stornieren.jpg\" alt=\"Stornieren\" />\n<figcaption aria-hidden=\"true\">Stornieren</figcaption>\n</figure>\n<p><strong>3.</strong> Bestätigungsdialog — “Stornorechnung\nerstellen”.</p>\n<figure>\n<img src=\"img/T18_03_dialog.jpg\" alt=\"Dialog\" />\n<figcaption aria-hidden=\"true\">Dialog</figcaption>\n</figure>\n<p><strong>4.</strong> Es entsteht eine neue Stornorechnung. Sie bekommt die nächste freie Rechnungsnummer; eine eigene Zählung gibt es dafür nicht. Sie verweist auf die Original-Rechnung und zeigt deren Mengen mit einem Minus.</p>\n<figure>\n<img src=\"img/T18_04_stornorechnung.jpg\" alt=\"Stornorechnung\" />\n<figcaption aria-hidden=\"true\">Stornorechnung</figcaption>\n</figure>\n<p><strong>5.</strong> In der Liste erscheinen jetzt beide — Original\nund Storno, beide als “storniert” markiert, keine zählt mehr zu offenen\nBeträgen.</p>\n<figure>\n<img src=\"img/T18_05_liste.jpg\" alt=\"Liste\" />\n<figcaption aria-hidden=\"true\">Liste</figcaption>\n</figure>\n<p><strong>Korrektur:</strong> über “Duplizieren” aus der stornierten\nRechnung einen neuen, korrigierten Entwurf erzeugen und erneut\nabschließen.</p>\n"
+   },
+   {
+    "id": "tf08",
+@@ -220,7 +220,7 @@
+    "title": "Produkte & Preise",
+    "section": "Testfälle aus früheren Versionen",
+    "since": "723",
+-   "html": "<p><b>App:</b> Kontor (die Haupt-App)</p><p><strong>Ziel:</strong> die Preisliste (Preistabelle) kennenlernen und\nbearbeiten.</p>\n<p>„Artikel &amp; Leistungen“ zeigt die Preistabelle — eine Zelle antippen und einen\nneuen Preis eintippen, Enter bestätigt direkt (kein separater\nSpeichern-Schritt nötig).</p>\n<figure>\n<img src=\"img/F07_01_preismatrix.jpg\" alt=\"Preistabelle\" />\n<figcaption aria-hidden=\"true\">Preistabelle</figcaption>\n</figure>\n<p>Eine neue, freie Position anlegen und die Einheit per Chip-Auswahl\nfestlegen:</p>\n<figure>\n<img src=\"img/F07_02_einheit_chips.jpg\" alt=\"Einheit per Chips\" />\n<figcaption aria-hidden=\"true\">Einheit per Chips</figcaption>\n</figure>\n<p>In einer Rechnung eine freie Position (nicht aus der Liste) eintragen\n→ “Als Artikel speichern” übernimmt sie in die Preisliste:</p>\n<figure>\n<img src=\"img/F07_04_freie_position.jpg\" alt=\"Als Artikel speichern\" />\n<figcaption aria-hidden=\"true\">Als Artikel speichern</figcaption>\n</figure>\n"
++   "html": "<p><b>App:</b> Kontor (die Haupt-App)</p><p><strong>Ziel:</strong> die Preisliste (Preistabelle) kennenlernen und\nbearbeiten.</p>\n<p><strong>So kommen Sie hin:</strong> Mehr → „Artikel &amp; Leistungen“.</p> <p>Die Bilder zeigen das Branchenpaket „Brennholz“. Haben Sie beim ersten Start ein anderes Paket gewählt, zum Beispiel Maler, sehen Sie andere Artikel und vielleicht keine Preistabelle. Dann genügt es, bei einem Artikel den Preis zu ändern.</p> <p>In der Preistabelle eine Zelle antippen und einen\nneuen Preis eintippen, Enter bestätigt direkt (kein separater\nSpeichern-Schritt nötig).</p>\n<figure>\n<img src=\"img/F07_01_preismatrix.jpg\" alt=\"Preistabelle\" />\n<figcaption aria-hidden=\"true\">Preistabelle</figcaption>\n</figure>\n<p>Eine neue, freie Position anlegen und die Einheit per Chip-Auswahl\nfestlegen:</p>\n<figure>\n<img src=\"img/F07_02_einheit_chips.jpg\" alt=\"Einheit per Chips\" />\n<figcaption aria-hidden=\"true\">Einheit per Chips</figcaption>\n</figure>\n<p>In einer Rechnung eine freie Position (nicht aus der Liste) eintragen\n→ “Als Artikel speichern” übernimmt sie in die Preisliste:</p>\n<figure>\n<img src=\"img/F07_04_freie_position.jpg\" alt=\"Als Artikel speichern\" />\n<figcaption aria-hidden=\"true\">Als Artikel speichern</figcaption>\n</figure>\n"
+   },
+   {
+    "id": "tf09",
+@@ -228,7 +228,7 @@
+    "title": "Angebot erstellen und in Rechnung umwandeln",
+    "section": "Testfälle aus früheren Versionen",
+    "since": "723",
+-   "html": "<p><b>App:</b> Kontor (die Haupt-App)</p><p><strong>Ziel:</strong> vor einer Rechnung erst einen Preis\nzusagen.</p>\n<p>Angebote-Reiter → neues Angebot → Kunde, Position wie bei einer\nRechnung:</p>\n<figure>\n<img src=\"img/OFFER_02_entwurf.jpg\" alt=\"Angebot, Entwurf\" />\n<figcaption aria-hidden=\"true\">Angebot, Entwurf</figcaption>\n</figure>\n<p>Nach “Angebot abschließen” ist das Angebot nummeriert (Format\n“AN-JJJJ-NNN”) und gesperrt; “In Rechnung umwandeln” erstellt daraus\neinen neuen Rechnungsentwurf:</p>\n<figure>\n<img src=\"img/OFFER_03_abgeschlossen.jpg\" alt=\"Angebot abgeschlossen\" />\n<figcaption aria-hidden=\"true\">Angebot abgeschlossen</figcaption>\n</figure>\n<p><em>Zur Probe:</em> dasselbe Angebot ein zweites Mal “In Rechnung\numwandeln” — es sollte <strong>keine</strong> zweite Rechnung entstehen,\nsondern dieselbe wieder geöffnet werden.</p>\n"
++   "html": "<p><b>App:</b> Kontor (die Haupt-App)</p><p><strong>Ziel:</strong> vor einer Rechnung erst einen Preis\nzusagen.</p>\n<p><strong>So kommen Sie hin:</strong> unten (Tablet: links) „Rechnungen“ → „Angebote“ → „+“, oder auf der Startseite „Neues Angebot“.</p> <p>Neues Angebot → Kunde, Position wie bei einer\nRechnung:</p>\n<figure>\n<img src=\"img/OFFER_02_entwurf.jpg\" alt=\"Angebot, Entwurf\" />\n<figcaption aria-hidden=\"true\">Angebot, Entwurf</figcaption>\n</figure>\n<p>Nach “Angebot abschließen” ist das Angebot nummeriert (Format\n“AN-JJJJ-NNN”) und gesperrt; “In Rechnung umwandeln” erstellt daraus\neinen neuen Rechnungsentwurf:</p>\n<figure>\n<img src=\"img/OFFER_03_abgeschlossen.jpg\" alt=\"Angebot abgeschlossen\" />\n<figcaption aria-hidden=\"true\">Angebot abgeschlossen</figcaption>\n</figure>\n<p><em>Zur Probe:</em> dasselbe Angebot ein zweites Mal “In Rechnung\numwandeln” — es sollte <strong>keine</strong> zweite Rechnung entstehen,\nsondern dieselbe wieder geöffnet werden.</p>\n"
+   },
+   {
+    "id": "tf10",
+@@ -368,7 +368,7 @@
+    "title": "Lieferschein aus einem Auftrag",
+    "section": "Testfälle aus früheren Versionen",
+    "since": "723",
+-   "html": "<p><b>App:</b> Kontor (die Haupt-App)</p><ol><li>Aufträge → einen TEST-Auftrag mit Positionen öffnen, der schon bestätigt ist („Bestätigt (festschreiben)“ ist eingeschaltet).</li><li>Oben „Lieferschein“ antippen. Es öffnet sich eine Liste zum Drucken oder Teilen; eine Vorschau in Kontor gibt es noch nicht.</li><li>Den Lieferschein mit einer App aus der Liste öffnen oder drucken.</li></ol><p><b>Erwartet:</b> Kontor nennt beim ersten Mal kurz die Nummer des Lieferscheins. Auf dem Lieferschein: Positionen, Mengen und Einheiten, <b>keine Preise</b>, Lieferdatum, ggf. Lieferadresse und Hinweise, unten ein Feld für die Unterschrift des Empfängers.</p><img src=\"img/R80_04_lieferschein_knopf.jpg\" alt=\"Knopf Lieferschein im Auftrag\" /><img src=\"img/LS_01_lieferschein.jpg\" alt=\"Lieferschein\" />"
++   "html": "<p><b>App:</b> Kontor (die Haupt-App)</p><ol><li>Rechnungen → „Aufträge &amp; Lieferungen“ → einen TEST-Auftrag mit Positionen öffnen, der schon bestätigt ist („Bestätigt (festschreiben)“ ist eingeschaltet).</li><li>Oben „Lieferschein“ antippen. Es öffnet sich eine Liste zum Drucken oder Teilen; eine Vorschau in Kontor gibt es noch nicht.</li><li>Den Lieferschein mit einer App aus der Liste öffnen oder drucken.</li></ol><p><b>Erwartet:</b> Kontor nennt beim ersten Mal kurz die Nummer des Lieferscheins. Auf dem Lieferschein: Positionen, Mengen und Einheiten, <b>keine Preise</b>, Lieferdatum, ggf. Lieferadresse und Hinweise, unten ein Feld für die Unterschrift des Empfängers.</p><img src=\"img/R80_04_lieferschein_knopf.jpg\" alt=\"Knopf Lieferschein im Auftrag\" /><img src=\"img/LS_01_lieferschein.jpg\" alt=\"Lieferschein\" />"
+   },
+   {
+    "id": "tf27",
+@@ -432,7 +432,7 @@
+    "title": "Dateiformate: Export für den Steuerberater (ZIP, CSV)",
+    "section": "Testfälle aus früheren Versionen",
+    "since": "723",
+-   "html": "<p><b>App:</b> Kontor (die Haupt-App)</p><ol><li>Geld → „Export für Steuerberater“ → Zeitraum „Dieses Jahr“ → „Per E-Mail senden“ (an sich selbst).</li><li>ZIP am PC entpacken. Enthalten: <code>Rechnungen.csv</code>, <code>Positionen.csv</code>, <code>Zahlungen.csv</code>, <code>Zusammenfassung.csv</code>, <code>Liesmich.txt</code>, Ordner <code>PDF</code>; wenn in TF 31 Rechnungen mit Datum im Zeitraum empfangen wurden: Ordner <code>Eingangsrechnungen</code> und <code>Eingangsrechnungen.csv</code>.</li><li>Jede CSV mit Excel (oder LibreOffice) per Doppelklick öffnen: Spalten getrennt, Umlaute richtig, Beträge mit Komma (z. B. 416,50), Datum TT.MM.JJJJ.</li><li>Eine PDF aus dem Ordner <code>PDF</code> öffnen: es ist dieselbe E-Rechnung wie beim Teilen.</li></ol><p><b>Erwartet:</b> Excel zeigt alles ohne Nacharbeit richtig an. Hinweis: das DATEV-Format kommt später (nach den Antworten des Steuerbüros).</p>"
++   "html": "<p><b>App:</b> Kontor (die Haupt-App)</p><ol><li>Geld → „Export für Steuerberater“ → Zeitraum „Dieses Jahr“ → „Per E-Mail senden“ (an sich selbst).</li><li>ZIP am PC entpacken. Enthalten: <code>Rechnungen.csv</code>, <code>Positionen.csv</code>, <code>Zahlungen.csv</code>, <code>Zusammenfassung.csv</code>, <code>Liesmich.txt</code>, Ordner <code>PDF</code>; wenn in TF 31 Rechnungen mit Datum im Zeitraum empfangen wurden: Ordner <code>Eingangsrechnungen</code> und <code>Eingangsrechnungen.csv</code>.</li><li>Jede CSV mit Excel (oder LibreOffice) per Doppelklick öffnen: Spalten getrennt, Umlaute richtig, Beträge mit Komma (z. B. 416,50), Datum TT.MM.JJJJ.</li><li>Eine PDF aus dem Ordner <code>PDF</code> öffnen: es ist dieselbe E-Rechnung wie beim Teilen.</li></ol><p><b>Erwartet:</b> Excel zeigt alles ohne Nacharbeit richtig an. Hinweis: Um die DATEV-Datei geht es in TF 48.</p>"
+   },
+   {
+    "id": "tf35",
+@@ -608,7 +608,7 @@
+    "title": "Datensicherung mit dem Assistenten einrichten",
+    "section": "Testfälle aus früheren Versionen",
+    "since": "723",
+-   "html": "<p><b>App:</b> Kontor (die Haupt-App)</p><ol><li>Mehr → „Datensicherung“ → „Mit Assistent neu einrichten“ (oder der Hinweis auf der Startseite).</li><li>Ziel wählen (z. B. Google Drive oder „Auf diesem Gerät“). Die App prüft, ob die Cloud-App installiert ist.</li><li>Passwort ja/nein, Speicherort wählen, Test-Sicherung, zum Schluss: „Sehen Sie die Datei in Ihrer Cloud?“</li></ol><p><strong>Erwartet:</strong> Jeder Schritt ist verständlich. Bitte notieren, welche Cloud-App Sie nutzen und ob der Speicherort-Schritt auf Ihrem Gerät so aussah wie beschrieben.</p><figure><img src=\"img/phone/V722_wizard_1_provider.jpg\" alt=\"Ziel wählen\" /><figcaption>Ziel wählen</figcaption></figure><figure><img src=\"img/phone/V722_wizard_2_appcheck.jpg\" alt=\"Ist die App installiert?\" /><figcaption>Ist die App installiert?</figcaption></figure><figure><img src=\"img/phone/V722_wizard_3_password.jpg\" alt=\"Passwort\" /><figcaption>Passwort</figcaption></figure><figure><img src=\"img/phone/V722_wizard_4_route.jpg\" alt=\"Speicherort wählen\" /><figcaption>Speicherort wählen</figcaption></figure>"
++   "html": "<p><b>App:</b> Kontor (die Haupt-App)</p><ol><li>Mehr → „Datensicherung“ → „Einrichtung starten“. Ist schon ein Ziel gewählt, heißt der Knopf „Mit Assistent neu einrichten“. Auch der Hinweis auf der Startseite führt dorthin.</li><li>Ziel wählen (z. B. Google Drive oder „Auf diesem Gerät“). Die App prüft, ob die Cloud-App installiert ist.</li><li>Passwort ja/nein, Speicherort wählen, Test-Sicherung. Google Drive wird im Fenster für den Speicherort oft nicht gleich angezeigt: Dann oben links das Menü (drei Striche) öffnen und „Drive“ wählen. Zum Schluss fragt Kontor: „Sehen Sie die Datei in Ihrer Cloud?“</li></ol><p><strong>Erwartet:</strong> Jeder Schritt ist verständlich. Bitte notieren, welche Cloud-App Sie nutzen und ob der Speicherort-Schritt auf Ihrem Gerät so aussah wie beschrieben.</p><figure><img src=\"img/phone/V722_wizard_1_provider.jpg\" alt=\"Ziel wählen\" /><figcaption>Ziel wählen</figcaption></figure><figure><img src=\"img/phone/V722_wizard_2_appcheck.jpg\" alt=\"Ist die App installiert?\" /><figcaption>Ist die App installiert?</figcaption></figure><figure><img src=\"img/phone/V722_wizard_3_password.jpg\" alt=\"Passwort\" /><figcaption>Passwort</figcaption></figure><figure><img src=\"img/phone/V722_wizard_4_route.jpg\" alt=\"Speicherort wählen\" /><figcaption>Speicherort wählen</figcaption></figure>"
+   },
+   {
+    "id": "tf55",
+@@ -1220,7 +1220,7 @@
+    "section": "Neu in Build 763",
+    "since": "763",
+    "title": "Startseite: „Neue Rechnung“ breit, darunter vier gleiche Knöpfe",
+-   "html": "<p><b>App:</b> Kontor (die Haupt-App)</p><p>Ist die Zusatz-App installiert? Mehr → „Zusatzbereiche“ → „in Kontor bleiben“.</p><p><b>1.</b> Start öffnen.</p><p><em>Erwartet:</em> „Neue Rechnung“ geht über die ganze Breite. Darunter vier gleich große Knöpfe: oben links „Zahlung erfassen“, oben rechts „Neues Angebot“, unten rechts „Neuer Auftrag“, unten links „Neuer Kunde“.</p><p><b>2.</b> Jeden Knopf einmal antippen und zurück.</p><p><em>Erwartet:</em> Jeder öffnet das, was er sagt.</p><p><b>3.</b> Mit eingeschalteten Belegen: unter den Knöpfen den Textlink „Beleg erfassen“ antippen.</p><p><em>Erwartet:</em> Der Beleg-Editor öffnet sich (wie „Zeit erfassen“).</p><figure><img src=\"img/K767_01_start_termine.jpg\" alt=\"Startseite mit „Neue Rechnung“ und den vier Knöpfen\" /><figcaption>Startseite mit „Neue Rechnung“ und den vier Knöpfen</figcaption></figure>"
++   "html": "<p><b>App:</b> Kontor (die Haupt-App)</p><p>Ist die Zusatz-App installiert? Mehr → „Zusatzbereiche“ → „in Kontor bleiben“.</p><p><b>1.</b> Start öffnen.</p><p><em>Erwartet:</em> „Neue Rechnung“ geht über die ganze Breite. Darunter vier gleich große Knöpfe: oben links „Zahlung erfassen“, oben rechts „Neues Angebot“, unten rechts „Neuer Auftrag“, unten links „Neuer Kunde“.</p><p><b>2.</b> Jeden Knopf einmal antippen und zurück.</p><p><em>Erwartet:</em> Jeder öffnet das, was er sagt. „Zurück“ führt in Build 771 noch zur Liste des Bereichs, zum Beispiel zu den Rechnungen. Ab der nächsten Version kommen Sie von hier wieder auf die Startseite.</p><p><b>3.</b> Mit eingeschalteten Belegen: unter den Knöpfen den Textlink „Beleg erfassen“ antippen.</p><p><em>Erwartet:</em> Der Beleg-Editor öffnet sich.</p><figure><img src=\"img/K767_01_start_termine.jpg\" alt=\"Startseite mit „Neue Rechnung“ und den vier Knöpfen\" /><figcaption>Startseite mit „Neue Rechnung“ und den vier Knöpfen</figcaption></figure>"
+   },
+   {
+    "id": "tf129",
+@@ -1616,18 +1616,17 @@
+    "nr": "TF 153",
+    "section": "Neu in Build 763",
+    "since": "763",
+-   "title": "Startseite: „Beleg erfassen“ und „Zeit erfassen“ öffnen die Zusatz-App",
++   "title": "Startseite: „Beleg erfassen“ öffnet die Zusatz-App",
+    "vorher": {
+     "apps": [
+      "kontor",
+-     "belege",
+-     "zeiten"
++     "belege"
+     ],
+     "einstellungen": [
+      "Kontor: Mehr → „Zusatzbereiche“ → „in der App öffnen“"
+     ]
+    },
+-   "html": "<p><b>App:</b> Kontor (die Haupt-App) mit Belege &amp; Ausgaben und Zeiten &amp; Projekte (Zusatz-Apps)</p><p>Nur TEST-Daten.</p><p><b>1.</b> Kontor → Start → „Zeit erfassen“.</p><p><em>Erwartet:</em> „Zeiten &amp; Projekte“ öffnet sich gleich mit dem Formular „Zeit erfassen“.</p><p><b>2.</b> Zurück-Taste (ohne zu speichern) – oder eine TEST-Zeit speichern.</p><p><em>Erwartet:</em> Sie sind wieder auf Kontors Startseite.</p><p><b>3.</b> Dasselbe mit „Beleg erfassen“.</p><p><em>Erwartet:</em> „Belege &amp; Ausgaben“ öffnet gleich einen neuen Beleg; Zurück führt zu Kontor.</p><p><b>4.</b> Kontor → Mehr → Zusatzbereiche → „Wenn die Zusatz-App da ist“ → „in Kontor bleiben“. Dann Start → „Zeit erfassen“.</p><p><em>Erwartet:</em> Das Formular öffnet sich in Kontor selbst, wie bisher. Danach wieder „in der App öffnen“ wählen.</p><figure><img src=\"img/K767_04_start_zusatz_apps.jpg\" alt=\"Start: „Beleg erfassen“\" /><figcaption>Start: „Beleg erfassen“</figcaption></figure>"
++   "html": "<p><b>App:</b> Kontor (die Haupt-App) mit Belege &amp; Ausgaben (Zusatz-App)</p><p>Nur TEST-Daten. „Zeit erfassen“ steht in dieser Version noch nicht auf der Startseite, das ist kein Fehler.</p><p><b>1.</b> Kontor → Mehr → „Zusatzbereiche“ → „Wenn die Zusatz-App da ist“ → „in der App öffnen“. Dann Start → „Beleg erfassen“.</p><p><em>Erwartet:</em> „Belege &amp; Ausgaben“ öffnet gleich einen neuen Beleg.</p><p><b>2.</b> Zurück-Taste, ohne etwas einzugeben.</p><p><em>Erwartet:</em> Sie sind wieder auf Kontors Startseite. In Build 771 fragt die App beim nächsten Mal noch, ob Sie weiter bearbeiten wollen, obwohl nichts eingegeben war. Das ändert sich mit der nächsten Version.</p><p><b>3.</b> Mehr → „Zusatzbereiche“ → „in Kontor bleiben“. Dann Start → „Beleg erfassen“.</p><p><em>Erwartet:</em> Das Formular öffnet sich in Kontor selbst. Danach wieder „in der App öffnen“ wählen.</p><figure><img src=\"img/K767_04_start_zusatz_apps.jpg\" alt=\"Start: „Beleg erfassen“\" /><figcaption>Start: „Beleg erfassen“</figcaption></figure>"
+   },
+   {
+    "id": "tf154",
+@@ -1873,7 +1872,7 @@
+     ],
+     "hinweis": "Ein TEST-Kunde mit einem offenen TEST-Auftrag."
+    },
+-   "html": "<p><b>App:</b> Kontor (die Haupt-App) und Termine (Zusatz-App)</p><p><b>1.</b> Kontor → Startseite: unter den Schnellaktionen „Termine“ tippen.</p><p><em>Erwartet:</em> Die App Termine öffnet sich. Oben rechts steht „Kontor“. Antippen führt zurück nach Kontor, ohne Umweg über den Startbildschirm des Telefons.</p><p><b>2.</b> Kontor → Kunden → den TEST-Kunden öffnen → „Termin planen (in Termine)“.</p><p><em>Erwartet:</em> In Termine öffnet sich „Neuer Termin“, der Kunde ist schon ausgewählt, das Datum ist heute. Titel eingeben und speichern; „Zurück“ führt nach Kontor.</p><p><b>3.</b> Kontor → Aufträge → den TEST-Auftrag öffnen → „Termin planen (in Termine)“.</p><p><em>Erwartet:</em> Kunde und Auftrag sind schon ausgewählt.</p><p><b>4.</b> Termine über das App-Symbol starten und oben „Kontor“ tippen.</p><p><em>Erwartet:</em> Kontor öffnet sich.</p><p><b>5.</b> Gegenprobe: Termine deinstallieren.</p><p><em>Erwartet:</em> In Kontor gibt es weder „Termine“ auf der Startseite noch „Termin planen“ – nichts deutet auf Termine hin.</p><p><img src=\"img/K767_01_start_termine.jpg\" alt=\"Startseite mit „Termine“\" /> <img src=\"img/K767_03_termin_planen.jpg\" alt=\"„Termin planen (in Termine)“ beim Kunden\" /></p><figure><img src=\"img/TE_11_knopf_kontor.jpg\" alt=\"Termine: Knopf „Kontor“ oben\" /><figcaption>Termine: Knopf „Kontor“ oben</figcaption></figure><figure><img src=\"img/TE_12_aus_kontor_vorausgefuellt.jpg\" alt=\"Aus Kontor geöffnet: Kunde und Auftrag schon gewählt\" /><figcaption>Aus Kontor geöffnet: Kunde und Auftrag schon gewählt</figcaption></figure>"
++   "html": "<p><b>App:</b> Kontor (die Haupt-App) und Termine (Zusatz-App)</p><p><b>1.</b> Kontor → Startseite: unter den Schnellaktionen „Termine“ tippen.</p><p><em>Erwartet:</em> Die App Termine öffnet sich. Oben rechts steht „Kontor“. Antippen führt zurück nach Kontor, ohne Umweg über den Startbildschirm des Telefons.</p><p><b>2.</b> Kontor → Kunden → in der Liste beim TEST-Kunden rechts auf das kleine Symbol „Rechnungshistorie“ (Rechnungsblatt) tippen → „Termin planen (in Termine)“. Auf der Seite mit den Kundendaten selbst steht der Knopf nicht; dort führt ganz unten „Rechnungshistorie anzeigen“ hin.</p><p><em>Erwartet:</em> In Termine öffnet sich „Neuer Termin“, der Kunde ist schon ausgewählt, das Datum ist heute. Titel eingeben und speichern; „Zurück“ führt nach Kontor.</p><p><b>3.</b> Kontor → Rechnungen → „Aufträge &amp; Lieferungen“ → den TEST-Auftrag öffnen → „Termin planen (in Termine)“.</p><p><em>Erwartet:</em> Kunde und Auftrag sind schon ausgewählt.</p><p><b>4.</b> Termine über das App-Symbol starten und oben „Kontor“ tippen.</p><p><em>Erwartet:</em> Kontor öffnet sich.</p><p><b>5.</b> Gegenprobe: Termine deinstallieren.</p><p><em>Erwartet:</em> In Kontor gibt es weder „Termine“ auf der Startseite noch „Termin planen“ – nichts deutet auf Termine hin.</p><p><img src=\"img/K767_01_start_termine.jpg\" alt=\"Startseite mit „Termine“\" /> <img src=\"img/K767_03_termin_planen.jpg\" alt=\"„Termin planen (in Termine)“ beim Kunden\" /></p><figure><img src=\"img/TE_11_knopf_kontor.jpg\" alt=\"Termine: Knopf „Kontor“ oben\" /><figcaption>Termine: Knopf „Kontor“ oben</figcaption></figure><figure><img src=\"img/TE_12_aus_kontor_vorausgefuellt.jpg\" alt=\"Aus Kontor geöffnet: Kunde und Auftrag schon gewählt\" /><figcaption>Aus Kontor geöffnet: Kunde und Auftrag schon gewählt</figcaption></figure>"
+   },
+   {
+    "id": "tf169",
+@@ -1999,7 +1998,7 @@
+      "Nur mit der Zusatz-App „Belege & Ausgaben“: Mehr → „Zusatzbereiche“ → „in Kontor bleiben“"
+     ]
+    },
+-   "html": "<p><b>App:</b> Kontor (die Haupt-App)</p><p>Nur TEST-Daten. Zuerst die Datei laden: <a download=\"TEST-Zwei-gleiche.csv\" href=\"data:text/csv;charset=utf-8,Buchungstag%3BBetrag%3BName%3BVerwendungszweck%0D%0A22.12.2026%3B25%2C00%3BTEST%20Gast%3BTEST%20Kaffeekasse%0D%0A22.12.2026%3B25%2C00%3BTEST%20Gast%3BTEST%20Kaffeekasse%0D%0A\">TEST-Zwei-gleiche.csv herunterladen</a> (zwei Zahlungen über 25,00 €).</p><p><b>1.</b> Geld → „Belege &amp; Ausgaben“ → „Kontoauszüge“ → „Umsatz-Datei einlesen“ → die TEST-Datei wählen. Fragt Kontor nach den Spalten, „Einlesen“ tippen.</p><p><em>Erwartet:</em> „2 neue Buchungen eingelesen“. Unter „Zahlungseingänge prüfen“ stehen beide.</p><p><b>2.</b> Dieselbe Datei noch einmal einlesen.</p><p><em>Erwartet:</em> Nichts kommt doppelt dazu. Kontor sagt, dass beide schon da waren, und zeigt „Schon vorhanden (2)“.</p><p><b>3.</b> „Schon vorhanden“ aufklappen und bei einer Zahlung „Trotzdem hinzufügen“ tippen.</p><p><em>Erwartet:</em> „Zahlung hinzugefügt“. Jetzt stehen drei Zahlungen über 25,00 € da.</p><p>Eine hinzugefügte Zahlung lässt sich seit Build 771 wieder entfernen, siehe TF 207.</p>"
++   "html": "<p><b>App:</b> Kontor (die Haupt-App)</p><p>Nur TEST-Daten. Zuerst die Datei laden: <a download=\"TEST-Zwei-gleiche.csv\" href=\"data:text/csv;charset=utf-8,Buchungstag%3BBetrag%3BName%3BVerwendungszweck%0D%0A22.12.2026%3B25%2C00%3BTEST%20Gast%3BTEST%20Kaffeekasse%0D%0A22.12.2026%3B25%2C00%3BTEST%20Gast%3BTEST%20Kaffeekasse%0D%0A\">TEST-Zwei-gleiche.csv herunterladen</a> (zwei Zahlungen über 25,00 €).</p><p><b>1.</b> Geld → „Belege &amp; Ausgaben“ → „Kontoauszüge“ → „Umsatz-Datei einlesen“ → die TEST-Datei wählen. Fragt Kontor nach den Spalten, „Einlesen“ tippen.</p><p><em>Erwartet:</em> „2 neue Buchungen eingelesen“. Unter „Zahlungseingänge prüfen“ stehen beide.</p><p><b>2.</b> Dieselbe Datei noch einmal einlesen.</p><p><em>Erwartet:</em> Nichts kommt doppelt dazu. Kontor sagt, dass beide schon da waren, und zeigt „Schon vorhanden (2)“.</p><p><b>3.</b> „Schon vorhanden“ aufklappen und bei einer Zahlung „Trotzdem hinzufügen“ tippen.</p><p><em>Erwartet:</em> „Zahlung hinzugefügt“. Jetzt stehen drei Zahlungen über 25,00 € da.</p><p><b>Gut zu wissen:</b> Zahlungen, die noch keiner Rechnung zugeordnet sind, finden Sie später mit „Zahlungen prüfen“ wieder. Gebuchte Zahlungen stehen bei ihrer Rechnung.</p><p>Eine hinzugefügte Zahlung lässt sich seit Build 771 wieder entfernen, siehe TF 207.</p>"
+   },
+   {
+    "id": "tf181",
+@@ -2553,5 +2552,6 @@
+    },
+    "html": "<p><b>App:</b> Kontor (die Haupt-App)</p><p>Kontor hat <b>ein</b> Sicherungsziel. Richten Sie einen anderen Dienst ein, ersetzt er diesen. Testen Sie mehrere Dienste, dann bitte jeden bis zum Ende, auch Schritt 3 am nächsten Tag.</p><p>So arbeitet Kontor hier: Sie wählen einen Ordner. Dort bleiben die letzten 10 Sicherungen, jede als eigene Datei.</p><p><b>1. Einrichten.</b> Mehr → „Datensicherung“ → „Einrichtung starten“ (war schon ein Ziel gewählt: „Mit Assistent neu einrichten“). „Nextcloud“ wählen, „Weiter“, bei „Ist die App … installiert?“ noch einmal „Weiter“. „Mit Passwort“ wählen und ein TEST-Passwort mit mindestens 10 Zeichen festlegen. Bitte aufschreiben, Sie brauchen es in Schritt 4. Haben Sie schon ein Passwort festgelegt, geht es gleich weiter; dann gilt dieses.</p><p>Dann „Auswahlfenster öffnen“ und den Schritten folgen, die Kontor nennt. Das Fenster gehört zu Android und sieht je nach Telefon anders aus, deshalb gibt es davon hier kein Bild.</p><p><em>Erwartet:</em> Im Auswahlfenster erscheint „Nextcloud“ dort, wo Kontor es sagt. Danach steht in Kontor „Test-Sicherung“.</p><p>Erscheint „Nextcloud“ nicht? Zurück zu Kontor, dort „Datei wählen statt Ordner“ versuchen und das bitte notieren.</p><figure><img src=\"img/phone/N771_14_sicherung_nextcloud.jpg\" alt=\"Kontor nennt die Schritte im Auswahlfenster\" /><figcaption>Kontor nennt die Schritte im Auswahlfenster</figcaption></figure><p><b>2. Einmal sichern.</b> „Test-Sicherung starten“ tippen.</p><p><em>Erwartet:</em> „Test-Sicherung geschrieben: …“. Dann „Weiter“ und auf die Schaltfläche mit „Nextcloud“ tippen.</p><figure><img src=\"img/phone/N771_15_test_sicherung.jpg\" alt=\"Die Test-Sicherung hat geklappt\" /><figcaption>Die Test-Sicherung hat geklappt</figcaption></figure><p><em>Erwartet:</em> In Nextcloud liegt im gewählten Ordner eine Datei, die mit „RechnungsApp_Backup_“ beginnt, dahinter Datum und Uhrzeit. Das kann ein bis zwei Minuten dauern und braucht Internet. <b>Noch nicht da?</b> Manche Cloud-Apps laden nur über WLAN hoch. Verbinden Sie das Telefon mit dem WLAN oder schauen Sie in die Einstellungen der Cloud-App. (Kontor schreibt an dieser Stelle noch, sie beginne mit „Kontor“. Das ist bekannt, bitte nicht melden.)</p><p>Zurück in Kontor „Ja, ich sehe sie“ und „Fertig“ tippen.</p><figure><img src=\"img/phone/N771_16_sicherung_fertig.jpg\" alt=\"Fertig eingerichtet, Beispiel mit einer einzelnen Datei\" /><figcaption>Fertig eingerichtet, Beispiel mit einer einzelnen Datei</figcaption></figure><p><b>3. Am nächsten Tag: Kommt die Sicherung von allein?</b> Damit es klappen kann:</p><ul><li>In Kontor steht unter Mehr → „Datensicherung“ bei „Wie oft“ „Täglich“ (so ist es eingestellt). Bei „Wöchentlich“ kommt sie nur am gewählten Wochentag.</li><li>Nach der Test-Sicherung haben Sie in Kontor noch etwas geändert, zum Beispiel den Kunden „TEST Cloud“ angelegt.</li><li>Das Telefon ist gegen 21 Uhr an und hat Akku. Im Energiesparmodus kommt die Sicherung manchmal später.</li><li>Das Telefon ist im WLAN, oder die Cloud-App darf auch ohne WLAN hochladen. Kontor selbst geht nie ins Internet.</li></ul><p><em>Erwartet:</em> In Nextcloud liegt eine zweite Datei vom Abend, am Ende steht „_auto.rabk“. Die Datei aus Schritt 2 ist noch da. In Kontor steht unter Mehr → „Datensicherung“ ungefähr derselbe Zeitpunkt bei „Letzte Sicherung“. Ist sie ausgefallen, sagt Kontor das ab dem nächsten Vormittag dort und auf der Startseite.</p><p><b>4. Wiederherstellen. Achtung: Dabei werden alle Daten in Kontor auf diesem Telefon ersetzt.</b> <b>Nur mit TEST-Daten oder auf einem zweiten Telefon.</b> Haben Sie beides nicht, lassen Sie Schritt 4 bitte aus und notieren das.</p><p>Zuerst eine Sicherung auf dem Gerät: Mehr → „Datensicherung“ → „Jetzt sichern“. Weitermachen, wenn unten bei „Sicherungen auf diesem Gerät“ eine „Manuelle Sicherung“ von eben steht. (Sie geht gleichzeitig auch zu Nextcloud.) Danach den Kunden „TEST Nach Sicherung“ anlegen.</p><p>Dann Mehr → „Datensicherung“ → „Backup-Datei auswählen …“, links oben ☰, „Nextcloud“, Ihren Ordner und darin die neueste Datei antippen. Passwort eingeben, „Öffnen“, dann „Ersetzen &amp; neu starten“.</p><figure><img src=\"img/phone/N771_17_wiederherstellen.jpg\" alt=\"Kontor fragt vorher noch einmal nach\" /><figcaption>Kontor fragt vorher noch einmal nach</figcaption></figure><p><em>Erwartet:</em> Kontor startet neu. „TEST Nach Sicherung“ ist weg, alles andere ist da. Unter „Sicherungen auf diesem Gerät“ steht neu „Sicherheitskopie vor Wiederherstellung“.</p><p><b>Bitte notieren:</b></p><ul><li>Erschien „Nextcloud“ dort, wo Kontor es sagt?</li><li>Was war auf Ihrem Telefon anders als hier beschrieben?</li><li>Marke des Telefons und Android-Version.</li></ul><p>Bitte keine Kontonamen und keine E-Mail-Adressen in Notizen oder Bildern.</p>"
+   }
+- ]
++ ],
++ "site": "771"
+ }
+diff --git a/tools/testprotokoll/hochgeladen.json b/tools/testprotokoll/hochgeladen.json
+index 2912176c..7c05371b 100644
+--- a/tools/testprotokoll/hochgeladen.json
++++ b/tools/testprotokoll/hochgeladen.json
+@@ -1,10 +1,11 @@
+ {
+-".htaccess": "25caa11f1b5e9a9e79d9ba82775f545f38636c7f5ee2a20e23b8f7385f492d34",
+-"api.php": "49d1edcc9ef9eb6174cf2f966496877006e2ebd92a416e9038856ed49d5e9bbb",
+-"faelle.json": "ff27a04f2b44e3060adc34ba43ce3bcb068ea5e0722ec342141d40fe51fc9550",
++".htaccess": "4c10a41b50341c72dabec5f06c67a1710e5c6a5f1bf1d4110c58a5423abf0bd8",
++"api.php": "e92df5f7da9c3547f916b74136545ba969167488fc4b6b695a7e6e0809dd0ac4",
++"faelle.json": "8ef54af4757f48aedb1916bbab3ec35be6f5483b9b85cab99ac82ec7bd21cf1a",
+ "img/BA_01_start.jpg": "3272482b1d6a75e401805448c163254caeffad9db98393d14cae7e0d02585bc2",
+ "img/BA_02_beleg_erfassen.jpg": "43926c0decf212743a6f486f62838eac7082363bab710b8cf1e747717c8dcac4",
+ "img/BA_03_ohne_kontor.jpg": "79dc138339d1dd9c2c5dd6125c050ca059245712b7ce9b2a5aa025cc768a8e8a",
++"img/BA_04_beleg_mit_foto.jpg": "ce38dc745dfbce8bb5672f98c90af230518c13f455a8ffd98cc4cfad2dfa72a3",
+ "img/EK_01_lieferanten.jpg": "8e02e5f2071efb44e527537e575104a6849f0bbb3ebb857c2e882c2054dbae79",
+ "img/EK_02_lieferant.jpg": "3922c68c2d8316ab3ea41e34b5e42ab5bafa72b6dcdf92e668c989a7ae0b68f0",
+ "img/EK_04_bezugsquellen.jpg": "ced6a0826dce2181c536efb7cc22a26b142368a1e5d058765332ab107a1bd8b6",
+@@ -14,11 +15,12 @@
+ "img/EK_09_lager.jpg": "4c9eb892d55bb1e7139336fbb4b8d7bd96c401a26d25e9fd00be32cd06ee765e",
+ "img/EK_10_bestand.jpg": "0cd95ea2362e42f4b01d3a0574e1c048b53c75c015753c3b69a9c7bbc039a1e2",
+ "img/EK_11_bestellvorschlag.jpg": "eb2c651b76449f78aced2d9df23437fbc94f32995f476bb2fcd53cbac5a9f5da",
++"img/EK_12_neuer_lieferant.jpg": "4fc4c641cd2b99712bf3ada23a4acad9a6b39000dcd9a6d7465a2899f1649c84",
+ "img/Erststart_01_Bestaetigungen.jpg": "1b0ad6434869f6e578b8ffec0d2109d4afd3e4acd1ae7bbc224cc8ce5eb5049a",
+ "img/Erststart_02_Weiter.jpg": "986cdb8c6bb20d5f447688bb0471d151a2aa7e001642e6f38abc24a6d09cfcbc",
+ "img/F07_01_preismatrix.jpg": "2b92dccc1e7771992e3dbd46168e1ffc2986ed0418fe1d1e5fd0a5f10cbf6d91",
+ "img/F07_02_einheit_chips.jpg": "2bdda8efb9f6e295e57c12f647de0a9ad3a0d49bd7d0c741b79d1200ce7cffeb",
+-"img/F07_04_freie_position.jpg": "0dbf316c952ceb187bcfb89a3253f316a88e636b41ef29010e3018fcf7ad8d3b",
++"img/F07_04_freie_position.jpg": "2d6bc79dec145e22bdac5ed7f2d5c4a4b5609f103c9b379abacbce2169b2efa5",
+ "img/K767_01_start_termine.jpg": "0ba2de04b57e4288df7f7b66ea4fd4a3bde0b188c702f3bd7b06212b74e2c3ce",
+ "img/K767_02_adressen.jpg": "e924f3566f8202c591dec0800b2145032834a8d635ee2332bf4c563930e78bcb",
+ "img/K767_03_termin_planen.jpg": "9baf32a617571d6d28e770e0b3fa289eb5f3049efd193aa4a564079d27ec3eea",
+@@ -29,7 +31,7 @@
+ "img/N735_01_endpreise.jpg": "23736a7e27eb8509f24bad8a34ee05a3863fc7ac9d54a5c13c4014e282da4738",
+ "img/N735_02_feiertage.jpg": "3b119410cd3959b099c82f73114453c0224251e5f0a7e37ea2894d6c0ea1d9ab",
+ "img/N735_03_abschlag_option.jpg": "4cd1afc2efb7ad6283a3cfb87d8ec8c8de8e6bbe13f2802c3a57d2dda9052365",
+-"img/N735_04_menue_wiederkehrend.jpg": "38f54fef5c26fdb7b4ebba07e9684f0eb737d5ce7b4401383db6a3dcb4c3ad7d",
++"img/N735_04_menue_wiederkehrend.jpg": "5a9574c8316a81e28265bd79fcd19c5fc240e6579e1adff72b315f76080eb7dd",
+ "img/N735_05_monate.jpg": "e96f17231842d0d73e058c149d3b84c4dc3205887cc25901759ae68787450749",
+ "img/N735_06_faellig.jpg": "360c94ec6ee852d05ae566fca2080a7fe0f9dce85bdad38f2b151aa0fdcf7a4f",
+ "img/N735_07_liste_knopf.jpg": "609cc173cb25e68d9f9a4252bf8f4f9f352caef5be2c13cb3b5f61ad0bd7ef30",
+@@ -58,20 +60,20 @@
+ "img/N746_01_offene_posten.jpg": "b69a7073c30bc0d7c48b59dd90d6861c65f477c24bc760139834662d6266e5f6",
+ "img/N746_02_mahnen.jpg": "286b688c5954ad1bee4d1dff02f9aaddba8056ffdae5cc4183c9ee553713211e",
+ "img/N747_01_import_datei.jpg": "b6bcaea04892a0e125ad1bd4c100cd23e6a60ea29023130d6954662c35f5f6b9",
+-"img/N747_02_import_spalten.jpg": "3984e83aa7fe706618b708b2f6ce7d58912f7b8a0609f6abc63df9025e3ed183",
++"img/N747_02_import_spalten.jpg": "a4575344635e7365e94f7b677c95c23deec6159090f284b1101f97be49d44437",
+ "img/N747_03_import_vorschau.jpg": "5b51cdf5586b212f7b9c65ab8bec79beeb47efc9dd6a456c78b55157d4218f1b",
+ "img/N747_05_import_rechnungen.jpg": "1913e0d9d5314a45d63bbe4c1f528f091370ed1df58e34eb05f2d36d23e29c89",
+ "img/N747_06_abo_testbereich.jpg": "4b3272d70488f2c1a24dd9a50b01413d9563d4d2374c922963863821a16b666b",
+ "img/N747_07_start_kostenlos.jpg": "e8a7365d50f031e889319320e8847e4586ecf3434ea5da043288c9bcf690fa9e",
+ "img/N747_08_kostenlos_kunden.jpg": "50a78488322f2601198752eec197d7329da695284ddf2a1e69d79dd20eb4ff55",
+-"img/N748_01_aufteilung.jpg": "ad1b0f43fd610c15a66342b7c579cac99301d99a811b55eba4ae6ea3bda298b3",
++"img/N748_01_aufteilung.jpg": "e2789aa262c95b0e606ac8877560888a7ea780d34353d9e0c6065eae9f95d368",
+ "img/N748_02_vorschlag.jpg": "4361671e9c741a78c0b9c5d018ce4b6ed2bd3a864f85e33064510337462f85c8",
+ "img/N748_04_kontoauszuege.jpg": "01bf077d2fd9324836445c41979c61c3566d095f8a6194958328604213299cde",
+ "img/N748_05_pruefen.jpg": "465212fb5c34253dfd6bec50e06698c7cd188dbaa8a78f224ad322b5bc3a6183",
+ "img/N748_06_offene_posten.jpg": "b64870d599a04dde13aba76f482847228398c1816f3da016544583dc84c6a0c6",
+ "img/N748_07_csv_spalten.jpg": "eab32881dc17be1da3aa73e2fb7d127be38b3d2a7b9a328e7128206adfdea55f",
+ "img/N749_01_teilen_tabelle.jpg": "f953263cc6621336e6052a6bd539da0b57ede07ff7d7eb8f1b5bb10b1731cf01",
+-"img/N749_02_teilen_spalten.jpg": "8c48af68bfc37efe915e8d8db8d44315bfbb98806a28eca806b84c106695b36b",
++"img/N749_02_teilen_spalten.jpg": "7dc4d9222e53d0ba227d56334994b343e2ae0c1aa73f6ef085bc2f98c499d08c",
+ "img/N749_03_teilen_kontoauszug.jpg": "531ec97ae35846a6ca5f5ee714835184be11f86b00e80fdfdaaabfe0d29c1cb1",
+ "img/N749_04_teilen_kontoauszug_pruefen.jpg": "b6579406393955664a480849f7a01392bbb669a71306185dea7766f45a435dc9",
+ "img/N749_05_teilen_pdf.jpg": "77cdf498ffbf5f38dae0deb2bc752073b05832235d4d9e3cd80ecf20914885d3",
+@@ -81,6 +83,23 @@
+ "img/N767_03_kundenhistorie_adressen.jpg": "3262aa8fad275b25166b88bb829c8ac19a9525402d95c609266a8f35676ebe4b",
+ "img/N768_01_firmendaten.jpg": "8e9b0867ca81cb57143076e3320397494e0d49ea7228826d908996d7a2fb084f",
+ "img/N768_02_abschliessen_grau.jpg": "5a240558df5456872d0d4627a345ffeb4520d86bf05a872051b219c879c4bf14",
++"img/N771_01_sparkasse_spalten.jpg": "e32680dcb9917f1ebe174d84d70bd3815cf5a90753bb65b4554757bd459d3509",
++"img/N771_02_sparkasse_eingelesen.jpg": "d85878e61f433aa7281437ecec0e7aafe70845b7262f79ee6d761b7f62899b8f",
++"img/N771_03_volksbank_spalten.jpg": "043bbf154f311d527e2baffc22160b5bb459c7c705f4c9ef10023046596119a3",
++"img/N771_04_falsche_spalte.jpg": "f57a45bf5300a43ef869efd1e7fad05ae5a82c92784d66fd71f31b839254e0c9",
++"img/N771_05_selbst_hinzugefuegt.jpg": "7ec2527d389239b24a48e41713c2bdf84dd82c9421b097f7ca77167602a3e7ef",
++"img/N771_06_zahlung_entfernt.jpg": "a80cb220a14f9ac89025f8dfbc23d15748002afcad07a5f433c4299598f4c603",
++"img/N771_07_alte_doppelt.jpg": "043c6965b5b3a48c2c5296498d179e324cf5f5821e7173ac0e8b96df3083e898",
++"img/N771_08_kunde_angebote_auftraege.jpg": "1facfaa1a3adf020a26598d38d583b700cc667b9ab1e0195ea98c29065c3a6fa",
++"img/N771_09_dunkel_start.jpg": "a90043fa4b5fe090f8cc324fa89a3d1583fa836985e3121bd26fea49b65537f5",
++"img/N771_10_dunkel_liste.jpg": "272729dfb7494ecefc733e2c8d514d342e41b4bc3a1fad886839fc32d2c00a49",
++"img/N771_11_sicherung_drive.jpg": "e60e7ebcd8b6d4418d30b226b45510312515ab7df7f65a871cba0b5d60f66edf",
++"img/N771_12_sicherung_dropbox.jpg": "55982c24b361f93cc31ad7c86a1e67c7495a90ab3ef4b1f167638f29fdbbffbe",
++"img/N771_13_sicherung_onedrive.jpg": "ff928dcdb1cb5bb0261eafd574f47465f508237c7d12611bc049a3db02e6bc74",
++"img/N771_14_sicherung_nextcloud.jpg": "2e045c97e2b20bb4e55eee62312875987f0fb38c1370ca34c5be07b218768579",
++"img/N771_15_test_sicherung.jpg": "2edf0e725f8d86d0b8ee6b35f1767e18c0be4539f6850b4c9c6e7d840bab9940",
++"img/N771_16_sicherung_fertig.jpg": "a975e6d88f7649ab373f3a7fec8a9012465c79ad82825a9eccff786e08bc3570",
++"img/N771_17_wiederherstellen.jpg": "be759869931f1d2155b5774f115039e0e044d9cec4b6f173d0003e5784a7be58",
+ "img/OFFER_02_entwurf.jpg": "01e4078b8197d28c454921ca1f953447a237d4c918e8df3cb8609cbc412651f5",
+ "img/OFFER_03_abgeschlossen.jpg": "84d4406c96606063f3a6d3395fcb984a9eb525825e91ce9d88453201c0f8fde6",
+ "img/ORDER_02_entwurf.jpg": "3c1a094fa61e92c95cc960d99c21869446226c0916510ed2229965632ffd07b5",
+@@ -102,9 +121,9 @@
+ "img/R95_Entwurf_03_liste.jpg": "ad77578e566e2f27f4494bf9f4d7245d76acba2962b1229b64a6cb6df2135de8",
+ "img/R96_Datenschutz_01_knopf.jpg": "bbaa6f09557050b510dd9702254f6439fd34cdd9cbe4803bcbccc256ccf00645",
+ "img/R96_Datenschutz_02_frage.jpg": "e1b1eb0fe3cd5dbddc9e01945d4cb33d6657e9be333e8512646595c685abf57b",
+-"img/R96_Export_01_zeitraum.jpg": "af6ee5d17b1b6a4a7c4658f1ab041b54e970b40708a8d93775944ee9ecb1a351",
+-"img/R96_Export_02_pruefen.jpg": "c95a68a81f12a97c6bc66fbcb9da19c1c5f50e7400cb215c4418d3387cb669eb",
+-"img/R96_Export_03_senden.jpg": "ea8aced358820aa07e4359ccf9ce8016cc0f1f876bd5773557f0c73d8a2dd2d5",
++"img/R96_Export_01_zeitraum.jpg": "fe10498132cf62cacec21cb8c436682ed2879be1c026d7604e3bae06067bd769",
++"img/R96_Export_02_pruefen.jpg": "b9683a17b0cfad223a005d55b9b9151886ddd4bf7f3e3b157cbe6e798c0c0b62",
++"img/R96_Export_03_senden.jpg": "13b461f2bffb0bb6798f7aaa137b894a7532020ccaa388c0b36a75803074e681",
+ "img/R96_Geraet_01_auswahl.jpg": "05a6dcf89abc3e7f160d9adebeb02ed17fd751efbb34f02284f4eae826698eae",
+ "img/R97_Belege_01_home.jpg": "b08f8d0c360798019ec4aaa9b7f59771357d9484a15e87c0743a7c05df838f87",
+ "img/R97_Belege_02_liste.jpg": "e000750ac66db3534877982ba6d9366295a2518ffd9e102ffe5471ded9157eb2",
+@@ -120,6 +139,7 @@
+ "img/SC_04_kundenliste.jpg": "917d0da359bfce8c51d23db2c56dd289c3d6966b4b06285b2c10de0e92ca8fe8",
+ "img/SC_05_passt_zu.jpg": "01ac7b9a9ed9a7735e844b9302a3f2bb7bbdce1882c33b95e702fba419df1aea",
+ "img/SC_06_ergaenzen.jpg": "9733b1cd3ea697a271c85576dcb1c41b9da8f2c8f2a75aa831f1f562233e84de",
++"img/SC_07_preisliste_nicht_erkannt.jpg": "0347bb0dc375c1ac99647eef8187fa51c23858b738f648e297476d5f5258f2a6",
+ "img/ST00_optionen_app.jpg": "3429e7741e4c5b76fac2479558a633a720aa06982377c7b1caf79c99d8aa52e8",
+ "img/ST13_preistabelle.jpg": "321a1f2f04511c28fb3983c56d61f4e0baf0c615b09d9ea6d7f109c3fcf79e24",
+ "img/T01_01_app_offen.jpg": "7fd34c7eeda40f113ab4b2979333d4ec44b091a161282ba3ab13abcd4a297b19",
+@@ -152,16 +172,16 @@
+ "img/T05_03_abschliessen.jpg": "189a9008783cf17f4b0e70429c00790871fa5a803fb26eee6eb4e1e7dedb95cb",
+ "img/T05_04_dialog.jpg": "01abca66ff3061d3ea7b6acb65637ea369291e8e35b5aa11d70b33292325d7fb",
+ "img/T05_05_vorschau_menue.jpg": "a33bffd8d049ccbaa8de6f4296adcfddf47de23fa4eed2e9197abfa357d2729e",
+-"img/T05_06_als_pdf.jpg": "bbd9243448bd515576f78787497c30085f7cf5c5c145756a5b9bab370e13eaa8",
++"img/T05_06_als_pdf.jpg": "e67a173c2d224774c54ab87b0a1d2f4f36c0dd74de108f029ef5ddf3c701b769",
+ "img/T06_01_rechnung.jpg": "34c8c9203943056106989a3f26ff163bbb951ea6f1d71b08e7605a6793e03df3",
+ "img/T06_02_zahlung_erfassen.jpg": "66737ed84147394e2ad540ba00c6be55659b01018a65e55184c2755c48c06847",
+ "img/T06_03_vorschlag.jpg": "dedf0b48cec43f5f560f2b43214ce4c581967caeb3484d460978bbb89a541910",
+-"img/T06_04_betrag.jpg": "54bbdd5e5e6ebb7486af0e979c77a2807698437b7ce46d37f5dd75752d615a87",
+-"img/T06_05_offen.jpg": "71a0dc90e5c0d08fc7d072ea7ea6d80e88f85c23573e2bf788704a9e2f43515f",
+-"img/T06_06_rest.jpg": "398c02e7ccd617fc26f8cacb7000f5bfcb23affc21c5f1786b1d511d8a9f1686",
+-"img/T06_07_bezahlt.jpg": "2bb2fdba56dc11a79d0703d5e1ed538101a71a738872b94a699aacbf80386480",
+-"img/T06_08_zu_viel.jpg": "8f3000911335bc6cc96db7de8c1654ce4b97cbc3a81eed66f404b018f3b9b7c9",
+-"img/T18_02_stornieren.jpg": "b162cca07290a2233e3e8a2d7f2b1f76fc6196d548af660f34ec38294fb061ff",
++"img/T06_04_betrag.jpg": "d814125e1656b405e40c22089286bbeed70bde2c0183ca2e02a3a8ef46c22662",
++"img/T06_05_offen.jpg": "65bf34f31aad854b0d400ff2f48d8211330f4d60dc31827d156a438b062dbf3e",
++"img/T06_06_rest.jpg": "a1bb72eba6a4bceca8fc164530bc53b7c25e64ba9c31e36ae6ed6377ae5d425b",
++"img/T06_07_bezahlt.jpg": "0ef76e978bb91fc90c7107d65b6bffec79f053b11c4867cdf9cc8db7919a9850",
++"img/T06_08_zu_viel.jpg": "232c5e75d79ef4dc54717e91f085ae0ecd7142a990d755573afc0fa65fe882d9",
++"img/T18_02_stornieren.jpg": "ca5a7e0f37d39592eeaab2a794aebfbc17fde72f63b9cfc5686996bb569eb25d",
+ "img/T18_03_dialog.jpg": "94cbf31ead44382a1df507fb9615f170189b95a7a920fec84d9783d220108044",
+ "img/T18_04_stornorechnung.jpg": "65c4930ea592d6360a7eeb6ad2acbd2556d54f16620d101c8bf386b0b55255e5",
+ "img/T18_05_liste.jpg": "7a922e65373d7804fa2f4cca43db908eb27e509482fad527e0250b2dfe3b7e2f",
+@@ -181,6 +201,7 @@
+ "img/TE_10_reihe_tag_erledigt.jpg": "eff06d744e7c5586a76557771c5e44a296a69b2bdbe89a6986369a221973bd37",
+ "img/TE_11_knopf_kontor.jpg": "5d544c7bc5c5e1eb11e5f8e95c5238afcf754e414df1363806b4417d9eb2ca32",
+ "img/TE_12_aus_kontor_vorausgefuellt.jpg": "48a556d4b20a0780cfbd1b703db02e94300c32d1c1e5cbea3397bb0d8b8a1947",
++"img/TE_13_neuer_termin_titel.jpg": "0346aca2e1a2cf098968be2f810916edbcf90a89e734ad3375efeb70030c1aa9",
+ "img/V724_1_crash_dialog.jpg": "b0494de0b32024ff15ed37be2f02457e1c7b294ea097c7d5f6de5f3a6035f020",
+ "img/V724_2_invoice_dates.jpg": "8f99d9d4086487a4fa180c207fa5fc1f9d4700860de669c5245ac93de1d14abc",
+ "img/V724_3_order_confirm.jpg": "2a6a9361a8e1cdbad379738745a863e0c7f2bbcf144d4da43fd4e375437c53f0",
+@@ -188,10 +209,12 @@
+ "img/ZP_02_projekt.jpg": "00a9777072509eba49bea45672d7882c0b6432fd475ab1a2816b84edf3a54466",
+ "img/ZP_03_ohne_kontor.jpg": "55b07b1f3a7ec8dc672679456c6f3ca674e58f673d3bd79118c68e029421ad7e",
+ "img/ZP_04_speichern_hinweis.jpg": "07d53e128832a249bcf356175b90950d9243a0bd54a5125349f384ec416029e6",
++"img/ZP_05_fuenf_stunden.jpg": "cfc831aadbedc442ddfd525ccf260b57216c89999a895fd9ee6ebb613b4804e0",
+ "img/marketing_06_backup.jpg": "38ab29b4ed480d5c3a0930fc474076bb1e4c2caa09591c0776f2b198e4ec5638",
+ "img/phone/BA_01_start.jpg": "42a483a9d28041e4400e5093e3cabaf219af5d0903aaa1b8767a4d122217a35b",
+ "img/phone/BA_02_beleg_erfassen.jpg": "3986b210fa69d9d228a3a898b469e9b20a1185566d7d9c5422e553d1a0c7edcf",
+ "img/phone/BA_03_ohne_kontor.jpg": "ed292192315191b5fe740f9fa8e3226a87a823b455783ac7f5989645081d9f85",
++"img/phone/BA_04_beleg_mit_foto.jpg": "f61b1c304ee2b91728b871fb240582bac64f4426379b76438b670ec4d8780e6f",
+ "img/phone/EK_01_lieferanten.jpg": "8290daacebf532ebc09575444f9ea2d3442b0782d7f73d434c935062bac1c175",
+ "img/phone/EK_02_lieferant.jpg": "3d42318ffbaf3761d2c9d16f8cc690971443f95e7afa5592cd197872ef3d8bf8",
+ "img/phone/EK_04_bezugsquellen.jpg": "5f26013cbd8163e8f604094bf7709c26371a5b7128238bb82aeda330e8226ff2",
+@@ -201,11 +224,12 @@
+ "img/phone/EK_09_lager.jpg": "bffb95a9b4f623f8ea425c7ddb5eca1848dd7077abfe74333d4123bcd2d5921c",
+ "img/phone/EK_10_bestand.jpg": "6f3fe43c7b857f6b5e62fc1d99ded9b6bf27aa48f4dfc9f5b82a338e68208a19",
+ "img/phone/EK_11_bestellvorschlag.jpg": "4cd114620e6c20e3a208f490ba22db3ab8c72d4ea068d6eb8aefd237d7325946",
++"img/phone/EK_12_neuer_lieferant.jpg": "5c50e262d216bbea5f5619169eab6264b9851a16bb0ba72d5027c99cf5feed75",
+ "img/phone/Erststart_01_Bestaetigungen.jpg": "8b610a6f49bb513a17b90305bd8d352613d3e96b31d714f91cb973b9cae38777",
+ "img/phone/Erststart_02_Weiter.jpg": "e457b3afc613c25944892c545a0e3b605eaf386f6f9320f2ea03fd1d68058e30",
+ "img/phone/F07_01_preismatrix.jpg": "39e07f912eae40244c2cde0716722cbc17b926dafaaf42ff67f92aa8811cf6d9",
+ "img/phone/F07_02_einheit_chips.jpg": "84245d6287a377051bae49ea9ce894ab83ba3b86095ec048d113bf517fc81f07",
+-"img/phone/F07_04_freie_position.jpg": "2c7a443d45a344a6b36105bce81151fc2afb9af2c5f5b007d7f67f1fe736418f",
++"img/phone/F07_04_freie_position.jpg": "f40986fc9149ca889fdabd13b99d334a2492a39b25e62e3d7ece8b930d28395f",
+ "img/phone/K767_01_start_termine.jpg": "dcf1eb9871ebbd9a18de1a0aeb4e42b1e45e46f7dc14419501087c330354ebab",
+ "img/phone/K767_02_adressen.jpg": "48568c7c2684cd1c2da2a69837df6c3368933a1eeb3c234768aecde23ccd3a96",
+ "img/phone/K767_03_termin_planen.jpg": "94bb1bdedae0904e103ba9eead1b0e3ea957837df21cf52f91cfb3a128f79a6a",
+@@ -242,19 +266,19 @@
+ "img/phone/N746_01_offene_posten.jpg": "95d2df222388ccf55d7b709d06125ce18f177067c77664e1592654749c2835a2",
+ "img/phone/N746_02_mahnen.jpg": "8161e068adfb5024e10c5369ae64eb75e0cd57a41aa72b09154346dd89bccb4b",
+ "img/phone/N747_01_import_datei.jpg": "9a4dbdef0ea9f0f078ad33c634af768df9270b3d7b67b24cd59f7be218730940",
+-"img/phone/N747_02_import_spalten.jpg": "c498ed3b57d0413cd581d3c0de8502a89adedcf9b8bc23cb2b36c8239ee81a91",
++"img/phone/N747_02_import_spalten.jpg": "c5e137bee2edfca80ac443563c47feec9f9b003a947a3fa0a5d79a4ffdffb447",
+ "img/phone/N747_03_import_vorschau.jpg": "01e57de8fc2770a1af44c027e71779aa7fa547f9482de8388d7282656ecaa47d",
+ "img/phone/N747_05_import_rechnungen.jpg": "89babe794062de9a37e72c7b4c0d65777b68a5c40526acdd8fa79b3fb4d2691a",
+ "img/phone/N747_06_abo_testbereich.jpg": "02ceb6e45da9f8031a724e01413878467734c2b04404c27e60d6377e20874c85",
+ "img/phone/N747_07_start_kostenlos.jpg": "a7ac3b119b3c604c90d637a2b68ded1fe8ab91bc020bde075e2c5f5bd263826a",
+ "img/phone/N747_08_kostenlos_kunden.jpg": "b973316528bfc61a11f8db359e1d14d8bea5d4ede76bae4bad0c799ecae098ae",
+-"img/phone/N748_01_aufteilung.jpg": "65284cdadcb1700a97f05758ff00a58c11632290d2fd3be6cde2ab8a588a40ce",
++"img/phone/N748_01_aufteilung.jpg": "310ff9e3cc800e96745cd92e7b5a67780c9e8651bd7c36dc71ae3fd495e096c5",
+ "img/phone/N748_02_vorschlag.jpg": "58162b4ee2a97fe7671df2aeec12aeceb6411aecd852cd63aed0275d89a4c68b",
+ "img/phone/N748_04_kontoauszuege.jpg": "c0b1854ae6e6c4b17c40974a45ef2c315abad31945b78323a5804125b64f6b5f",
+ "img/phone/N748_05_pruefen.jpg": "6168c2561b9c13d6cbc48fc08621c6370d0cf522435f9aa6dc4fbfc861a56b62",
+ "img/phone/N748_06_offene_posten.jpg": "b305949a07fca894ca9c1a8e014d76b67d9163cd3d49d55b2c1fd67fa6d18f2d",
+ "img/phone/N749_01_teilen_tabelle.jpg": "b2b8adc09e4b7107142bb9dc1e3c5fd9fd898e8522daa9d09b2d8cb3a0aa2451",
+-"img/phone/N749_02_teilen_spalten.jpg": "febd62f4224cd15a75fddb12692bd1e26e5cf98ec0081008929bfbb42177bbec",
++"img/phone/N749_02_teilen_spalten.jpg": "535c84a6800114081c3b3c4693f2bbc3e64d2bbe8fffe632b71e8e7f13e9dcd9",
+ "img/phone/N749_03_teilen_kontoauszug.jpg": "edf83d2d73748463c30a5eec916844e05f42c699b9937efa7060e2519da3ef81",
+ "img/phone/N749_04_teilen_kontoauszug_pruefen.jpg": "bf878f5a3c1d1b9119f8e236e694ae8b8b0cb3c6b43575d4c12945a60b63d838",
+ "img/phone/N749_05_teilen_pdf.jpg": "09ddc85493fed589f0ef7d94765c691226c7ba667452eefbc72009a4ab092ec6",
+@@ -280,6 +304,23 @@
+ "img/phone/N769_02_geliefert.jpg": "ff59b87d51daa2e461bb1a3ad21bccf1af85864c65b82106d67c125eb3d6b54a",
+ "img/phone/N769_03_artikel_loeschen.jpg": "d8ebf481030d51c44d9613d7f751c8a6e33540d025449ff251314817f227a160",
+ "img/phone/N769_04_filter.jpg": "d8fdd21b40c9fcccff30caaab324193950dba1f7e5269d9e770048a9b7b89dc0",
++"img/phone/N771_01_sparkasse_spalten.jpg": "0a49b6334f14805774ca51afcdea50f5fef62338703cd62c9fc1637c960c501a",
++"img/phone/N771_02_sparkasse_eingelesen.jpg": "376ba273f986f422f8d621bbfc176f6c4ea63072dc81910c5e6836e0dae58f05",
++"img/phone/N771_03_volksbank_spalten.jpg": "45a28dee9cc23c152258e3786eef7b5edea489e694b09d1d6492562ebd0fb0ed",
++"img/phone/N771_04_falsche_spalte.jpg": "4416c4228e2f05768a412afaad33a08d848b488bffd94aa2ce246ac3d2b56bd2",
++"img/phone/N771_05_selbst_hinzugefuegt.jpg": "83d838d69302e46f573b0139c33014893e376febce81a69e35ac238ae1cea6b2",
++"img/phone/N771_06_zahlung_entfernt.jpg": "52464d57921c24079d2215b3e0023b3af3f8ca6bd621ad6ee22581a85b95b33f",
++"img/phone/N771_07_alte_doppelt.jpg": "e127ff016f2b52b0b8542bc391d335f9de4cfc472730e6830ea3086b9afa6b54",
++"img/phone/N771_08_kunde_angebote_auftraege.jpg": "54c127ce91166f436d8a66dcbd04664d57e3bf741663f9c3b9a730ac0560ba8b",
++"img/phone/N771_09_dunkel_start.jpg": "972fcd5ea9f1468fe4fd55d6c74db99a80e9aaae089bf991a0ca4629a5b5d5b3",
++"img/phone/N771_10_dunkel_liste.jpg": "c1ba8f6c47c7e2255c973f662a600f662f0e584448f098ba3ccae6a5b3efd09d",
++"img/phone/N771_11_sicherung_drive.jpg": "e60e7ebcd8b6d4418d30b226b45510312515ab7df7f65a871cba0b5d60f66edf",
++"img/phone/N771_12_sicherung_dropbox.jpg": "55982c24b361f93cc31ad7c86a1e67c7495a90ab3ef4b1f167638f29fdbbffbe",
++"img/phone/N771_13_sicherung_onedrive.jpg": "ff928dcdb1cb5bb0261eafd574f47465f508237c7d12611bc049a3db02e6bc74",
++"img/phone/N771_14_sicherung_nextcloud.jpg": "2e045c97e2b20bb4e55eee62312875987f0fb38c1370ca34c5be07b218768579",
++"img/phone/N771_15_test_sicherung.jpg": "2edf0e725f8d86d0b8ee6b35f1767e18c0be4539f6850b4c9c6e7d840bab9940",
++"img/phone/N771_16_sicherung_fertig.jpg": "a975e6d88f7649ab373f3a7fec8a9012465c79ad82825a9eccff786e08bc3570",
++"img/phone/N771_17_wiederherstellen.jpg": "be759869931f1d2155b5774f115039e0e044d9cec4b6f173d0003e5784a7be58",
+ "img/phone/OFFER_02_entwurf.jpg": "1c233f84e7cd766b001c07a5e15a5c8ef6bdf7d0cb4f4838f5f94a1e7391a598",
+ "img/phone/OFFER_03_abgeschlossen.jpg": "9a3b0071992c05903d5b68dde746e1ce63effae97b9d1cdd37e24a224cc7ee1f",
+ "img/phone/ORDER_02_entwurf.jpg": "4bbc5342995b76576dda2cf7af3f1f64e111d7fbf39cf1d839bd2eb84eed235f",
+@@ -300,9 +341,9 @@
+ "img/phone/R95_Entwurf_02_knopf.jpg": "0121a20c01a7c004de209eff2b522850828084127b3be5e8d38f08e84dd059cd",
+ "img/phone/R96_Datenschutz_01_knopf.jpg": "df151a88830040b8680210c6dde6d291fb77456210aef12fdc05fa12fd58fc1f",
+ "img/phone/R96_Datenschutz_02_frage.jpg": "a81b3b71d297664fe6227dd5259cfd18aa5f8ed92a329664e3611c0a41185971",
+-"img/phone/R96_Export_01_zeitraum.jpg": "65c8c23f7108fd00fb3bdb034e9522bbbe586026c11d53d60576d8c99b24f8d7",
+-"img/phone/R96_Export_02_pruefen.jpg": "b521d518e7d8ff43fb2848a7aa7faf560a80de31f1e13f2d4df3a07c9d74e6a3",
+-"img/phone/R96_Export_03_senden.jpg": "17ce803fa2767f410548df2971647191305e9af3e0a00bf4ef6605985221173b",
++"img/phone/R96_Export_01_zeitraum.jpg": "7d4be757b69aa76b1139437e1f77585425b97e95ed35c5f24cbccc6322100b15",
++"img/phone/R96_Export_02_pruefen.jpg": "f94943c80d9760b8e6cc627910b6cc9cc4d3f00c263d9dac51a796e2881686b1",
++"img/phone/R96_Export_03_senden.jpg": "a21a04283e5652a0f89f039c2de609c1790e21fc965c83d604d75f1f0526d6c4",
+ "img/phone/R96_Geraet_01_auswahl.jpg": "ef5d1d1cdae25496f865d2361c2c2ea557e26a1ed8ec4b8150abad2858399d3d",
+ "img/phone/R97_Belege_01_home.jpg": "d54596eaba1d20f70ec5557e6faac3bd5e764bb931fd961ed1f6ebc5aa0dd737",
+ "img/phone/R97_Belege_02_liste.jpg": "0940ee61e2aa5211ee3a9e34d41897e054fd4527b4343d07633dc273c1a6f468",
+@@ -317,6 +358,7 @@
+ "img/phone/SC_04_kundenliste.jpg": "dc315bef24e2aaa11c39b61cdf3042cdbbcc4d1caa106d6c946849710356cf36",
+ "img/phone/SC_05_passt_zu.jpg": "c47cddc56349062fdc68c8fd5363b63df4ce572689f4be0ccffbd13223844621",
+ "img/phone/SC_06_ergaenzen.jpg": "c7b99858542a454c513e65df14e14c2b482e3dc28fc393ce574ced80cdba8b61",
++"img/phone/SC_07_preisliste_nicht_erkannt.jpg": "b290489fbcb9edec7c6fbe3dbdf429b12ee60cb389f0750bebbef250ccf7ec5c",
+ "img/phone/ST00_optionen_app.jpg": "f4fc748ff82d450075dc4b4e3b2e212d5209cc77e2cd4698a15105523221e79e",
+ "img/phone/ST13_preistabelle.jpg": "a204637c8043bb328103f8e4b6eba484cafcba9e6ca61d813774d8991348883c",
+ "img/phone/T01_01_app_offen.jpg": "f236d83c36aa66bb0e4b5b04172bbcc30a46624cd1552570d2241388ed2eea7e",
+@@ -349,11 +391,11 @@
+ "img/phone/T06_01_rechnung.jpg": "250a2b1691bf3671499ca86beef7c83504cf4d8c657908f8895c490552a152f4",
+ "img/phone/T06_02_zahlung_erfassen.jpg": "a9d67b3c781a1ca85d89ea59c1d4fe1474c37cd1b792612c4058640839367b03",
+ "img/phone/T06_03_vorschlag.jpg": "fe452fbdcff3e46244e2d293009691b169a4f4706efac8facb50bb24503006b9",
+-"img/phone/T06_04_betrag.jpg": "54f44b21f0f278f014c4732b3f218f42ee2f7f09a1606340f2f3c1ddd22ac804",
+-"img/phone/T06_05_offen.jpg": "81d2ca8797c70d0410e2fbc845b645ea5b3522a1614466ede8ab760f5ac9ec26",
+-"img/phone/T06_06_rest.jpg": "037d19c04ddf55741cd90d66cc3c9a1e78389abcdd444079914c08137744f361",
+-"img/phone/T06_07_bezahlt.jpg": "f452d7d9803ef63c32b0faf81fa460f326f9641dc8b35d3874ae562b8f50fb5f",
+-"img/phone/T06_08_zu_viel.jpg": "8ebfe196cfa3ff18723d4d6f3d186b476df1eed7679278c8f487d6f70730d091",
++"img/phone/T06_04_betrag.jpg": "a19ef77c49e8ec7409f10b8eafeed5fe6917e6ce2b72cfdb2310305fa7bbb7a6",
++"img/phone/T06_05_offen.jpg": "0d787c08cc22a6004ecfa08cb0dd154377b87c203b37ab9af6ffa9ca0b614b6d",
++"img/phone/T06_06_rest.jpg": "8fb32b80a5e8bdb5dfdde043eee11dbf4f07a6036d1a8eacb0b2444072a38f51",
++"img/phone/T06_07_bezahlt.jpg": "3a2f10e05f5b6fa3a0042c5abe95a948bfb3777b420521e3140c8bbb294b804b",
++"img/phone/T06_08_zu_viel.jpg": "434251597f875d2949a3a6c874cf74522a0d9ef609558a5009dc05fb030c031f",
+ "img/phone/T18_02_stornieren.jpg": "78da95f92cb5a3c7f419e8af1a819a77010d9469695fafc3a2c5401e6c0d6f98",
+ "img/phone/T18_03_dialog.jpg": "0e975363b51b48f4261027fea661eb4ab02e8c34f6fd958eb5d072934a22b25c",
+ "img/phone/T19_01_liste_hinweis.jpg": "c431fb09eb083a61804b055ef754732e159427b00fcf6b75f83386555907770d",
+@@ -372,6 +414,7 @@
+ "img/phone/TE_10_reihe_tag_erledigt.jpg": "5a702e52f7a2290178d8329f819c5139f69adcb22de4cd08ce27833aaad0752d",
+ "img/phone/TE_11_knopf_kontor.jpg": "bc1a92cc5ead5ff26e308725d1f4a8efd6baa8e93c96d1443eff921e861be19a",
+ "img/phone/TE_12_aus_kontor_vorausgefuellt.jpg": "f031d4c365b823ade0a6400b75c3e09b0a673e2367301cfec1957dbb2635a9dc",
++"img/phone/TE_13_neuer_termin_titel.jpg": "15415f36972dd6264380f141ac105f08332f261102c37d3430c43a4a163505a2",
+ "img/phone/V722_plz_1_autofill.jpg": "f35baaa43cde156b47df4361677d751b84a585984bcfa7d68020371ea7b022a9",
+ "img/phone/V722_plz_2_mismatch.jpg": "fb9f818fd15ac700ca29576cf3daab88944a7f590f25dd087346d21bdcc03c0a",
+ "img/phone/V722_plz_3_confirmed.jpg": "025092de6131987d382e7430814313861f47c686d5deaeb3d78e01821ece2275",
+@@ -391,6 +434,7 @@
+ "img/phone/ZP_02_projekt.jpg": "3ac1033d5ce1aab99c211189ee582398fff3d463bf004d7b8c3e6e54e1765fd5",
+ "img/phone/ZP_03_ohne_kontor.jpg": "129384b57a008811e12f1d5eb43cc35358a760a9330e16e008ef2bc0bfbe8cc5",
+ "img/phone/ZP_04_speichern_hinweis.jpg": "597ca3bcaf1cb39729bf25c2e749f25b686784f1f5e5bb7b0a278fabd86f5ef0",
++"img/phone/ZP_05_fuenf_stunden.jpg": "ab37ec3a63cfff9ea7723685bf07bf02dcae44a72e3cea2340a63df4f88fef9e",
+ "img/phone/marketing_06_backup.jpg": "3eae267aebe112d842ccbd4df79862d543dd932031a32be37162f6cc7a41ac02",
+-"index.html": "ad1227048162be89d828820764bea090397d7c4f5b14fa3e75fab941fa84a448"
++"index.html": "4ecdb77d5e2d760892d23aa9a3e56f17128ac23512fb97d59bb1d77c8edb25b7"
+ }
+\ No newline at end of file
+diff --git a/tools/testprotokoll/testing/.htaccess b/tools/testprotokoll/testing/.htaccess
+index 8f1d1a15..07c0cd11 100644
+--- a/tools/testprotokoll/testing/.htaccess
++++ b/tools/testprotokoll/testing/.htaccess
+@@ -5,6 +5,12 @@ DirectoryIndex index.html
+   Header set X-Robots-Tag "noindex, nofollow"
+   Header set Referrer-Policy "no-referrer"
+ </IfModule>
++# The page itself is asked for anew every time: after an update nobody works on an old copy (Claas 25.12.2026).
++<FilesMatch "^(index\.html|faelle\.json)$">
++  <IfModule mod_headers.c>
++    Header set Cache-Control "no-cache"
++  </IfModule>
++</FilesMatch>
+ <FilesMatch "^codes.*\.php$">
+   Require all denied
+ </FilesMatch>
+diff --git a/tools/testprotokoll/testing/api.php b/tools/testprotokoll/testing/api.php
+index a1eb65ed..666af154 100644
+--- a/tools/testprotokoll/testing/api.php
++++ b/tools/testprotokoll/testing/api.php
+@@ -8,6 +8,10 @@
+  *  - Case ids/numbers come from faelle.json and are permanent; retired cases stay in the file as inactive.
+  *  - Updating the protocol = uploading a new faelle.json + img/. This script creates daten/ and its
+  *    deny-all .htaccess itself, so an update package never contains (and never overwrites) daten/.
++ *  - Saving is automatic (Claas 25.12.2026). While somebody keeps writing at one case, the entries of that visit ("sid")
++ *    are one entry that grows; a much shorter text is a new entry, so nothing written is ever lost.
++ *  - Attachments (Claas 25.12.2026): daten/anhang/<nr>/<id>.<ext>, listed under "files" of the tester. The type is read
++ *    from the content, never from the name; daten/ is closed, so a file is only handed out by this script.
+  *  - Access codes: only SHA-256 hashes are on the server (codes*.php). More testers later = upload an
+  *    additional codes-<n>.php; existing files stay.
+  */
+@@ -21,6 +25,12 @@ header('X-Content-Type-Options: nosniff');
+ const DATA_DIR = __DIR__ . '/daten';
+ const MAX_NOTE = 4000;
+ const MAX_ENTRIES = 20000;
++const MAX_FILE = 12 * 1024 * 1024;   // one attachment
++const MAX_FILES = 500;               // per tester
++const MAX_BYTES = 400 * 1024 * 1024; // per tester
++const AREAS = ['app' => 'App', 'text' => 'Testanleitung', 'seite' => 'Testseite'];
++const TYPES = ['jpg' => 'image/jpeg', 'png' => 'image/png', 'gif' => 'image/gif', 'webp' => 'image/webp', 'heic' => 'image/heic',
++    'mp4' => 'video/mp4', 'pdf' => 'application/pdf', 'zip' => 'application/zip', 'txt' => 'text/plain; charset=utf-8'];
+ const STATUSES = ['ok', 'teilweise', 'fehler', 'offen', 'antwort'];
+ const LABELS = ['ok' => 'Bestanden', 'teilweise' => 'Teilweise', 'fehler' => 'Nicht bestanden', 'offen' => 'Nicht getestet', 'antwort' => 'Beantwortet', 'phone' => 'Telefon', 'tablet' => 'Tablet'];
+ 
+@@ -96,8 +106,56 @@ function clean(string $s, int $max): string {
+     return mb_substr(trim($s), 0, $max);
+ }
+ 
++/** What a file is, by its first bytes; null = nothing we take. Text (also CSV, XML) is handed out as plain text only. */
++function kindOf(string $b): ?string {
++    if (str_starts_with($b, "\xFF\xD8\xFF")) return 'jpg';
++    if (str_starts_with($b, "\x89PNG\r\n\x1A\n")) return 'png';
++    if (str_starts_with($b, 'GIF8')) return 'gif';
++    if (str_starts_with($b, 'RIFF') && substr($b, 8, 4) === 'WEBP') return 'webp';
++    if (str_starts_with($b, '%PDF-')) return 'pdf';
++    if (str_starts_with($b, "PK\x03\x04")) return 'zip';
++    if (substr($b, 4, 4) === 'ftyp') return in_array(substr($b, 8, 4), ['heic', 'heix', 'mif1', 'msf1', 'heim', 'heis'], true) ? 'heic' : 'mp4';
++    if ($b !== '' && !str_contains($b, "\0") && (mb_check_encoding($b, 'UTF-8') || !preg_match('/[\x01-\x08\x0E-\x1A\x1C-\x1F]/', $b))) return 'txt';
++    return null;
++}
++
++function validCase(string $case): void { if (!preg_match('/^[a-z0-9_-]{1,20}$/', $case)) fail(400, 'Ungültiger Testfall'); }
++function validBuild(string $build): void { if (!preg_match('/^[0-9]{1,6}$/', $build)) fail(400, 'Ungültiger Build'); }
++function filePath(string $nr, array $f): string {
++    if (!preg_match('/^[0-9]{1,3}$/', $nr) || !preg_match('/^[a-f0-9]{24}$/', (string)($f['id'] ?? '')) || !isset(TYPES[$f['ext'] ?? ''])) fail(404, 'Datei nicht gefunden');
++    return DATA_DIR . "/anhang/$nr/{$f['id']}.{$f['ext']}";
++}
++
+ $a = $_GET['a'] ?? '';
+ 
++// An attachment comes as the plain body of the request: that way the server's own upload limit for forms does not apply.
++if ($_SERVER['REQUEST_METHOD'] === 'POST' && $a === 'datei') {
++    $role = who($_SERVER['HTTP_X_CODE'] ?? null);
++    if ($role === 'admin') fail(403, 'Der Admin-Link kann keine Dateien anhängen');
++    $case = (string)($_GET['case'] ?? ''); $build = (string)($_GET['build'] ?? '');
++    validCase($case); validBuild($build);
++    $body = (string)file_get_contents('php://input', false, null, 0, MAX_FILE + 1);
++    if (strlen($body) > MAX_FILE) fail(413, 'Die Datei ist zu groß (höchstens 12 MB)');
++    $sent = (int)($_SERVER['CONTENT_LENGTH'] ?? 0);
++    if ($body === '' || ($sent > 0 && strlen($body) !== $sent)) fail(413, 'Die Datei kam nicht vollständig an – vielleicht ist sie zu groß');
++    $ext = kindOf($body);
++    if ($ext === null) fail(415, 'Diese Dateiart geht hier nicht. Möglich sind Bilder, PDF, Text, ZIP und kurze Videos (MP4)');
++    $f = ['id' => bin2hex(random_bytes(12)), 'ext' => $ext, 'case' => $case, 'build' => $build,
++        'name' => clean(basename(str_replace('\\', '/', (string)($_GET['name'] ?? ''))), 120) ?: "Datei.$ext", 'size' => strlen($body), 'time' => date('c')];
++    ensureDataDir();
++    updateTester($role, function ($d) use ($role, $f, $body) {
++        $there = array_filter($d['files'] ?? [], fn($x) => empty($x['removed']));
++        if (count($there) >= MAX_FILES || array_sum(array_column($there, 'size')) + $f['size'] > MAX_BYTES) fail(507, 'Der Platz für Dateien ist voll. Bitte sagen Sie Claas Bescheid');
++        $path = filePath($role, $f);
++        if (!is_dir(dirname($path)) && !@mkdir(dirname($path), 0755, true)) fail(500, 'Der Ordner für Dateien konnte nicht angelegt werden');
++        if (file_put_contents($path, $body) !== strlen($body)) { @unlink($path); fail(500, 'Die Datei konnte nicht gespeichert werden'); }
++        $d['files'][] = $f;
++        return $d;
++    });
++    echo json_encode(['ok' => true, 'file' => $f], JSON_UNESCAPED_UNICODE);
++    exit;
++}
++
+ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+     $in = json_decode((string)file_get_contents('php://input', false, null, 0, 200000), true);
+     if (!is_array($in)) fail(400, 'Ungültige Anfrage');
+@@ -113,8 +171,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+         $case = (string)($in['case'] ?? '');
+         $build = (string)($in['build'] ?? '');
+         $status = (string)($in['status'] ?? '');
+-        if (!preg_match('/^[a-z0-9_-]{1,20}$/', $case)) fail(400, 'Ungültiger Testfall');
+-        if (!preg_match('/^[0-9]{1,6}$/', $build)) fail(400, 'Ungültiger Build');
++        validCase($case); validBuild($build);
+         if (!in_array($status, STATUSES, true)) fail(400, 'Ungültiges Ergebnis');
+         $entry = [
+             'case' => $case, 'build' => $build, 'status' => $status,
+@@ -122,12 +179,35 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+             'device' => clean((string)($in['device'] ?? ''), 20),
+             'time' => date('c'),
+         ];
++        if (isset(AREAS[$in['area'] ?? ''])) $entry['area'] = $in['area'];
++        if (preg_match('/^[a-z0-9]{8,20}$/', (string)($in['sid'] ?? ''))) $entry['sid'] = $in['sid'];
+         $d = updateTester($role, function ($d) use ($entry) {
++            // The same visit goes on: its entry grows. Looked for from the end, among the last entries only.
++            for ($i = count($d['log']) - 1; isset($entry['sid']) && $i >= max(0, count($d['log']) - 50); $i--) {
++                $e = $d['log'][$i];
++                if (($e['sid'] ?? '') !== $entry['sid'] || $e['case'] !== $entry['case'] || $e['build'] !== $entry['build']) continue;
++                if (mb_strlen($entry['note']) * 2 < mb_strlen($e['note'])) break; // much of the text is gone: keep the old one, too
++                $d['log'][$i] = $entry;
++                return $d;
++            }
+             if (count($d['log']) >= MAX_ENTRIES) fail(507, 'Zu viele Einträge');
+             $d['log'][] = $entry;
+             return $d;
+         });
+-        echo json_encode(['ok' => true, 'entry' => $entry, 'count' => count($d['log'])], JSON_UNESCAPED_UNICODE);
++        echo json_encode(['ok' => true, 'entry' => $entry, 'log' => array_values(array_filter($d['log'], fn($e) => $e['case'] === $case))], JSON_UNESCAPED_UNICODE);
++        exit;
++    }
++    if ($a === 'dateiweg') {
++        $id = (string)($in['id'] ?? '');
++        updateTester($role, function ($d) use ($role, $id) {
++            foreach ($d['files'] ?? [] as $i => $f) if ($f['id'] === $id && empty($f['removed'])) {
++                @unlink(filePath($role, $f));
++                $d['files'][$i]['removed'] = date('c');
++                return $d;
++            }
++            fail(404, 'Datei nicht gefunden');
++        });
++        echo json_encode(['ok' => true]);
+         exit;
+     }
+     fail(400, 'Unbekannte Aktion');
+@@ -141,6 +221,23 @@ if ($a === 'load') {
+     exit;
+ }
+ 
++if ($a === 'bild') {
++    $nr = $role === 'admin' ? (string)($_GET['nr'] ?? '') : $role; // a tester only ever gets the own files
++    foreach (readTester($nr)['files'] ?? [] as $f) if ($f['id'] === ($_GET['id'] ?? '') && empty($f['removed'])) {
++        $path = filePath($nr, $f);
++        if (!is_file($path)) break;
++        header('Content-Type: ' . TYPES[$f['ext']]);
++        header('Content-Length: ' . filesize($path));
++        header('Cache-Control: private, max-age=86400');
++        header("Content-Security-Policy: default-src 'none'; sandbox");
++        $ascii = preg_replace('/[^A-Za-z0-9._ -]/', '_', $f['name']);
++        header('Content-Disposition: ' . (in_array($f['ext'], ['jpg', 'png', 'gif', 'webp'], true) ? 'inline' : 'attachment') . "; filename=\"$ascii\"; filename*=UTF-8''" . rawurlencode($f['name']));
++        readfile($path);
++        exit;
++    }
++    fail(404, 'Datei nicht gefunden');
++}
++
+ if ($role !== 'admin') fail(403, 'Nur mit dem Admin-Link');
+ 
+ function allTesters(): array {
+@@ -165,12 +262,14 @@ if ($a === 'csv') {
+     header('Content-Disposition: attachment; filename="Testprotokoll-Ergebnisse-' . date('ymd') . '.csv"');
+     $out = fopen('php://output', 'w');
+     fwrite($out, "\xEF\xBB\xBF"); // Excel: UTF-8
+-    fputcsv($out, ['Tester', 'Name', 'Testfall', 'Build', 'Ergebnis', 'Gerät', 'Zeit', 'Notiz'], ';');
++    fputcsv($out, ['Tester', 'Name', 'Testfall', 'Build', 'Ergebnis', 'Gerät', 'Zeit', 'Notiz', 'Betrifft', 'Anhang'], ';');
+     foreach (allTesters() as $t) {
+         foreach ($t['log'] as $e) {
+             // Leading = + - @ would be read as a formula by Excel; prefix with an apostrophe.
+-            fputcsv($out, [$t['tester'], safe($t['name']), $e['case'], $e['build'], LABELS[$e['status']] ?? $e['status'], LABELS[$e['device'] ?? ''] ?? '', date('d.m.Y H:i', strtotime($e['time'])), safe($e['note'])], ';');
++            fputcsv($out, [$t['tester'], safe($t['name']), $e['case'], $e['build'], LABELS[$e['status']] ?? $e['status'], LABELS[$e['device'] ?? ''] ?? '', date('d.m.Y H:i', strtotime($e['time'])), safe($e['note']), AREAS[$e['area'] ?? ''] ?? '', ''], ';');
+         }
++        foreach ($t['files'] ?? [] as $f) if (empty($f['removed']))
++            fputcsv($out, [$t['tester'], safe($t['name']), $f['case'], $f['build'], 'Anhang', '', date('d.m.Y H:i', strtotime($f['time'])), safe($f['name']), '', $f['id']], ';');
+     }
+     exit;
+ }
+diff --git a/tools/testprotokoll/testing/index.html b/tools/testprotokoll/testing/index.html
+index e4f580fe..f7288c26 100644
+--- a/tools/testprotokoll/testing/index.html
++++ b/tools/testprotokoll/testing/index.html
+@@ -24,8 +24,8 @@ header .sp{flex:1}
+ .seg.apps{display:flex;max-width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch}
+ .seg.apps button{flex:none;min-width:0;white-space:nowrap}
+ .seg.apps button .cnt{font-size:12px;opacity:.8;margin-left:4px}
+-main{display:grid;grid-template-columns:320px 1fr;min-height:calc(100vh - 56px)}
+-nav{border-right:1px solid var(--line);overflow:auto;max-height:calc(100vh - 56px);position:sticky;top:56px;padding:8px}
++main{display:grid;grid-template-columns:320px 1fr;min-height:calc(100vh - var(--head,56px))}
++nav{border-right:1px solid var(--line);overflow:auto;max-height:calc(100vh - var(--head,56px));position:sticky;top:var(--head,56px);align-self:start;padding:8px}
+ nav .grp{font-size:12px;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);margin:14px 8px 4px}
+ nav a{display:flex;gap:8px;align-items:center;padding:7px 8px;border-radius:8px;color:inherit;text-decoration:none;font-size:15px}
+ nav a:hover{background:var(--open-soft)}
+@@ -37,6 +37,9 @@ nav a.inactive{opacity:.6}
+ .dot.ok{background:var(--ok);border-color:var(--ok)}.dot.teilweise{background:var(--part);border-color:var(--part)}
+ .dot.fehler{background:var(--bad);border-color:var(--bad)}.dot.offen{background:var(--open);border-color:var(--open)}
+ .dot.antwort{background:var(--ok);border-color:var(--ok)}
++/* Only the ring: a result from an earlier build. */
++.dot.was{width:12px;height:12px;border-width:3px;background:transparent}
++.dot.was.ok{border-color:var(--ok)}.dot.was.teilweise{border-color:var(--part)}.dot.was.fehler{border-color:var(--bad)}.dot.was.antwort{border-color:var(--ok)}
+ details.old summary{cursor:pointer;color:var(--muted);font-size:14px;margin:14px 8px 4px}
+ article{padding:20px 28px 80px;max-width:980px}
+ article h2{margin:0 0 4px;font-size:24px}
+@@ -61,13 +64,34 @@ textarea{width:100%;min-height:90px;margin-top:10px;font:inherit;padding:8px;bor
+ .btn.ghost{background:transparent;color:var(--accent);border:1px solid var(--accent)}
+ .btn:disabled{opacity:.5;cursor:default}
+ .msg{font-size:14px;color:var(--muted)}
++.msg.bad{color:var(--bad);font-weight:600}
++article a:not(.btn){color:var(--accent)}
++.find{display:inline-flex;gap:6px;align-items:center;font-size:14px;color:var(--muted)}
++.find input{width:98px;font:inherit;font-size:15px;padding:6px 8px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
++.find .btn{padding:6px 12px;font-size:14px}
++.find .bad{color:var(--bad)}
++.bar{background:var(--part-soft);padding:10px 16px;display:flex;gap:12px;align-items:center;flex-wrap:wrap}
++.vorher{padding:12px 16px;margin:14px 0}.vorher h3{margin:0 0 6px}.vorher ul{margin:0;padding-left:20px}
++a.tf{color:var(--accent)}
++.earlier{background:var(--part-soft);border-radius:8px;padding:10px 12px;margin:0 0 12px;font-size:15px}
++.earlier .note{white-space:pre-wrap;margin-top:4px}
++.hist .note{white-space:pre-wrap}
++.area{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:10px;font-size:14px;color:var(--muted)}
++.area button{font:inherit;padding:5px 12px;border-radius:99px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
++.area button.on{background:var(--accent-soft);border-color:var(--accent)}
++.files{display:flex;gap:12px;flex-wrap:wrap;margin-top:10px}
++.files .f{width:150px;font-size:13px;border:1px solid var(--line);border-radius:8px;padding:8px;overflow-wrap:anywhere}
++.files .f img{display:block;width:100%;height:110px;object-fit:contain;background:var(--open-soft);border-radius:4px;margin-bottom:4px}
++.files .f button{font:inherit;color:var(--accent);background:none;border:0;padding:4px 0;cursor:pointer;text-decoration:underline}
++.box.drop{outline:3px dashed var(--accent)}
++button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+ .hist{font-size:14px;margin:8px 0 0;padding:0;list-style:none}
+ .hist li{padding:6px 0;border-top:1px solid var(--line)}
+ .hist .when{color:var(--muted)}
+ .center{max-width:520px;margin:18vh auto;padding:0 16px;text-align:center;color:var(--muted)}
+ table{border-collapse:collapse;font-size:14px;width:100%}
+ th,td{border-bottom:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top}
+-th{position:sticky;top:56px;background:var(--card)}
++th{position:sticky;top:var(--head,56px);background:var(--card)}
+ td.c{text-align:center}
+ .menu-btn{display:none}
+ .pn{display:flex;gap:10px;justify-content:space-between;margin:0 0 14px}
+@@ -80,6 +104,7 @@ td.c{text-align:center}
+   nav{display:none;position:static;max-height:none;border-right:0;border-bottom:1px solid var(--line)}
+   nav.open{display:block}
+   .menu-btn{display:inline-block}
++  header{position:static}
+   article{padding:16px 16px 80px}
+   .choices{grid-template-columns:repeat(2,1fr)}
+   .body.phone img{max-width:100%}
+@@ -97,6 +122,9 @@ const $ = (s, r = document) => r.querySelector(s);
+ const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"}[c]));
+ const code = new URLSearchParams(location.search).get("t") || "";
+ const app = $("#app");
++/** Fassung of this page. faelle.json names the one it belongs to; if they differ, the browser shows an old copy. */
++const SITE = "771";
++const AREAS = {app: "App", text: "Testanleitung", seite: "Testseite"};
+ let data, me, cur, device = "tablet", appSel = "kontor";
+ try { device = localStorage.getItem("kontor-device") || "tablet"; } catch (e) {}
+ try { appSel = localStorage.getItem("kontor-app") || "kontor"; } catch (e) {}
+@@ -123,6 +151,29 @@ function latest(log, build) {
+   return m;
+ }
+ 
++/** The newest result of an earlier build, for cases without one in this build. */
++function earlier(id) {
++  for (let i = me.log.length - 1; i >= 0; i--) { const e = me.log[i]; if (e.case === id && e.build !== data.build && e.status !== "offen") return e; }
++  return null;
++}
++/** The newest remark at a case, wherever it was written; a later result without text does not hide it. */
++function lastNote(id) {
++  for (let i = me.log.length - 1; i >= 0; i--) { const e = me.log[i]; if (e.case === id && e.note) return e; }
++  return null;
++}
++const when = t => new Date(t).toLocaleString("de-DE", {day: "numeric", month: "numeric", year: "numeric", hour: "2-digit", minute: "2-digit"});
++const clock = t => new Date(t).toLocaleTimeString("de-DE", {hour: "2-digit", minute: "2-digit"});
++const store = {
++  get(k) { try { return JSON.parse(localStorage.getItem(k)); } catch (e) { return null; } },
++  set(k, v) { try { v === null ? localStorage.removeItem(k) : localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} },
++};
++/** What is typed but not on the server yet stays in the browser, per case, until it is. */
++const draftKey = id => `kontor-draft-${me.tester}-${id}`;
++const filesOf = id => (me.files || []).filter(f => f.case === id && !f.removed);
++const fileUrl = (f, nr) => `api.php?a=bild&id=${f.id}${nr ? "&nr=" + nr : ""}&t=${encodeURIComponent(code)}`;
++const isPicture = f => ["jpg", "png", "gif", "webp"].includes(f.ext);
++const size = b => b > 1e6 ? (b / 1e6).toLocaleString("de-DE", {maximumFractionDigits: 1}) + " MB" : Math.max(1, Math.round(b / 1000)) + " KB";
++
+ async function start() {
+   if (!code) return center("Bitte verwenden Sie Ihren persönlichen Link.");
+   try {
+@@ -136,70 +187,152 @@ async function start() {
+     if (!APPS.some(a => a[0] === appSel)) appSel = "kontor";
+     cur = hit ? first : (data.cases.find(c => inApp(c, appSel)) || data.cases[0]).id;
+     render();
++    sendDrafts(); setInterval(sendDrafts, 20000); addEventListener("online", sendDrafts);
+   } catch (e) {
+     center(e.message === "Link ungültig" ? "Link ungültig." : "Das Protokoll konnte nicht geladen werden: " + e.message);
+   }
+ }
+ 
+-function render() {
+-  const last = latest(me.log, data.build);
++/** Opens a case, in whatever app it is; what was typed at the one before is saved on the way. */
++function go(id) {
++  const c = data.cases.find(x => x.id === id); if (!c) return;
++  if (leave) leave();
++  cur = id;
++  if (!inApp(c, appSel)) { appSel = appOf(c); try { localStorage.setItem("kontor-app", appSel); } catch (e) {} }
++  history.replaceState(null, "", "#" + cur);
++  render(); window.scrollTo(0, 0);
++}
++
++const isDone = (last, c) => last[c.id] && last[c.id].status !== "offen";
++const casesOf = a => data.cases.filter(c => c.active !== false && c.nr && appOf(c) === a);
++function counts(last, a) { const all = casesOf(a); return [all.filter(c => isDone(last, c)).length, all.length]; }
++
++function navHtml(last) {
+   const shown = data.cases.filter(c => inApp(c, appSel));
+-  const active = shown.filter(c => c.active !== false);
+-  const inactive = shown.filter(c => c.active === false);
+-  const doneIn = a => data.cases.filter(c => c.active !== false && c.nr && appOf(c) === a && last[c.id] && last[c.id].status !== "offen").length;
+-  const totalIn = a => data.cases.filter(c => c.active !== false && c.nr && appOf(c) === a).length;
+-  const done = doneIn(appSel), total = totalIn(appSel);
+-  const appName = (APPS.find(a => a[0] === appSel) || APPS[0])[1];
++  const active = shown.filter(c => c.active !== false), inactive = shown.filter(c => c.active === false);
+   let lastGroup = null;
+   const link = c => {
+-    const s = last[c.id]?.status;
+-    return `<a href="#${c.id}" data-id="${c.id}" class="${c.id === cur ? "on" : ""} ${c.active === false ? "inactive" : ""}">
+-      ${c.nr ? `<span class="dot ${s || ""}" title="${s ? esc(STATUS[s]) : "noch kein Ergebnis"}"></span>` : `<span class="dot" style="visibility:hidden"></span>`}
++    const s = last[c.id]?.status, was = !s || s === "offen" ? earlier(c.id) : null;
++    const text = s && s !== "offen" ? STATUS[s] : was ? `zuletzt: ${STATUS[was.status]}, Build ${was.build}` : s ? STATUS[s] : "noch kein Ergebnis";
++    return `<a href="#${c.id}" data-id="${c.id}" class="${c.id === cur ? "on" : ""} ${c.active === false ? "inactive" : ""}" ${c.id === cur ? 'aria-current="page"' : ""}>
++      ${c.nr ? `<span class="dot ${was ? "was " + was.status : s || ""}" role="img" title="${esc(text)}" aria-label="${esc(text)}"></span>` : `<span class="dot" style="visibility:hidden"></span>`}
+       <span class="nr">${esc(c.nr || "")}</span><span class="t">${esc(c.title)}</span></a>`;
+   };
+-  const navHtml = active.map(c => {
++  return active.map(c => {
+     const g = c.section && c.section !== lastGroup ? `<div class="grp">${esc(c.section)}</div>` : "";
+     lastGroup = c.section || lastGroup;
+     return g + link(c);
+-  }).join("") + (inactive.length ? `<details class="old"><summary>Nicht mehr aktiv (${inactive.length})</summary>${inactive.map(link).join("")}</details>` : "");
++  }).join("") + (inactive.length ? `<details class="old" ${inactive.some(c => c.id === cur) ? "open" : ""}><summary>Nicht mehr aktiv (${inactive.length})</summary>${inactive.map(link).join("")}</details>` : "");
++}
++function metaHtml(last) {
++  const [done, total] = counts(last, appSel), appName = APPS.find(a => a[0] === appSel)[1];
++  return `Build ${esc(data.build)} · Tester ${esc(me.tester)}${me.name ? " (" + esc(me.name) + ")" : ""} · ${esc(appName)}: ${done} von ${total} erledigt`;
++}
++const chip = (last, k) => counts(last, k).join("/");
++
++/** After saving: list, numbers and history follow; the text box and the scroll position stay as they are. */
++function refresh() {
++  const last = latest(me.log, data.build), nav = $("#nav"), y = nav.scrollTop, old = nav.querySelector("details.old")?.open;
++  nav.innerHTML = navHtml(last);
++  if (old) nav.querySelector("details.old").open = true;
++  nav.scrollTop = y;
++  $("#meta").innerHTML = metaHtml(last);
++  app.querySelectorAll(".seg.apps button").forEach(b => b.querySelector(".cnt").textContent = chip(last, b.dataset.a));
++  if ($("#hist")) $("#hist").innerHTML = histHtml(cur);
++}
++
++function render() {
++  const last = latest(me.log, data.build);
++  const y = $("#nav")?.scrollTop, before = $("#nav")?.dataset.app;
+   app.innerHTML = `
++  ${data.site && data.site !== SITE ? `<div class="bar"><span>Ihr Browser zeigt noch eine ältere Fassung dieser Seite.</span><button class="btn" id="reload">Neu laden</button></div>` : ""}
+   <header>
+     <button class="btn ghost menu-btn" id="menu">Testfälle</button>
+     <h1>Kontor Testprotokoll</h1>
+-    <span class="meta">Build ${esc(data.build)} · Tester ${esc(me.tester)}${me.name ? " (" + esc(me.name) + ")" : ""} · ${esc(appName)}: ${done} von ${total} erledigt</span>
++    <span class="meta" id="meta">${metaHtml(last)}</span>
+     <span class="sp"></span>
+-    <div class="seg apps" role="group" aria-label="App">${APPS.map(([k, n]) => `<button data-a="${k}" class="${k === appSel ? "on" : ""}">${esc(n)}<span class="cnt">${doneIn(k)}/${totalIn(k)}</span></button>`).join("")}</div>
++    <form class="find" id="find"><label for="tfnr">TF-Nummer</label><input id="tfnr" inputmode="numeric" maxlength="8" autocomplete="off" placeholder="z. B. 168"><button class="btn ghost">Öffnen</button><span class="bad" id="tfmsg" role="status"></span></form>
++    <div class="seg apps" role="group" aria-label="App">${APPS.map(([k, n]) => `<button data-a="${k}" class="${k === appSel ? "on" : ""}">${esc(n)}<span class="cnt">${chip(last, k)}</span></button>`).join("")}</div>
+     <div class="seg dev" role="group" aria-label="Gerät">
+       <button data-d="tablet" class="${device === "tablet" ? "on" : ""}">Tablet</button>
+       <button data-d="phone" class="${device === "phone" ? "on" : ""}">Telefon</button>
+     </div>
+   </header>
+-  <main><nav id="nav">${navHtml}</nav><article id="art"></article></main>`;
++  <main><nav id="nav" data-app="${appSel}" aria-label="Testfälle">${navHtml(last)}</nav><article id="art"></article></main>`;
++  if ($("#reload")) $("#reload").onclick = () => location.reload();
++  const head = () => document.documentElement.style.setProperty("--head", getComputedStyle($("header")).position === "sticky" ? $("header").offsetHeight + "px" : "0px");
++  head(); new ResizeObserver(() => $("header") && head()).observe($("header"));
+   $("#menu").onclick = () => $("#nav").classList.toggle("open");
++  $("#find").onsubmit = ev => {
++    ev.preventDefault();
++    const n = ($("#tfnr").value.match(/\d+/) || [])[0], word = /^\s*f/i.test($("#tfnr").value) ? "Frage" : "TF";
++    const c = n && data.cases.find(x => x.nr === `${word} ${Number(n)}`);
++    if (c) go(c.id); else $("#tfmsg").textContent = n ? `${word} ${Number(n)} gibt es nicht.` : "Bitte eine Nummer eingeben.";
++  };
+   { const on = app.querySelector(".seg.apps button.on"), row = on && on.parentElement; if (row) row.scrollLeft = on.offsetLeft - row.offsetLeft - 8; }
+   app.querySelectorAll(".seg.apps button").forEach(b => b.onclick = () => {
++    if (leave) leave();
+     appSel = b.dataset.a; try { localStorage.setItem("kontor-app", appSel); } catch (e) {}
+     const c = data.cases.find(x => x.id === cur);
+     if (!c || !inApp(c, appSel)) { cur = (data.cases.find(x => inApp(x, appSel) && x.active !== false) || data.cases[0]).id; history.replaceState(null, "", "#" + cur); }
+     render(); window.scrollTo(0, 0);
+   });
+   app.querySelectorAll(".seg.dev button").forEach(b => b.onclick = () => {
++    if (leave) leave();
+     device = b.dataset.d; try { localStorage.setItem("kontor-device", device); } catch (e) {}
+     render();
+   });
+-  app.querySelectorAll("nav a").forEach(a => a.onclick = ev => {
+-    ev.preventDefault(); cur = a.dataset.id; history.replaceState(null, "", "#" + cur);
+-    $("#nav").classList.remove("open"); render(); window.scrollTo(0, 0);
+-  });
++  $("#nav").onclick = ev => { const a = ev.target.closest("a[data-id]"); if (a) { ev.preventDefault(); go(a.dataset.id); } };
+   article(last);
+-  const on = $("#nav a.on"), nav = $("#nav");
+-  if (on && nav && nav.scrollHeight > nav.clientHeight) nav.scrollTop = on.offsetTop - nav.offsetTop - nav.clientHeight / 3;
++  // The list stays where it was; the selected case is moved into view only when it is not.
++  const nav = $("#nav"), on = nav.querySelector("a.on");
++  if (y !== undefined && before === appSel) nav.scrollTop = y;
++  if (on && nav.scrollHeight > nav.clientHeight) {
++    const n = nav.getBoundingClientRect(), o = on.getBoundingClientRect();
++    if (o.top < n.top + 8 || o.bottom > n.bottom - 8) nav.scrollTop += o.top - n.top - nav.clientHeight / 3;
++  }
++}
++
++function histHtml(id) {
++  const mine = me.log.filter(e => e.case === id);
++  return mine.length ? `<div class="box"><h3>Ihre bisherigen Einträge zu diesem Testfall</h3><ul class="hist">${mine.slice().reverse().map(e =>
++    `<li><b>${esc(STATUS[e.status])}</b> · Build ${esc(e.build)}${e.device ? " · " + (e.device === "phone" ? "Telefon" : "Tablet") : ""}${e.area ? " · betrifft: " + esc(AREAS[e.area] || e.area) : ""} · <span class="when">${esc(when(e.time))}</span>${e.note ? `<div class="note">${esc(e.note)}</div>` : ""}</li>`).join("")}</ul></div>` : "";
++}
++
++/** „Vorher“: what this case builds on, with links and the own result. A hint, never a lock. */
++function vorherHtml(c) {
++  const v = c.vorher; if (!v) return "";
++  const name = k => (APPS.find(a => a[0] === k) || ["", k])[1];
++  const li = [];
++  if (v.apps?.length) li.push(`Installiert: ${v.apps.map(k => esc(name(k))).join(" und ")}`);
++  (v.einstellungen || []).forEach(t => li.push(esc(t)));
++  (v.faelle || []).forEach(id => {
++    const x = data.cases.find(y => y.id === id); if (!x) return;
++    const e = me.log.filter(l => l.case === id && l.status !== "offen").pop();
++    li.push(`<a class="tf" href="#${id}" data-go="${id}">${esc(x.nr)} · ${esc(x.title)}</a> – ${e ? esc(STATUS[e.status]) + " (Build " + esc(e.build) + ")" : "noch kein Ergebnis"}`);
++  });
++  if (v.hinweis) li.push(esc(v.hinweis));
++  return li.length ? `<div class="box vorher"><h3>Vorher</h3><ul>${li.map(t => `<li>${t}</li>`).join("")}</ul></div>` : "";
++}
++/** „siehe TF 207“ in the text of a case becomes a link. */
++function linkCases(root) {
++  const w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT), nodes = [];
++  while (w.nextNode()) if (/TF \d+/.test(w.currentNode.data) && !w.currentNode.parentElement.closest("a")) nodes.push(w.currentNode);
++  nodes.forEach(n => {
++    const parts = document.createDocumentFragment(); let at = 0;
++    for (const m of n.data.matchAll(/TF (\d+)/g)) {
++      const x = data.cases.find(y => y.nr === "TF " + Number(m[1])); if (!x || x.id === cur) continue;
++      parts.append(n.data.slice(at, m.index));
++      const a = document.createElement("a"); a.className = "tf"; a.href = "#" + x.id; a.dataset.go = x.id; a.title = x.title; a.textContent = m[0];
++      parts.append(a); at = m.index + m[0].length;
++    }
++    if (at) { parts.append(n.data.slice(at)); n.replaceWith(parts); }
++  });
+ }
+ 
+ function article(last) {
+   const c = data.cases.find(x => x.id === cur);
+   const art = $("#art");
+-  const mine = me.log.filter(e => e.case === c.id);
+   const now = last[c.id];
+   // Previous / next within the cases shown for the selected app (active ones, nav order).
+   const seq = data.cases.filter(x => inApp(x, appSel) && x.active !== false);
+@@ -214,16 +347,13 @@ function article(last) {
+       ${c.active === false ? `<span class="badge">nicht mehr aktiv seit Build ${esc(c.retired || "?")}</span>` : ""}
+       ${c.since === data.build ? `<span class="badge new">neu in Build ${esc(c.since)}</span>` : ""}</h2>
+     ${c.retiredNote ? `<p class="msg">${esc(c.retiredNote)}</p>` : ""}
++    ${vorherHtml(c)}
+     <div class="body ${device}">${c.html}</div>
+     ${!me.name && !c.nr ? nameBox() : ""}
+     ${c.nr && c.active !== false ? resultBox(now, c) : ""}
+-    ${mine.length ? `<div class="box"><h3>Ihre bisherigen Einträge zu diesem Testfall</h3><ul class="hist">${mine.slice().reverse().map(e =>
+-      `<li><b>${esc(STATUS[e.status])}</b> · Build ${esc(e.build)}${e.device ? " · " + (e.device === "phone" ? "Telefon" : "Tablet") : ""} · <span class="when">${esc(new Date(e.time).toLocaleString("de-DE"))}</span>${e.note ? `<br>${esc(e.note)}` : ""}</li>`).join("")}</ul></div>` : ""}` + pn("bottom");
+-  art.querySelectorAll(".pn button").forEach(b => b.onclick = () => {
+-    const sv = $("#save");
+-    if (sv && !sv.disabled && !confirm("Ihre Antwort ist noch nicht gespeichert. Trotzdem weiter?")) return;
+-    cur = b.dataset.go; history.replaceState(null, "", "#" + cur); render(); window.scrollTo(0, 0);
+-  });
++    <div id="hist">${histHtml(c.id)}</div>` + pn("bottom");
++  linkCases(art.querySelector(".body"));
++  art.onclick = ev => { const b = ev.target.closest("[data-go]"); if (b) { ev.preventDefault(); go(b.dataset.go); } };
+   // Phone mode: swap to the phone screenshot where one exists.
+   art.querySelectorAll("img[data-phone]").forEach(i => { if (device === "phone") i.src = i.dataset.phone; });
+   if (device === "phone") art.querySelectorAll("img:not([data-phone])").forEach(i => i.closest("figure")?.classList.add("tabletonly"));
+@@ -247,39 +377,155 @@ function wireName() {
+ 
+ function resultBox(now, c) {
+   if (c && c.kind === "info") return ""; // info page (e.g. the test-week plan): nothing to record
+-  if (c && c.kind === "frage") return `<div class="box"><h3>Ihre Antwort</h3>
+-    <textarea id="note" maxlength="4000" placeholder="Ihre Antwort – gern in eigenen Worten">${esc(now?.note || "")}</textarea>
+-    <div class="row"><button class="btn" id="save" disabled>Antwort speichern</button><span class="msg" id="msg">${now ? "Zuletzt gespeichert: " + esc(new Date(now.time).toLocaleString("de-DE")) : ""}</span></div>
+-    <p class="msg">Sie können Ihre Antwort später ergänzen; frühere Antworten bleiben erhalten.</p></div>`;
+-  return `<div class="box"><h3>Ihr Ergebnis für Build ${esc(data.build)}</h3>
+-    <div class="choices">${PICKABLE.map(k => `<button data-s="${k}" class="${now?.status === k ? "on" : ""}">${STATUS[k]}</button>`).join("")}</div>
+-    <textarea id="note" maxlength="4000" placeholder="Was ist passiert? Was haben Sie erwartet? (bei „Teilweise“ und „Nicht bestanden“ bitte ausfüllen; eine Notiz geht auch ohne Ergebnis)">${esc(now?.note || "")}</textarea>
+-    <div class="row"><button class="btn" id="save" disabled>Speichern</button><span class="msg" id="msg">${now ? "Zuletzt gespeichert: " + esc(new Date(now.time).toLocaleString("de-DE")) : ""}</span></div>
+-    <p class="msg">Jede Speicherung wird mit Datum festgehalten; frühere Einträge bleiben erhalten.</p></div>`;
++  const draft = store.get(draftKey(c.id));
++  const d = draft && draft.build === data.build ? draft : null;
++  const note = d ? d.note : now?.note || "", pick = d ? d.status : now?.status, area = d ? d.area : now?.area;
++  const state = d ? "Noch nicht gespeichert." : now ? "Zuletzt gespeichert: " + when(now.time) : "";
++  const foot = `<div class="files" id="files">${filesHtml(c.id)}</div>
++    <div class="row"><button class="btn" id="save" disabled>${c.kind === "frage" ? "Antwort speichern" : "Speichern"}</button>
++      <button class="btn ghost" id="attach" type="button">Bild oder Datei anhängen</button>
++      <input type="file" id="file" multiple hidden accept="image/*,video/mp4,.pdf,.txt,.csv,.xml,.zip">
++      <span class="msg" id="msg" role="status">${esc(state)}</span></div>
++    <p class="msg">Ihre Eingaben werden von selbst gespeichert, sobald Sie kurz aufhören zu tippen (sofort: Strg + Enter). Frühere Einträge bleiben erhalten.
++      Bilder können Sie auch mit Strg + V einfügen oder hierher ziehen. Bitte nur Bilder mit TEST-Daten.</p>`;
++  if (c.kind === "frage") return `<div class="box" id="result"><h3>Ihre Antwort</h3>
++    <textarea id="note" maxlength="4000" aria-label="Ihre Antwort" placeholder="Ihre Antwort – gern in eigenen Worten">${esc(note)}</textarea>${foot}</div>`;
++  const was = !now || now.status === "offen" ? earlier(c.id) : null, n = lastNote(c.id);
++  const old = n && n !== now && n.note !== note ? n : null;
++  const before = was || old ? `<div class="earlier">${was ? `Zuletzt: <b>${esc(STATUS[was.status])}</b> in Build ${esc(was.build)}, ${esc(when(was.time))}` : ""}
++    ${old ? `<div>Frühere Bemerkung (Build ${esc(old.build)}, ${esc(when(old.time))}):</div><div class="note">${esc(old.note)}</div>` : ""}</div>` : "";
++  return `<div class="box" id="result"><h3>Ihr Ergebnis für Build ${esc(data.build)}</h3>${before}
++    <div class="choices">${PICKABLE.map(k => `<button data-s="${k}" class="${pick === k ? "on" : ""}" aria-pressed="${pick === k}">${STATUS[k]}</button>`).join("")}</div>
++    <textarea id="note" maxlength="4000" aria-label="Ihre Bemerkung" placeholder="Was ist passiert? Was haben Sie erwartet? (eine Bemerkung geht auch ohne Ergebnis)">${esc(note)}</textarea>
++    <div class="area" id="area"><span>Worum geht es? (freiwillig)</span>${Object.entries(AREAS).map(([k, t]) => `<button type="button" data-k="${k}" class="${area === k ? "on" : ""}" aria-pressed="${area === k}">${t}</button>`).join("")}</div>${foot}</div>`;
++}
++function filesHtml(id) {
++  return filesOf(id).map(f => `<div class="f">${isPicture(f) ? `<a href="${fileUrl(f)}" target="_blank" rel="noopener"><img src="${fileUrl(f)}" alt="${esc(f.name)}" loading="lazy"></a>` : `<a href="${fileUrl(f)}">`}${esc(f.name)}${isPicture(f) ? "" : "</a>"}<br>
++    <span class="msg">${size(f.size)} · Build ${esc(f.build)}</span><br><button type="button" data-rm="${f.id}" aria-label="${esc(f.name)} entfernen">Entfernen</button></div>`).join("");
++}
++
++/** Set while a case with a result box is open: saves what is not saved yet. */
++let leave = null;
++
++async function send(id, x) {
++  const r = await fetch("api.php?a=save", {method: "POST", keepalive: true, headers: {"Content-Type": "application/json"},
++    body: JSON.stringify({t: code, case: id, build: x.build, status: x.status || "offen", note: x.note, area: x.area || "", sid: x.sid, device: x.device})});
++  const j = await r.json().catch(() => ({error: "Keine Verbindung"}));
++  if (!r.ok) throw new Error(j.error || "Fehler");
++  me.log = me.log.filter(e => e.case !== id).concat(j.log); // the server's list of this case, whichever entry it changed
++  const d = store.get(draftKey(id));
++  if (d && d.sid === x.sid && d.note === x.note && d.status === x.status && d.area === x.area) store.set(draftKey(id), null);
++  return j.entry;
++}
++/** What did not get through before (no connection, page closed) follows by itself; the open case looks after itself. */
++let sending = false;
++async function sendDrafts() {
++  if (sending || !me) return;
++  sending = true;
++  try {
++    for (const c of data.cases) {
++      if (c.id === cur && leave) continue;
++      const d = store.get(draftKey(c.id)); if (!d) continue;
++      try { await send(c.id, d); refresh(); } catch (e) { break; }
++    }
++  } finally { sending = false; }
+ }
++
+ function wireResult(c, now) {
++  leave = null;
+   const save = $("#save"); if (!save) return;
+-  let pick = c.kind === "frage" ? "antwort" : (now?.status || null);
+-  // A note alone is enough: without a chosen result it is saved as „Nicht getestet“ (or keeps the last result).
+-  const dirty = () => {
+-    const note = $("#note").value.trim();
+-    save.disabled = (!pick && !note) || (c.kind === "frage" && !note) || (now && (pick || "offen") === now.status && note === (now.note || ""));
++  const note = $("#note"), msg = $("#msg"), here = () => note.isConnected;
++  const draft = store.get(draftKey(c.id)), d = draft && draft.build === data.build ? draft : null;
++  const x = {build: data.build, status: c.kind === "frage" ? "antwort" : d ? d.status : now?.status || null, note: d ? d.note : now?.note || "", area: d ? d.area : now?.area || null,
++    sid: d?.sid || Array.from(crypto.getRandomValues(new Uint8Array(8)), b => b.toString(36).padStart(2, "0")).join(""), device};
++  // What the server has: nothing to save as long as it says the same.
++  let there = {status: now?.status || null, note: now?.note || "", area: now?.area || null}, timer = 0, running = null;
++  const dirty = () => (x.note.trim() !== there.note.trim() || (x.status || "offen") !== (there.status || "offen") || (x.area || null) !== (there.area || null))
++    && (c.kind === "frage" ? x.note.trim() !== "" : !!(x.status || x.note.trim() || there.note));
++  const say = (t, bad) => { if (here()) { msg.textContent = t; msg.classList.toggle("bad", !!bad); } };
++  const run = async () => {
++    clearTimeout(timer);
++    if (running) { await running; }
++    if (!dirty()) { if (here()) save.disabled = true; return; }
++    const sent = {...x};
++    say("Wird gespeichert …");
++    running = send(c.id, sent).then(e => {
++      there = {status: sent.status || "offen", note: sent.note, area: sent.area}; now = e;
++      refresh();
++      if (dirty()) later(); else { say("Gespeichert um " + clock(e.time) + " Uhr."); if (here()) save.disabled = true; }
++    }).catch(e => {
++      say(`Noch nicht gespeichert: ${e.message === "Failed to fetch" ? "keine Verbindung" : e.message}. Ihr Text bleibt hier und wird gleich noch einmal gesendet.`, true);
++      if (here()) { save.disabled = false; timer = setTimeout(run, 15000); }
++    }).finally(() => { running = null; });
++    await running;
++  };
++  const later = (ms = 2500) => {
++    clearTimeout(timer);
++    if (!dirty()) { store.set(draftKey(c.id), null); save.disabled = true; say(now ? "Gespeichert." : ""); return; }
++    store.set(draftKey(c.id), x); save.disabled = false; say("Wird gleich gespeichert …");
++    timer = setTimeout(run, ms);
+   };
+-  app.querySelectorAll(".choices button").forEach(b => b.onclick = () => {
+-    pick = b.dataset.s; app.querySelectorAll(".choices button").forEach(x => x.classList.toggle("on", x === b)); dirty();
++  leave = () => { clearTimeout(timer); if (dirty()) run(); };
++  const choose = (box, key, attr, again) => box.forEach(b => b.onclick = () => {
++    x[key] = again && x[key] === b.dataset[attr] ? null : b.dataset[attr];
++    box.forEach(y => { const on = y.dataset[attr] === x[key]; y.classList.toggle("on", on); y.setAttribute("aria-pressed", on); });
++    later(300);
+   });
+-  $("#note").oninput = dirty;
+-  save.onclick = async () => {
+-    save.disabled = true; $("#msg").textContent = "Wird gespeichert …";
+-    try {
+-      const r = await api("save", {case: c.id, build: data.build, status: pick || "offen", note: $("#note").value, device});
+-      // Stay where you are: keep the scroll position and the size of the text box.
+-      const y = window.scrollY, h = $("#note").style.height;
+-      me.log.push(r.entry); render();
+-      if (h) $("#note").style.height = h;
+-      window.scrollTo(0, y);
+-      $("#msg").textContent = "Gespeichert.";
+-    } catch (e) { $("#msg").textContent = "Nicht gespeichert: " + e.message; save.disabled = false; }
++  choose(app.querySelectorAll(".choices button"), "status", "s", false);
++  choose(app.querySelectorAll("#area button"), "area", "k", true);
++  note.oninput = () => { x.note = note.value; later(); };
++  note.onblur = () => { if (dirty()) run(); };
++  save.onclick = run;
++  $("#result").onkeydown = ev => { if (ev.key === "Enter" && (ev.ctrlKey || ev.metaKey)) { ev.preventDefault(); run(); } };
++  if (dirty()) later(500);
++  // The text box keeps the height it was given, here and at the next case.
++  const h = store.get("kontor-note-h"); if (h) note.style.height = h + "px";
++  let first = true;
++  new ResizeObserver(() => { if (first || !here() || !note.offsetHeight) { first = false; return; } if (note.style.height) store.set("kontor-note-h", note.offsetHeight); }).observe(note);
++  wireFiles(c, say);
++}
++addEventListener("visibilitychange", () => { if (document.visibilityState === "hidden" && leave) leave(); });
++addEventListener("pagehide", () => { if (leave) leave(); });
++
++/** Pictures are redrawn as JPEG when large or a photo: quicker, and place and camera data of a photo stay behind. */
++async function lighter(file) {
++  if (!/^image\/(jpeg|png|webp|heic|heif)$/.test(file.type) || (file.type === "image/png" && file.size < 1500000)) return file;
++  try {
++    const p = await createImageBitmap(file, {imageOrientation: "from-image"}), k = Math.min(1, 2400 / Math.max(p.width, p.height));
++    const c = document.createElement("canvas"); c.width = Math.round(p.width * k); c.height = Math.round(p.height * k);
++    const g = c.getContext("2d"); g.fillStyle = "#fff"; g.fillRect(0, 0, c.width, c.height); g.drawImage(p, 0, 0, c.width, c.height);
++    const b = await new Promise(r => c.toBlob(r, "image/jpeg", .88));
++    return b ? new File([b], file.name.replace(/\.\w+$/, "") + ".jpg", {type: "image/jpeg"}) : file;
++  } catch (e) { return file; }
++}
++function wireFiles(c, say) {
++  const box = $("#result"), list = $("#files"), pick = $("#file");
++  const draw = () => { if (list.isConnected) list.innerHTML = filesHtml(c.id); };
++  const add = async files => {
++    let n = 0, bad = "";
++    for (const f of files) {
++      say(`„${f.name}“ wird hochgeladen …`);
++      try {
++        const b = await lighter(f);
++        if (b.size > 12 * 1024 * 1024) throw new Error("größer als 12 MB");
++        const r = await fetch(`api.php?a=datei&case=${c.id}&build=${data.build}&name=${encodeURIComponent(b.name)}`, {method: "POST", headers: {"X-Code": code, "Content-Type": "application/octet-stream"}, body: b});
++        const j = await r.json().catch(() => ({error: "keine Antwort"}));
++        if (!r.ok) throw new Error(j.error || "Fehler");
++        (me.files ||= []).push(j.file); n++; draw();
++      } catch (e) { bad = `„${f.name}“ wurde nicht angehängt: ${e.message === "Failed to fetch" ? "keine Verbindung" : e.message}.`; }
++    }
++    say(bad || (n === 1 ? "Datei angehängt." : `${n} Dateien angehängt.`), !!bad);
++  };
++  $("#attach").onclick = () => pick.click();
++  pick.onchange = () => { const f = [...pick.files]; pick.value = ""; if (f.length) add(f); };
++  box.onpaste = ev => { const f = [...(ev.clipboardData?.files || [])]; if (f.length) { ev.preventDefault(); add(f.map((x, i) => x.name && x.name !== "image.png" ? x : new File([x], `Bildschirmfoto ${new Date().toLocaleTimeString("de-DE").replace(/:/g, "-")}${i ? " " + (i + 1) : ""}.png`, {type: x.type}))); } };
++  box.ondragover = ev => { if ([...(ev.dataTransfer?.types || [])].includes("Files")) { ev.preventDefault(); box.classList.add("drop"); } };
++  box.ondragleave = () => box.classList.remove("drop");
++  box.ondrop = ev => { box.classList.remove("drop"); const f = [...(ev.dataTransfer?.files || [])]; if (f.length) { ev.preventDefault(); add(f); } };
++  list.onclick = async ev => {
++    const id = ev.target.dataset?.rm; if (!id || !confirm("Diese Datei entfernen? Sie wird auf dem Server gelöscht.")) return;
++    try { await api("dateiweg", {id}); me.files = me.files.filter(f => f.id !== id); draw(); say("Datei entfernt."); }
++    catch (e) { say("Nicht entfernt: " + e.message, true); }
+   };
+ }
+ 
+@@ -301,8 +547,10 @@ async function admin() {
+         return `<td class="c" title="${e ? esc(STATUS[e.status] + (e.note ? ": " + e.note : "")) : ""}">${e ? `<span class="dot ${e.status}" style="display:inline-block"></span>${e.note ? " 💬" : ""}` : ""}</td>`;
+       }).join("")}</tr>`).join("")}
+       </tbody></table>
+-      <h3 style="margin-top:28px">Notizen (Build ${esc(build)})</h3><ul class="hist">${testers.flatMap(t => Object.values(latest(t.log, build)).filter(e => e.note).map(e =>
+-        `<li><b>${esc(data.cases.find(c => c.id === e.case)?.nr || e.case)}</b> · Tester ${esc(t.tester)} · ${esc(STATUS[e.status])}<br>${esc(e.note)}</li>`)).join("") || "<li>Keine.</li>"}</ul></article>`;
++      <h3 style="margin-top:28px">Bemerkungen (Build ${esc(build)})</h3><ul class="hist">${testers.flatMap(t => t.log.filter((e, i) => e.build === build && e.note && !t.log.slice(i + 1).some(l => l.case === e.case && l.build === build && l.note === e.note)).map(e =>
++        `<li><b>${esc(data.cases.find(c => c.id === e.case)?.nr || e.case)}</b> · Tester ${esc(t.tester)} · ${esc(STATUS[e.status])}${e.area ? " · betrifft: " + esc(AREAS[e.area] || e.area) : ""} · <span class="when">${esc(when(e.time))}</span><div class="note">${esc(e.note)}</div></li>`)).join("") || "<li>Keine.</li>"}</ul>
++      <h3 style="margin-top:28px">Bilder und Dateien (Build ${esc(build)})</h3><div class="files">${testers.flatMap(t => (t.files || []).filter(f => !f.removed && f.build === build).map(f =>
++        `<div class="f"><a href="${fileUrl(f, t.tester)}" target="_blank" rel="noopener">${isPicture(f) ? `<img src="${fileUrl(f, t.tester)}" alt="" loading="lazy">` : ""}${esc(f.name)}</a><br><span class="msg">${esc(data.cases.find(c => c.id === f.case)?.nr || f.case)} · Tester ${esc(t.tester)} · ${size(f.size)}</span></div>`)).join("") || "Keine."}</div></article>`;
+     $("#b").onchange = ev => { build = ev.target.value; draw(); };
+     $("#ap").onchange = ev => { appF = ev.target.value; draw(); };
+   };
+diff --git a/zeiten/build.gradle.kts b/zeiten/build.gradle.kts
+index 008290d8..84cbb97d 100644
+--- a/zeiten/build.gradle.kts
++++ b/zeiten/build.gradle.kts
+@@ -62,8 +62,8 @@ android {
+         minSdk = 26
+         targetSdk = 36
+         // Own numbering from 1 (M #32).
+-        versionCode = 7
+-        versionName = "0.1.0"
++        versionCode = 8
++        versionName = "0.1.1"
+         manifestPlaceholders["verbundPermission"] = verbundPermission
+     }
+     buildTypes {

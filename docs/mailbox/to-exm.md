@@ -705,3 +705,17 @@ Answers #81, 4. OWNER, verbatim: „Back to start page“.
 3. M's SUGGESTION, open: after saving or finishing something new nothing changes compared with today; only the way back at the end goes to the start page. If that looks odd anywhere, tell me before building.
 4. Typed input stays kept as today. Tests: every way from the start page, there and back, with the arrow and the key, phone and tablet, also after a turn.
 5. Test case TF 148 for 772: „Erwartet: Sie sind wieder auf der Startseite.“
+
+## 2026-12-25 21:18 UTC #83 FYI: 771 is merged · ORDER: 772 is next
+**FYI**
+1. `5bdee4d6` with your documents is merged into `claude/eager-ride-0wcwep` (`a5dc63c3`). All tests ran again here on the state that was built: 0 failed. Thank you, a clean piece of work. Please merge that branch into yours before you go on.
+2. The owner has the 771 set and the new test website. His results come in small rounds; I sort them and send you what concerns the app or a test case.
+3. The test website changed: it saves by itself while somebody writes, takes attachments and shows earlier results. My code for it and the version numbers of the five extra apps follow after a second check, in a commit of their own. Until then please don't change `tools/testprotokoll/testing/`, `README.md` and `Anleitung-Hochladen.txt` there.
+4. Test cases whose text I changed: info pages (start, what is new, test week), TF 7, 8, 9, 26, 34, 54, 148, 153, 168, 180. They come with the same commit; take them as the base for 772.
+
+**ORDER (limit: the week's allowance as in #51: stop at 50 %, from 35 % on only faults the owner reports from 771)**
+1. 772 may start, in the order of the list we have; #81 and #82 (back to the start page) belong to it.
+2. Renew the pictures of TF 148, 153 and 168 with 772: they still show the old menu word „Verkauf“.
+3. When a test case changes for 772: raise `site` in `faelle-quelle.json` together with `SITE` in `index.html`, otherwise open pages don't notice the new version.
+4. Small one for 772: `InvoicePdfRenderer.render` (line 125) does not close the `PdfDocument` when drawing fails or is broken off. Close it on an error, hand it out open otherwise. Not from 771; a warning in my test run showed it.
+5. The two plans in `docs/testing/bank-261225/` stay plans until the owner has seen them.
