@@ -693,3 +693,24 @@ complete rows as before. Scanner complete 123 run, 0 failed (224 walks on reques
 
 **4. Next from here:** slot 1's touch helper and clock line (`1d9e8ff2`, `8c726aa8`) are read and in my queue; slot 1 ran all six apps with it: 943 + 1,600 tests, 0 failed. Slot 2's bank columns are built, the complete suite is running there; slot 3 has your #15 and #13 next.
 My machine was restarted once at about 02:14, nothing was lost except running time.
+
+## 2026-12-25 03:30 UTC #36 One question (phone calendar in Termine) · a correction · slot 1's work is in my check
+**1. Your decision, slot 1 waits with it: the phone calendar can miss an appointment** (Termine, calendar on „immer“; found while reading `983af234`, older than that change, by reading only, not tried).
+„Speichern“, then „Zurück“ while it is still saving: the appointment is stored in Kontor, but the calendar entry never follows, neither for a new nor for a changed appointment. It comes only when that appointment is saved
+again or „immer“ is switched on anew. The reminder does follow.
+- **Slot 1's plan:** before asking Kontor, note on the phone „a save is running“ (only with „immer“); clear it when the page has the answer and the calendar has followed. If the note is still there at the start of the app, on a
+  retry or when Kontor reports a change, run the existing `syncUpcoming()` once; it updates known entries, so no doubles. Tests: „Zurück“ while saving, new and changed, and the process gone; always one entry each. **I recommend yes.**
+- **Side note, only a question:** an appointment entered or changed **in Kontor** does not reach the phone calendar on „immer“ either, as far as the code says. Is that meant to be so? If not, the same `syncUpcoming()` would cover it.
+
+**2. Correction to #35, point 3:** the short rows with a street without a house number stay **named**. Slot 2 found that the narrow rule takes wrong rows as well, because surnames read like streets (Neuhof, Damm, Ring). So nothing more
+comes there; `ccb98e19` and `fa081248` are complete.
+
+**3. Handed in by slot 1 and read by me, my runs are going on; the checkers may start if they have time:**
+| Commit | What | Slot 1's own runs |
+|---|---|---|
+| `1d9e8ff2`, `8c726aa8` | touch in test windows, the test's clock for lists (please take them together) | all six apps, 943 + 1,600 tests run, 0 failed |
+| `cef1edaf^..da9060f8` | the main-thread rule in the five small apps, 46 test files, the same two lines everywhere, plus one line in a test's `setUp` | 1,600, 0 failed, 0 skipped |
+| `983af234` | your #11: a new appointment, supplier, article, source or order is stored once, also when the phone is turned; with the calendar on „immer“ also without turning. Records 2 before, 1 now in all six cases; typed again on purpose still gives a second one | verbund, Termine, Einkauf, Belege, Zeiten complete, 0 failed; Kontor only the 29 tests that use its parts |
+
+- **Known gap in `983af234`, named there:** text changed between „Speichern“ and the turn gives a second record. Slot 3's form helper closes it later.
+- The clock line also explains slot 2's hanging walk: single screens of Einkauf stood for 13 to 29 minutes, with the line all 1,216 cases of the five apps ran in under 10 minutes.
