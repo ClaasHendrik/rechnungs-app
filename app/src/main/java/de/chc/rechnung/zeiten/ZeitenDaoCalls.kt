@@ -30,6 +30,14 @@ object ZeitenDaoCalls {
 
     private const val ISSUED = "Diese Stunden stehen auf einer Rechnung, die schon ausgestellt ist. Sie bleiben, wie sie sind."
 
+    /** Another version of the entry than the app has seen ([C.SEEN]): writing the app's copy over it would count split-off hours twice or open billed ones again. */
+    private suspend fun outdated(t: TimeEntryDao, row: JSONObject): Boolean {
+        val seen = row.optJSONObject(C.SEEN) ?: return false
+        val now = t.getById(row.getLong("id")) ?: return true
+        return now.minutes != seen.getInt("minutes") || now.invoiceId != (if (seen.isNull("invoiceId")) null else seen.getLong("invoiceId"))
+    }
+    private fun changed() = error(C.NOT_SAVED).put(C.CHANGED, true)
+
     /** [status]: the invoice's status name in Kontor, null when there is no such invoice. */
     suspend fun run(p: ProjectDao, t: TimeEntryDao, r: JSONObject, status: suspend (Long) -> String? = { null }): JSONObject {
         // 770: hours on an issued invoice are fixed here, not only in the screens of the app that asks.
@@ -54,12 +62,12 @@ object ZeitenDaoCalls {
         C.RECENT_WORKERS -> ok(JSONArray(t.recentWorkers()))
         C.ENTRY_UPSERT -> r.getJSONObject("row").let { row ->
             val entry = J.entry(row)
-            if (changesFixed(entry)) error(ISSUED) else ok(upserted(t.upsert(entry), row))
+            if (outdated(t, row)) changed() else if (changesFixed(entry)) error(ISSUED) else ok(upserted(t.upsert(entry), row))
         }
         C.ENTRIES_UPSERT_ALL -> r.getJSONArray("rows").let { rows ->
             val list = (0 until rows.length()).map { rows.getJSONObject(it) }
             val entries = list.map(J::entry)
-            if (entries.any { changesFixed(it) }) error(ISSUED) else {
+            if (list.any { outdated(t, it) }) changed() else if (entries.any { changesFixed(it) }) error(ISSUED) else {
                 val ids = t.upsertAll(entries)
                 ok(JSONArray(list.indices.map { upserted(ids[it], list[it]) }))
             }
