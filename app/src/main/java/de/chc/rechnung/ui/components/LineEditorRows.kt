@@ -27,6 +27,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
@@ -78,40 +79,71 @@ fun AttributeSummaryRow(summary: String, editing: Boolean, canEdit: Boolean, onT
 }
 
 /**
- * Where a position from the catalogue lands: its card comes into view and its amount gets the cursor with the 1 selected, so that
- * typing overwrites it. Without this the page went back to the field typed in last, the amount of another position (TF 09).
+ * Where a position just added lands: its card comes into view and takes the cursor away from the field typed in last. Without this
+ * typing on changed the amount of another position (TF 09).
  */
 class NewPosition {
+    /** From the catalogue: the amount, its 1 selected so that typing overwrites it. „Frei“: the empty description. [NONE]: complete already. */
+    enum class Cursor { AMOUNT, DESCRIPTION, NONE }
     private var key by mutableStateOf<Long?>(null)
-    fun added(uiKey: Long) { key = uiKey }
-    fun isNew(uiKey: Long) = key == uiKey
+    private var cursor = Cursor.AMOUNT
+    fun added(uiKey: Long, cursor: Cursor) { this.cursor = cursor; key = uiKey }
+    fun cursorOf(uiKey: Long): Cursor? = if (key == uiKey) cursor else null
     fun arrived(uiKey: Long) { if (key == uiKey) key = null }
 }
 
-/** The field „Menge“ of a position. [new]: just added, see [NewPosition]; then [card] is shown first and [onArrived] is called once. */
+/** What [NewPosition] needs to reach a position: these go to its card, its „Beschreibung“ and its „Menge“. */
+class PositionPlace(val card: Modifier, val description: Modifier, val amount: Modifier)
+
+/**
+ * Used inside key(uiKey), so that the cursor stays with its position when another one goes or comes back. The key goes directly
+ * into the loop: inside an if there, every card after the removed one is built anew and the cursor is lost.
+ */
 @OptIn(androidx.compose.foundation.ExperimentalFoundationApi::class)
 @Composable
-fun QuantityField(quantity: String, onChange: (String) -> Unit, new: Boolean, card: BringIntoViewRequester, onArrived: () -> Unit, modifier: Modifier = Modifier, enabled: Boolean = true) {
-    val focus = remember { FocusRequester() }
-    val field = remember { BringIntoViewRequester() }
+fun rememberPositionPlace(uiKey: Long, newPosition: NewPosition): PositionPlace {
+    val card = remember { BringIntoViewRequester() }
+    val description = remember { FocusRequester() }
+    val amount = remember { FocusRequester() }
+    val descriptionView = remember { BringIntoViewRequester() }
+    val amountView = remember { BringIntoViewRequester() }
     val window = LocalWindowInfo.current
-    if (new) LaunchedEffect(Unit) {
-        // The list of articles closes first: when its window goes, the page gets back the field it had before.
-        withTimeoutOrNull(500) { snapshotFlow { window.isWindowFocused }.first { it } }
-        withFrameNanos { }
-        // A number field selects its content on entry.
-        runCatching { focus.requestFocus() }
-        card.bringIntoView()
-        // With large type the card is taller than the page; the amount counts then.
-        field.bringIntoView()
-        onArrived()
+    val focus = LocalFocusManager.current
+    newPosition.cursorOf(uiKey)?.let { cursor ->
+        LaunchedEffect(Unit) {
+            // The list of articles closes first: when its window goes, the page gets back the field it had before.
+            withTimeoutOrNull(500) { snapshotFlow { window.isWindowFocused }.first { it } }
+            withFrameNanos { }
+            when (cursor) {
+                // A number field selects its content on entry.
+                NewPosition.Cursor.AMOUNT -> runCatching { amount.requestFocus() }
+                NewPosition.Cursor.DESCRIPTION -> runCatching { description.requestFocus() }
+                NewPosition.Cursor.NONE -> focus.clearFocus()
+            }
+            card.bringIntoView()
+            // With large type the card is taller than the page; the field counts then.
+            (if (cursor == NewPosition.Cursor.AMOUNT) amountView else descriptionView).bringIntoView()
+            newPosition.arrived(uiKey)
+        }
     }
+    return remember {
+        PositionPlace(
+            Modifier.bringIntoViewRequester(card),
+            Modifier.bringIntoViewRequester(descriptionView).focusRequester(description),
+            Modifier.bringIntoViewRequester(amountView).focusRequester(amount)
+        )
+    }
+}
+
+/** The field „Menge“ of a position. */
+@Composable
+fun QuantityField(quantity: String, onChange: (String) -> Unit, modifier: Modifier = Modifier, enabled: Boolean = true) {
     OutlinedTextField(
         value = quantity, onValueChange = onChange,
         label = { Text("Menge") }, enabled = enabled,
         isError = quantity.isNotBlank() && Amounts.parse(quantity) == null,
         supportingText = (absurdHint(quantity, "Die Menge") ?: Amounts.recognisedHint(quantity, asEuro = false))?.let { { Text(it) } },
         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
-        modifier = modifier.bringIntoViewRequester(field).focusRequester(focus)
+        modifier = modifier
     )
 }
