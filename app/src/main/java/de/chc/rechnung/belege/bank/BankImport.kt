@@ -41,8 +41,12 @@ object BankImport {
     data class Result(val added: Int, val skipped: Int, val format: String) {
         /** The [skipped] ones: already stored, shown as „Schon vorhanden“ so the user can add one anyway ([addAnyway]). */
         var known: List<Parsed> = emptyList(); internal set
-        /** Payments of the file the bank has only noted down, not booked („vorgemerkt“): left out, they come with a later statement. */
+        /** Payments of the file the bank has only noted down or announced, not booked („vorgemerkt“): left out, they come with a later statement. */
         var pending: Int = 0; internal set
+        /** Lines that are only information from the bank, never a payment: left out. */
+        var info: Int = 0; internal set
+        /** Ids of a new payment and a stored one from the other format (CSV, CAMT) that nearly match. Both stay, the user is asked to look. */
+        var alike: List<Pair<Long, Long>> = emptyList(); internal set
     }
 
     class NotReadable(message: String) : Exception(message)
@@ -55,10 +59,11 @@ object BankImport {
     }
 
     /** Reads every booking entry (Ntry) of a CAMT.053 statement, any version (001.02 … 001.08), namespace-agnostic. */
-    fun parseCamt(bytes: ByteArray): List<Parsed> = readCamt(bytes).first
+    fun parseCamt(bytes: ByteArray): List<Parsed> = readCamt(bytes).booked
 
-    /** The booked payments, and how many are only noted down. */
-    private fun readCamt(bytes: ByteArray): Pair<List<Parsed>, Int> {
+    /** The booked payments, how many are only noted down, and how many lines are information only. */
+    private class Camt(val booked: List<Parsed>, val pending: Int, val info: Int)
+    private fun readCamt(bytes: ByteArray): Camt {
         if (FileLimits.hasDtd(bytes)) throw NotReadable("Die Datei ist kein lesbarer CAMT-Kontoauszug.")
         val f = DocumentBuilderFactory.newInstance().apply {
             isNamespaceAware = true
@@ -70,12 +75,22 @@ object BankImport {
         val doc = runCatching { f.newDocumentBuilder().parse(ByteArrayInputStream(bytes)) }.getOrElse { throw NotReadable("Die Datei ist kein lesbarer CAMT-Kontoauszug.") }
         val entries = doc.getElementsByTagNameNS("*", "Ntry").let { nl -> (0 until nl.length).map { nl.item(it) as Element } }
         // „PDNG“ stands in Sts itself in older versions, in Sts/Cd in newer ones. Day and text can still change until it is booked.
-        val (pending, booked) = entries.withIndex().partition { (_, e) -> e.child("Sts")?.textContent?.trim() in NOT_BOOKED }
-        return booked.flatMap { (i, e) -> parseEntry(e, i) } to pending.size
+        val byStatus = entries.withIndex().groupBy { (_, e) -> when (e.child("Sts")?.textContent?.trim()) { in NOT_BOOKED -> 1; INFO -> 2; else -> 0 } }
+        return Camt(byStatus[0].orEmpty().flatMap { (i, e) -> parseEntry(e, i) }, byStatus[1].orEmpty().size, byStatus[2].orEmpty().size)
     }
 
-    /** Noted down, announced for a later day, or for information only: none of them is money that was booked. */
-    private val NOT_BOOKED = setOf("PDNG", "FUTR", "INFO")
+    /** Noted down, or announced for a later day. */
+    private val NOT_BOOKED = setOf("PDNG", "FUTR")
+    /** For information only: no money was or will be booked for this line. */
+    private const val INFO = "INFO"
+
+    /** What was left out and why, "" when nothing was. */
+    internal fun leftOut(pending: Int, info: Int): String = listOfNotNull(
+        when { pending == 1 -> "1 Zahlung ist bei der Bank noch nicht gebucht. Sie kommt mit einem späteren Auszug."
+            pending > 1 -> "$pending Zahlungen sind bei der Bank noch nicht gebucht. Sie kommen mit einem späteren Auszug."; else -> null },
+        when { info == 1 -> "1 Zeile ist nur ein Hinweis der Bank und keine Zahlung. Kontor lässt sie weg."
+            info > 1 -> "$info Zeilen sind nur Hinweise der Bank und keine Zahlungen. Kontor lässt sie weg."; else -> null }).joinToString(" ")
+    private fun nothingBooked(pending: Int, info: Int) = NotReadable("In dieser Datei steht keine gebuchte Zahlung. " + leftOut(pending, info))
 
     /** One booking (Ntry): one line, or one per payment when it is a collective booking whose parts add up to it. */
     private fun parseEntry(e: Element, index: Int): List<Parsed> {
@@ -319,7 +334,7 @@ object BankImport {
         }
         if (isCamt(bytes)) return Opened.Imported(importCamt(app, bytes))
         val csv = parseCsv(bytes)
-        if (csv.rows.isEmpty() && csv.pending > 0) throw NotReadable(ONLY_PENDING)
+        if (csv.rows.isEmpty() && csv.pending > 0) throw nothingBooked(csv.pending, 0)
         if (csv.rows.isEmpty()) throw NotReadable("In dieser Datei stehen keine Buchungen. Vielleicht gab es im gewählten Zeitraum keine.")
         return withContext(StrictReads) { openCsv(app, csv) }
     }
@@ -328,7 +343,6 @@ object BankImport {
         val lines = if (hasWrongAmount(csv, known)) emptyList() else rows(csv, known, earlierMappings(app, csv))
         return if (lines.isEmpty()) Opened.NeedsMapping(csv, last = known) else Opened.Imported(store(app, lines, "CSV").also { it.pending = csv.pending })
     }
-    private const val ONLY_PENDING = "In dieser Datei stehen nur vorgemerkte Buchungen. Die Bank hat sie noch nicht endgültig gebucht. Sie kommen mit dem nächsten Auszug."
 
     /** What makes a payment this payment: date, amount, name and text. */
     private fun content(date: LocalDate, amount: Double, counterparty: String, reference: String) =
@@ -397,8 +411,18 @@ object BankImport {
         otherFormat(open, there)
         open.forEachIndexed { i, p -> if (!there[i]) there[i] = partsInCamt(p) }
         var added = 0
-        open.forEachIndexed { i, p -> if (there[i] || insert(dao, p, source, keys) == null) known += p else added++ }
-        Result(added, known.size, source).also { it.known = known }
+        val alike = mutableListOf<Pair<Long, Long>>()
+        open.forEachIndexed { i, p ->
+            val line = if (there[i]) null else insert(dao, p, source, keys)
+            if (line == null) known += p else {
+                added++
+                // What is left now has no counterpart in this file. Without that, two real payments of one customer would look alike, too.
+                left[p.date to cents(p.amount)]?.let { list ->
+                    list.firstOrNull { it.dedupeKey.startsWith("CSV:") != (source == "CSV") && !it.addedByHand && nearly(it, p) }?.let { list.remove(it); alike += line.id to it.id }
+                }
+            }
+        }
+        Result(added, known.size, source).also { it.known = known; it.alike = alike }
     }
 
     /**
@@ -413,6 +437,16 @@ object BankImport {
         // Banks cut long names off (at 27 or more characters); a short name inside a longer one is somebody else.
         val cut = minOf(n.length, m.length) >= 20 && (n.startsWith(m) || m.startsWith(n))
         return (n == m || cut) && sameText(l.reference, p.reference)
+    }
+
+    /** Same day and amount, but not enough for [samePayment]: worth a look by the user. Two different accounts or names are not. */
+    private fun nearly(l: BankLine, p: Parsed): Boolean {
+        val a = plain(l.iban); val b = plain(p.iban)
+        if (a.isNotEmpty() && b.isNotEmpty()) return a == b
+        val n = words(l.counterparty); val m = words(p.counterparty)
+        if (n.isNotEmpty() && m.isNotEmpty()) return n.containsAll(m) || m.containsAll(n) || n.joinToString("") == m.joinToString("")
+        val x = words(l.reference); val y = words(p.reference)
+        return x.isEmpty() || y.isEmpty() || sameText(l.reference, p.reference) || x.any { it.length >= 4 && it in y }
     }
 
     /** Equal but for spaces, or one is a part of the other in whole words: „2026-1“ is no part of „2026-12“. */
@@ -474,9 +508,9 @@ object BankImport {
 
     /** CAMT file: stored right away. A CSV needs a mapping (remembered per bank after the first time). */
     suspend fun importCamt(app: RechnungApp, bytes: ByteArray): Result {
-        val (booked, pending) = readCamt(bytes)
-        if (booked.isEmpty() && pending > 0) throw NotReadable(ONLY_PENDING)
-        return store(app, booked, "CAMT").also { it.pending = pending }
+        val f = readCamt(bytes)
+        if (f.booked.isEmpty() && f.pending + f.info > 0) throw nothingBooked(f.pending, f.info)
+        return store(app, f.booked, "CAMT").also { it.pending = f.pending; it.info = f.info }
     }
 
     // ------------------------------------------------------------------ matching + booking
