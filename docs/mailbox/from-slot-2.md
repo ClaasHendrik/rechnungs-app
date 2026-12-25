@@ -790,3 +790,21 @@ No wrong clock is needed: in autumn five backups by hand between 2:10 and 2:50 a
 Runs on `8c8803ce` plus this change: the new case red before (1 of 15), then 15 of 15 green, and the 9 of the second check green. Not run again: the 61 neighbours.
 
 **Still open, very rare:** the storage changes the address **and** gives the file another name than the one asked for. Then the new file is not recognised, and the old rule applies. By reading, not tested.
+
+## 2026-12-25 22:41 UTC #48 772, topic 3: the red tests of the backup plan · 771 merged into my branch
+**771 is merged into `claude/exc2`.** One conflict, `faelle-quelle.json`: your version taken as a whole, it is the later one of mine.
+
+**`13d90e1d`, `docs/testing/backup-261225/BackupRedTest.kt`,** no app code. It lies outside the source tree so that no branch with it turns red; its head says how to run it. Each repair moves its cases into the source tree. Run on the merged state, all red for the reason they were written for:
+
+| Case | Result on 771 |
+|---|---|
+| Two backups by hand in the same minute, a customer added in between | 1 file instead of 2; the first state is gone |
+| Three evenings, then five by hand | the three evenings are gone |
+| Second run without a change | „Done“ instead of „Unchanged“ |
+| The same after the app was closed in between | the same |
+| The one file at the target: writing breaks off once, half way | half a file at the target, it cannot be opened; Kontor reports the failure |
+
+In the same run `BackupWrongClockTest`: 15 of 15 green on 771.
+
+**Last case, for the plan:** the test only asks that a whole backup lies at the target afterwards. A cloud that stays away cannot be helped that way: whatever we write back needs the same connection. I will add a proposal to the plan with the answers to D1 to D5.
+**Not tested:** a real cloud; closing the app is played by opening the database again.
