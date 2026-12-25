@@ -276,7 +276,7 @@ fun BankLinesReview(onClose: () -> Unit, notice: String? = null, imported: BankI
         }
     }
     fun bookLine(line: BankLine, invoiceId: Long) = scope.launch {
-        bookError = runCatching { BankImport.book(app, line, invoiceId) }.exceptionOrNull()?.let { it.message ?: "Die Zahlung konnte nicht gebucht werden." }
+        bookError = runCatching { BankImport.book(app, line, invoiceId) }.exceptionOrNull()?.let { de.chc.rechnung.ui.components.ownReason(it) ?: "Die Zahlung konnte nicht gebucht werden. Bitte versuchen Sie es noch einmal." }
         reload++
     }
     LaunchedEffect(reload, lines.size) { openInvoices = withContext(Dispatchers.IO) { OpenInvoiceList.load(app) } }
