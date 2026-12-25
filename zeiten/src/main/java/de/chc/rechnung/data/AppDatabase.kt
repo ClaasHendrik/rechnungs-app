@@ -35,6 +35,9 @@ import de.chc.verbund.KontorZeitenContract as C
 /** A Kontor refusal of a save, with Kontor's German text. An IllegalArgumentException, so the shared editors show it. */
 class KontorRefused(message: String) : IllegalArgumentException(message)
 
+/** Kontor changed the entry after this app had read it. Nothing was stored; [AppDatabase.withTransaction] reads again. No [KontorRefused]: that one becomes a message on the way. */
+private class EntryChanged(message: String) : Exception(message)
+
 /**
  * The Zeiten app's data, kept in Kontor's database (M #41, Claas 19.12.2026; same pattern as Z's Belege app). It keeps
  * Kontor's class name and DAO accessors, so the shared Zeiten code (`app.database.projectDao()` …) is unchanged: every
@@ -63,19 +66,44 @@ class AppDatabase(private val context: Context) {
      *
      * One change at a time, reading included: two at once would both read the same hours and both store what is left of them.
      * A change inside a change belongs to it and does not wait. The next one starts only when the last call into Kontor is over,
-     * also when the page was left. Whoever waits longer than [changeWaitMs] gets the calm message; nothing was sent by then.
+     * also when the page was left. Kontor's own pages do not wait for this app: a changed entry carries what was read ([C.SEEN]), and if that is no longer true,
+     * the change starts again from its reading ([again]). Whoever waits longer than [changeWaitMs] gets the calm message; nothing was sent by then.
      */
     suspend fun <R> withTransaction(block: suspend () -> R): R {
-        if (kotlin.coroutines.coroutineContext[OneChange] != null) return block()
+        kotlin.coroutines.coroutineContext[OneChange]?.let { return again(it, block) }
         var mine = false
         try {
             withTimeoutOrNull(changeWaitMs) { change.lock(); mine = true }
             if (!mine) throw Zeiten.Locked(C.NOT_SAVED)
-            return withContext(StrictReads + OneChange()) { block() }
+            val one = OneChange()
+            return withContext(StrictReads + one) { again(one, block) }
         } finally { if (mine) change.unlock() }
     }
     private val change = Mutex()
-    private class OneChange : AbstractCoroutineContextElement(OneChange) { companion object : CoroutineContext.Key<OneChange> }
+    private class OneChange : AbstractCoroutineContextElement(OneChange) {
+        companion object : CoroutineContext.Key<OneChange>
+        /** The entries as last read or stored in this change. */
+        val seen = java.util.concurrent.ConcurrentHashMap<Long, TimeEntry>()
+        /** Calls that stored something, or may have. */
+        @Volatile var stored = 0
+    }
+
+    /** Repeats a change that met [EntryChanged], but only while it has stored nothing: a step that is done must not be done twice. */
+    private suspend fun <R> again(change: OneChange, block: suspend () -> R): R {
+        val before = change.stored
+        repeat(TRIES) {
+            try { return block() } catch (e: EntryChanged) {
+                if (change.stored != before) throw Zeiten.Locked(e.message ?: C.NOT_SAVED)
+            }
+        }
+        throw Zeiten.Locked(C.NOT_SAVED)
+    }
+    private suspend fun theChange() = kotlin.coroutines.coroutineContext[OneChange]
+    private suspend fun remember(list: List<TimeEntry>) = list.also { l -> theChange()?.let { c -> l.forEach { c.seen[it.id] = it } } }
+    /** The row as sent, a changed one with what was read of it. */
+    private suspend fun sent(e: TimeEntry): JSONObject = J.entry(e).apply {
+        if (e.id != 0L) theChange()?.seen?.get(e.id)?.let { put(C.SEEN, JSONObject().put("minutes", it.minutes).put("invoiceId", it.invoiceId ?: JSONObject.NULL)) }
+    }
     /** Changed by tests only. */
     @Volatile var changeWaitMs = 10_000L
 
@@ -91,17 +119,21 @@ class AppDatabase(private val context: Context) {
 
     private fun answer(b: Bundle?): Any? {
         val o = JSONObject(C.json(b) ?: throw KontorRefused(C.NO_KONTOR))
+        if (o.optBoolean(C.CHANGED)) throw EntryChanged(C.NOT_SAVED)
         if (o.has("error")) throw KontorRefused(C.calm(o.optString("error")))
         return if (o.isNull("ok")) null else o.get("ok")
     }
     /** Anything unexpected (a garbled answer, an older Kontor) becomes a calm [KontorRefused], never a crash or raw text. */
     private suspend fun dao(op: String, build: JSONObject.() -> Unit = {}): Any? = withContext(Dispatchers.IO) {
-        try { answer(call(C.DAO, JSONObject().put("op", op).apply(build).toString(), null)) }
+        val writing = if (op in WRITING) theChange() else null
+        try { writing?.let { it.stored++ }; answer(call(C.DAO, JSONObject().put("op", op).apply(build).toString(), null)) }
         catch (e: KontorRefused) { throw e }
+        catch (e: EntryChanged) { writing?.let { it.stored-- }; throw e }
         catch (e: Exception) { throw KontorRefused(C.NOT_SAVED) }
     }
     /** A call that creates rows: the same save after a lost answer does not make them twice ([PendingRequests]). */
     private suspend fun create(op: String, build: JSONObject.() -> Unit): Any? = withContext(Dispatchers.IO) {
+        theChange()?.let { it.stored++ }
         try {
             val arg = JSONObject().put("op", op).apply(build).toString()
             val sent = PendingRequests.send(context, C.DAO + arg, form = currentCoroutineContext()[FormKey]?.value) { call(C.DAO, arg, it) }
@@ -164,27 +196,35 @@ class AppDatabase(private val context: Context) {
         }
         // Same order as the Room queries: pages come by id.
         override suspend fun forProject(projectId: Long): List<TimeEntry> =
-            paged(C.ENTRIES_FOR_PROJECT, J::entry, compareBy<TimeEntry>({ it.date }, { it.startMinute ?: -1 }, { it.id })) { put("projectId", projectId) }
-        override suspend fun getAll(): List<TimeEntry> = paged(C.ENTRIES_ALL, J::entry, compareBy<TimeEntry>({ it.date }, { it.id }))
-        override suspend fun getById(id: Long): TimeEntry? = one(C.ENTRY_BY_ID, J::entry) { put("id", id) }
-        override suspend fun forInvoice(invoiceId: Long): List<TimeEntry> = list(C.ENTRIES_FOR_INVOICE, J::entry) { put("invoiceId", invoiceId) }
+            paged(C.ENTRIES_FOR_PROJECT, J::entry, compareBy<TimeEntry>({ it.date }, { it.startMinute ?: -1 }, { it.id })) { put("projectId", projectId) }.let { remember(it) }
+        override suspend fun getAll(): List<TimeEntry> = paged(C.ENTRIES_ALL, J::entry, compareBy<TimeEntry>({ it.date }, { it.id })).let { remember(it) }
+        override suspend fun getById(id: Long): TimeEntry? = one(C.ENTRY_BY_ID, J::entry) { put("id", id) }.also { remember(listOfNotNull(it)); if (it == null) theChange()?.seen?.remove(id) }
+        override suspend fun forInvoice(invoiceId: Long): List<TimeEntry> = remember(list(C.ENTRIES_FOR_INVOICE, J::entry) { put("invoiceId", invoiceId) })
         override suspend fun releaseInvoice(invoiceId: Long): Int = int(write(C.ENTRIES_RELEASE_INVOICE) { put("invoiceId", invoiceId) })
         override suspend fun recentWorkers(): List<String> = try {
             (dao(C.RECENT_WORKERS) as JSONArray?)?.let { a -> (0 until a.length()).map { a.getString(it) } }.orEmpty()
         } catch (e: KontorRefused) { unanswered(e); emptyList() }
-        override suspend fun upsert(e: TimeEntry): Long = long(if (e.id == 0L) create(C.ENTRY_UPSERT) { put("row", J.entry(e)) } else dao(C.ENTRY_UPSERT) { put("row", J.entry(e)) })
+        override suspend fun upsert(e: TimeEntry): Long {
+            val row = sent(e)
+            return long(if (e.id == 0L) create(C.ENTRY_UPSERT) { put("row", row) } else dao(C.ENTRY_UPSERT) { put("row", row) })
+                .also { if (e.id != 0L) remember(listOf(e)) }
+        }
         override suspend fun upsertAll(list: List<TimeEntry>): List<Long> {
-            val rows: JSONObject.() -> Unit = { put("rows", JSONArray(list.map(J::entry))) }
+            val sent = list.map { sent(it) }
+            val rows: JSONObject.() -> Unit = { put("rows", JSONArray(sent)) }
             val a = (if (list.all { it.id == 0L }) create(C.ENTRIES_UPSERT_ALL, rows) else dao(C.ENTRIES_UPSERT_ALL, rows)) as? JSONArray ?: throw KontorRefused(C.NOT_SAVED)
+            remember(list.filter { it.id != 0L })
             return (0 until a.length()).map { a.getLong(it) }
         }
         override suspend fun markBilledBlock(ids: List<Long>, invoiceId: Long): Int = markBilled(ids, invoiceId)
         override suspend fun markBilled(ids: List<Long>, invoiceId: Long): Int =
-            int(write(C.ENTRIES_MARK_BILLED) { put("ids", JSONArray(ids)); put("invoiceId", invoiceId) })
+            int(write(C.ENTRIES_MARK_BILLED) { put("ids", JSONArray(ids)); put("invoiceId", invoiceId) }).also { theChange()?.seen?.keys?.removeAll(ids.toSet()) }
         override suspend fun delete(id: Long) { write(C.ENTRY_DELETE) { put("id", id) } }
     }
 
     companion object {
+        private const val TRIES = 3
+        private val WRITING = setOf(C.PROJECT_UPSERT, C.PROJECT_DELETE, C.ENTRY_UPSERT, C.ENTRIES_UPSERT_ALL, C.ENTRIES_MARK_BILLED, C.ENTRIES_RELEASE_INVOICE, C.ENTRY_DELETE)
         fun create(context: Context): AppDatabase = AppDatabase(context.applicationContext).also { it.kontor = KontorData(context.applicationContext) }
     }
 }
