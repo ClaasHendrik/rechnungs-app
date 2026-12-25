@@ -122,13 +122,13 @@ internal fun Hint(text: String) = Text(text, style = MaterialTheme.typography.bo
 @Composable
 fun SupplierEditorScreen(id: Long, fromCustomer: Boolean, onBack: () -> Unit, onSaved: () -> Unit) {
     val app = einkaufApp()
-    NewFormOpened(id == 0L)
     var loaded by remember { mutableStateOf(id == 0L) }
     var gone by remember { mutableStateOf(false) }
     var base by remember { mutableStateOf(C.Supplier(0, name = "")) }
     var f by rememberSaveable { mutableStateOf(SupplierForm()) }
     var error by remember { mutableStateOf<String?>(null) }
-    var saving by rememberSaving(id == 0L)
+    val form = de.chc.rechnung.ui.components.rememberKontorSave(id == 0L)
+    var saving by form
     /** The fields are filled once; a rebuilt screen (rotation, background) keeps what was typed. */
     var filled by rememberSaveable { mutableStateOf(false) }
     val retries = kontorRetries()
@@ -143,7 +143,7 @@ fun SupplierEditorScreen(id: Long, fromCustomer: Boolean, onBack: () -> Unit, on
     }
     LaunchedEffect(saving) {
         if (!saving) return@LaunchedEffect
-        val a = app.source.saveSupplier(f.toSupplier(base))
+        val a = form.ask { app.source.saveSupplier(f.toSupplier(base)) }
         saving = false
         if (a.ok) onSaved() else error = a.error
     }
