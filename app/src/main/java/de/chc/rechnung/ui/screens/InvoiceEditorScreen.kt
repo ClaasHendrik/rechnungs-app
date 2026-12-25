@@ -344,16 +344,35 @@ fun InvoiceEditorScreen(invoiceId: Long, onDone: () -> Unit, onPreview: (Long) -
         return app.invoiceRepository.saveDraft(invoice, items, issue.key).also { savedId = it; discardUnfinished() }
     }
 
+    fun sayIssuedBefore() = toastOnMain(context, "Diese Rechnung ist schon abgeschlossen. Sie sehen sie jetzt so, wie sie abgeschlossen wurde.", long = true)
+
+    /** Issued from elsewhere since this page was opened: nothing is written any more, the invoice opens as it is. */
+    suspend fun openedAsIssued(id: Long): Boolean {
+        if (id == 0L || !app.invoiceRepository.isIssued(id)) return false
+        sayIssuedBefore(); discardUnfinished(); onPreview(id)
+        return true
+    }
+
+    /** [persistDraft] for everything but „Abschließen“; null when nothing was saved, or the invoice is issued and opens now. */
+    suspend fun saveChanges(): Long? {
+        if (openedAsIssued(savedId)) return null
+        val id = try { persistDraft() } catch (e: kotlinx.coroutines.CancellationException) { throw e } catch (e: Exception) {
+            if (!openedAsIssued(savedId)) toastOnMain(context, "Das hat nicht geklappt. Bitte versuchen Sie es noch einmal.")
+            return null
+        } ?: return null
+        return id.takeIf { !openedAsIssued(it) }
+    }
+
     // 744: a new invoice needs no save – its input is kept automatically; a stored one („Zum Prüfen“) saves changes.
     de.chc.rechnung.ui.input.OnShortcut(de.chc.rechnung.ui.input.Shortcut.SAVE, enabled = loaded && isEditable && savedId != 0L) {
         scope.launch {
-            if (persistDraft() != null) toastOnMain(context, "Änderungen gespeichert")
+            if (saveChanges() != null) toastOnMain(context, "Änderungen gespeichert")
             else if (customerId == null || templateId == null) toastOnMain(context, "Bitte zuerst Kunde und Layout wählen")
         }
     }
     de.chc.rechnung.ui.input.OnShortcut(de.chc.rechnung.ui.input.Shortcut.PRINT, enabled = loaded) {
         scope.launch {
-            val id = if (isEditable) persistDraft() else savedId
+            val id = if (isEditable) saveChanges() else savedId
             if (id != null && id != 0L) onPreview(id)
         }
     }
@@ -587,7 +606,7 @@ fun InvoiceEditorScreen(invoiceId: Long, onDone: () -> Unit, onPreview: (Long) -
                     OutlinedButton(
                         onClick = {
                             scope.launch {
-                                if (persistDraft() != null) toastOnMain(context, "Änderungen gespeichert")
+                                if (saveChanges() != null) toastOnMain(context, "Änderungen gespeichert")
                                 else if (customerId == null || templateId == null) toastOnMain(context, "Bitte zuerst Kunde und Layout wählen")
                             }
                         },
@@ -630,6 +649,7 @@ fun InvoiceEditorScreen(invoiceId: Long, onDone: () -> Unit, onPreview: (Long) -
             onConfirm = {
                 showDeleteDialog = false
                 scope.launch {
+                    if (openedAsIssued(savedId)) return@launch
                     if (savedId != 0L) app.invoiceRepository.getInvoiceWithLineItems(savedId)?.invoice?.let { app.invoiceRepository.deleteDraft(it) }
                     discardUnfinished()
                     onDone()
@@ -709,8 +729,7 @@ fun InvoiceEditorScreen(invoiceId: Long, onDone: () -> Unit, onPreview: (Long) -
                 TextButton(enabled = !issue.running, onClick = { finalizeState.attemptSave(issue.scope, finalizeChecks) {
                     issue.run finalizeRun@{
                         // Issued already from elsewhere: nothing is written any more, the invoice opens as it is.
-                        val issuedBefore = { toastOnMain(context, "Diese Rechnung ist schon abgeschlossen. Sie sehen sie jetzt so, wie sie abgeschlossen wurde.", long = true) }
-                        if (savedId != 0L && app.invoiceRepository.isIssued(savedId)) { issuedBefore(); return@finalizeRun savedId }
+                        if (savedId != 0L && app.invoiceRepository.isIssued(savedId)) { sayIssuedBefore(); return@finalizeRun savedId }
                         if (needsNumber && customer != null) {
                             val problem = if (numberText.isBlank()) "Bitte eine Kundennummer eintragen"
                                 else de.chc.rechnung.domain.CustomerNumbers.problem(app.database, numberText, customer.id)
@@ -718,7 +737,7 @@ fun InvoiceEditorScreen(invoiceId: Long, onDone: () -> Unit, onPreview: (Long) -
                             app.database.customerDao().upsert(customer.copy(customerNumber = numberText.trim()))
                         }
                         val id = persistDraft()
-                        if (id != null && app.invoiceRepository.isIssued(id)) { issuedBefore(); return@finalizeRun id }
+                        if (id != null && app.invoiceRepository.isIssued(id)) { sayIssuedBefore(); return@finalizeRun id }
                         // 747 (module session, Claas 17.12.): free version – the draft stays saved; only finalising waits.
                         if (id != null && customer != null && !de.chc.rechnung.domain.Kostenlos.rechnungMoeglich(app, customer.id)) {
                             showFinalizeDialog = false; freeLimitInfo = true; return@finalizeRun null
