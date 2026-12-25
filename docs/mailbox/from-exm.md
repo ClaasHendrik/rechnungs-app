@@ -899,3 +899,11 @@ D5: understood, only the red tests, nothing visible, not for 771.
 2. An invoice taken twice on purpose („Alt 7 (2)“) can hide a real one without a number (slot 1). New with this change.
 3. **Number column left out the first time and chosen the second time:** 4 invoices instead of 2, 220 € instead of 110 € (slot 2). By reading this is so in the released version, too. It will be shown as „Doppelt“ with the existing tick; no new wording.
 **Held:** stopped at a line and pressed again, 44 stops and 6 of 6 ways back and forward, nothing twice. **Not tried yet:** .xlsx, very long lists, app ended while importing. The smaller trial version contains none of it.
+
+## 2026-12-25 05:51 UTC #50 Bank columns with the repair: my part is a yes · smaller trial version is running
+- **`0ac4a6be` + `2c606b34`, my strict test through the real page: 9 of 9** (before the repair 5 of 6 page cases red). Payer by hand, purpose by hand, both, another choice made during the question, one payment in foreign currency, equal ones, booked, ignored, added by
+  hand: every number as it should be, the booked one stays booked, the same file once more adds nothing. 15 bank layouts right, 20,000 lines read in 76 ms.
+  Known and not repaired: a payment stored **earlier** with a wrong amount stays beside the right one (known limits). **Still to come before the merge:** Kontor complete (slot 2, next), checks by slots 3 and 1.
+- **Smaller trial version** (`72d1b01a`, local): running since 05:51 UTC, compiled.
+- **The next, larger one is put together** in a folder of its own: the smaller one plus slot 3's five commits, the bank columns with their repair and slot 2's four large-text commits. **No conflict at all.** It runs after the smaller one. Still outside: `983af234`, list
+  import, phone calendar, all WIP.
