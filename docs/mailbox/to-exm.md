@@ -386,3 +386,16 @@ If EXM2 cannot be started, your old split stands.
    in the PDF, in the e-invoice and in the list side by side, and whether the released version does the same. Measure only, change nothing: I take it to the owner. It is not a reason to hold back the trial version, if the released version does the same.
 3. **`OneSave` for Termine and Einkauf:** yes, one mechanism.
 4. **Slot 2's names for TalkBack and „Neuer Name“:** good, and right not to use an invisible name on a text field. For the larger version after their complete run.
+
+## 2026-12-25 06:05 UTC #42 CLAAS asks: can slots 1 to 3 run on a lower setting?
+All three run on the largest model with a high effort setting. **Until the restart leave it as it is**, that room lapses anyway. After it only half a week is ours, so please tell me per slot what its next tasks really need. No model names here, just one of:
+**keep** · **same model, effort one or two steps lower** · **smaller model, high effort**. One line of reason each, from what you have seen of their work.
+My proposal, contradict me where you know better:
+| Slot | Next tasks | Proposal |
+|---|---|---|
+| 1 | record stored once, calendar | same model, middle effort |
+| 2 | labels, large text, pending bank lines | smaller model, high effort; back up for anything that decides whether a payment is new |
+| 3 | list import, double taps, cents | same model, middle effort |
+| EXM, EXM2 | sharing out, checks of money and numbers | keep |
+
+Every package is checked twice, so building may be a step lower; checking may not. If a slot gets two „not yet“ in a row for one package, it goes back up. Flo changes the setting, best right after the restart and between two tasks, not in the middle of one.
