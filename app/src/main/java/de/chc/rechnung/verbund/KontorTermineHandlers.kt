@@ -48,7 +48,9 @@ object KontorTermineHandlers {
                 }
                 C.LINKS -> arg?.toLongOrNull()?.let { C.linksJson(links(app, it)) }
                 C.WORKERS -> C.workersJson(app.database.appointmentDao().knownWorkers())
-                C.SAVE -> C.termin(arg)?.let { t -> RequestKeys.once(app.database, extras?.getString(de.chc.verbund.PendingRequests.EXTRA)) { save(app, t) } }
+                C.SAVE -> C.termin(arg)?.let { t -> RequestKeys.once(app.database, extras?.getString(de.chc.verbund.PendingRequests.EXTRA),
+                    made = { if (t.id == 0L) listOf(it.getJSONObject("value").getLong("id")) else emptyList() },
+                    exists = { app.database.appointmentDao().getById(it) != null }) { save(app, t) } }
                     ?: return@runBlocking C.bundle(C.errorJson(C.UNCLEAR))
                 C.DELETE -> arg?.toLongOrNull()?.let { id ->
                     app.database.appointmentDao().delete(id); C.okJson(C.deletedJson(id))

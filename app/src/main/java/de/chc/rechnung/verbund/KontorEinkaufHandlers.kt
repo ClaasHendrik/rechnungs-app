@@ -1,5 +1,6 @@
 package de.chc.rechnung.verbund
 
+import org.json.JSONObject
 import android.os.Bundle
 import android.os.ParcelFileDescriptor
 import androidx.room.withTransaction
@@ -116,7 +117,17 @@ object KontorEinkaufHandlers {
             VerbundPaging.request(extras)?.let { p -> KontorEinkaufPages.page(app, method, arg, p)?.let { return@runBlocking it } }
             val key = extras?.getString(de.chc.verbund.PendingRequests.EXTRA)
             if (key == null || method !in CREATING) answer()
-            else bundle(RequestKeys.once(db, key) { answer()!!.getString(C.KEY_JSON)!! })
+            else bundle(RequestKeys.once(db, key,
+                made = { if (method == C.ADD_RECEIVED_FILE || JSONObject(arg!!).optLong("id") == 0L) listOf(it.getJSONObject("value").getLong("id")) else emptyList() },
+                exists = { id ->
+                    when (method) {
+                        C.SAVE_SUPPLIER -> db.customerDao().getById(id) != null
+                        C.SAVE_ARTICLE -> db.productDao().getById(id) != null
+                        C.SAVE_SOURCE -> db.einkaufDao().allSources().any { it.id == id }
+                        C.SAVE_ORDER -> db.einkaufDao().order(id) != null
+                        else -> db.receivedInvoiceDao().getById(id) != null
+                    }
+                }) { answer()!!.getString(C.KEY_JSON)!! })
         } catch (e: Refused) {
             bundle(C.errorJson(e.message.orEmpty()))
         } catch (e: Einkauf.NotPossible) {
