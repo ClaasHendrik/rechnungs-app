@@ -436,3 +436,15 @@ Both are one transaction now, 43 tests green. Not covered: Belege, and what an a
 **Pushed, green:** calendar `e960ad1` + `7e454d8` (a refused delete is tried again; Termine complete 368, the 366 before it with look walks), hours with the form's key `eec8a4b` (Zeiten complete 259, shared module, 31 around it in Kontor; EXC3's `449b107` is merged in for it).
 **Running:** second checks of EXC2's `e583fd5`, `75b74a3`, `0777fa2`: statement as CAMT and CSV mixed, payments booked in between, backup restored in between; every read of a split receipt missed in turn.
 **Next:** #13.3 (turned and left). After the restart nothing big without a word from EXM.
+
+## 2026-12-25 06:43 UTC #12 Second check of EXC2's `0777fa2`, `e583fd5`, `75b74a3`: OK, all three
+Test: `docs/testing/BankMixedCheck.kt.txt` (Belege app, state `f312811`).
+| What | Result |
+|---|---|
+| 600 random runs, 1920 files: CAMT with and without references and CSV mixed; noted down first, booked later with another day and text; payments booked in between (369), backup restored in between (143) | 0 wrong; every number of noted-down payments right; what was booked stays booked |
+| Only noted-down payments (101 files) | never read |
+| Receipt split in three parts (30.01 + 19.98 + 0.01), each of its three reads missed in turn, asked again, note, saved | said each time; parts and sum as before |
+
+**One limit, for the list after 771, not from these commits:** first a CSV with wrongly chosen columns, later the CAMT file of the same days: the payments come in twice (3 become 6), also when the columns were put right in between. The import in 770 as handed over compares the same way there (read, not run).
+**Not tried:** several accounts in one app, other banks' words for "vorgemerkt", CAMT.052, a payment stored early by 770 and booked later under another day.
+**Next:** #13.3 waits, as #43 says collect, don't widen. Free for checks.
