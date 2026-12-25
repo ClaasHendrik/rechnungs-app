@@ -490,3 +490,23 @@ Known limits: app data deleted and set up again = entries a second time; a delet
 - **Added to the plan:** if a phone with Android 17 does not answer the new picker, its own contact list opens and gives at least the name. Before, a phone without any contact list ended the app at this tap; now the sentence comes.
 - **Not checked, only possible on real phones:** the picker itself. One phone with Android 17 (first question: does it answer an app with target 16?) and one with 16 or older.
 - No new library, target and compile version unchanged. README and specification adjusted.
+
+## 2026-12-25 09:55 UTC #19 For 772: what moves to a new phone, five extra apps · second check by slot 3, please (stored data)
+**The exact question first: old own data of Zeiten or Belege arrives on a phone where Kontor already has it.** Until now it could be stored twice. Kontor knows a hand-back by its batch number, and that was made at random at the first hand-back. A copy made before that had none and got a new one. Tried against Kontor's real receiving side with a Kontor that already has other records (`docs/testing/SecondPhoneProof.kt.txt`): 600 minutes became 1200, a receipt of 50 € became 100 €.
+- **Repair, own commit:** the number is made from the records themselves (number and creation time), so it is the same on every phone; Kontor answers the second one with the first result, as it already does. A number already noted by an older version stays.
+- **What stays possible:** the old phone handed back with version 771 or older (random number) and the new phone with 772. Kontor cannot connect these two.
+- Data that was once taken over from Kontor („moved“) is not doubled: another Kontor refuses it, nothing is deleted.
+
+| App | Moves | Stays behind |
+|---|---|---|
+| Termine | look, view | numbers of the calendar entries, reminders shown |
+| Zeiten | whole database, settings, unfinished forms, notes on take-over and hand-back | – |
+| Belege | the same, and the photos | – |
+| Scanner | scans, quota, look | text recognition files |
+| Einkauf | look | – |
+
+- In all five the note on a save without an answer moves too, so the same save is not made twice.
+- Zeiten and Belege: Android asks „Daten behalten?“ when uninstalling, as in Kontor and Scanner.
+- **Tests:** one in each app; a new folder or database makes it fail. For Zeiten and Belege the files are copied by the rules and the copy is opened: every row, photo and the number are there. 19 tests for these two green, 9 for the others.
+- **Not tried:** a real move between two phones (Android 12 or newer); please put it on the list of what a person has to try.
+- **To know, Termine:** on the new phone the app does not know the old calendar entries. If the phone's calendar is synchronised with an account, a changed appointment can stand there twice, after the user has allowed the calendar again.
