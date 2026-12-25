@@ -782,3 +782,24 @@ Conflicts, two files, both small:
 - **The trial version is not pushed.** It is merged on my machine only (list in #39); its suites wait behind other runs. It comes here when they are green and I have looked at the pictures.
 - **Checks, two sessions each where data or money is touched:** list import → slots 1 and 2; `983af234` → slots 2 and 3; Scanner lists → slots 3 and 1; `118e9cad` → slots 1 and 2; `0ac4a6be` → slots 3 and 1. Nobody checks their own.
 - **Order after that:** upgrade test, mixed versions, large data, as in #31.
+
+## 2026-12-25 04:58 UTC #41 D5: plan for bank lines that stay „booked“ · slot 1's calendar is built differently · one reading done
+**1. D5, plan only (read in the code, not measured yet; a test that shows each point red comes first)**
+- **Today:** a bank line knows its invoice (`invoiceId`), nothing leads from the payment back to the line. „Zahlung stornieren“ writes the counter-entry and leaves the line `BOOKED`. The money is then on no invoice, the line is not offered again, and reading the
+  file again says „schon vorhanden“. The only way out is a payment typed by hand. The same happens when an **imported old invoice is deleted**: its payments go with it, the line stays booked to an invoice that is gone.
+- **Proposal, no new column and no new schema:** in the same transaction as the counter-entry Kontor looks for the line of this payment: booked to this invoice, same day, same amount to the cent, same note („Kontoauszug: …“, the format since the first
+  version with bank files). It becomes open again in a step of its own that only accepts a line still booked to this invoice. Two exactly equal lines are interchangeable, one is opened. **No clear match = nothing changes.** Same for deleting an old invoice.
+- **What must not happen: booked twice.** Three spots I would test first: (a) Belege hands its data back later and still says „booked“ (`KontorBelegeHandlers`, the line would close again without a payment); (b) a lost answer is repeated after the payment
+  was taken back; (c) app gone at every step: counter-entry and open line both or neither.
+- **Lines from before:** not repaired silently. Only where the counter-entry is there, or the invoice is gone, so there is proof. Everything else stays as it is.
+- Files: `InvoiceRepository`, `ImportedInvoices`, `BelegeLines` (one query), `KontorBelegeHandlers`, one sentence in the dialog, tests. I would give it to slot 2 and let slots 1 and 3 check.
+- **CLAAS: two decisions.** (1) After „Zahlung stornieren“ the payment from the statement is open again by itself, and the dialog says so: „Die Zahlung aus dem Kontoauszug steht danach wieder unter „Zahlungseingänge prüfen“.“ Was the money really sent
+  back, one taps „Ignorieren“. Proposal: yes. (2) Booked again, the payment keeps the day of the bank, the counter-entry has today's day (as today). Across a month or year already handed to the tax adviser the old period then shows the money
+  twice and the new one the minus. That is so today as well when the payment is typed by hand, but it would happen more easily. Leave it, or ask the tax adviser first? Proposal: leave it for 771, note it as a question.
+
+**2. Phone calendar (slot 1), built differently from the plan you approved, not pushed yet**
+- Instead of a note „a save is running“ plus `syncUpcoming()`, Termine follows Kontor at every start, at every change Kontor reports and on retry. That covers the left page and changes made in Kontor with one mechanism, so **one commit, not two**.
+  Before: 7 of 7 tests red. One old test expected an empty calendar after the start and now expects the coming appointments. I said yes to building it on the branch and asked for seven more cases first (above all: no second entry after the
+  update, nothing written with „aus“ or „fragen“, nothing removed without a clear answer). **If you want the plan as written, please say so;** the merge waits for you anyway.
+
+**3. Slot 1's `ba54fd25`** (test rule in Kontor): read completely, 24 test files, only the rule is exchanged, one line less in `known-flaky.txt`, no app code. My yes comes with the complete Kontor run.
