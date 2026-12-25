@@ -254,6 +254,28 @@ object TabellenImport {
     fun rest(vorschau: Vorschau, stored: Set<Int>) = vorschau.copy(rows = vorschau.rows.map { if (it.line in stored) it.copy(duplicateOf = "gerade schon übernommen") else it })
 
     /**
+     * The customer of a line: by name, then by number. Reading and comparing all customers for every line took most of the time of a
+     * long list. One that was found before is only looked up again, as it is now; for one that was not, all are read again: nobody is
+     * created twice.
+     */
+    private class CustomersOnce(private val dao: de.chc.rechnung.data.CustomerDao) {
+        private var byName = emptyMap<String, Customer>()
+        private var byNumber = emptyMap<String, Customer>()
+        suspend fun find(name: String): Customer? {
+            val key = key(name); val number = name.trim()
+            fun known() = byName[key] ?: byNumber[number]
+            known()?.let { dao.getById(it.id) }?.takeIf { key(it.name) == key || it.customerNumber == number }?.let { return it }
+            // Backwards: of two with the same name the first one counts.
+            val all = dao.getAll().asReversed()
+            byName = all.associateBy { key(it.name) }
+            byNumber = all.filter { it.customerNumber != null }.associateBy { it.customerNumber!! }
+            return known()
+        }
+        /** A new customer of this list is known at once: its name counts before the number of another one. */
+        fun created(c: Customer) { byName = byName + (key(c.name) to c) }
+    }
+
+    /**
      * Saves every importable row; duplicates only when their line is in [takeDuplicates] (then as a new record,
      * never overwriting the existing one). [Abgebrochen] when a line could not be saved.
      */
@@ -262,6 +284,7 @@ object TabellenImport {
         val stored = mutableSetOf<Int>()
         var skipped = 0
         var newCustomers = 0
+        val customers = CustomersOnce(db.customerDao())
         for (z in vorschau.rows) {
             if (!z.importable || (z.duplicateOf != null && z.line !in takeDuplicates)) { skipped++; continue }
             val v = z.values
@@ -293,9 +316,9 @@ object TabellenImport {
                 // One line is all or nothing, a new customer included: a half invoice would count as taken over the next time.
                 Art.RECHNUNGEN -> db.withTransaction {
                     val cname = v.getValue("customer")
-                    val all = db.customerDao().getAll()
-                    val customer = all.firstOrNull { key(it.name) == key(cname) } ?: all.firstOrNull { it.customerNumber == cname.trim() }
-                    val customerId = customer?.id ?: db.customerDao().upsert(Customer(name = cname.trim(), isDraft = true)).also { newCustomer = true }
+                    val customer = customers.find(cname)
+                    val customerId = customer?.id ?: Customer(name = cname.trim(), isDraft = true).let { new ->
+                        db.customerDao().upsert(new).also { newCustomer = true; customers.created(new.copy(id = it)) } }
                     val date = parseDate(v.getValue("date"))!!
                     val gross = parseAmount(v.getValue("gross"))!!
                     val paid = v.getValue("paid").let { if (it.isBlank()) 0.0 else parseAmount(it) ?: 0.0 }

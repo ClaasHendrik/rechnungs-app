@@ -224,7 +224,7 @@ class TermineAppTest {
         start()
         rule.onNodeWithText("TEST Betriebsurlaub Büro").performClick(); rule.waitForIdle()
         click("Termin löschen")
-        rule.onNodeWithText("Der Termin wird gelöscht. Das lässt sich nicht rückgängig machen.").assertExists()
+        rule.onNodeWithText("Der Termin wird gelöscht. Dieser Vorgang lässt sich nicht rückgängig machen.").assertExists()
         rule.onAllNodesWithText("Termin löschen").onFirst().assertExists()
         rule.onNode(hasText("Termin löschen") and androidx.compose.ui.test.hasClickAction() and androidx.compose.ui.test.hasAnyAncestor(androidx.compose.ui.test.isDialog()))
             .performClick(); rule.waitForIdle()

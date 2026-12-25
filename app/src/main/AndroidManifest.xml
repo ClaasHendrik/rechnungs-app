@@ -17,8 +17,9 @@
     <uses-feature android:name="android.hardware.camera" android:required="false" />
 
     <!-- Only for "Aus Telefonkontakten übernehmen" when creating a customer: asked
-         at that moment, read once for the picked contact, never in the background. -->
-    <uses-permission android:name="android.permission.READ_CONTACTS" />
+         at that moment, read once for the picked contact, never in the background. From Android 17 on
+         the system's own picker is used, which needs no permission (PhoneContactPicker). -->
+    <uses-permission android:name="android.permission.READ_CONTACTS" android:maxSdkVersion="36" />
 
     <!-- Android 11+ package visibility: lets the app hand off to the system camera app. -->
     <queries>

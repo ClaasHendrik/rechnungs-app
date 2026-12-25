@@ -163,7 +163,7 @@ private fun PracticeFooter() {
         onDismiss = { ask = false }
     ) {
         Text("Gelöscht werden nur Belege, deren Lieferant mit „TEST“ beginnt, mit ihren Fotos. Alle anderen Belege bleiben. " +
-            "Das lässt sich nicht rückgängig machen.")
+            "Dieser Vorgang lässt sich nicht rückgängig machen.")
     }
 }
 

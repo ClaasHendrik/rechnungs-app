@@ -340,9 +340,10 @@ object Unfinished {
     /**
      * Retained values that are never written to a slot: open dialogs, progress flags, messages, and pictures/files
      * picked from the camera or the file manager (a bitmap is too big, and a picked file's permission does not
-     * survive a restart – the user picks it again).
+     * survive a restart – the user picks it again). „known…“: lists that were only loaded. They load again after a turn,
+     * also while a stored form is closing, and must not count as new input then.
      */
-    private val TRANSIENT_PREFIXES = listOf("show", "pending", "confirm", "saving", "message", "preview", "attachment", "reasonFor")
+    private val TRANSIENT_PREFIXES = listOf("show", "pending", "confirm", "saving", "message", "preview", "attachment", "reasonFor", "known")
 
     /** Form state (a value the user edits); other retained objects (focus handles …) are skipped when not storable. */
     fun isFormState(v: Any?) = v is MutableState<*> || v is SnapshotStateList<*> || v is SnapshotStateMap<*, *>
