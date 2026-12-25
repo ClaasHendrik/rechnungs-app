@@ -8,6 +8,7 @@ import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.platform.LocalContext
 import kotlinx.coroutines.CoroutineScope
@@ -95,5 +96,20 @@ fun <R : Any> rememberOneSave(form: String, onSaved: (R) -> Unit, onError: (Exce
     LaunchedEffect(result.value) { result.value?.let { result.value = null; key.value = UUID.randomUUID().toString(); discard(); onSaved(it) } }
     // Always on: whether a save is on its way is asked at the moment of the key, not when the page was drawn.
     if (onBack != null) BackHandler { save.leave(); onBack() }
+    return save
+}
+
+/**
+ * The same for a small dialog that is opened again and again: every opened dialog is a new record, also inside a page that keeps
+ * its input. The dialog stays until [onSaved] closes it; it must not be closed while [OneSave.running]. If the page goes, the save still ends.
+ */
+@Composable
+fun <R : Any> rememberDialogSave(onSaved: (R) -> Unit, onError: (Exception) -> Unit): OneSave<R> {
+    val state = remember { mutableStateOf(false) }
+    val result = remember { mutableStateOf<R?>(null) }
+    val left = remember { arrayOfNulls<ByteArray>(1) }
+    val key = remember { mutableStateOf(UUID.randomUUID().toString()) }
+    val save = OneSave(state, result, left, key, IntArray(1), rememberCoroutineScope(), LocalContext.current.applicationContext, null, onError) {}
+    LaunchedEffect(result.value) { result.value?.let { result.value = null; onSaved(it) } }
     return save
 }
