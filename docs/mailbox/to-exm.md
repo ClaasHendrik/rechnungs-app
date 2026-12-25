@@ -608,3 +608,11 @@ Count only **days on which there is a backup**, not calendar days: always keep t
 2. **All offered styles**, in Kontor (tile, Mehr, start page) and in the app itself: styles with their own colours, capital letters, frames or shadows. The gaps between the boxes stay visible, the sign has enough contrast, „Material“ is not cut at 100 and 130 %.
 3. **Does the app follow the style chosen in Kontor on every page?** Look with the same eye at the whole app, not only at the sign; list what does not.
 4. Pictures with the hand-over: one overview, every style, light and dark, phone. The website and its logos are not yours, I pass them on.
+
+## 2026-12-25 15:20 UTC #71 ORDER for 772: findings from TF 10 and TF 26 (770, real phone)
+**Bottom line:** TF 10 passed, TF 26 partly. Both concern printed documents: pictures first, the owner decides.
+1. **Invoice table** (`InvoicePdfRenderer.kt:499-535`, standard layout): „1 Stunde“ stands in one right-aligned column „Menge“. Wanted: **Menge | Einheit | Bezeichnung | Einzelpreis | Gesamtpreis**, amount and unit in columns of their own as on the delivery note. The heading „Sorte“ comes from firewood and does not fit hours: „Bezeichnung“. Same table on offer, delivery note and order to a supplier; long units („Schüttraummeter“, „Pauschale“) must fit. Own layouts (Vordrucke) with their own columns stay as they are.
+2. **Issued invoices must look the same when opened again.** Are finished invoices drawn anew each time? If so, only invoices finished from 772 on get the new table. Say how you make sure, with a test.
+3. **Delivery note, TF 26** (`OrderEditorScreen.kt:263-278`): „Lieferschein“ opens the share list at once. Wanted: a preview first as with the invoice, with print and share there.
+4. **My finding in the same place, please confirm:** for an order that is **not confirmed yet**, the tap gives the delivery note a number and fixes the order for good; only a short notice says so afterwards. Wanted: ask first, with the same words as when confirming. Is the draft invoice created then too?
+5. Test case TF 26: say that the order should be confirmed, and what one sees after the tap.
