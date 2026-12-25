@@ -2,7 +2,6 @@ package de.chc.rechnung.round767
 
 import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsNotEnabled
-import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
@@ -13,6 +12,7 @@ import androidx.compose.runtime.setValue
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import de.chc.rechnung.RechnungApp
+import de.chc.rechnung.createMainThreadComposeRule
 import de.chc.rechnung.data.Customer
 import de.chc.rechnung.ui.screens.AddressDraft
 import de.chc.rechnung.ui.screens.AddressesState
@@ -30,7 +30,7 @@ import org.junit.runner.RunWith
 /** Claas 20.12.2026: several delivery addresses, exactly one Rechnungsadresse, changes logged in the background. TEST data only. */
 @RunWith(AndroidJUnit4::class)
 class CustomerAddressesTest {
-    @get:Rule val compose = createComposeRule()
+    @get:Rule val compose = createMainThreadComposeRule()
     private val app: RechnungApp get() = ApplicationProvider.getApplicationContext()
 
     @Test fun extrasAreSavedAndAChosenRechnungsadresseSwapsWithLog() = runBlocking {

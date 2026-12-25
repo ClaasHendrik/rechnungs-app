@@ -4,12 +4,12 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import de.chc.rechnung.createMainThreadComposeRule
 import de.chc.rechnung.ui.components.DraftScope
 import de.chc.rechnung.ui.components.retain
 import de.chc.rechnung.ui.navigation.TabNavigation
@@ -24,7 +24,7 @@ import org.junit.runner.RunWith
  */
 @RunWith(AndroidJUnit4::class)
 class TabNavigationTest {
-    @get:Rule val rule = createComposeRule()
+    @get:Rule val rule = createMainThreadComposeRule()
     private lateinit var nav: NavHostController
     /** Lets the test type into the editor's retained field. */
     private var type: (String) -> Unit = {}

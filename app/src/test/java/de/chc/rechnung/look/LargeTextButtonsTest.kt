@@ -8,12 +8,12 @@ import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.assertHeightIsAtLeast
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertWidthIsAtLeast
-import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.unit.dp
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import de.chc.rechnung.createMainThreadComposeRule
 import de.chc.rechnung.ui.components.AttributeSummaryRow
 import de.chc.rechnung.ui.components.CannotBeUndone
 import de.chc.rechnung.ui.components.LoudConfirmDialog
@@ -41,7 +41,7 @@ class LargeTextButtonsTest {
     @get:Rule(order = 0) val largeText = object : ExternalResource() {
         override fun before() = RuntimeEnvironment.setFontScale(2f)
     }
-    @get:Rule(order = 1) val compose = createComposeRule()
+    @get:Rule(order = 1) val compose = createMainThreadComposeRule()
 
     @Test fun cancelStaysReadableInTheLoudWarning() {
         show {
