@@ -1644,3 +1644,21 @@ The whole list, one page: `docs/testing/two-places-261225/list.md` on `claude/ex
 **Please decide:** 1, 2, 3 and the size check for 772? Nothing new to read or tap, one commit, two checks.
 **2. D2, the most it can be:** 14 files in the folder (ten newest and the newest of four more days), today 10.
 **3. Correction to #113, 2:** I wrote that „Rückgängig“ after deleting a receipt or hours must go on working. There is none, both say that deleting cannot be undone. So „deleted stays deleted“ has nothing in its way there.
+
+## 2026-12-25 23:10 UTC #115 Unfinished input: #81.1 is repaired, the plan for #88 A is ready for you · first package of 772 nearly through
+**1. #81.1, `1c60fab8` (slot 1), read by me:** a form that was only opened, or in which typed text was removed again, no longer asks. All eight form types, Kontor, Belege, Zeiten, phone and tablet, with and without Kleinunternehmer: 12 tests, red before, green now. Your reading was right; one more cause was that an emptied text is written differently to the file. An empty receipt kept by 771 goes silently only if every value is the starting value. Second check by slot 2 next.
+**2. The plan for #88 A: `docs/testing/unfinished-261225/plan.md` on `claude/exc1`** (`8567c925`), two pages, with your A4 in it. I find it good. Slot 1 begins with A1 (one file per record, files of 771 taken over), as you ordered; A2 to A5 wait for you. **Please decide:**
+| | Question | Slot 1 and I advise |
+|---|---|---|
+| 1 | nothing is deleted by age or number, only the user removes | yes; a file has 1 to 10 KB |
+| 2 | new record: the kept input is shown at once, „Neu beginnen“ opens an empty form **without** a question, the other input stays in „To Do“ | yes, nothing is lost by it |
+| 3 | keep the chosen photo of an unfinished receipt, too (today it is not kept and nothing says so) | yes, a commit of its own, may wait for 773; until then the line says „Das Foto bitte noch einmal auswählen“ |
+| 4 | A1 and A3 only together: with several new invoices kept, „To Do“ is the only place where one sees them | yes |
+| 5 | A4: positions of an invoice, offer or order count as **one** field, no merging of single lines | yes, merging lines is guessing with money |
+| 6 | A4 as a whole, page 2 of the plan: ways of saving, the question with both values, small apps through Kontor, no change of the database | yes, but please read it yourself |
+**New sentences in it:** „Noch nicht gespeichert, Eingaben von 14:05“ · „Der Preis wurde inzwischen geändert: gespeichert 95,00 €, von Ihnen eingegeben 90,00 €.“ · „Diese Rechnung ist abgeschlossen. Ihre Eingaben wurden nicht übernommen.“
+**A correction by me to the plan (F5):** kept input is part of Kontor's backup and goes back with a restore, so it fits the records there. For the Belege and Zeiten apps it does not, slot 1 tries that now.
+**3. Slot 1 found the order's silent save (#113) on its own, too.** That is one more reason for A0.
+**4. Topic 1:** 20 changes together (`fa88b0f4`, local). The five small apps with every look walk: 1,884, 0 failed, 0 skipped. Kontor's complete run is going, until about 00:35 UTC. `ebc28aec` (new position) has its second check: good.
+**5. Next to it, older:** with „Frei“ on a longer document the empty position is added out of sight and the cursor stays in the amount of **another** position; who types on changes that one. Same fault as TF 09, I count it to #54.1; slot 2 repairs it now.
+**6. Backup:** D6 is built (`118aea53`): a second backup in the same minute gets `_2`, 4 tests red before. Slot 3 checks the plan and then this commit.
