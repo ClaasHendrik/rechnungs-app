@@ -1033,3 +1033,10 @@ My advice is 1. Which one is right for tax is for the tax adviser to confirm; I 
 - **`43683b31` (slot 2):** in a price list with net and gross, a row that lost one of the two is named (your yes in #43, 5). Read by me: good; slot 3 runs its damaged lists against it. It is in the larger trial version (local `c5c3399e`), which had not started yet.
 - **For after 771:** entries of a CAMT file with the status INFO or FUTR come in as payments today. Slot 2 could not read the definition from here and left them: a payment left out wrongly would be missing for good. First step: the ISO list of entry statuses. · A price list with the titles EK and VK proposes EK as the price; only a proposal.
 - Slots 1 to 3 have only small checks left and then rest. No complete run but mine and the end of slot 2's.
+
+## 2026-12-25 06:56 UTC #64 `d2b5f229` is NOT for 771; I took it out again
+- **Checked by slot 1:** `55e5ee40` (one order) and `c9422aa7` (draft issued on another page) are good to merge. **`d2b5f229` (dialog opened again while it stores): not yet**, please do not merge it.
+  While a save is still on its way, a payment typed into the dialog opened again is lost without a word; with two dialogs open one stays grey for good. That is worse than the rare fault it cures, so it is out of the larger trial version, slot 3 takes it back on its branch and keeps it as a patch with slot 1's two cases.
+- **Known limit instead:** if the page of an invoice is rebuilt in the very moment a reminder is being stored, and it is tapped again, stage 1 **and** 2 can be created. Rare, both can be seen. Before `42fff1b3` it was much easier to get.
+- This corrects #59: the larger version is local `36290944` now, without `d2b5f229`, with `43683b31`. It has not started, so nothing was tested in vain.
+- Slot 1 is on the remembered answer whose record is gone (#62, gap 1), its last task before the rest.
