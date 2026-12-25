@@ -74,29 +74,30 @@ fun BankStatementImport(uri: android.net.Uri, onClose: () -> Unit) {
     val scope = rememberCoroutineScope()
     var message by remember { mutableStateOf<String?>(null) }
     var result by remember { mutableStateOf<BankImport.Result?>(null) }
-    var pendingCsv by remember { mutableStateOf<BankImport.Csv?>(null) }
+    var question by remember { mutableStateOf<ColumnQuestion?>(null) }
     var review by remember { mutableStateOf(false) }
     LaunchedEffect(uri) {
         runCatching { BankImport.openFrom(app, uri) }
             .onSuccess { when (it) {
                 is BankImport.Opened.Imported -> { result = it.result; message = resultText(it.result); review = true }
-                is BankImport.Opened.NeedsMapping -> pendingCsv = it.csv
+                is BankImport.Opened.NeedsMapping -> question = firstQuestion(it)
             } }
             .onFailure { message = failure(it) }
     }
-    pendingCsv?.let { csv ->
-        CsvMappingDialog(csv, onDismiss = { pendingCsv = null; onClose() }) { m ->
-            pendingCsv = null
-            scope.launch {
-                runCatching {
-                    BankImport.rememberMapping(app, csv, m)
-                    BankImport.store(app, BankImport.rows(csv, m), "CSV")
-                }.onSuccess { result = it; message = resultText(it); review = true }.onFailure { message = failure(it) }
+    question?.let { q ->
+        androidx.compose.runtime.key(q) {
+            CsvMappingDialog(q, onDismiss = { question = null; onClose() }) { m ->
+                question = null
+                scope.launch {
+                    runCatching { BankImport.importCsv(app, q.csv, m) }
+                        .onSuccess { r -> if (r == null) question = ColumnQuestion(q.csv, Why.NOTHING_READ, m) else { result = r; message = resultText(r); review = true } }
+                        .onFailure { message = failure(it) }
+                }
             }
         }
     }
     if (review) BankLinesReview(onClose = onClose, notice = message, imported = result)
-    else if (message != null && pendingCsv == null) AlertDialog(
+    else if (message != null && question == null) AlertDialog(
         onDismissRequest = onClose, title = { Text("Kontoauszug") }, text = { Text(message!!) },
         confirmButton = { TextButton(onClick = onClose) { Text("OK") } },
     )
@@ -148,9 +149,29 @@ fun BankPaymentsCard() {
     if (review) BankLinesReview(onClose = { review = false })
 }
 
+/** Why the app asks which column of a CSV file holds what. */
+private enum class Why(val text: String) {
+    NEW_BANK("Diese Bank kennt die App noch nicht. Bitte prüfen Sie, welche Spalte was enthält – beim nächsten Mal merkt sie es sich."),
+    NOTHING_READ("Mit dieser Auswahl konnte die App keine Buchung lesen. Bitte prüfen Sie vor allem die Spalten für Datum und Betrag."),
+    WRONG_BEFORE("Für diese Bank hat sich die App eine Spalte gemerkt, die wohl nicht stimmt. Bitte prüfen Sie die Auswahl noch einmal."),
+}
+/** One question; a new object = asked anew, with [proposal] filled in. */
+private class ColumnQuestion(val csv: BankImport.Csv, val why: Why, val proposal: BankImport.CsvMapping?)
+
+/** Today's proposal, unless it reads nothing either: then the choice the user made stays filled in. */
+private fun firstQuestion(n: BankImport.Opened.NeedsMapping): ColumnQuestion {
+    val guess = BankImport.guessMapping(n.csv.header)
+    return when {
+        n.last == null -> ColumnQuestion(n.csv, Why.NEW_BANK, guess)
+        guess != null && BankImport.rows(n.csv, guess).isNotEmpty() -> ColumnQuestion(n.csv, Why.WRONG_BEFORE, guess)
+        else -> ColumnQuestion(n.csv, Why.NOTHING_READ, n.last)
+    }
+}
+
 @Composable
-private fun CsvMappingDialog(csv: BankImport.Csv, onDismiss: () -> Unit, onOk: (BankImport.CsvMapping) -> Unit) {
-    val guess = BankImport.guessMapping(csv.header)
+private fun CsvMappingDialog(question: ColumnQuestion, onDismiss: () -> Unit, onOk: (BankImport.CsvMapping) -> Unit) {
+    val csv = question.csv
+    val guess = question.proposal
     val cols = listOf(-1) + csv.header.indices.toList()
     fun label(i: Int) = if (i < 0) "– keine –" else csv.header[i].ifBlank { "Spalte ${i + 1}" }
     var date by remember { mutableStateOf(guess?.date ?: 0) }
@@ -163,10 +184,9 @@ private fun CsvMappingDialog(csv: BankImport.Csv, onDismiss: () -> Unit, onOk: (
         title = { Text("Spalten der CSV-Datei") },
         text = {
             Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                Text("Diese Bank kennt die App noch. Bitte prüfen Sie, welche Spalte was enthält – beim nächsten Mal merkt sie es sich.",
-                    style = MaterialTheme.typography.bodySmall)
+                Text(question.why.text, style = MaterialTheme.typography.bodySmall)
                 SelectField(label = "Datum", options = csv.header.indices.toList(), selected = date, optionLabel = ::label, onSelect = { date = it }, modifier = Modifier.fillMaxWidth())
-                SelectField(label = "Betrag", options = csv.header.indices.toList(), selected = amount, optionLabel = ::label, onSelect = { amount = it }, modifier = Modifier.fillMaxWidth())
+                SelectField(label = "Betrag", options = csv.header.indices.toList(), selected = amount, optionLabel = { if (it < 0) "bitte wählen" else label(it) }, onSelect = { amount = it }, modifier = Modifier.fillMaxWidth())
                 SelectField(label = "Name (Zahler)", options = cols, selected = party, optionLabel = ::label, onSelect = { party = it }, modifier = Modifier.fillMaxWidth())
                 SelectField(label = "Verwendungszweck", options = cols, selected = reference, optionLabel = ::label, onSelect = { reference = it }, modifier = Modifier.fillMaxWidth())
             }

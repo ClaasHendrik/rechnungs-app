@@ -34,7 +34,9 @@ object BankImport {
         /** Part of a collective booking: which one in the file, and the whole booking as it was stored before 770. */
         val booking: Int = -1, val whole: Parsed? = null,
         /** 0, 1, 2 …: counts equal payments inside one collective booking. */
-        val copy: Int = 0)
+        val copy: Int = 0,
+        /** CSV: the same line as it was read and stored with the bank's earlier choice of columns ([corrected]). */
+        val before: Parsed? = null)
 
     data class Result(val added: Int, val skipped: Int, val format: String) {
         /** The [skipped] ones: already stored, shown as „Schon vorhanden“ so the user can add one anyway ([addAnyway]). */
@@ -145,7 +147,7 @@ object BankImport {
         val delim = if (lines.take(20).sumOf { l -> l.count { it == ';' } } >= lines.take(20).sumOf { l -> l.count { it == ',' } }) ';' else ','
         val rows = lines.map { splitCsv(it, delim) }
         // Header = the first row that names a date and an amount column (banks put account info lines above it).
-        val hi = rows.indexOfFirst { r -> guessMapping(r) != null }
+        val hi = rows.indexOfFirst(::isHeader)
         if (hi < 0) throw NotReadable("In der CSV-Datei wurde keine Kopfzeile mit Datum und Betrag gefunden.")
         return Csv(rows[hi], rows.drop(hi + 1).filter { it.size >= rows[hi].size - 1 })
     }
@@ -165,21 +167,49 @@ object BankImport {
         out += cur.toString().trim(); return out
     }
 
-    /** Guesses the mapping from the usual German header names; null if date or amount is not found. */
+    /** A column name as the words below are written: „Betrag (€)“ = „betrag“, „Empfänger“ = „empfaenger“. */
+    private fun columnName(header: String) = header.lowercase().replace(Regex("\\(.*?\\)"), "")
+        .replace("ä", "ae").replace("ö", "oe").replace("ü", "ue").replace("ß", "ss").trim()
+
+    /** The user's own account (Sparkasse, Volksbank, Commerzbank and others name it in every line): never the payer. */
+    private fun isOwnAccount(header: String) = columnName(header).let { h ->
+        (h.startsWith("eigene") || listOf("auftragskonto", "auftraggeberkonto", "kontoinhaber").any { it in h }) && "gegenkonto" !in h
+    }
+    /** An amount that was not booked: a returned direct debit's first amount, one in another currency, fees, the balance. */
+    private fun isOtherAmount(header: String) = columnName(header).let { h -> listOf("ursprung", "original", "fremdwaehrung", "gebuehr", "saldo", "guthaben").any { it in h } }
+
+    /** The row with the column names: it names a date and some amount, whichever. */
+    private fun isHeader(row: List<String>) = row.map(::columnName).let { names ->
+        names.any { n -> DATE_WORDS.any { it in n } } && names.any { n -> n == "haben" || listOf("betrag", "umsatz", "amount").any { it in n } }
+    }
+    private val DATE_WORDS = arrayOf("buchungstag", "buchungsdatum", "buchung", "datum", "valuta", "wertstellung")
+
+    /**
+     * Guesses the mapping from the usual German header names; null if no date is found. No amount that was booked
+     * („Betrag in Fremdwährung“ only) = amount -1: the user chooses, nothing is proposed.
+     */
     fun guessMapping(header: List<String>): CsvMapping? {
-        // Words in priority order: the first word that any header contains wins (so "Verwendungszweck" beats "Buchungstext").
-        fun find(vararg words: String) = words.firstNotNullOfOrNull { w -> header.indexOfFirst { it.lowercase().contains(w) }.takeIf { it >= 0 } } ?: -1
-        val date = find("buchungstag", "buchungsdatum", "buchung", "datum", "valuta", "wertstellung").takeIf { it >= 0 } ?: return null
-        val amount = find("betrag", "umsatz", "amount").takeIf { it >= 0 } ?: return null
+        val names = header.map(::columnName)
+        // Words in priority order (so "Verwendungszweck" beats "Buchungstext"); for each, the exact name beats one that only contains it.
+        fun find(vararg words: String, not: (Int) -> Boolean = { false }) = words.firstNotNullOfOrNull { w ->
+            (names.indices.firstOrNull { names[it] == w && !not(it) } ?: names.indices.firstOrNull { w in names[it] && !not(it) })
+        } ?: -1
+        fun isAny(i: Int, vararg parts: String) = parts.any { it in names[i] }
+        val date = find(*DATE_WORDS,
+            not = { isAny(it, "text", "saldo", "betrag", "waehrung", "referenz") }).takeIf { it >= 0 } ?: return null
+        // „Haben“ last: files with „Soll“ and „Haben“ instead of one amount; the money that came in is there.
+        val amount = find("betrag", "umsatz", "amount", "haben",
+            not = { isOtherAmount(header[it]) || isAny(it, "umsatzart", "umsatztyp", "gekennzeichnet", "getaetigt", "waehrung") })
         return CsvMapping(
             date, amount,
-            counterparty = find("auftraggeber", "zahlungspflichtige", "empfänger", "beguenstigter", "begünstigter", "name", "gegenkonto inhaber"),
-            iban = find("iban"),
+            counterparty = find("auftraggeber", "zahlungspflichtige", "zahlungsbeteiligte", "empfaenger", "beguenstigter", "name", "gegenkonto inhaber",
+                not = { isOwnAccount(header[it]) || isAny(it, "iban", "bic", "bankname", "kontoname", "abweichend") }),
+            iban = find("iban", not = { isOwnAccount(header[it]) }),
             reference = find("verwendungszweck", "buchungstext", "zweck", "referenz"),
         )
     }
 
-    private val CSV_DATES = listOf("dd.MM.yyyy", "dd.MM.yy", "yyyy-MM-dd").map { DateTimeFormatter.ofPattern(it) }
+    private val CSV_DATES = listOf("d.M.yyyy", "d.M.yy", "yyyy-MM-dd").map { DateTimeFormatter.ofPattern(it) }
     private fun csvDate(s: String) = CSV_DATES.firstNotNullOfOrNull { f -> runCatching { LocalDate.parse(s.trim(), f) }.getOrNull() }
     private fun csvAmount(s: String): Double? {
         val t = s.replace("€", "").replace("EUR", "").replace(" ", "").trim()
@@ -190,7 +220,21 @@ object BankImport {
     fun rows(csv: Csv, m: CsvMapping): List<Parsed> = csv.rows.mapNotNull { r ->
         val date = r.getOrNull(m.date)?.let(::csvDate) ?: return@mapNotNull null
         val amount = r.getOrNull(m.amount)?.let(::csvAmount) ?: return@mapNotNull null
-        Parsed(date, amount, r.getOrNull(m.counterparty).orEmpty(), r.getOrNull(m.iban).orEmpty(), r.getOrNull(m.reference).orEmpty())
+        val fixed = corrected(csv, m)
+        fun read(c: CsvMapping) = Parsed(date, amount, r.getOrNull(c.counterparty).orEmpty(), r.getOrNull(c.iban).orEmpty(), r.getOrNull(c.reference).orEmpty())
+        read(fixed).let { if (fixed == m) it else it.copy(before = read(m)) }
+    }
+
+    /**
+     * [m] with today's proposal for payer and IBAN where it names the user's own account: that was proposed (and then
+     * remembered) before 772. The remembered choice itself stays, so that later files too are compared with what was
+     * stored with it ([Parsed.before]); otherwise every payment would come in a second time under the right name.
+     */
+    private fun corrected(csv: Csv, m: CsvMapping): CsvMapping {
+        fun own(i: Int) = csv.header.getOrNull(i)?.let(::isOwnAccount) == true
+        if (!own(m.counterparty) && !own(m.iban)) return m
+        val guess = guessMapping(csv.header)
+        return m.copy(counterparty = if (own(m.counterparty)) guess?.counterparty ?: -1 else m.counterparty, iban = if (own(m.iban)) guess?.iban ?: -1 else m.iban)
     }
 
     /** The bank's confirmed CSV layout, kept in the database (travels with the backup). */
@@ -202,7 +246,15 @@ object BankImport {
     /** Outcome of [openFrom]: either imported, or a CSV whose columns the user confirms once. */
     sealed interface Opened {
         data class Imported(val result: Result) : Opened
-        data class NeedsMapping(val csv: Csv) : Opened
+        /** [last]: the choice remembered for this bank, with which not one line can be read (or only wrong amounts). */
+        data class NeedsMapping(val csv: Csv, val last: CsvMapping? = null) : Opened
+    }
+
+    /** Reads [csv] with the columns the user confirmed. Null when not one line can be read with them; then they are not remembered. */
+    suspend fun importCsv(app: RechnungApp, csv: Csv, m: CsvMapping): Result? {
+        val lines = rows(csv, m).ifEmpty { return null }
+        rememberMapping(app, csv, m)
+        return store(app, lines, "CSV")
     }
 
     /**
@@ -218,8 +270,13 @@ object BankImport {
         }
         if (isCamt(bytes)) return Opened.Imported(importCamt(app, bytes))
         val csv = parseCsv(bytes)
+        if (csv.rows.isEmpty()) throw NotReadable("In dieser Datei stehen keine Buchungen. Vielleicht gab es im gewählten Zeitraum keine.")
         val known = rememberedMapping(app, csv) ?: return Opened.NeedsMapping(csv)
-        return Opened.Imported(store(app, rows(csv, known), "CSV"))
+        // A wrong amount column was proposed before 772; it may even read a line now and then. Asked only when there is a better one.
+        val better = guessMapping(csv.header)?.amount ?: -1
+        val wrong = better >= 0 && better != known.amount && csv.header.getOrNull(known.amount)?.let(::isOtherAmount) == true
+        val lines = if (wrong) emptyList() else rows(csv, known)
+        return if (lines.isEmpty()) Opened.NeedsMapping(csv, last = known) else Opened.Imported(store(app, lines, "CSV"))
     }
 
     /** What makes a payment this payment: date, amount, name and text. */
@@ -252,6 +309,8 @@ object BankImport {
         fun exactly(p: Parsed) = take(p) { it.hasRef(p.bankRef) && it.content == p.content }
         // Same reference, day, amount and name or IBAN, only the text reads differently (banks change it between statements).
         fun byRef(p: Parsed) = take(p) { it.hasRef(p.bankRef) && (plain(it.counterparty) == plain(p.counterparty) || (p.iban.isNotBlank() && plain(it.iban) == plain(p.iban))) }
+        // Stored from a CSV with the earlier choice of columns; a CAMT line never had the own bank as payer.
+        fun before(p: Parsed) = p.before != null && take(p) { it.dedupeKey.startsWith("CSV:") && it.content == p.before.content }
         fun withoutRef(p: Parsed) = take(p) { it.content == p.content && hasNoRef(it) } || (p.bankRef.isEmpty() && take(p) { it.content == p.content })
 
         val known = mutableListOf<Parsed>()
@@ -264,7 +323,7 @@ object BankImport {
             .filter { p -> (p.bankRef.isEmpty() || seen.add(Triple(p.bankRef, p.content, p.copy))).also { if (!it) known += p } }
         // Best fits first, for the whole file.
         val there = BooleanArray(open.size)
-        for (fit in listOf<(Parsed) -> Boolean>(::exactly, ::byRef, ::withoutRef)) open.forEachIndexed { i, p -> if (!there[i]) there[i] = fit(p) }
+        for (fit in listOf<(Parsed) -> Boolean>(::exactly, ::byRef, ::withoutRef, ::before)) open.forEachIndexed { i, p -> if (!there[i]) there[i] = fit(p) }
         var added = 0
         open.forEachIndexed { i, p -> if (there[i] || insert(dao, p, source, keys) == null) known += p else added++ }
         Result(added, known.size, source).also { it.known = known }

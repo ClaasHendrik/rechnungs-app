@@ -100,6 +100,55 @@ class BankCsvColumnsPhoneTest {
         assertEquals(11.5, line.amount, 0.001)
     }
 
+    /** Nothing could be read with the choice: said calmly, asked again with that choice filled in, and not remembered. */
+    @Test fun aChoiceThatReadsNothingIsAskedAgain() = within(seconds = 100) {
+        val bank = System.nanoTime()
+        val file = File(app.cacheDir, "TEST-$bank.csv").apply { writeText("Buchungstag;Verwendungszweck;Auftraggeber;Betrag;Leer $bank\n05.12.26;TEST Zweck $bank;TEST Maria;11,50;\n") }
+        compose.setContent { RechnungTheme { Surface(Modifier.fillMaxSize()) { BankStatementImport(Uri.fromFile(file), onClose = {}) } } }
+        fun choose(from: String, to: String) {
+            compose.onNode(hasText("Betrag") and hasText(from) and hasClickAction()).performScrollTo().performClick()
+            compose.waitForIdle()
+            compose.onAllNodes(hasText(to) and hasClickAction()).onLast().performClick()
+            compose.waitForIdle()
+        }
+        fun remembered() = runBlocking { BankImport.rememberedMapping(app, BankImport.parseCsv(file.readBytes())) }
+
+        waitFor("Spalten der CSV-Datei")
+        choose(from = "Betrag", to = "Leer $bank")
+        compose.onNodeWithText("Einlesen").performClick()
+        waitFor("konnte die App keine Buchung lesen")
+        assertEquals("not remembered", null, remembered())
+        compose.onNode(hasText("Betrag") and hasText("Leer $bank") and hasClickAction()).assertExists("the last choice is filled in")
+
+        choose(from = "Leer $bank", to = "Betrag")
+        compose.onNodeWithText("Einlesen").performClick()
+        waitFor("1 neue Buchung eingelesen")
+        assertEquals(3, remembered()?.amount)
+    }
+
+    /** A bank with a wrong choice from before: asked again with today's proposal, one tap and the file is in. */
+    @Test fun aWrongChoiceFromBeforeIsAskedAgain() = within(seconds = 100) {
+        val bank = System.nanoTime()
+        val file = File(app.cacheDir, "TEST-$bank.csv").apply { writeText("Buchungstag;Verwendungszweck;Zahlungspflichtiger;Lastschrift Ursprungsbetrag;Betrag;$bank\n05.12.26;TEST Zweck $bank;TEST Maria;;11,50;\n") }
+        val csv = BankImport.parseCsv(file.readBytes())
+        runBlocking { BankImport.rememberMapping(app, csv, BankImport.CsvMapping(0, 3, 2, -1, 1)) }
+        compose.setContent { RechnungTheme { Surface(Modifier.fillMaxSize()) { BankStatementImport(Uri.fromFile(file), onClose = {}) } } }
+        waitFor("die wohl nicht stimmt")
+        compose.onNodeWithText("Einlesen").performClick()
+        waitFor("1 neue Buchung eingelesen")
+        assertEquals(4, runBlocking { BankImport.rememberedMapping(app, csv) }?.amount)
+    }
+
+    /** Today's proposal reads nothing either (no money came in this month): the user's own choice stays filled in. */
+    @Test fun theUsersOwnChoiceStaysFilledIn() = within(seconds = 100) {
+        val bank = System.nanoTime()
+        val file = File(app.cacheDir, "TEST-$bank.csv").apply { writeText("Buchungstag;Verwendungszweck;Zahlungspflichtiger;Betrag;Eingang $bank\n05.12.26;TEST Zweck;TEST Strom;;\n") }
+        runBlocking { BankImport.rememberMapping(app, BankImport.parseCsv(file.readBytes()), BankImport.CsvMapping(0, 4, 2, -1, 1)) }
+        compose.setContent { RechnungTheme { Surface(Modifier.fillMaxSize()) { BankStatementImport(Uri.fromFile(file), onClose = {}) } } }
+        waitFor("konnte die App keine Buchung lesen")
+        compose.onNode(hasText("Betrag") and hasText("Eingang $bank") and hasClickAction()).assertExists("the last choice is filled in")
+    }
+
     @Test fun phone360() = readsTheFile(1f, 360f)
     @Test fun phone360LargeText() = readsTheFile(2f, 360f)
     @Config(qualifiers = "w411dp-h891dp-xhdpi") @Test fun phone411() = readsTheFile(1f, 411f)
