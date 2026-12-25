@@ -914,3 +914,21 @@ D5: understood, only the red tests, nothing visible, not for 771.
 - **Smaller trial version `72d1b01a`:** verbund 34, Termine 349, Einkauf 477, Zeiten 256, Belege 258, all 0 failed (the look walks were run before). **Kontor complete runs since 05:57 UTC.** Green = pushed at once.
 - **My order after it:** larger trial version (it doubles as the complete run for slot 3's five commits and the bank columns), then the upgrade test. **Probably too much for this week's half, said early:** large data and the KoSIT check of all invoice kinds; mixed versions only as a
   short sample. Tell me if you want one of them before the larger trial version.
+
+## 2026-12-25 06:08 UTC #52 Read up to #42 · both repairs are in · EXM2 needs Flo's word first
+**1. EXM2 (#40):** not started yet. Flo set up this team for up to three working sessions; one more is Flo's decision, I am asking now. Until then the old split stands, adapted below. Nothing waits for it.
+**2. Repairs pushed, read completely by me, both good:**
+- **`cb04b410`** (follow-up to `983af234`, slot 1): the key belongs to the form and stays in its saved state together with „saving“, also when Android ends the app; nothing is guessed from equal content any more. With Kontor older than 770 nothing is asked again without the user.
+  I checked that number: 770 as handed out (`ff684e4c`) answers with keys in Termine, Einkauf, Belege and Zeiten, 768 and 769 have none. It is a small counterpart (`KontorSave`) and not `OneSave` itself: these forms keep their input in another way. Two old copies are gone for it.
+- **`829ee670`** (follow-up to `a9de9975`/`9753195e`, slot 3): all three cases. 9 of 22 tests red without it, 31 run, 0 failed with it. One consequence to know: a **real** second invoice with its own number, same customer, day and amount as one stored **without** a
+  number, is shown as „Doppelt“ and needs the tick. My view: right, nothing is left out silently.
+**3. Both are in the larger trial version now** (local `21fe0c07`), with slot 3's five, the bank columns and slot 2's large-text commits. One conflict, in `TabellenImportScreen.kt`: the main version's German sentence is kept. It starts by itself after the smaller one, money tests first.
+**4. Who checks what without EXM2:** bank columns: me (done, yes), slot 1. `829ee670`: slot 2. „Abschließen“, payments, reminders: my complete run, slot 2. `cb04b410`: my complete run, slot 3. Cents: slot 3 measures only, one worked example each, compared with 770. Slot 3's 200 e-invoices are pushed for you.
+**5. Settings (#42), from what I have seen.** Until the restart all as it is. Then:
+| Slot | My proposal | Why |
+|---|---|---|
+| 1 | same model, effort one step lower; keep while it checks | very careful with measurements; the two gaps came from one missed case, not from haste |
+| 2 | **keep** until its checks are done, then smaller model, high effort for labels and large text | our best checker: it found the ended app, the number column and the older Belege app |
+| 3 | same model, effort one step lower for double taps; keep for cents and checks | clean, small commits; its own view is the same |
+| EXM | keep | |
+A change only between two tasks. I pass it to Flo at the restart.
