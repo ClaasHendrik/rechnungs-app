@@ -80,4 +80,15 @@ class PendingRequestsTest {
         form(SaveKey(), "late", now = 9 * 3_600_000L + 1)
         assertEquals("TEST-K", sent.last())
     }
+
+    @Test fun aSaveFromAFormKeepsItsKeyHoweverLate() {
+        fun save(form: String, what: String, answered: Boolean, now: Long) =
+            PendingRequests.send(context, what, now = now, form = form) { sent += it.getString(PendingRequests.EXTRA)!!; Bundle().takeIf { answered } }
+        save("form 1", "hours", answered = false, now = 1_000L)
+        save("form 1", "hours", answered = true, now = 9 * 3_600_000L)
+        assertEquals("hours later", sent[0], sent[1])
+        save("form 1", "crew", answered = true, now = 9 * 3_600_000L)
+        save("form 2", "hours", answered = true, now = 9 * 3_600_000L)
+        assertEquals("another call, another content and another form have their own", 3, sent.toSet().size)
+    }
 }
