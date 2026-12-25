@@ -1,8 +1,10 @@
 package de.chc.rechnung.ui.screens
 
+import androidx.compose.ui.semantics.Role
 import de.chc.rechnung.ui.components.HouseNumberFields
 import de.chc.rechnung.ui.components.actionButton
 import de.chc.rechnung.ui.components.InfoNote
+import de.chc.rechnung.ui.components.named
 import de.chc.rechnung.ui.components.retain
 import de.chc.rechnung.ui.components.TopAppBar
 import de.chc.rechnung.ui.components.AlertDialog
@@ -10,6 +12,8 @@ import de.chc.rechnung.ui.components.SelectField
 import de.chc.rechnung.ui.components.Button
 import de.chc.rechnung.ui.components.Switch
 import de.chc.rechnung.ui.components.OutlinedButton
+import de.chc.rechnung.ui.components.rowControl
+import de.chc.rechnung.ui.components.toggleRow
 import kotlinx.coroutines.flow.first
 import de.chc.rechnung.ui.components.TextButton
 import de.chc.rechnung.ui.components.Checkbox
@@ -233,8 +237,8 @@ fun SettingsScreen(
                     numberModifier = Modifier.focusRequester(checkState.requester("houseNumber"))
                 )
             }
-            Row(Modifier.clickable { form = form.copy(noHouseNumber = !form.noHouseNumber, houseNumber = if (!form.noHouseNumber) "" else form.houseNumber) }, verticalAlignment = Alignment.CenterVertically) {
-                Checkbox(checked = form.noHouseNumber, onCheckedChange = { form = form.copy(noHouseNumber = it, houseNumber = if (it) "" else form.houseNumber) })
+            Row(Modifier.toggleRow(form.noHouseNumber, Role.Checkbox) { form = form.copy(noHouseNumber = it, houseNumber = if (it) "" else form.houseNumber) }, verticalAlignment = Alignment.CenterVertically) {
+                Checkbox(checked = form.noHouseNumber, onCheckedChange = null, modifier = Modifier.rowControl())
                 Text(
                     if (hint("houseNumber") != null) "Keine Hausnummer (gibt es bei dieser Adresse nicht) – sonst bitte oben eintragen" else "Keine Hausnummer (gibt es bei dieser Adresse nicht)",
                     style = MaterialTheme.typography.bodySmall,
@@ -297,7 +301,7 @@ fun SettingsScreen(
                             style = MaterialTheme.typography.bodySmall
                         )
                     }
-                    Switch(checked = form.isKleinunternehmer, onCheckedChange = { form = form.copy(isKleinunternehmer = it) })
+                    Switch(checked = form.isKleinunternehmer, onCheckedChange = { form = form.copy(isKleinunternehmer = it) }, modifier = Modifier.named("Kleinunternehmer (§19 UStG)"))
                 }
             }
             if (form.isKleinunternehmer) {
@@ -401,7 +405,7 @@ fun SettingsScreen(
                                 style = MaterialTheme.typography.bodySmall
                             )
                         }
-                        Switch(checked = form.pricesIncludeVat, onCheckedChange = { form = form.copy(pricesIncludeVat = it) })
+                        Switch(checked = form.pricesIncludeVat, onCheckedChange = { form = form.copy(pricesIncludeVat = it) }, modifier = Modifier.named("Preise inklusive Umsatzsteuer eingeben"))
                     }
                 }
                 de.chc.rechnung.ui.components.AlignedCard {
@@ -414,7 +418,7 @@ fun SettingsScreen(
                                 style = MaterialTheme.typography.bodySmall
                             )
                         }
-                        Switch(checked = form.endPrices, onCheckedChange = { form = form.copy(endPrices = it) })
+                        Switch(checked = form.endPrices, onCheckedChange = { form = form.copy(endPrices = it) }, modifier = Modifier.named("Endpreise (brutto) auf der Rechnung"))
                     }
                 }
             }
@@ -435,7 +439,7 @@ fun SettingsScreen(
             CheckRow("Feiertage nach Kundenadresse (wenn beim Kunden ein Bundesland eingetragen ist)", form.holidaysByCustomer) { form = form.copy(holidaysByCustomer = it) }
 
             de.chc.rechnung.ui.components.AlignedCard {
-                Row(Modifier.fillMaxWidth().padding(horizontal = de.chc.rechnung.ui.components.Gap.cardBleed, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
+                Row(Modifier.fillMaxWidth().toggleRow(form.eInvoice, Role.Switch) { form = form.copy(eInvoice = it) }.padding(horizontal = de.chc.rechnung.ui.components.Gap.cardBleed, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
                     Column(Modifier.weight(1f)) {
                         Text("Rechnungen als E-Rechnung (ZUGFeRD) ausgeben")
                         Text(
@@ -444,12 +448,12 @@ fun SettingsScreen(
                             style = MaterialTheme.typography.bodySmall
                         )
                     }
-                    Switch(checked = form.eInvoice, onCheckedChange = { form = form.copy(eInvoice = it) })
+                    Switch(checked = form.eInvoice, onCheckedChange = null, modifier = Modifier.rowControl())
                 }
             }
 
             de.chc.rechnung.ui.components.AlignedCard {
-                Row(Modifier.fillMaxWidth().padding(horizontal = de.chc.rechnung.ui.components.Gap.cardBleed, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
+                Row(Modifier.fillMaxWidth().toggleRow(form.advanceInvoices, Role.Switch) { form = form.copy(advanceInvoices = it) }.padding(horizontal = de.chc.rechnung.ui.components.Gap.cardBleed, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
                     Column(Modifier.weight(1f)) {
                         Text("Abschlags- und Schlussrechnungen verwenden")
                         Text(
@@ -458,7 +462,7 @@ fun SettingsScreen(
                             style = MaterialTheme.typography.bodySmall
                         )
                     }
-                    Switch(checked = form.advanceInvoices, onCheckedChange = { form = form.copy(advanceInvoices = it) })
+                    Switch(checked = form.advanceInvoices, onCheckedChange = null, modifier = Modifier.rowControl())
                 }
             }
 
@@ -498,7 +502,7 @@ private fun PracticeDataDialog(onDismiss: () -> Unit) {
         onDismissRequest = { if (!running) onDismiss() },
         title = { Text(if (result == null) "Übungsdaten löschen?" else "Übungsdaten") },
         text = {
-            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 val r = result
                 if (r != null) Text(r)
                 else {
@@ -508,7 +512,7 @@ private fun PracticeDataDialog(onDismiss: () -> Unit) {
                         else "Gelöscht werden: ${p.invoices} Rechnungen/Entwürfe mit ${p.payments} Zahlungen, ${p.offers} Angebote, ${p.testCustomers} TEST-Kunden und ${p.testProducts} TEST-Artikel.\n\nVorher wird eine Datensicherung gemacht. Das Löschen lässt sich danach nur über „Wiederherstellen“ rückgängig machen."
                     )
                     Row(verticalAlignment = Alignment.CenterVertically) {
-                        Checkbox(checked = understood, onCheckedChange = { understood = it })
+                        Checkbox(checked = understood, onCheckedChange = { understood = it }, modifier = Modifier.named("Ich habe verstanden: Es sind nur Übungsdaten."))
                         Text("Ich habe verstanden: Es sind nur Übungsdaten.", Modifier.clickable { understood = !understood })
                     }
                     if (running) LinearProgressIndicator(Modifier.fillMaxWidth())
@@ -601,8 +605,8 @@ internal fun FederalStatePicker(value: String, label: String = "Bundesland Ihres
 
 @Composable
 private fun CheckRow(text: String, checked: Boolean, onChange: (Boolean) -> Unit) {
-    Row(Modifier.fillMaxWidth().clickable { onChange(!checked) }, verticalAlignment = Alignment.CenterVertically) {
-        Checkbox(checked = checked, onCheckedChange = onChange)
+    Row(Modifier.fillMaxWidth().toggleRow(checked, Role.Checkbox, onChange), verticalAlignment = Alignment.CenterVertically) {
+        Checkbox(checked = checked, onCheckedChange = null, modifier = Modifier.rowControl())
         Text(text, style = MaterialTheme.typography.bodyMedium)
     }
 }

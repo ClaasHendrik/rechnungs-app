@@ -1,6 +1,5 @@
 package de.chc.rechnung.ui.screens
 
-import androidx.compose.foundation.clickable
 import de.chc.rechnung.ui.components.InfoNote
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
@@ -23,6 +22,8 @@ import de.chc.rechnung.ui.components.OutlinedTextField
 import de.chc.rechnung.ui.components.RadioButton
 import de.chc.rechnung.ui.components.TextButton
 import de.chc.rechnung.ui.components.TopAppBar
+import de.chc.rechnung.ui.components.choiceRow
+import de.chc.rechnung.ui.components.rowControl
 import de.chc.rechnung.ui.rechnungApp
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
@@ -109,8 +110,8 @@ private fun NumberField(label: String, value: String, hint: String? = null, onCh
 
 @Composable
 private fun RadioRow(title: String, explanation: String, selected: Boolean, onClick: () -> Unit) {
-    Row(Modifier.fillMaxWidth().clickable(onClick = onClick).padding(vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
-        RadioButton(selected = selected, onClick = onClick)
+    Row(Modifier.fillMaxWidth().choiceRow(selected, onClick).padding(vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+        RadioButton(selected = selected, onClick = null, modifier = Modifier.rowControl())
         Spacer(Modifier.width(8.dp))
         Column(Modifier.weight(1f)) {
             Text(title)

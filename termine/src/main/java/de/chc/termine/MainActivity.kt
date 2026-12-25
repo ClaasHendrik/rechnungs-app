@@ -39,6 +39,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import de.chc.rechnung.ui.components.KontorAbsence
 import de.chc.rechnung.ui.components.KontorNoticeCard
+import de.chc.rechnung.ui.components.NOTICE_SHARE
 import de.chc.rechnung.ui.components.absence
 import androidx.lifecycle.repeatOnLifecycle
 import de.chc.rechnung.ui.components.TextButton
@@ -163,7 +164,7 @@ private fun TerminePages(onExit: () -> Unit, today: LocalDate, opened: String?, 
                 kontor?.takeIf { it != KontorState.CONNECTED }?.let { s ->
                     KontorNoticeCard(
                         appName = "Termine",
-                        absence = s.absence() ?: KontorAbsence.SILENT, onRetry = { KontorConnection.retry() },
+                        absence = s.absence() ?: KontorAbsence.SILENT, onRetry = { KontorConnection.retry() }, largestShare = NOTICE_SHARE,
                         onInstall = { Verbund.openKontorStorePage(context) },
                         modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp),
                     )

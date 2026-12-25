@@ -98,7 +98,8 @@ private const val TABLET_DARK = "w1333dp-h800dp-land-night-hdpi"
 
 /**
  * Look and accessibility check of the Kontor screens and dialogs that [KontorDailyLook] does not visit. A measuring
- * walk, not a regression test: it only runs with LOOK_AUDIT=1 and never fails on a finding. Each screen is shown on its
+ * walk, not a regression test: it only runs with LOOK_AUDIT=1 and fails on one finding only, a new
+ * button narrower than its longest word ([BrokenButtons]). Each screen is shown on its
  * own, without the navigation bar around it, so on the tablet it is a little wider than in the app. A step that cannot
  * be reached is written down as WALK. Output: build/look/rest_<config>/. LOOK_ONLY=<text>,<text> visits only matching screens.
  *
@@ -146,6 +147,11 @@ abstract class KontorRestLook(private val cfg: String, private val fontScale: Fl
     /** Lists and forms fill from database flows. */
     private fun settle() { repeat(3) { compose.waitForIdle(); Thread.sleep(120) }; compose.waitForIdle() }
 
+    /** Buttons narrower than their longest word that nobody has looked at yet: the one finding these walks fail on. */
+    private val broken = mutableListOf<String>()
+
+    private fun noNewBrokenButton() = org.junit.Assert.assertEquals("new buttons narrower than their longest word:\n" + broken.joinToString("\n") + "\n", 0, broken.size)
+
     private fun measure(name: String, problem: String?) {
         val file = File(outDir, "$name.png")
         captureScreenRoboImage(file, RoborazziOptions())
@@ -158,6 +164,9 @@ abstract class KontorRestLook(private val cfg: String, private val fontScale: Fl
         val lines = LookAudit.audit(top, unmerged.last(), compose.density.density, bmp, offX, offY).map { it.tsv(name) }.toMutableList()
         if (problem != null) lines.add(0, "$name\tWALK\t$problem\t\t0\t0\t0\t0")
         lines.add("$name\tSEEN\t${merged.size} window(s), ${bmp.width}x${bmp.height}\t\t0\t0\t0\t0")
+        val narrow = BrokenButtons.below(unmerged.last())
+        narrow.forEach { lines += "$name\tBUTTON\t$it\tnarrower than its longest word\t0\t0\t0\t0" }
+        broken += BrokenButtons.unknown(cfg, name, narrow)
         File(outDir, "$name.tsv").writeText(lines.joinToString("\n", postfix = "\n"))
     }
 
@@ -371,8 +380,7 @@ abstract class KontorRestLook(private val cfg: String, private val fontScale: Fl
         screen("h14_ausgaben_zuordnen", { OutgoingReview(onClose = {}) })
         screen("h20_dialog_beleg_waehlen", { OutgoingReview(onClose = {}) }) { press("Ohne Vorschlag", part = true); press("Beleg wählen"); check(compose.onAllNodes(isRoot()).fetchSemanticsNodes().size > 2) { "no dialog opened" } }
         val csv = file("TEST-umsaetze.csv", "\"Buchungstag\";\"Verwendungszweck\";\"Beguenstigter/Zahlungspflichtiger\";\"IBAN\";\"Betrag\"\n\"05.12.26\";\"TEST\";\"TEST Maria Beispiel\";\"DE00TEST0000000001\";\"10,00\"\n")
-        if (!cfg.startsWith("phone") && !cfg.startsWith("page")) // drop-downs in this dialog never settle under Robolectric on a narrow screen (Guide748)
-            screen("h15_dialog_csv_spalten", { BankStatementImport(Uri.fromFile(csv), onClose = {}) })
+        screen("h15_dialog_csv_spalten", { BankStatementImport(Uri.fromFile(csv), onClose = {}) })
         screen("h16_export_steuerberater", { TaxAdvisorExportScreen(onBack = {}, onOpenInvoice = {}, onOpenReceived = {}, onOpenBackup = {}, onOpenDatev = {}, onOpenBelege = {}) })
         screen("h17_datev", { DatevSettingsScreen(onBack = {}) })
         val pdf = Eingang.Datei(Uri.EMPTY, "TEST-Rechnung-Forstmaschinen-2026.pdf", ByteArray(0), Eingang.Art.PDF)
@@ -432,7 +440,7 @@ abstract class KontorRestLook(private val cfg: String, private val fontScale: Fl
         screen("j20_lizenzen", { LegalDocScreen(docId = "licenses", onBack = {}) })
         screen("j21_nutzungsbedingungen", { LegalDocScreen(docId = LegalTexts.TERMS.id, onBack = {}) })
         screen("j22_testbereich", { TestAreaScreen(onBack = {}) })
-        screen("j23_dialog_uebungsdaten", { SettingsScreen(onBack = {}) }) { press("App"); press("Übungsdaten löschen …"); dialog() }
+        screen("j23_dialog_uebungsdaten", { SettingsScreen(onBack = {}) }) { press("App"); press("Übungsdaten löschen …"); dialog(); waitFor(hasText("Gelöscht werden", substring = true)) }
         screen("j24_kostenlos_grenze", { KostenlosGrenzeScreen(onBack = {}) })
         runBlocking { BackupConfig(app).password = "TEST-passwort" }
         screen("j25_dialog_verschluesselung_aus", backup) { toggle("Mit Passwort verschlüsseln"); dialog() }
@@ -450,6 +458,7 @@ abstract class KontorRestLook(private val cfg: String, private val fontScale: Fl
         screen("k06_zeiteintrag", time)
         screen("k07_dialog_zeiteintrag_loeschen", time) { press("löschen", part = true); dialog() }
         screen("k08_offene_stunden", { OpenHoursScreen(onBack = {}, onOpenProject = {}, onOpenInvoice = {}) })
+        noNewBrokenButton()
     }
 
     @Composable private fun home() = HomeScreen(onNewInvoice = {}, onNewCustomer = {}, onNewOffer = {}, onNewOrder = {}, onOpenInvoice = {}, onOpenDraft = {}, onOpenOrder = {},

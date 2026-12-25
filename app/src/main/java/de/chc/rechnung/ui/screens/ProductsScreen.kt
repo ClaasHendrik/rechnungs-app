@@ -237,7 +237,7 @@ fun ProductsScreen(
                 }
             }
             item {
-                Row(Modifier.padding(horizontal = 8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                de.chc.rechnung.ui.components.ButtonRow(Modifier.padding(horizontal = 8.dp)) {
                     OutlinedButton(onClick = { tableDialog = null to null }) { Icon(Icons.Filled.Add, contentDescription = null); Spacer(Modifier.width(4.dp)); Text("Neue Preistabelle") }
                     if (products.any { it.defaultUnitPriceNet > 0.0 }) OutlinedButton(onClick = { showBulkPrice = true }) { Text("Alle Preise ändern") }
                 }

@@ -138,18 +138,10 @@ abstract class Guide748CsvWalk : Guide748BelegeBase() {
             writeText("\"Buchungstag\";\"Verwendungszweck\";\"Beguenstigter/Zahlungspflichtiger\";\"IBAN\";\"Betrag\"\n" +
                 "\"05.12.26\";\"RE $number\";\"TEST Maria Beispiel\";\"DE00TEST0000000001\";\"$amount\"\n")
         }
-        // Phone: drop-downs inside a dialog never settle under Robolectric on a narrow screen, so the phone shows the
-        // second visit of a known bank (no question); the tablet shows the column dialog.
-        if (phone) runBlocking {
-            val parsed = BankImport.parseCsv(csv.readBytes())
-            BankImport.rememberMapping(app, parsed, BankImport.guessMapping(parsed.header)!!)
-        }
         compose.setContent { RechnungTheme { androidx.compose.material3.Surface(androidx.compose.ui.Modifier.fillMaxSize()) { BankStatementImport(Uri.fromFile(csv), onClose = {}) } } }
-        if (!phone) {
-            waitForText("Spalten der CSV-Datei")
-            shot(n("N748_07_csv_spalten"), 7)
-            tap(text("Einlesen"))
-        }
+        waitForText("Spalten der CSV-Datei")
+        shot(n("N748_07_csv_spalten"), 7)
+        tap(text("Einlesen"))
         waitForText("Zahlungseingänge prüfen")
         shot(n("N748_08_csv_eingelesen"), 8, text("1 neue Buchung eingelesen.", substring = true))
     }

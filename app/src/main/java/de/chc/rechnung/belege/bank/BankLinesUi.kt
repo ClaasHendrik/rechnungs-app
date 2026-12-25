@@ -3,14 +3,15 @@ package de.chc.rechnung.belege.bank
 import de.chc.rechnung.ui.components.showUndo
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ArrowBack
 import androidx.compose.material3.AlertDialog
@@ -57,7 +58,8 @@ private val dmy = DateTimeFormatter.ofPattern("dd.MM.yyyy")
 
 private fun resultText(r: BankImport.Result) =
     (if (r.added == 1) "1 neue Buchung eingelesen" else "${r.added} neue Buchungen eingelesen") +
-        (if (r.skipped == 1) ", 1 war schon da" else if (r.skipped > 1) ", ${r.skipped} waren schon da" else "") + "."
+        (if (r.skipped == 1) ", 1 war schon da" else if (r.skipped > 1) ", ${r.skipped} waren schon da" else "") + "." +
+        (if (r.pending == 1) " 1 vorgemerkte Buchung kommt mit dem nächsten Auszug." else if (r.pending > 1) " ${r.pending} vorgemerkte Buchungen kommen mit dem nächsten Auszug." else "")
 
 private fun failure(e: Throwable): String =
     (e as? BankImport.NotReadable)?.message ?: de.chc.rechnung.belege.BelegeHost.refusal(e) ?: "Die Datei konnte nicht gelesen werden."
@@ -72,29 +74,30 @@ fun BankStatementImport(uri: android.net.Uri, onClose: () -> Unit) {
     val scope = rememberCoroutineScope()
     var message by remember { mutableStateOf<String?>(null) }
     var result by remember { mutableStateOf<BankImport.Result?>(null) }
-    var pendingCsv by remember { mutableStateOf<BankImport.Csv?>(null) }
+    var question by remember { mutableStateOf<ColumnQuestion?>(null) }
     var review by remember { mutableStateOf(false) }
     LaunchedEffect(uri) {
         runCatching { BankImport.openFrom(app, uri) }
             .onSuccess { when (it) {
                 is BankImport.Opened.Imported -> { result = it.result; message = resultText(it.result); review = true }
-                is BankImport.Opened.NeedsMapping -> pendingCsv = it.csv
+                is BankImport.Opened.NeedsMapping -> question = firstQuestion(it)
             } }
             .onFailure { message = failure(it) }
     }
-    pendingCsv?.let { csv ->
-        CsvMappingDialog(csv, onDismiss = { pendingCsv = null; onClose() }) { m ->
-            pendingCsv = null
-            scope.launch {
-                runCatching {
-                    BankImport.rememberMapping(app, csv, m)
-                    BankImport.store(app, BankImport.rows(csv, m), "CSV")
-                }.onSuccess { result = it; message = resultText(it); review = true }.onFailure { message = failure(it) }
+    question?.let { q ->
+        androidx.compose.runtime.key(q) {
+            CsvMappingDialog(q, onDismiss = { question = null; onClose() }) { m ->
+                question = null
+                scope.launch {
+                    runCatching { BankImport.importCsv(app, q.csv, m) }
+                        .onSuccess { r -> if (r == null) question = ColumnQuestion(q.csv, Why.NOTHING_READ, m) else { result = r; message = resultText(r); review = true } }
+                        .onFailure { message = failure(it) }
+                }
             }
         }
     }
     if (review) BankLinesReview(onClose = onClose, notice = message, imported = result)
-    else if (message != null && pendingCsv == null) AlertDialog(
+    else if (message != null && question == null) AlertDialog(
         onDismissRequest = onClose, title = { Text("Kontoauszug") }, text = { Text(message!!) },
         confirmButton = { TextButton(onClick = onClose) { Text("OK") } },
     )
@@ -146,24 +149,40 @@ fun BankPaymentsCard() {
     if (review) BankLinesReview(onClose = { review = false })
 }
 
+/** Why the app asks which column of a CSV file holds what. */
+private enum class Why(val text: String) {
+    NEW_BANK("Diese Bank kennt die App noch nicht. Bitte prüfen Sie, welche Spalte was enthält – beim nächsten Mal merkt sie es sich."),
+    NOTHING_READ("Mit dieser Auswahl konnte die App keine Buchung lesen. Bitte prüfen Sie vor allem die Spalten für Datum und Betrag."),
+    WRONG_BEFORE("Für diese Bank hat sich die App eine Spalte gemerkt, die wohl nicht stimmt. Bitte prüfen Sie die Auswahl noch einmal."),
+}
+/** One question; a new object = asked anew, with [proposal] filled in. */
+private class ColumnQuestion(val csv: BankImport.Csv, val why: Why, val proposal: BankImport.CsvMapping?)
+
+/** A new bank: today's proposal. A choice that is wrong: that choice with only the wrong column changed, or as it was when nothing can be read that way either. */
+private fun firstQuestion(n: BankImport.Opened.NeedsMapping): ColumnQuestion {
+    val last = n.last ?: return ColumnQuestion(n.csv, Why.NEW_BANK, BankImport.guessMapping(n.csv.header))
+    return BankImport.repaired(n.csv, last)?.let { ColumnQuestion(n.csv, Why.WRONG_BEFORE, it) } ?: ColumnQuestion(n.csv, Why.NOTHING_READ, last)
+}
+
 @Composable
-private fun CsvMappingDialog(csv: BankImport.Csv, onDismiss: () -> Unit, onOk: (BankImport.CsvMapping) -> Unit) {
-    val guess = BankImport.guessMapping(csv.header)
+private fun CsvMappingDialog(question: ColumnQuestion, onDismiss: () -> Unit, onOk: (BankImport.CsvMapping) -> Unit) {
+    val csv = question.csv
+    val guess = question.proposal
     val cols = listOf(-1) + csv.header.indices.toList()
     fun label(i: Int) = if (i < 0) "– keine –" else csv.header[i].ifBlank { "Spalte ${i + 1}" }
     var date by remember { mutableStateOf(guess?.date ?: 0) }
     var amount by remember { mutableStateOf(guess?.amount ?: 0) }
     var party by remember { mutableStateOf(guess?.counterparty ?: -1) }
     var reference by remember { mutableStateOf(guess?.reference ?: -1) }
-    AlertDialog(
+    // The shared dialog, not Material's: it sets its own width. Without that a dialog with fields freezes on a phone.
+    de.chc.rechnung.ui.components.AlertDialog(
         onDismissRequest = onDismiss,
         title = { Text("Spalten der CSV-Datei") },
         text = {
-            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                Text("Diese Bank kennt die App noch. Bitte prüfen Sie, welche Spalte was enthält – beim nächsten Mal merkt sie es sich.",
-                    style = MaterialTheme.typography.bodySmall)
+            Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Text(question.why.text, style = MaterialTheme.typography.bodySmall)
                 SelectField(label = "Datum", options = csv.header.indices.toList(), selected = date, optionLabel = ::label, onSelect = { date = it }, modifier = Modifier.fillMaxWidth())
-                SelectField(label = "Betrag", options = csv.header.indices.toList(), selected = amount, optionLabel = ::label, onSelect = { amount = it }, modifier = Modifier.fillMaxWidth())
+                SelectField(label = "Betrag", options = csv.header.indices.toList(), selected = amount, optionLabel = { if (it < 0) "bitte wählen" else label(it) }, onSelect = { amount = it }, modifier = Modifier.fillMaxWidth())
                 SelectField(label = "Name (Zahler)", options = cols, selected = party, optionLabel = ::label, onSelect = { party = it }, modifier = Modifier.fillMaxWidth())
                 SelectField(label = "Verwendungszweck", options = cols, selected = reference, optionLabel = ::label, onSelect = { reference = it }, modifier = Modifier.fillMaxWidth())
             }
@@ -284,7 +303,7 @@ fun BankLinesReview(onClose: () -> Unit, notice: String? = null, imported: BankI
                                     fontWeight = FontWeight.Bold, style = MaterialTheme.typography.bodySmall)
                                 Text("Warum: ${match.why}" + if (!match.exact) " – Betrag weicht ab (Teilzahlung?)" else "", style = MaterialTheme.typography.bodySmall)
                             } else Text("Keine passende offene Rechnung gefunden.", style = MaterialTheme.typography.bodySmall)
-                            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            de.chc.rechnung.ui.components.ButtonRow {
                                 if (match != null) Button(onClick = { bookLine(line, match.entry.invoiceId) }) { Text("Buchen") }
                                 OutlinedButton(onClick = { choose = line }) { Text(if (match != null) "Andere" else "Rechnung wählen") }
                                 TextButton(onClick = {

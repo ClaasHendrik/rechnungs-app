@@ -204,8 +204,13 @@ object Fields {
     val CUSTOMER_ROLES = listOf(Role.NAME, Role.STREET, Role.PLZ, Role.CITY, Role.PLZ_CITY, Role.PHONE, Role.EMAIL, Role.IGNORE)
     val PRODUCT_ROLES = listOf(Role.PRODUCT, Role.UNIT, Role.PRICE, Role.IGNORE)
 
-    /** A recognised table: rows of cells (already split), whether the first row is a header, and guessed roles. */
-    data class Table(val rows: List<List<String>>, val header: Boolean, val roles: List<Role>) {
+    /**
+     * A recognised table: rows of cells (already split), whether the first row is a header, and guessed roles.
+     * [outside]: rows that do not fit into the columns, as read; [unread] names them. [uneven]: the [rows] (by
+     * number) that had fewer or more cells than there are columns, as read; their cells may stand in the wrong column.
+     */
+    data class Table(val rows: List<List<String>>, val header: Boolean, val roles: List<Role>, val outside: List<String> = emptyList(),
+        val uneven: Map<Int, String> = emptyMap()) {
         val columns: Int get() = roles.size
         val body: List<List<String>> get() = if (header) rows.drop(1) else rows
     }
@@ -219,16 +224,25 @@ object Fields {
     )
 
     fun table(text: String, art: Art): Table {
-        val raw = ListCsv.rows(text)
+        val raw = ListCsv.rows(text).filter { it.isNotEmpty() }
         if (raw.isEmpty()) return Table(emptyList(), false, emptyList())
         // Column count: the most common row width (OCR may merge or split cells on single rows).
         val cols = raw.groupingBy { it.size }.eachCount().maxWith(compareBy({ it.value }, { it.key })).key
-        val rows = raw.filter { it.size in (cols - 1)..(cols + 1) }.map { r -> (r + List(cols) { "" }).take(cols) }
+        // A short row keeps its place with empty cells, one cell too many joins the last column; whether such a row is
+        // taken depends on the columns ([suits]). What is left cannot be assigned to the columns: far too many cells, or a
+        // single cell in a wide table (a heading, a page number).
+        val readable = raw.filter { it.size <= cols + 1 && (it.size > 1 || cols <= 2) }
         val allowed = if (art == Art.ARTIKEL) PRODUCT_ROLES else CUSTOMER_ROLES
-        val first = rows.firstOrNull().orEmpty()
+        // Short lines above the first full row („Stand  24.12.2026“) are headings, too, with or without column titles.
+        val top = readable.indexOfFirst { it.size >= cols - 1 }
+        val first = readable[top]
         val headerRoles = first.map { cell -> HEADER_WORDS.entries.firstOrNull { (r, re) -> r in allowed && re.containsMatchIn(cell.trim()) }?.key }
         val header = headerRoles.count { it != null } >= minOf(2, cols) && first.none { amounts(it).isNotEmpty() }
-        val body = if (header) rows.drop(1) else rows
+        val kept = readable.drop(top)
+        val rows = kept.map { r -> List(cols) { c -> if (c == cols - 1) r.drop(c).joinToString(" ") else r.getOrElse(c) { "" } } }
+        val outside = raw.filter { r -> kept.none { it === r } }.map(::asRead)
+        // Much shorter rows say nothing about the columns.
+        val body = rows.filterIndexed { i, _ -> kept[i].size >= cols - 1 && !(header && i == 0) }
         val roles = (0 until cols).map { c ->
             headerRoles.getOrNull(c).takeIf { header } ?: guess(body.map { it[c] }, art)
         }.toMutableList()
@@ -238,7 +252,7 @@ object Fields {
         // A role should appear only once; later duplicates are switched off.
         val seen = mutableSetOf<Role>()
         for (i in roles.indices) if (roles[i] != Role.IGNORE && !seen.add(roles[i])) roles[i] = Role.IGNORE
-        return Table(rows, header, roles)
+        return Table(rows, header, roles, outside, kept.indices.filter { kept[it].size != cols }.associateWith { asRead(kept[it]) })
     }
 
     private fun guess(cells: List<String>, art: Art): Role {
@@ -258,13 +272,88 @@ object Fields {
         }
     }
 
+    /** What a cell looks like, to compare the columns that have no role. */
+    private fun kind(cell: String): String = when {
+        EMAIL.containsMatchIn(cell) -> "e-mail"
+        amounts(cell).isNotEmpty() -> "amount"
+        PLZ_CITY.matches(cell) -> "postcode and town"
+        cell.matches(POSTCODE) -> "postcode"
+        isPhone(cell) -> "phone"
+        cell.none(Char::isLetter) -> "number"
+        else -> "text"
+    }
+    private val POSTCODE = Regex("""(?:D-)?\d{5}""")
+    private fun isPhone(cell: String) = PHONE.matches(cell) && cell.count(Char::isDigit) >= 6
+    /** One amount and nothing else; „1 250,00 €“ is none, the digits before it may belong to it. */
+    private val ONE_AMOUNT = Regex("""^(?:€|EUR)?\s*${AMOUNT.pattern}\s*(?:€|EUR)?$""")
+    /** Lines below or between the rows of a list. */
+    private val NO_NAME = Regex("""(?i)^(seite|blatt|summe|gesamt|gesamtsumme|anzahl|übertrag|stand)\b""")
+
+    /**
+     * Does every filled cell of an uneven row suit its column? If not, something is missing or too much in the middle and
+     * the rest has moved: better to name such a row than to take a phone number for a street.
+     */
+    private fun suits(row: List<String>, t: Table): Boolean {
+        val complete = t.body.filterIndexed { i, _ -> t.at(i) !in t.uneven }
+        // Net and gross side by side: with one of them missing the other moves into its place and looks right there.
+        val amountColumns = (0 until t.columns).filter { c ->
+            val filled = complete.map { it[c].trim() }.filter { it.isNotEmpty() }
+            t.roles[c] == Role.PRICE || filled.count { kind(it) == "amount" } * 2 > filled.size
+        }
+        if (amountColumns.size > 1 && amountColumns.any { kind(row[it].trim()) != "amount" }) return false
+        return row.withIndex().filter { it.value.isNotBlank() }.all { (c, raw) ->
+            val cell = raw.trim()
+            val name = kind(cell) == "text" && cell.count(Char::isLetter) >= 2 && !NO_NAME.containsMatchIn(cell)
+            when (t.roles[c]) {
+                Role.NAME -> name
+                Role.PRODUCT -> name && cell.lowercase() !in UNITS
+                Role.STREET -> STREET.matches(cell)
+                Role.PLZ -> cell.matches(POSTCODE)
+                Role.CITY -> kind(cell) == "text" && cell.none(Char::isDigit)
+                Role.PLZ_CITY -> PLZ_CITY.matches(cell)
+                Role.PHONE -> isPhone(cell)
+                Role.EMAIL -> EMAIL.matches(cell)
+                Role.UNIT -> cell.lowercase() in UNITS || (kind(cell) == "text" && complete.any { it[c].trim().equals(cell, ignoreCase = true) })
+                Role.PRICE -> ONE_AMOUNT.matches(cell)
+                Role.IGNORE -> complete.any { it[c].isNotBlank() && kind(it[c].trim()) == kind(cell) }
+            }
+        }
+    }
+
+    /** Position in [Table.body] → position in [Table.rows], which [Table.uneven] counts by. */
+    private fun Table.at(bodyRow: Int) = bodyRow + if (header) 1 else 0
+
+    private val DIGITS_BEFORE_AMOUNT = Regex("""\d\s+${AMOUNT.pattern}""")
+    private val THREE_DIGITS_AMOUNT = Regex("""^\d{3},\d{2}(?!\d)""")
+    private fun isNumber(cell: String) = cell.isNotEmpty() && cell.all(Char::isDigit)
+
+    /**
+     * Rows whose price may have lost its thousands to a gap: „1 250,00 €“ in one cell, or „1“ in the cell before and
+     * „250,00 €“ behind it, unless that column holds plain numbers anyway („100“ pieces). Named, not guessed.
+     */
+    private fun tornPrice(t: Table): (List<String>) -> Boolean {
+        val price = t.roles.indexOf(Role.PRICE)
+        if (price < 0) return { false }
+        val numbersBefore = price > 0 && t.body.map { it[price - 1].trim() }.filter { it.isNotEmpty() }.let { b -> b.count(::isNumber) * 2 > b.size }
+        return { r ->
+            DIGITS_BEFORE_AMOUNT.containsMatchIn(r[price]) ||
+                (price > 0 && !numbersBefore && isNumber(r[price - 1].trim()) && THREE_DIGITS_AMOUNT.containsMatchIn(r[price].trim()))
+        }
+    }
+
+    /** The rows to take: the complete ones, and those with fewer or more cells where it is clear what is what. */
+    private fun taken(t: Table): List<IndexedValue<List<String>>> {
+        val torn = tornPrice(t)
+        return t.body.withIndex().filter { (i, r) -> (t.at(i) !in t.uneven || suits(r, t)) && !torn(r) }
+    }
+
     /** Applies the (possibly user-corrected) roles. Rows without a name / product are skipped. */
     fun fromTable(t: Table, art: Art, pages: Int = 1): ScannerHandover {
         fun cell(r: List<String>, role: Role) = t.roles.indexOf(role).takeIf { it >= 0 }?.let { r.getOrNull(it)?.trim() }.orEmpty()
-        return if (art == Art.ARTIKEL) ScannerHandover(art, pages, products = t.body.mapNotNull { r ->
+        return if (art == Art.ARTIKEL) ScannerHandover(art, pages, products = taken(t).mapNotNull { (_, r) ->
             val name = cell(r, Role.PRODUCT).ifEmpty { return@mapNotNull null }
             Product(name, cell(r, Role.UNIT), money(amounts(cell(r, Role.PRICE)).firstOrNull()))
-        }) else ScannerHandover(art, pages, customers = t.body.mapNotNull { r ->
+        }) else ScannerHandover(art, pages, customers = taken(t).mapNotNull { (_, r) ->
             val name = cell(r, Role.NAME).ifEmpty { return@mapNotNull null }
             val pc = PLZ_CITY.find(cell(r, Role.PLZ_CITY))
             Party(
@@ -274,6 +363,17 @@ object Fields {
             )
         })
     }
+
+    /** Rows [fromTable] leaves out, as read, so the user hears about each of them. */
+    fun unread(t: Table, art: Art): List<String> {
+        val main = t.roles.indexOf(if (art == Art.ARTIKEL) Role.PRODUCT else Role.NAME)
+        // No column chosen as the name yet: that is for the user to do, no row is to blame.
+        if (main < 0) return t.outside
+        val named = taken(t).filter { it.value[main].isNotBlank() }.map { it.index }.toSet()
+        return t.outside + t.body.withIndex().filter { it.index !in named }.map { (i, r) -> t.uneven[t.at(i)] ?: asRead(r) }
+    }
+
+    private fun asRead(row: List<String>) = row.filter { it.isNotBlank() }.joinToString("  ")
 
     private fun Product(name: String, unit: String, price: String?) = ScannerHandover.Product(name, unit, price)
 }

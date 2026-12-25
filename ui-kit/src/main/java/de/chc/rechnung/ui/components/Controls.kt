@@ -2,13 +2,14 @@ package de.chc.rechnung.ui.components
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
-import androidx.compose.material3.minimumInteractiveComponentSize
-import androidx.compose.ui.draw.drawBehind
-import androidx.compose.ui.graphics.addOutline
-import androidx.compose.ui.graphics.drawscope.clipPath
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
@@ -19,10 +20,7 @@ import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.MaterialTheme
-import de.chc.rechnung.ui.theme.LocalLookExtras
-import de.chc.rechnung.ui.theme.LocalStyleSpec
-import de.chc.rechnung.ui.theme.glow
-import de.chc.rechnung.ui.theme.hardShadow
+import androidx.compose.material3.minimumInteractiveComponentSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -30,10 +28,21 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.composed
+import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
+import androidx.compose.ui.graphics.addOutline
+import androidx.compose.ui.graphics.drawscope.clipPath
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import de.chc.rechnung.ui.theme.LocalLookExtras
+import de.chc.rechnung.ui.theme.LocalStyleSpec
+import de.chc.rechnung.ui.theme.glow
+import de.chc.rechnung.ui.theme.hardShadow
 
 /**
  * Keyboard focus made visible (D32): a thick orange frame around the
@@ -297,6 +306,33 @@ fun Checkbox(checked: Boolean, onCheckedChange: ((Boolean) -> Unit)?, modifier: 
 @Composable
 fun RadioButton(selected: Boolean, onClick: (() -> Unit)?, modifier: Modifier = Modifier, enabled: Boolean = true) =
     androidx.compose.material3.RadioButton(selected, onClick, modifier.focusFrame(CircleShape), enabled = enabled)
+
+/**
+ * A row that is one switch or tick box as a whole: TalkBack reads its text as the name, and a tap anywhere switches it.
+ * The control inside gets [rowControl] and no action of its own.
+ */
+fun Modifier.toggleRow(checked: Boolean, role: Role, onChange: (Boolean) -> Unit): Modifier =
+    focusFrame(RoundedCornerShape(8.dp)).toggleable(checked, role = role, onValueChange = onChange)
+
+/** The same for one of several choices. */
+fun Modifier.choiceRow(selected: Boolean, onClick: () -> Unit): Modifier =
+    focusFrame(RoundedCornerShape(8.dp)).selectable(selected, role = Role.RadioButton, onClick = onClick)
+
+/** Without an action of its own a control takes less room; this keeps the usual 48 dp, so no row changes its height. */
+@Composable
+fun Modifier.rowControl(): Modifier = minimumInteractiveComponentSize()
+
+/** A name for TalkBack where the text beside the control must not switch it (tax, consents). */
+fun Modifier.named(name: String): Modifier = semantics { contentDescription = name }
+
+/**
+ * Buttons side by side; one that has no room left goes into the next line. In a plain Row the last button gets what the
+ * others leave, with large text or a wide look down to one letter per line („Alle Preise ändern“, 25.12.2026).
+ */
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+fun ButtonRow(modifier: Modifier = Modifier, gap: Dp = 8.dp, content: @Composable () -> Unit) =
+    FlowRow(modifier, horizontalArrangement = Arrangement.spacedBy(gap), verticalArrangement = Arrangement.spacedBy(8.dp)) { content() }
 
 /** 747: true in Nordlicht II (no style-sheet look set). */
 @Composable

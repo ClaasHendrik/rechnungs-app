@@ -285,13 +285,13 @@ fun SourceEditorScreen(id: Long, articleId: Long, onBack: () -> Unit, onSaved: (
             placeholder = if (suppliers == null && supplierId != null) "Gewählt – der Name folgt" else "Bitte wählen",
             emptyText = if (suppliers == null) "Kontor hat noch nicht geantwortet" else null)
         Field("Einkaufspreis netto (€) *", price, number = true) { price = it }
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            Field("Packeinheit", packUnit, Modifier.weight(1f), supporting = "z. B. Kanister") { packUnit = it }
-            Field("Menge je Pack", packQty, Modifier.weight(1f), number = true, supporting = article?.unit) { packQty = it }
+        SideBySide(fieldSide("Packeinheit", "z. B. Kanister"), fieldSide("Menge je Pack", article?.unit)) {
+            Field("Packeinheit", packUnit, supporting = "z. B. Kanister") { packUnit = it }
+            Field("Menge je Pack", packQty, number = true, supporting = article?.unit) { packQty = it }
         }
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            Field("Artikelnummer beim Lieferanten", itemNo, Modifier.weight(2f)) { itemNo = it }
-            Field("Lieferzeit (Tage)", leadTime, Modifier.weight(1f), number = true) { leadTime = it }
+        SideBySide(fieldSide("Artikelnummer beim Lieferanten"), fieldSide("Lieferzeit (Tage)"), firstWeight = 2f) {
+            Field("Artikelnummer beim Lieferanten", itemNo) { itemNo = it }
+            Field("Lieferzeit (Tage)", leadTime, number = true) { leadTime = it }
         }
         base?.lastPaidNet?.let { Text("Zuletzt bezahlt: ${Money.euro(it)}" + (base?.lastPaidDate?.let { d -> " am ${deDate(d)}" } ?: ""), style = MaterialTheme.typography.bodySmall) }
         // The whole row toggles (bigger target, one TalkBack element: label + state).

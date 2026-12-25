@@ -38,7 +38,8 @@ private const val TABLET = "w1333dp-h800dp-land-hdpi"
 
 /**
  * C6 look and accessibility check of Kontor's daily screens. A measuring walk, not a regression test: it only runs
- * with the environment variable LOOK_AUDIT=1 and never fails on a finding. Output: build/look/<config>/.
+ * with the environment variable LOOK_AUDIT=1 and fails on one finding only, a new
+ * button narrower than its longest word ([BrokenButtons]). Output: build/look/<config>/.
  *
  * LOOK_AUDIT=1 ./gradlew testGeneralDebugUnitTest --rerun --tests 'de.chc.rechnung.look.*'
  *
@@ -124,6 +125,11 @@ abstract class KontorDailyLook(private val cfg: String, private val fontScale: F
         Thread.sleep(400); compose.waitForIdle(); Thread.sleep(100); compose.waitForIdle()
     }
 
+    /** Buttons narrower than their longest word that nobody has looked at yet: the one finding these walks fail on. */
+    private val broken = mutableListOf<String>()
+
+    private fun noNewBrokenButton() = org.junit.Assert.assertEquals("new buttons narrower than their longest word:\n" + broken.joinToString("\n") + "\n", 0, broken.size)
+
     private fun measure(name: String, problem: String?) {
         val file = File(outDir, "$name.png")
         captureScreenRoboImage(file, RoborazziOptions())
@@ -137,6 +143,9 @@ abstract class KontorDailyLook(private val cfg: String, private val fontScale: F
         val lines = found.map { it.tsv(name) }.toMutableList()
         if (problem != null) lines.add(0, "$name\tWALK\t$problem\t\t0\t0\t0\t0")
         lines.add("$name\tSEEN\t${merged.size} window(s), ${bmp.width}x${bmp.height}\t\t0\t0\t0\t0")
+        val narrow = BrokenButtons.below(unmerged.last())
+        narrow.forEach { lines += "$name\tBUTTON\t$it\tnarrower than its longest word\t0\t0\t0\t0" }
+        broken += BrokenButtons.unknown(cfg, name, narrow)
         File(outDir, "$name.tsv").writeText(lines.joinToString("\n", postfix = "\n"))
     }
 
@@ -190,6 +199,7 @@ abstract class KontorDailyLook(private val cfg: String, private val fontScale: F
         screen("20_bereich_geld", hasText("Offene Posten", substring = true)) { goTo("Geld") }
         screen("21_bereich_mehr", hasText("Firmendaten", substring = true)) { goTo("Mehr") }
         screen("22_einstellungen", hasText("Kleinunternehmer", substring = true)) { goTo("Einstellungen") }
+        noNewBrokenButton()
     }
 }
 
