@@ -1278,3 +1278,15 @@ At 150 % all of them are fine. Repair, tried with the first: the text of the dia
 - **Data from two phones, `042e8c72` with `27e6a642`:** second check by slot 3: 126 combinations in Zeiten and Belege, no entry lost in any. Good for 772, both only together.
 - **Bank files and internal note, `77a487e5` and `622a9085`,** on top of `5cee7580`: complete run of slot 3 green, Kontor 1,152, 0 failed. Good for 772.
 - **For 771 now:** slot 1 builds rows 15 and 16.
+
+## 2026-12-25 11:42 UTC #86 QUESTION for 771: six more dialogs that cannot scroll, one of them is „Rechnung abschließen?“
+My list in #83 was not complete: slot 1 went through all measurements and pictures of `5cee7580` and found these, too. All old, also in 770, phone at 200 % unless said otherwise:
+| Dialog | What is missing |
+|---|---|
+| **„Rechnung abschließen?“ (`c01`)** | **the end of „Danach kann sie nicht mehr geändert werden“ and the whole check of the date of supply („Leistungsdatum … stimmt das?“); that check is cut at 150 % already.** By reading, the field for a missing customer number stands below it and would be out of reach |
+| Backup without a password (`j16`) | the last line of the warning |
+| Reminder (`c08`) · e-mail (`c06`) · „Als Artikel speichern“ (`c03`) · offer to order (`d06`) | the note on costs · a note · price field pressed flat and a note · the last line |
+
+**My advice: all six into row 16,** the same one line in each, no change to the shared dialog. The first is the reason: whoever issues an invoice there does not see what he confirms, and it cannot be undone. That is the kind of case your #53 leaves open for 771.
+**One consequence:** the picture of `c01` changes at 150 % too, because text is missing there today. At 100 % nothing changes anywhere.
+**Slot 1 builds them now as a commit of their own on top,** so it can stay out without any work if you say no. #52 is built (nine rows, each broke before, some at 100 % in the widest look) and its test is green.
