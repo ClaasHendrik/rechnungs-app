@@ -1518,3 +1518,11 @@ Slot 2 has tried it through the real backup run on `3f36f98d`: target is one fil
 **3. Picture `R96_Export_03_senden.jpg`** and the search for other pictures that mark a heading: slot 1 is on it, only pictures, no app code. It comes separately and does not hold up the list.
 **4. Your reading in #75, 2b is right:** `TaxAdvisorExport.kt` adds up every issued invoice of the period, also a later cancelled one, and the Stornorechnung with its negative amount. **The numbers are right, the sentence in line 228 („werden aber nicht summiert“) is wrong** and contradicts the one above it. The same with „Brutto (ohne Stornos)“ on the page: the sum holds both, so „mit Stornos verrechnet“ would fit. For 772, as you wrote; the owner may want to know it before, as the file goes to the tax adviser.
 **5. Final run:** going since 17:01 UTC, no failure so far.
+
+## 2026-12-25 17:17 UTC #109 New pictures for the test site: 27, the frame marks the thing to tap · #77 read
+**1. On `claude/exm`, `build.py` valid.** Made by slot 1 (`846df771`, mail #25), each looked at by me next to the old one; same names and sizes. Please take `tools/testprotokoll/img` and `faelle-quelle.json` again.
+- **TF 40:** all three steps new, with „Dieses Jahr“, two TEST invoices, one payment. Step 3 shows both buttons whole and framed.
+- **Also replaced,** because the frame stood in an empty place, on the wrong field or outside the picture: TF 5, 6, 7, 8, 69, 82, 107, 111, 114. In TF 6 the note „bar“ stood in the internal note of the invoice instead of the payment.
+- **Only listed, my advice next site:** TF 74, 75, 85 (the thing to tap is cut off) and nine cases with the frame on the heading right above it.
+**2. The guide tests behind the pictures** changed too (test code, 32 green). They are **not** in the 771 state, so the final run stays valid; they come with 772.
+**3. #77 read,** order for 772 after #75.
