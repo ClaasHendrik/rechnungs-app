@@ -74,6 +74,13 @@ object BelegeEntry {
         catch (c: kotlinx.coroutines.CancellationException) { throw c }
         catch (_: Exception) { true }
     }
+
+    /** Is receipt [id] still the one that was [loaded]? Its number alone does not say so once Kontor was restored. No answer = no. */
+    suspend fun sameReceipt(app: RechnungApp, id: Long, loaded: Any?): Boolean = withContext(Dispatchers.IO + StrictReads) {
+        try { app.database.expenseDao().getById(id)?.let { it.createdAt == (loaded as? Expense)?.createdAt } == true }
+        catch (c: kotlinx.coroutines.CancellationException) { throw c }
+        catch (_: Exception) { false }
+    }
 }
 
 /**

@@ -235,7 +235,7 @@ private fun BelegeScreens(onExit: () -> Unit, startNew: Boolean = false) {
         Page.EXPENSE -> androidx.compose.runtime.key(draftKey) {
             BackHandler(onBack = back)
             de.chc.rechnung.ui.components.DraftScope(persistAs = "expense", recordId = id, onBack = back, storeKey = draftKey,
-                stillEditable = { BelegeEntry.receiptExists(app, it) }) { BelegeEntry.ExpenseEditor(id, onDone = back) }
+                sameRecord = { rid, loaded -> BelegeEntry.sameReceipt(app, rid, loaded) }) { BelegeEntry.ExpenseEditor(id, onDone = back) }
         }
         Page.STATEMENT -> androidx.compose.runtime.key(draftKey) {
             BackHandler(onBack = back)

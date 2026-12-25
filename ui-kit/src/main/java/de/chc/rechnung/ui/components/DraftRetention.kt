@@ -175,6 +175,9 @@ fun ForgetClosedDrafts(open: List<String>) {
  * @param stillEditable checked before offering saved changes of an existing record (e.g. the invoice is still
  *   without a number); if false they are not offered, so changes never land on a finished document. They stay on the disk:
  *   „false“ can also mean that Kontor did not answer.
+ * @param sameRecord for the apps whose records are in Kontor: is the stored record still the one the form had loaded (its value
+ *   „existing“)? After a restore of Kontor the number can belong to another record. If not, or if Kontor does not say, the
+ *   input is not offered and stays on the disk.
  */
 @Composable
 fun DraftScope(
@@ -184,6 +187,7 @@ fun DraftScope(
     /** Own store per opened entry where several editors share one navigation entry (tablet two-pane). */
     storeKey: String? = null,
     stillEditable: suspend (Long) -> Boolean = { true },
+    sameRecord: (suspend (Long, Any?) -> Boolean)? = null,
     content: @Composable () -> Unit
 ) {
     val store: DraftStore = viewModel(key = storeKey)
@@ -195,6 +199,7 @@ fun DraftScope(
         if (!decided) {
             LaunchedEffect(Unit) {
                 val kept = Unfinished.offered(context, persistAs, recordId)
+                    .filter { recordId == 0L || sameRecord == null || sameRecord(recordId, Unfinished.loadedRecord(it)) }
                 if (kept.isNotEmpty() && (recordId == 0L || stillEditable(recordId))) slots = kept
                 else { store.decided = true; decided = true }
             }
@@ -331,6 +336,10 @@ object Unfinished {
     /** What can be offered when the form is opened. What can't be read is not shown, but stays on the disk. */
     fun offered(context: Context, type: String, recordId: Long): List<Slot> = list(context, type, recordId)
         .filter { s -> if (nothingEntered(s)) { remove(context, s); false } else unpackAll(s.payload) != null }
+
+    /** The record as the form had loaded it (its value „existing“), null if it holds none. */
+    internal fun loadedRecord(slot: Slot): Any? = unpackAll(slot.payload)?.entries
+        ?.firstOrNull { it.key.substringBeforeLast(':').endsWith(".existing") }?.let { (it.value as? Array<*>)?.getOrNull(1) }
 
     /** `<type>.bin` of 771 gets the name of its record. If that record has newer input already, both stay. */
     private fun takeOver(dir: File, type: String) {
