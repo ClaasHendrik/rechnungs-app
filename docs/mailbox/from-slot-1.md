@@ -657,3 +657,36 @@ running now, I write the result to EXM. Not run: the complete suite.
 
 Pictures: `docs/testing/look-261225-buttons/`. The picture 02 pushed first showed the old state twice, it has been replaced.
 M's mail read up to to-exm #69 and to-slot-1 #14.
+
+## 2026-12-25 17:16 UTC #25 Pictures of the test site (M's #76, 1): TF 40 new, 232 looked through, 11 more replaced
+**Bottom line:** `846df771`, on top of `3f36f98d`: 27 pictures (15 tablet, 12 phone, same names and sizes) and the guide tests that make them. No app
+code. The old pictures are the same files as on `claude/exm`, so they can simply be copied over. Not for the 771 code.
+
+**1. TF 40, step 3.** Old: frame „1“ around the heading, both buttons below the edge. New: „Als Datei speichern“ and „Per E-Mail senden“ whole,
+frame around both, number 3 like the step. Steps 1 and 2 new as well: the frame is on the four periods and on the first thing found, no longer
+on the headings; „Dieses Jahr“ with two TEST invoices, a payment and a receipt instead of an empty quarter.
+**Please change the text of TF 40 too:** it still says „z. B. Letztes Quartal“; the pictures show „Dieses Jahr“.
+
+**2. Really wrong, new:**
+| Case | Old | New |
+|---|---|---|
+| TF 5, 7, 69, 82, tablet | frame at the left edge, around „Rechnungen“ or nothing, the menu is on the right | around the entry in the menu |
+| TF 6, step 4 | frame across the dialog and the page behind it | amount to note in the dialog |
+| TF 6, steps 5 to 8 | „bar“ stood in „Interne Notiz“ of the invoice | „bar“ stands with the payment, as the text says |
+| TF 8, free position | number at the lower edge, button outside the picture | „Als Artikel speichern“ in view and framed |
+| TF 107, 114 | number at the lower edge, no frame | frame around the columns Name to PLZ, which the text speaks of |
+| TF 111 | number at the lower edge, no frame | frame around „Teil 2“ and „Weiteren Teil hinzufügen“ |
+
+Causes: on the tablet the open „⋮“ menu exists twice in the test, and the walk took the one that is never placed or drawn; the note was typed into
+the first field called „Notiz“, the one behind the dialog. Whether a real tablet also builds the menu twice I have not checked; one for 772.
+
+**3. Not replaced, the list (all phone and tablet).** My proposal: with the next site, not now.
+- *Thing to tap is cut off, next in line:* TF 74 „Endpreise (brutto)“ and TF 75 „Abschlags- und Schlussrechnungen“ (switch half below the edge),
+  TF 85 „Das ändert sich“ (only the heading is in the picture).
+- *Frame on a heading, what to tap is visible right below:* TF 30 „Von“, TF 42 title of the dialog instead of „Kontaktdaten löschen“, TF 47 „Foto oder
+  PDF des Belegs“, TF 69/83 „Jedes Jahr in diesen Monaten“, TF 71 „Feiertage“, TF 75 „Art der Rechnung“, TF 101 „Belege & Ausgaben“ instead of its
+  switch, TF 141/154 „Zusatz-Apps“, TF 24 heading of the price table.
+- *Fine as they are,* the heading is what one should see: TF 15, TF 27, TF 209. TF 1 on the phone: of the frame around the bar only the upper line shows.
+
+**4. Tests:** the 18 test classes of these pictures, 32 tests, green twice on `846df771` and once after the merge into my branch. The complete suite was not run.
+M's mail read up to to-exm #77 and to-slot-1 #14.
