@@ -58,10 +58,10 @@ object BelegeDaoCalls {
     suspend fun saveReceipt(e: ExpenseDao, l: ExpenseLineDao, save: ReceiptSave): JSONObject {
         val row = save.row
         if (save.lines != null && save.lines.isNotEmpty() && !Belege.sameCents(save.lines.sumOf { it.gross }, row.gross)) return error("Die Teilbeträge ergeben nicht den Gesamtbetrag.")
+        if (save.corrections.any { it.reason.isBlank() }) return error(LOCKED)
         val stored = if (row.id != 0L) e.getById(row.id) else null
         if (stored?.exportedAt != null) {
             // What the log would say with this save's corrections: the same locks as for the single calls.
-            if (save.corrections.any { it.reason.isBlank() }) return error(LOCKED)
             val log = corrected(e, stored.id) + save.corrections.associate { it.field to it.newValue }
             val linesChanged = save.lines != null && split(l.forExpense(stored.id)) != split(save.lines)
             if (uncorrected(log, stored, row) || (linesChanged && log["lines"] != split(save.lines!!))) return error(LOCKED)
