@@ -214,7 +214,7 @@ class PaymentDialogAmountTest {
 
     @Test fun theFieldAsksForAnAmount() {
         val saved = mutableListOf<Double>()
-        compose.setContent { RechnungTheme { AddPaymentDialog(openAmount = BigDecimal("185.00"), onDismiss = {}, onSave = { a, _, _ -> saved += a }) } }
+        compose.setContent { RechnungTheme { AddPaymentDialog(openAmount = BigDecimal("185.00"), onDismiss = {}, onSave = { a, _, _, _ -> saved += a }) } }
         val field = compose.onNode(hasSetTextAction() and hasText("Betrag (€)"))
         fun hint(typed: String, expected: String) {
             field.performTextReplacement(typed); compose.waitForIdle()

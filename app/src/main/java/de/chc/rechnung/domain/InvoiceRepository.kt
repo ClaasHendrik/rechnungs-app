@@ -8,14 +8,9 @@ import de.chc.rechnung.data.InvoiceLineItem
 import de.chc.rechnung.data.InvoiceStatus
 import de.chc.rechnung.data.InvoiceWithLineItems
 import de.chc.rechnung.data.Payment
-import de.chc.rechnung.data.RequestKey
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.first
 import java.time.LocalDate
-
-/** Keys of opened forms in `request_keys`, beside those of the extra apps; kept as long as those. */
-private const val FORM_KEY = "form:"
-private const val FORM_KEY_MS = 7L * 24 * 3_600_000
 
 /**
  * Coordinates the invoice + line-item DAOs with invoice-number reservation.
@@ -81,10 +76,7 @@ class InvoiceRepository(
             val id = if (invoice.id != 0L) invoice.id else returned
             db.invoiceLineItemDao().deleteForInvoice(id)
             db.invoiceLineItemDao().upsertAll(lineItems.mapIndexed { index, item -> item.copy(invoiceId = id, position = index) })
-            if (formKey != null) {
-                db.requestKeyDao().deleteBefore(System.currentTimeMillis() - FORM_KEY_MS)
-                db.requestKeyDao().put(RequestKey(FORM_KEY + formKey, "invoice", id))
-            }
+            FormKeys.remember(db, formKey, "invoice", id)
             id
         }
     }
@@ -92,7 +84,7 @@ class InvoiceRepository(
     suspend fun isIssued(id: Long): Boolean = db.invoiceDao().getById(id)?.let { it.status != InvoiceStatus.DRAFT } ?: false
 
     /** The invoice this form has stored before, if it still exists. */
-    private suspend fun fromForm(formKey: String): Invoice? = db.requestKeyDao().get(FORM_KEY + formKey)?.let { db.invoiceDao().getById(it.recordId) }
+    private suspend fun fromForm(formKey: String): Invoice? = FormKeys.stored(db, formKey)?.let { db.invoiceDao().getById(it) }
 
     /**
      * Locks the invoice: assigns the next number of the current year
@@ -279,11 +271,17 @@ class InvoiceRepository(
 
     fun observePayments(invoiceId: Long): Flow<List<Payment>> = db.paymentDao().observeForInvoice(invoiceId)
 
-    suspend fun addPayment(invoiceId: Long, amount: Double, date: LocalDate, note: String) {
+    /** [formKey]: one opened dialog stores one payment, however often it is sent. Amounts are never compared: equal payments are allowed. */
+    suspend fun addPayment(invoiceId: Long, amount: Double, date: LocalDate, note: String, formKey: String? = null) {
         // Payments are never deleted (only reversed), so an unusable amount must not get in.
         require(Amounts.isPlausible(amount)) { Amounts.absurdMessage("Der Betrag") }
-        db.paymentDao().upsert(Payment(invoiceId = invoiceId, amount = amount, date = date, note = note))
-        log("Zahlung erfasst", "${numberOf(invoiceId)} · ${money(amount)} € · $date" + if (note.isNotBlank()) " · $note" else "")
+        val stored = db.withTransaction {
+            if (FormKeys.stored(db, formKey) != null) return@withTransaction false
+            val id = db.paymentDao().upsert(Payment(invoiceId = invoiceId, amount = amount, date = date, note = note))
+            FormKeys.remember(db, formKey, "payment", id)
+            true
+        }
+        if (stored) log("Zahlung erfasst", "${numberOf(invoiceId)} · ${money(amount)} € · $date" + if (note.isNotBlank()) " · $note" else "")
     }
 
     /**

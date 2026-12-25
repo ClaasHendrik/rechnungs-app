@@ -17,13 +17,17 @@ import de.chc.rechnung.data.Invoice
 import de.chc.rechnung.data.InvoiceLineItem
 import de.chc.rechnung.data.InvoiceStatus
 import de.chc.rechnung.data.TaxRateType
+import de.chc.rechnung.domain.ImportedInvoices
 import de.chc.rechnung.domain.IssuedArchive
 import de.chc.rechnung.einvoice.EInvoiceExport
 import de.chc.rechnung.guide.GuideSeed
 import de.chc.rechnung.guide.PHONE_GUIDE
 import de.chc.rechnung.ui.components.DraftScope
 import de.chc.rechnung.ui.components.Unfinished
+import de.chc.rechnung.ui.screens.ImportedInvoiceScreen
 import de.chc.rechnung.ui.screens.InvoiceEditorScreen
+import de.chc.rechnung.ui.screens.InvoicePreviewScreen
+import de.chc.rechnung.ui.screens.OffenePostenScreen
 import de.chc.rechnung.ui.theme.RechnungTheme
 import java.time.LocalDate
 import kotlinx.coroutines.CompletableDeferred
@@ -92,6 +96,13 @@ abstract class OneTapOneRecord : FormAmounts() {
         val tap = compose.onAllNodes(m)[0].fetchSemanticsNode().config[SemanticsActions.OnClick].action!!
         compose.runOnUiThread { tap() }
     }
+    /** Like [put] for a dialog, which has nothing to scroll. */
+    protected fun type(label: String, value: String) {
+        val f = androidx.compose.ui.test.hasSetTextAction() and hasText(label, substring = true) and hasAnyAncestor(isDialog())
+        waitFor(f)
+        val set = compose.onAllNodes(f)[0].fetchSemanticsNode().config[SemanticsActions.SetText].action!!
+        compose.runOnUiThread { set(androidx.compose.ui.text.AnnotatedString(value)) }; compose.waitForIdle()
+    }
     protected fun redraw() { repeat(5) { compose.mainClock.advanceTimeBy(200); ShadowLooper.idleMainLooper(); Thread.sleep(30) } }
     protected fun settle() { repeat(40) { compose.waitForIdle(); ShadowLooper.idleMainLooper(); Thread.sleep(50) } }
 
@@ -109,6 +120,119 @@ abstract class OneTapOneRecord : FormAmounts() {
     protected fun invoices() = runBlocking { app.database.invoiceDao().observeAll().first() }
     protected fun numbers() = invoices().mapNotNull { it.invoiceNumber }.sorted()
     protected fun openPayment() { press("+ Zahlung erfassen"); waitForText("Betrag (€)") }
+}
+
+// ---------------------------------------------------------------- payments (invoice 2 x 10,00 net, 19 % = 23,80)
+
+@RunWith(AndroidJUnit4::class) @GraphicsMode(GraphicsMode.Mode.NATIVE) @Config(qualifiers = PHONE_GUIDE)
+class PaymentTwoTapsTest : OneTapOneRecord() {
+    @Test fun once() {
+        seedVat(); val id = issued()
+        compose.setContent { RechnungTheme { InvoicePreviewScreen(invoiceId = id, onBack = {}, onDuplicated = {}) } }
+        openPayment()
+        twoTapsAtOnce(inDialog("Speichern"))
+        assertEquals("one payment, total 23,80", listOf(23.8), payments(id))
+    }
+}
+
+@RunWith(AndroidJUnit4::class) @GraphicsMode(GraphicsMode.Mode.NATIVE) @Config(qualifiers = PHONE_GUIDE)
+class PaymentSecondTapTest : OneTapOneRecord() {
+    @Test fun once() {
+        seedVat(); val id = issued()
+        compose.setContent { RechnungTheme { InvoicePreviewScreen(invoiceId = id, onBack = {}, onDuplicated = {}) } }
+        openPayment()
+        secondTapWhileSaving(inDialog("Speichern"))
+        assertEquals("one payment, total 23,80", listOf(23.8), payments(id))
+    }
+}
+
+@RunWith(AndroidJUnit4::class) @GraphicsMode(GraphicsMode.Mode.NATIVE) @Config(qualifiers = PHONE_GUIDE)
+class PaymentLeaveTest : OneTapOneRecord() {
+    @Test fun keptAndLogged() {
+        seedVat(); val id = issued()
+        val open = mutableStateOf(true)
+        compose.setContent { RechnungTheme { if (open.value) InvoicePreviewScreen(invoiceId = id, onBack = {}, onDuplicated = {}) } }
+        openPayment()
+        whileBusy { oneTap(inDialog("Speichern")); redraw(); compose.runOnUiThread { open.value = false }; redraw() }
+        settle()
+        assertEquals("the payment is stored although the page was left", listOf(23.8), payments(id))
+    }
+}
+
+@RunWith(AndroidJUnit4::class) @GraphicsMode(GraphicsMode.Mode.NATIVE) @Config(qualifiers = PHONE_GUIDE)
+class OpenItemsPaymentTwoTapsTest : OneTapOneRecord() {
+    @Test fun once() {
+        seedVat(); val id = issued()
+        compose.setContent { RechnungTheme { OffenePostenScreen(onBack = {}, onOpenInvoice = {}) } }
+        press("Zahlung erfassen"); waitForText("Betrag (€)")
+        twoTapsAtOnce(inDialog("Speichern"))
+        assertEquals("one payment, total 23,80", listOf(23.8), payments(id))
+    }
+}
+
+@RunWith(AndroidJUnit4::class) @GraphicsMode(GraphicsMode.Mode.NATIVE) @Config(qualifiers = PHONE_GUIDE)
+class ImportedPaymentTwoTapsTest : OneTapOneRecord() {
+    @Test fun once() {
+        seedVat()
+        val id = runBlocking {
+            val c = app.database.customerDao().observeAll().first().first().id
+            ImportedInvoices.create(app, c, "TEST 7", LocalDate.now(), 100.0, 14, ImportedInvoices.PaidState.OPEN, 0.0, LocalDate.now(), null)
+        }
+        compose.setContent { RechnungTheme { ImportedInvoiceScreen(invoiceId = id, onBack = {}) } }
+        openPayment()
+        twoTapsAtOnce(inDialog("Speichern"))
+        assertEquals("one payment, total 100,00", listOf(100.0), payments(id))
+    }
+}
+
+@RunWith(AndroidJUnit4::class) @GraphicsMode(GraphicsMode.Mode.NATIVE) @Config(qualifiers = PHONE_GUIDE)
+class FingerPaymentTest : OneTapOneRecord() {
+    @Test fun once() {
+        seedVat(); val id = issued()
+        compose.setContent { RechnungTheme { InvoicePreviewScreen(invoiceId = id, onBack = {}, onDuplicated = {}) } }
+        openPayment()
+        twoTouches(inDialog("Speichern"))
+        assertEquals("one payment, total 23,80", listOf(23.8), payments(id))
+    }
+}
+
+@RunWith(AndroidJUnit4::class) @GraphicsMode(GraphicsMode.Mode.NATIVE) @Config(qualifiers = PHONE_GUIDE)
+class FingerOpenItemsTest : OneTapOneRecord() {
+    @Test fun once() {
+        seedVat(); val id = issued()
+        compose.setContent { RechnungTheme { OffenePostenScreen(onBack = {}, onOpenInvoice = {}) } }
+        press("Zahlung erfassen"); waitForText("Betrag (€)")
+        twoTouches(inDialog("Speichern"))
+        assertEquals("one payment, total 23,80", listOf(23.8), payments(id))
+    }
+}
+
+/** Two equal payments are two payments; one that could not be stored can be tried again, and is then stored once. */
+@RunWith(AndroidJUnit4::class) @GraphicsMode(GraphicsMode.Mode.NATIVE) @Config(qualifiers = PHONE_GUIDE)
+class PaymentAgainTest : OneTapOneRecord() {
+    @Test fun failedThenStoredThenTheSameAmountAgain() {
+        seedVat(); val id = issued()
+        compose.setContent { RechnungTheme { InvoicePreviewScreen(invoiceId = id, onBack = {}, onDuplicated = {}) } }
+        fun sql(s: String) = runBlocking(Dispatchers.IO) { app.database.openHelper.writableDatabase.execSQL(s) }
+        openPayment(); type("Betrag (€)", "10")
+        sql("CREATE TRIGGER stopPayment BEFORE INSERT ON payments BEGIN SELECT RAISE(ABORT, 'stopped'); END")
+        try { oneTap(inDialog("Speichern")); settle() } finally { sql("DROP TRIGGER stopPayment") }
+        assertEquals(emptyList<Double>(), payments(id))
+        assertEquals("Die Zahlung konnte nicht gespeichert werden. Bitte versuchen Sie es noch einmal.", toast())
+        oneTap(inDialog("Speichern")); settle() // the dialog and its input are still there
+        assertEquals(listOf(10.0), payments(id))
+        openPayment(); type("Betrag (€)", "10"); oneTap(inDialog("Speichern")); settle()
+        assertEquals("the same amount on the same day is a second payment", listOf(10.0, 10.0), payments(id))
+    }
+
+    @Test fun oneKeyOnePayment(): Unit = runBlocking {
+        seedVat(); val id = invoiceDraft(); app.invoiceRepository.finalize(id)
+        val before = payments(id).sum()
+        repeat(3) { app.invoiceRepository.addPayment(id, 5.0, LocalDate.now(), "", "TEST-p") }
+        app.invoiceRepository.addPayment(id, 5.0, LocalDate.now(), "", "TEST-q")
+        repeat(2) { app.invoiceRepository.addPayment(id, 5.0, LocalDate.now(), "") } // without a key as before
+        assertEquals(before + 20.0, payments(id).sum(), 0.001)
+    }
 }
 
 // ---------------------------------------------------------------- issuing an invoice
