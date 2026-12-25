@@ -150,7 +150,7 @@ fun ImportInvoiceScreen(presetCustomerId: Long, onDone: () -> Unit) {
             de.chc.rechnung.ui.components.AlignedCard {
                 Column(Modifier.padding(horizontal = de.chc.rechnung.ui.components.Gap.cardBleed, vertical = 12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     Text("Original (optional)", fontWeight = FontWeight.Bold)
-                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    de.chc.rechnung.ui.components.ButtonRow {
                         OutlinedButton(onClick = {
                             val uri = VordruckBackgroundImport.createCameraCaptureUri(context)
                             pendingCameraUri = uri

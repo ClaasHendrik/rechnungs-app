@@ -3,7 +3,9 @@ package de.chc.rechnung.ui.screens
 import de.chc.rechnung.ui.components.OutlinedButton
 import android.content.Intent
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Share
 import androidx.compose.material3.*
@@ -121,7 +123,7 @@ private fun CreateReminderDialog(
         onDismissRequest = { if (!saving.running) onDismiss() },
         title = { Text("${shown[0]} erstellen") },
         text = {
-            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Text("Datum: heute. Die App speichert das Schreiben und öffnet es danach zum Drucken, Speichern oder Versenden.",
                     style = MaterialTheme.typography.bodySmall)
                 OutlinedTextField(

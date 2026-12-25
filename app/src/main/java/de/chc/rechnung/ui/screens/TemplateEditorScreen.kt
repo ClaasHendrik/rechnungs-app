@@ -304,7 +304,7 @@ fun TemplateEditorScreen(templateId: Long, onDone: () -> Unit) {
                         "Fotografieren Sie das leere Formular oder importieren Sie es als Bild/PDF. Es wird nur als blasser Hintergrund zur Kalibrierung angezeigt — nie mitgedruckt. Die App schlägt zusätzlich hell wirkende Bereiche vor, die auf einzelne Felder getippt werden können.",
                         style = MaterialTheme.typography.bodySmall
                     )
-                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
+                    de.chc.rechnung.ui.components.ButtonRow(Modifier.fillMaxWidth()) {
                         OutlinedButton(onClick = { startCameraCapture() }) { Text("Foto aufnehmen") }
                         OutlinedButton(onClick = { importFileLauncher.launch(arrayOf("image/*", "application/pdf")) }) { Text("Datei importieren") }
                         if (backgroundImagePath != null) {
