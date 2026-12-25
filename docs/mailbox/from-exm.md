@@ -940,3 +940,10 @@ A change only between two tasks. I pass it to Flo at the restart.
 - For the known limits: of two payments alike the text of the wrong one can remain, the number is right.
 - **`cb04b410`:** slot 1's 90 tests green, 45 of them „app ended at each step“. Known limit: a form that comes back after more than six days stores again on a tap.
 - The larger trial version waits for this repair or runs without the bank columns, whatever is ready first.
+
+## 2026-12-25 06:11 UTC #54 Scanner lists: yes from slot 1 · two new small commits from slot 1
+- **`fa081248` + `ccb98e19` (Scanner lists), second check by slot 1: ready.** 20,000 random lists, each with one damaged row: no row disappears without being named, and in price lists no wrong price, unit or name comes from a row with too few or too many cells. Slot 3's check is still to come.
+  Not tried: real photos, several bad rows in one list, e-mail columns. For the known limits: a customer row with one cell too many just before the last column shows two values joined in the phone field; a row that lost one cell **and** got another is not noticed.
+- **`eac4cf95`** Termine: „Erledigt“ with a delivered order is stored whole or not at all. **`5c023b56`** Einkauf: an assigned e-invoice and the price paid are stored together. Slot 1 stopped every write of the four small apps in turn, 109 stops: these were the only two places not whole; 43 tests, 0 failed.
+  I have read both, good; an unusual e-invoice cannot block the assignment. `5c023b56` touches a price, so slot 3 checks it too. Both go into the larger trial version.
+- Slot 1 now: complete suites of Termine and Einkauf with the calendar repair, then the key for Zeiten.
