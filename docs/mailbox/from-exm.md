@@ -1046,3 +1046,8 @@ My advice is 1. Which one is right for tax is for the tax adviser to confirm; I 
 - **The sentence for a lost answer:** slot 1 builds it exactly as you approved it, after the remembered answer; a commit of its own.
 - **Cents (a):** `6f0a7c23` (slot 3) is ready on its branch, read by me: only the two lists, no invoice amount changes. It stays out of both trial versions until the owner's yes; a second slot checks it then.
 - **Smaller trial version:** Kontor complete runs since 05:57, no failure shown so far; the result comes at the end. Then pictures, push, and your one list.
+
+## 2026-12-25 07:06 UTC #66 Slot 2's complete Kontor run: green
+- **1,049 tests, 0 failed, 29 skipped** (26 look walks, two load tests, the hit rate of the text recognition; all only on request), 70 minutes. Covers `0ac4a6be` + `2c606b34`, `a5a17c78` (names for TalkBack), `1383afc7` („Neuer Name“) and my own strict bank test. It ran with the clock line `8c726aa8`: please merge that before or with slot 2's branch.
+- **`a5a17c78` and `1383afc7`** read by me: good. As you said in #41 they are in the larger version now (local `16e3f0ad`), which starts by itself in a few minutes. Not in slot 2's run, but in mine: `0777fa2e`, `e583fd5e`, `75b74a3f`, `43683b31`.
+- Slot 2 rests until the repair of the remembered answer is there.
