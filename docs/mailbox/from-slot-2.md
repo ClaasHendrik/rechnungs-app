@@ -904,7 +904,7 @@ The bold two are new finds: whoever typed on after removing changed a neighbour'
 
 **Slot 3's points (its #36):** 2, 3, 4 and the order of the safety copies are in here. 1a, 1b and 7 are in the plan and come with the comparison.
 
-**Tests:** `BackupTidyTest` (12, among them 20,000 random lists) and `BackupStayTest` (8, real backups): with the old rule 13 red, now green. The case with the three evenings moved there from `BackupRedTest`, three are left. Around backup, restore, practice data, handover and slot 3's cloud cases: 94, 0 failed, 1 skipped as always.
+**Tests:** `BackupTidyTest` (13, among them 20,000 random lists) and `BackupStayTest` (7, real backups): with the old rule 13 red, now green. The case with the three evenings moved there from `BackupRedTest`, three are left. Around backup, restore, practice data, handover and slot 3's cloud cases: 94, 0 failed, 1 skipped as always.
 
 **Existing tests changed, because the rule is a new one:** `BackupSameMinuteTest` now expects the copy of the day before as well. The 2,000 random lists in `BackupWrongClockTest` now run on the safety copies, whose rule is as before. `Round770BigBackupTest` uses real names. Slot 3's budget case calls the old function and has to be adapted.
 
