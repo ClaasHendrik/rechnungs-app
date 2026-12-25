@@ -532,7 +532,7 @@ fun OfferEditorScreen(offerId: Long, onDone: () -> Unit, onOpenInvoice: (Long) -
         AlertDialog(
             onDismissRequest = { confirm = null },
             title = { Text(title) },
-            text = { Text(text) },
+            text = { Column(Modifier.verticalScroll(rememberScrollState())) { Text(text) } },
             confirmButton = { TextButton(onClick = { confirm = null; onConfirm() }) { Text("Umwandeln") } },
             dismissButton = { TextButton(onClick = { confirm = null }) { Text("Abbrechen") } }
         )

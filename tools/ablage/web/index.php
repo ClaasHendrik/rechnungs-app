@@ -45,10 +45,18 @@ header{display:flex;justify-content:space-between;align-items:baseline}</style><
 <?php else: ?>
 <header><h1>Ablage</h1><a href="?logout=1">Abmelden</a></header>
 <?php foreach (ablage_readable_folders() as $i => $f):
-    if ($i === count(ABLAGE_FOLDERS)): ?><details><summary><?= ablage_h(ABLAGE_ARCHIVE) ?> (ältere Versionen)</summary><?php endif;
+    if ($i === count(ablage_active_folders())): ?><details><summary><?= ablage_h(ABLAGE_ARCHIVE) ?> (ältere Versionen)</summary><?php endif;
     $dir = ABLAGE_FILES . '/' . $f;
+    $external = str_contains($f, ABLAGE_EXTERNAL . '/');
     $files = is_dir($dir) ? array_values(array_filter(scandir($dir), fn($n) => is_file($dir . '/' . $n))) : [];
-    usort($files, fn($a, $b) => filemtime($dir . '/' . $b) <=> filemtime($dir . '/' . $a));
+    if ($external) {
+        natcasesort($files);
+    } else {
+        usort($files, fn($a, $b) => filemtime($dir . '/' . $b) <=> filemtime($dir . '/' . $a));
+    }
+    if (!$files && str_starts_with($f, ABLAGE_ARCHIVE . '/' . ABLAGE_EXTERNAL)) {
+        continue;
+    }
 ?>
 <h2><?= ablage_h($f) ?></h2>
 <?php if (!$files): ?><p class="leer">Noch leer.</p><?php else: ?><ul>

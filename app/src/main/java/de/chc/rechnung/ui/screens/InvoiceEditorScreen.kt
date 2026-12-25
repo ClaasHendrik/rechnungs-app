@@ -694,7 +694,7 @@ fun InvoiceEditorScreen(invoiceId: Long, onDone: () -> Unit, onPreview: (Long) -
             onDismissRequest = { if (!issue.running) showFinalizeDialog = false },
             title = { Text("Rechnung abschließen?") },
             text = {
-                Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                     de.chc.rechnung.ui.checks.ChecklistCard(finalizeState, finalizeChecks, "die Rechnung", onOverride = {})
                     Text(
                         "Bitte prüfen Sie Empfänger, Positionen und Beträge.\n\n" +
@@ -991,7 +991,7 @@ private fun SaveLineAsProductAction(line: EditableLine, onSaved: () -> Unit) {
             onDismissRequest = { showDialog = false },
             title = { Text("Als Artikel speichern") },
             text = {
-                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     if (confirmOverwrite) {
                         Text("Einen Artikel mit diesem Namen gibt es schon.", color = MaterialTheme.colorScheme.error)
                     } else {

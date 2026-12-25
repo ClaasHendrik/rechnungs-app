@@ -2,6 +2,9 @@ package de.chc.rechnung.ui.components
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.size
@@ -34,6 +37,7 @@ import androidx.compose.ui.graphics.drawscope.clipPath
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import de.chc.rechnung.ui.theme.LocalLookExtras
 import de.chc.rechnung.ui.theme.LocalStyleSpec
@@ -320,6 +324,15 @@ fun Modifier.rowControl(): Modifier = minimumInteractiveComponentSize()
 
 /** A name for TalkBack where the text beside the control must not switch it (tax, consents). */
 fun Modifier.named(name: String): Modifier = semantics { contentDescription = name }
+
+/**
+ * Buttons side by side; one that has no room left goes into the next line. In a plain Row the last button gets what the
+ * others leave, with large text or a wide look down to one letter per line („Alle Preise ändern“, 25.12.2026).
+ */
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+fun ButtonRow(modifier: Modifier = Modifier, gap: Dp = 8.dp, content: @Composable () -> Unit) =
+    FlowRow(modifier, horizontalArrangement = Arrangement.spacedBy(gap), verticalArrangement = Arrangement.spacedBy(8.dp)) { content() }
 
 /** 747: true in Nordlicht II (no style-sheet look set). */
 @Composable

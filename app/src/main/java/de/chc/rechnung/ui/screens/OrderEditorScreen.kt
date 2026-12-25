@@ -435,12 +435,12 @@ fun OrderEditorScreen(orderId: Long, onDone: () -> Unit, onOpenInvoice: (Long) -
             onDismissRequest = { showFixDialog = false; pendingStage = null },
             title = { Text("Auftrag bestätigen und festschreiben?") },
             text = {
-                Text(
+                Column(Modifier.verticalScroll(rememberScrollState())) { Text(
                     (pendingStage?.let { "Bevor der Auftrag auf „$it“ gesetzt wird, muss er bestätigt und festgeschrieben werden.\n\n" } ?: "") +
                     "Danach lässt sich der Auftrag nicht mehr ändern. So zeigen Rechnung und Lieferschein immer genau das, " +
                         "was Sie hier sehen. Es wird eine Entwurfsrechnung mit diesen Positionen angelegt.\n\n" +
                         "Muss später doch etwas geändert werden: „Stornieren und als neuen Auftrag kopieren“."
-                )
+                ) }
             },
             confirmButton = {
                 val stage = pendingStage

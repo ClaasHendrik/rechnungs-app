@@ -27,3 +27,7 @@ for ((i=0;i<PARTS;i++)); do
   done
 done
 echo "$OUT"
+# Tidy every folder, also after files that were copied there by hand (Claas, 25.12.2026). The upload itself is done:
+# a failure here is only reported.
+SWEPT=$(ABLAGE_KEY="$KEY" bash "$(dirname "$0")/ablage-sweep.sh" "$BASE" 2>&1) && echo "archive: $SWEPT" \
+  || echo "upload done, but older versions could not be moved: $SWEPT" >&2

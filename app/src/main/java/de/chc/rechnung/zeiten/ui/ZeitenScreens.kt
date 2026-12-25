@@ -974,7 +974,7 @@ fun InvoiceFromProjectDialog(projectId: Long, onDismiss: () -> Unit, onCreated: 
         onDismissRequest = onDismiss,
         title = { Text("Rechnung erstellen") },
         text = {
-            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Text("Alle abrechenbaren, noch nicht abgerechneten Zeiten kommen in einen Rechnungsentwurf. Sie können ihn danach wie jeden Entwurf prüfen und ändern.")
                 if (orderHours > 0) Text(
                     "Die ${Zeiten.hoursLabel(orderHours)} laut Auftrag rechnet der Auftrag selbst ab – auf diese Rechnung kommen nur die Stunden darüber hinaus.",

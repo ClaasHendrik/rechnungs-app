@@ -288,7 +288,7 @@ fun BackupWizardScreen(onDone: () -> Unit) {
         de.chc.rechnung.ui.components.AlertDialog(
             onDismissRequest = { confirmNoPassword = false },
             title = { Text("Ohne Passwort in die Cloud?") },
-            text = { Text(NO_PASSWORD_CLOUD_WARNING) },
+            text = { Column(Modifier.verticalScroll(rememberScrollState())) { Text(NO_PASSWORD_CLOUD_WARNING) } },
             confirmButton = {
                 TextButton(onClick = { confirmNoPassword = false; showPasswordSetup = true }) { Text("Passwort festlegen") }
             },

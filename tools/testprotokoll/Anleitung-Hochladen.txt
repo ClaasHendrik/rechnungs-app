@@ -44,6 +44,11 @@ Dabei passiert:
   - Alle bisherigen Einträge der Tester bleiben erhalten (Ordner "daten" wird nicht angefasst).
   - Die Links bleiben gleich.
 
+NACH DEM HOCHLADEN EINMAL: die Testseite im Browser öffnen und mit Strg + F5 neu laden (Telefon: Seite nach
+unten ziehen). Ab Version 771 meldet die Seite selbst, wenn sie veraltet ist, und zeigt "Neu laden".
+
+Auch die Datei .htaccess muss mit hochgeladen werden (siehe A 2: versteckte Dateien anzeigen).
+
 Nicht tun: den Ordner "testing" auf dem Server vorher löschen – damit wären die Ergebnisse weg.
 Zur Sicherheit können Sie den Ordner "daten" vorher nach links (auf Ihren Computer) ziehen.
 
@@ -52,6 +57,10 @@ C) ERGEBNISSE ANSEHEN
 ---------------------
 Admin-Link öffnen: Übersicht je Testfall und Tester (Punkt = Ergebnis, Sprechblase = Notiz),
 oben Build wählen, "Alle Einträge als CSV" lädt alles für Excel herunter.
+
+Angehängte Bilder und Dateien der Tester stehen in der Übersicht beim Eintrag. Sie liegen auf dem Server
+im Ordner daten/anhang/<Nummer>/; dieser Ordner entsteht beim ersten Anhang von selbst und ist wie "daten"
+von außen gesperrt. Grenzen je Tester: 12 MB je Datei, 500 Dateien, 400 MB zusammen.
 
 
 D) SPÄTER: MEHR TESTER
