@@ -44,7 +44,7 @@ import java.time.LocalDate
 import java.util.concurrent.CountDownLatch
 import java.util.concurrent.TimeUnit
 
-/** For app/src/test/java/de/chc/rechnung/safety, on 9753195e: blockedTwin, blockedTwinPaid and numberColumnChosenLater are red there. TEST data only. */
+/** A list taken over in two goes brings every line once: always checked with the amounts and what is open. TEST data only. */
 @RunWith(AndroidJUnit4::class)
 @Config(sdk = [34], qualifiers = "w411dp-h891dp-xxhdpi")
 class ListImportTwiceTest {
@@ -146,8 +146,8 @@ class ListImportTwiceTest {
     }
     /** The very first line is refused: what does the page say? */
     @Test fun firstLineRefused() {
-        openPage(Art.RECHNUNGEN, head + "2026-1;01.10.2026;TEST A;50,00;;\n"); refuse("invoices", 1); tap("1 übernehmen"); waitForText("fehlgeschlagen")
-        println("LIST page says: " + compose.onAllNodes(hasText("fehlgeschlagen", substring = true)).fetchSemanticsNodes().map { it.config[androidx.compose.ui.semantics.SemanticsProperties.Text] })
+        openPage(Art.RECHNUNGEN, head + "2026-1;01.10.2026;TEST A;50,00;;\n"); refuse("invoices", 1); tap("1 übernehmen"); waitForText("hat nicht geklappt")
+        println("LIST page says: " + compose.onAllNodes(hasText("hat nicht geklappt", substring = true)).fetchSemanticsNodes().map { it.config[androidx.compose.ui.semantics.SemanticsProperties.Text] })
     }
     /** After a stop back to the columns and forward again, then the rest. */
     @Test fun stopThenBackToTheColumns() {
@@ -155,5 +155,43 @@ class ListImportTwiceTest {
         compose.runOnUiThread { compose.activity.onBackPressedDispatcher.onBackPressed() }; compose.waitForIdle()
         compose.onNode(androidx.compose.ui.test.hasContentDescription("Zurück")).performClick()
         tap("Weiter zur Vorschau"); tap("3 übernehmen"); waitForText("6 alte Rechnungen übernommen."); assertFalse(there("übersprungen")); assertEquals(6, invoices().size)
+    }
+
+    private suspend fun look(csv: String, number: Boolean = true): TabellenImport.Vorschau { val t = TabellenLeser.read(csv.toByteArray(), "TEST.csv"); val m = TabellenImport.guess(Art.RECHNUNGEN, t.header)
+        return TabellenImport.preview(app, Art.RECHNUNGEN, t, if (number) m else m + ("number" to null)) }
+    private suspend fun go(csv: String, number: Boolean, ticked: Set<Int> = emptySet()) = TabellenImport.apply(app, look(csv, number), ticked).created
+    private suspend fun fresh() = kotlinx.coroutines.withContext(Dispatchers.IO) { db.clearAllTables(); GuideSeed.base(app) }
+
+    /** Growing files with equal lines, with and without numbers, any order, column on or off each time: every line once, to the cent. */
+    @Test fun randomFilesColumnOnAndOff() = runBlocking {
+        val bad = mutableListOf<String>()
+        for (seed in 1..150) { val r = java.util.Random(seed.toLong()); fresh()
+            val all = List(3 + r.nextInt(8)) { val a = 10 + r.nextInt(2); a to "${if (r.nextBoolean()) "R$it" else ""};${1 + r.nextInt(2)}.10.2026;${listOf("TEST Kern", "TEST Alt")[r.nextInt(2)]};$a,00;;" }
+            val steps = StringBuilder(); var upTo = 0
+            repeat(4) { i -> if (i == 3) upTo = all.size else upTo += r.nextInt(all.size - upTo + 1); if (upTo == 0) return@repeat
+                val on = r.nextBoolean(); go(head + all.take(upTo).shuffled(r).joinToString("\n") { it.second } + "\n", on); steps.append("$upTo${if (on) "+" else "-"} ")
+                if (invoices().size != upTo || Math.abs(billed() - all.take(upTo).sumOf { it.first }) > 0.001) { bad += "seed $seed $steps want $upTo have ${invoices().size}: ${all.map { it.second }}"; return@repeat } } }
+        println("LIST random: ${bad.size} steps wrong"); bad.take(4).forEach { println("LIST $it") }
+        assertEquals(0, bad.size)
+    }
+    /** A double taken over on purpose, then the same file once more, column on and off. */
+    @Test fun tickedThenAgain() = runBlocking {
+        for (line in listOf("7;01.10.2026;TEST A;50,00;;", ";01.10.2026;TEST A;50,00;;")) { fresh(); val csv = head + line + "\n;01.10.2026;TEST B;8,00;;\n"
+            assertEquals(2, go(csv, true)); val p = look(csv); val z = p.rows.first(); assertEquals(true, z.duplicateOf != null); assertEquals(1, go(csv, true, setOf(z.line)))
+            assertEquals(3, invoices().size); assertEquals(108.0, billed(), 0.001)
+            for (on in listOf(true, false, true)) { assertEquals("$line column $on", 0, go(csv, on)); assertEquals(108.0, billed(), 0.001) } }
+        say("ticked, then three times again")
+    }
+    @Test fun twoCustomersOfOneName() = runBlocking {
+        repeat(2) { db.customerDao().upsert(Customer(name = "TEST Doppelname")) }
+        val csv = head + "1;01.10.2026;TEST Doppelname;50,00;;\n;01.10.2026;TEST Doppelname;50,00;;\n;02.10.2026;TEST Doppelname;60,00;;\n"
+        assertEquals(3, go(csv, true)); for (on in listOf(true, false, true)) assertEquals(0, go(csv, on)); say("two customers of one name"); assertEquals(160.0, billed(), 0.001)
+    }
+    /** A refused line with a number, its healthy twin with the same number below. */
+    @Test fun refusedNumberedTwin() = runBlocking {
+        val csv = head + "7;01.10.2026;TEST Zwilling;50,00;;bald\n7;01.10.2026;TEST Zwilling;50,00;;14\n"
+        println("LIST twins: " + look(csv).rows.map { "${it.problems} / ${it.duplicateOf}" })
+        go(csv, true); say("refused numbered twin, first time"); val z = look(csv).rows.last(); go(csv, true, setOf(z.line)); say("ticked"); val n = invoices().size
+        go(csv, true); go(csv, false); say("again on, off"); assertEquals(n, invoices().size)
     }
 }

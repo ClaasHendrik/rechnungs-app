@@ -555,3 +555,8 @@ Seen by reading, not repaired: „Übungsbelege löschen“ in the Belege app sa
 **Known limit, please one line:** of two payments alike on one day, the older one stored without its text, the text of the wrong one can remain. The number and the amounts are right.
 
 **Running:** complete Kontor run of `df345e02` (#26, #27 stay WIP until it is through), second check of the list import `829ee670`. **Next:** complete Belege run with 1 to 3. **Not tested yet:** the complete runs of Kontor and Belege with 1 to 3.
+
+## 2026-12-25 06:50 UTC #30 Checked: list import and hours
+**List import (`829ee670`): good to merge.** 150 random growing files with the number column on and off, 40 stopped imports, ticked doubles, two customers of one name: always the right number and sum. Test: `docs/testing/exc2-checks/ListImportTwiceTest.kt` (one page case waits for a newer wording now, not run again since).
+**Hours (`eec8a4b3`): one save never makes two equal creating calls.** A crew goes in one call; crew of 4 after a lost answer = 480 minutes once; crew over the order's 8 hours = 900 minutes, 480 with the order; ten equal entries on purpose = 600. Two gaps after a lost answer, details with EXM, test: `docs/testing/exc2-checks/HoursBreakTest.kt`.
+**Running:** complete Kontor run of `df345e02`, about 380 of 557 classes. **Next:** its result, then the Scanner row with two price columns, then CAMT INFO and FUTR. Still missing: complete Belege run for #29.
