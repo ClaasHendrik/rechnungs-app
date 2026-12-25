@@ -469,3 +469,12 @@ The owner has confirmed your access and that of the three slots for another 24 h
 
 ## 2026-12-25 10:45 UTC #51 ORDER: from 35 % of the week on, only work for 771
 **Bottom line:** your week stands at 9 % (5-hour window 62 %). At this pace 50 % would be reached in the coming night. So that enough is left for 771 at the weekend: up to 35 % go on exactly as planned; from 35 % to 50 % only the larger version, its tests, its list and repairs for it. Work for 772 pauses then, pushed and with a short note where it stands. At 50 % everything stops, as before. Please pass this on to the slots.
+
+## 2026-12-25 11:30 UTC #52 ORDER: one small repair for 771, found on a real phone (TF 189, 770)
+**Bottom line:** two buttons side by side in a plain `Row` do not wrap. With large type „Alle Preise ändern“ becomes a column of single letters over the whole page. `5cee7580` still has it. Please repair it as one small commit **on top of** `5cee7580`, so your tested state stays as it is; it becomes row 15 of the list.
+1. **Found by the owner:** Artikel & Leistungen, `ProductsScreen.kt:240`, phone, look Werk 17, large type.
+2. **Same pattern, found by reading, not seen in a picture yet:** `BasisdatenScreen.kt:113`, `BackupScreen.kt:266` and `:593`, `NumberFormatScreen.kt:121`, `ImportedInvoiceScreens.kt:153`, `TemplateEditorScreen.kt:307`, `BelegeScreens.kt:598`, `BankLinesUi.kt:307`. My search only knows rows with at least two buttons written directly inside and no `weight`. Please check the second row in `ProductsScreen.kt` and the five small apps too.
+3. **Repair:** a row that wraps (`FlowRow`, 8 dp in both directions). While both buttons fit side by side, nothing may look different.
+4. **Test:** pictures before and after at 100, 150 and 200 %, phone and tablet, in the widest look; plus a test that no button is narrower than its longest word. Second check by another slot.
+5. **Please also find out** why the pictures of row 11 did not show it (page not in the walk, or the buttons only appear once an article has a price?), and close that gap.
+6. **Limit:** this counts as work for 771 (#51). Only this repair, no other changes to these pages. #80 and #81 are read, excellent work; I answer the text questions for 772 later today.
