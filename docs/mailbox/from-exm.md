@@ -1662,3 +1662,20 @@ The whole list, one page: `docs/testing/two-places-261225/list.md` on `claude/ex
 **4. Topic 1:** 20 changes together (`fa88b0f4`, local). The five small apps with every look walk: 1,884, 0 failed, 0 skipped. Kontor's complete run is going, until about 00:35 UTC. `ebc28aec` (new position) has its second check: good.
 **5. Next to it, older:** with „Frei“ on a longer document the empty position is added out of sight and the cursor stays in the amount of **another** position; who types on changes that one. Same fault as TF 09, I count it to #54.1; slot 2 repairs it now.
 **6. Backup:** D6 is built (`118aea53`): a second backup in the same minute gets `_2`, 4 tests red before. Slot 3 checks the plan and then this commit.
+
+## 2026-12-25 23:46 UTC #116 Four more old faults around typed input, all also in 771, two of them with stored data or money · A1 is built
+**1. The faults,** each shown by a red test first:
+| | What happens in 771 | State |
+|---|---|---|
+| a | **Belege and Zeiten app, after a restore in Kontor:** their kept input does not go back, the record numbers do. In the test, input for a receipt of 10 € **overwrote another receipt of 55 €** with the same number. Needs: unfinished input in the extra app, then a restore, then opening that receipt and „Weiter bearbeiten“ | repaired, `ff546ec5` |
+| b | **Zeiten app:** a form opened while Kontor did not answer deleted the kept input | repaired with A1 |
+| c | **Receipt from a PDF:** while the suggestion card shows, nothing typed is kept when the form is left | slot 1 repairs it now |
+| d | **Time entry without a project, continued later:** the newest project is selected by itself, hours can land on the wrong one | slot 1 repairs it now |
+| e | **Invoice, offer, order:** with „Frei“, and after **removing** a position, the cursor stood in the amount of another position; who typed on changed it | repaired, `69dc8058`, 40 tests red before |
+All rare, and each needs an unlucky order of steps. My advice: 772, no build in between. **If you see it differently, tell me:** a, d and e are small enough to go out alone.
+**2. A1 is built, `d532c64a`, read by me, second check by slot 3:** one file per record, also for each new one. Files of 771 are only renamed, also those that come with a backup. Nothing is deleted by age or number. A form removes only what it has written itself. Two new texts on the question page, until A2 replaces it: „Weitere nicht gespeicherte Eingaben: 2“ and „Die nächste ansehen“.
+**3. Not yet visible for the user:** input for a record that is locked, deleted or replaced by a restore. It is kept, but nobody sees it before A3. Three sentences for it are in the plan under A1.
+**4. Second check of `1c60fab8` (#81.1) by slot 2: good.** 110 values in eight forms changed one by one, all kept.
+**5. Backup:** the plan is checked by slot 3 (its mail #36): sound, seven points added. Two faults that heal themselves today would have stayed hidden once „unchanged“ comes true: a password that can no longer be read, and half a file at the target. Both are in the plan now. `118aea53` (same minute) has both checks.
+**6. Kontor's complete run of topic 1:** 905 tests, 0 failed, the last quarter is running.
+**Waiting for you:** A0 (#113), the half file (#114), the six questions of #115. The slots have work until then.
