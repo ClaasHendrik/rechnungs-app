@@ -26,15 +26,13 @@ object ReceivedInvoicePdfRenderer {
 
     fun renderBytes(inv: EInvoiceReader.Invoice, originalName: String, findings: List<EInvoicePlausibility.Finding>): ByteArray {
         val doc = render(inv, originalName, findings)
-        return ByteArrayOutputStream().use { out -> doc.writeTo(out); doc.close(); out.toByteArray() }
+        return try { ByteArrayOutputStream().also { doc.writeTo(it) }.toByteArray() } finally { doc.close() }
     }
 
-    fun render(inv: EInvoiceReader.Invoice, originalName: String, findings: List<EInvoicePlausibility.Finding>): PdfDocument {
-        val doc = PdfDocument()
+    fun render(inv: EInvoiceReader.Invoice, originalName: String, findings: List<EInvoicePlausibility.Finding>): PdfDocument = newPdf { doc ->
         val w = Writer(doc, originalName)
-        draw(w, inv, findings)
-        w.finish()
-        return doc
+        // The page is finished also when drawing fails (see [page]).
+        try { w.newPage(); draw(w, inv, findings) } finally { w.finish() }
     }
 
     private fun money(v: BigDecimal?, cur: String) = if (v == null) "–" else
@@ -129,9 +127,7 @@ object ReceivedInvoicePdfRenderer {
         private val cv: Canvas get() = page!!.canvas
         var y = 0f
 
-        init { newPage() }
-
-        private fun newPage() {
+        fun newPage() {
             page?.let { doc.finishPage(it) }
             pageNo++
             page = doc.startPage(PdfDocument.PageInfo.Builder(mmToPt(210f).toInt(), mmToPt(297f).toInt(), pageNo).create())

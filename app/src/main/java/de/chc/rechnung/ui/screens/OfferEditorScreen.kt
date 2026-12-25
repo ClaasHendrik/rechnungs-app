@@ -231,12 +231,14 @@ fun OfferEditorScreen(offerId: Long, onDone: () -> Unit, onOpenInvoice: (Long) -
 
     fun toast(text: String) = android.widget.Toast.makeText(context, text, android.widget.Toast.LENGTH_SHORT).show()
 
-    /** Renders the stored offer; a draft is saved first so the PDF shows what is on screen. */
-    suspend fun renderOffer(): Pair<OfferRenderData, android.graphics.pdf.PdfDocument>? {
+    /** The stored offer; a draft is saved first so the PDF shows what is on screen. */
+    suspend fun offerData(): OfferRenderData? {
         if (!locked) persist() ?: return null
-        val data = OfferRenderDataLoader.load(app, savedId) ?: return null
-        return data to OfferPdfRenderer.render(data)
+        return OfferRenderDataLoader.load(app, savedId)
     }
+
+    /** The offer as PDF. The caller hands the document on to [InvoicePrinting], which closes it. */
+    suspend fun renderOffer(): Pair<OfferRenderData, android.graphics.pdf.PdfDocument>? = offerData()?.let { it to OfferPdfRenderer.render(it) }
 
     de.chc.rechnung.ui.input.OnShortcut(de.chc.rechnung.ui.input.Shortcut.SAVE, enabled = loaded && !locked && savedId != 0L) {
         scope.launch {
@@ -438,7 +440,7 @@ fun OfferEditorScreen(offerId: Long, onDone: () -> Unit, onOpenInvoice: (Long) -
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     OutlinedButton(onClick = {
                         scope.launch {
-                            val (data, _) = renderOffer() ?: return@launch
+                            val data = offerData() ?: return@launch
                             InvoicePrinting.print(context, data.fileBaseName, InvoiceTemplate(name = "Angebot", mode = TemplateMode.FORM_LAYOUT)) {
                                 OfferPdfRenderer.render(data)
                             }
