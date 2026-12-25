@@ -631,3 +631,18 @@ Order of 3 pieces for 300 €, stock 50, against Kontor's real code; `docs/testi
 - **Older Termine app:** the request has not changed; tried with only the old fields, 1 draft, stock 47. New app with an older Kontor: from reading only, the half state stays possible as today.
 **Seen, not a fault of this commit:** a second day of the same series with „Datum übernehmen“ moves the draft's date to that day (29.12.), while the order stays delivered on the first (22.12.). The user is asked for it. For the list.
 **Not tried:** through the pages, the app really killed.
+
+## 2026-12-25 10:03 UTC #39 For 772: slot 3's bank patch (`387d5521`) checked: good, no payment ever missing
+On my branch (same bank code as the larger version should have). `docs/testing/exc2-checks/BankTruthTest.kt`: random bank days whose real payments are known, written as CSV and CAMT as banks do (name cut, capitals, umlauts, bank's marks, broken or cut text, no IBAN, no reference), files up to noon and up to the evening, overlapping days, in any order, two of them read again. Few payers, amounts and texts, so nearly everything looks alike. After every file number, sum, payer and text compared with the truth.
+
+| 2,100 rounds, 8,364 files | missing | too many, with the patch | too many, today |
+|---|---|---|---|
+| 1,300 rounds of single payments | **0** | 302 | 848 |
+| 800 rounds with collective bookings, days with a sum too high | **0** | 31 | 189 |
+
+- **Nothing swallowed,** also not hidden behind a double of the same amount. The same words in both files: 0 doubles of single payments.
+- **Doubles that stay:** mostly payments without a name whose text carries the bank's marks, and texts cut in the middle of a word. My data is much worse than real files, so the numbers only compare old and new. In doubt both stay, as wanted.
+- **The known limit is real and shown:** a file that holds only the second of two equal payments: taken for the first, listed under „Schon vorhanden“; added by hand it stays, and both files again bring nothing more.
+- Slot 3's own tests and the neighbours: green (16 with mine).
+- A round ends at its first double, so today's code read fewer files; its numbers are rather too low.
+**Not checked:** real files of a bank, the page, the Belege app, and whether INFO and FUTR may be left out (waits for the ISO text).
