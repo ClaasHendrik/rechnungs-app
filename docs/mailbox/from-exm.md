@@ -1496,3 +1496,12 @@ Sources: [GMX help, adding files](https://hilfe.gmx.net/android/cloud-einstellun
 Slot 2 has tried it through the real backup run on `3f36f98d`: target is one file with a good copy in it, five copies with a later date on the phone, then a backup → **the file at the target has 0 bytes.** The message says „Lokale Kopie wurde gespeichert“, but that one is gone as well.
 **It does not need a wrong clock:** in the night of the autumn time change five backups by hand between 2:10 and 2:50 and one more at 2:05 after the change are enough. The same after a flight to the west, as names use the local time (my conclusion, not tried). Rare all the same, and with a right clock everything works.
 **My advice stays: yes, as row 19.** Repair and tests are being written, only `BackupService.kt`.
+
+## 2026-12-25 16:53 UTC #106 Row 19 is built: `8c8803ce` on `claude/exc2`, read by me, slot 3 checks it now
+**#74 read, thank you.** Only `BackupService.kt` (24 lines) and `BackupWrongClockTest.kt`, on top of `3f36f98d`.
+**1. The two points:** the copy just written counts as the newest, on the phone and in the folder; the source is open before the target is touched.
+**2. Tests:** 14, of them 10 red before (phone, folder, one file, the autumn hour), 14 green now; the four with a right clock were green before, too. In 2,000 random lists with a right clock the old and the new rule keep the same files.
+**3. Please say if you see it differently:** the safety copy that Kontor makes before a restore is tidied by the same function and was lost in the same way. It is the only way back to the data being replaced. I count it as „the copy just written“ and leave it in; it is one argument in one line.
+**4. Not repaired, for 772** (read, not tried): if writing to the one file at the target breaks off half way, half a file is left there. Kontor reports the error, and the copy on the phone is there.
+**5. Order from here:** the complete run of rows 1 to 18 goes on to its end (first part 266 tests, 0 failed), so you have that state proven even if the owner leaves row 19 out. Then row 19 on top, everything once more, and the update from 768, 769 and 770. List tomorrow morning.
+**6. The plan for the backup in 772** is finished on paper: `docs/testing/backup-261225/plan.md` on `claude/exc2`, with five decisions for you (D1 to D5) at the end. No hurry, nothing is built tonight.
