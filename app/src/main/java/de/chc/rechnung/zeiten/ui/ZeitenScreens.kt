@@ -503,7 +503,7 @@ fun ProjectEditorScreen(id: Long, onDone: (Long?) -> Unit, onNewCustomer: () -> 
     var message by retain(id = "ZeitenScreens.ProjectEditorScreen.message") { mutableStateOf<String?>(null) }
     val done = retain(id = "ZeitenScreens.ProjectEditorScreen.done") { booleanArrayOf(false) }
     // Rule 3 (744): unfinished input is kept; after saving it is no longer needed.
-    val formSave = rememberFormSave("project", id, "ZeitenScreens.ProjectEditorScreen", { message = it }, { onDone(it) }, { onDone(null) })
+    val formSave = de.chc.rechnung.ui.components.rememberOneSave<Long>("ZeitenScreens.ProjectEditorScreen", onSaved = { onDone(it) }, onError = { message = refusal(it) }, onBack = { onDone(null) })
     // 770: an existing record that can't be read must not open as an empty form – saving would create a second one.
     var missing by remember { mutableStateOf(false) }
     val retries by de.chc.verbund.KontorConnection.retries.collectAsState()
@@ -526,7 +526,7 @@ fun ProjectEditorScreen(id: Long, onDone: (Long?) -> Unit, onNewCustomer: () -> 
     Scaffold(topBar = {
         TopAppBar(
             title = { Text(if (id == 0L) "Neues Projekt" else "Projekt bearbeiten") },
-            navigationIcon = { IconButton(onClick = formSave::leave) { Icon(Icons.Filled.ArrowBack, contentDescription = "Zurück") } },
+            navigationIcon = { IconButton(onClick = { formSave.leave(); onDone(null) }) { Icon(Icons.Filled.ArrowBack, contentDescription = "Zurück") } },
         )
     }) { padding ->
         if (missing) {
@@ -630,71 +630,8 @@ fun ProjectEditorScreen(id: Long, onDone: (Long?) -> Unit, onNewCustomer: () -> 
 // Time entry
 // =====================================================================================================================
 
-/**
- * One save of a form, from the tap to the end. It finishes even when the page goes, and the form still knows about it after the
- * phone was turned: otherwise „Speichern“ would be there again, or the same input be offered again, and the hours stored twice.
- */
-private class FormSave(
-    private val state: androidx.compose.runtime.MutableState<Boolean>, private val result: androidx.compose.runtime.MutableState<Long?>, private val left: Array<ByteArray?>,
-    private val scope: kotlinx.coroutines.CoroutineScope, private val context: android.content.Context, private val store: de.chc.rechnung.ui.components.DraftStore?,
-    private val pages: IntArray, private val type: String, private val recordId: Long, private val onMessage: (String?) -> Unit, private val discard: () -> Unit, private val onBack: () -> Unit
-) {
-    val running: Boolean get() = state.value
-
-    fun start(save: suspend () -> Long) {
-        if (running) return
-        state.value = true
-        val input = store?.snapshot()
-        // Undispatched: a page left in the same moment has saved or not saved, never something in between.
-        scope.launch(start = kotlinx.coroutines.CoroutineStart.UNDISPATCHED) {
-            kotlinx.coroutines.withContext(kotlinx.coroutines.NonCancellable) {
-                try {
-                    val id = save()
-                    // A page that went in another way than „Zurück“ (another tab) has put its input aside; it is stored now.
-                    onMain { input?.let { de.chc.rechnung.ui.components.Unfinished.clearSaved(context, type, it) }; result.value = id }
-                }
-                catch (e: Zeiten.Locked) { onMain { failed(e.message) } }
-                catch (e: IllegalArgumentException) { onMain { failed(e.message) } }
-            }
-        }
-    }
-
-    private fun failed(message: String?) {
-        onMessage(message)
-        state.value = false
-        // The page is gone and nobody reads its message: say it wherever the user is, and offer the input again when the form is opened.
-        val kept = de.chc.rechnung.ui.components.Unfinished
-        val input = left[0]
-        left[0] = null
-        if (input != null) kept.keepRefused(context, de.chc.rechnung.ui.components.Unfinished.Slot(type, recordId, System.currentTimeMillis(), input))
-        if (input != null || pages[0] == 0) android.widget.Toast.makeText(context, "Nicht gespeichert: ${kept.TYPES[type] ?: "Eingabe"}. " +
-            "Ihre Eingaben sind noch da, wenn Sie das Formular wieder öffnen.", android.widget.Toast.LENGTH_LONG).show()
-    }
-
-    /** „Zurück“ is always possible. While saving, the input counts as handed over and is not offered again. */
-    fun leave() {
-        if (running) { left[0] = store?.snapshot(); discard() }
-        onBack()
-    }
-}
-
-@Composable
-private fun rememberFormSave(type: String, recordId: Long, screen: String, onMessage: (String?) -> Unit, onSaved: (Long) -> Unit, onBack: () -> Unit): FormSave {
-    // Names with „saving“ are kept while the page is rebuilt, but never written to disk.
-    val state = retain(id = "$screen.saving") { mutableStateOf(false) }
-    val result = retain(id = "$screen.savingResult") { mutableStateOf<Long?>(null) }
-    val left = retain(id = "$screen.savingLeft") { arrayOfNulls<ByteArray>(1) }
-    val pages = retain(id = "$screen.savingPages") { IntArray(1) }
-    androidx.compose.runtime.DisposableEffect(pages) { pages[0]++; onDispose { pages[0]-- } }
-    val discard = de.chc.rechnung.ui.components.rememberDraftDiscard()
-    val form = FormSave(state, result, left, rememberCoroutineScope(), androidx.compose.ui.platform.LocalContext.current.applicationContext,
-        de.chc.rechnung.ui.components.LocalDraftStore.current, pages, type, recordId, onMessage, discard, onBack)
-    // Whichever page is there when the save ends closes: after a turn that is not the one that was tapped.
-    LaunchedEffect(result.value) { result.value?.let { result.value = null; discard(); onSaved(it) } }
-    // Always on: whether a save is on its way is asked at the moment of the key, not when the page was drawn.
-    androidx.activity.compose.BackHandler { form.leave() }
-    return form
-}
+/** What a refused save says on the page; anything else is a fault of the app and must not be hidden. */
+private fun refusal(e: Exception): String? = if (e is Zeiten.Locked || e is IllegalArgumentException) e.message else throw e
 
 /** "Ohne Artikel" or a catalogue item priced per hour. */
 private data class RateChoice(val product: Product?)
@@ -809,7 +746,7 @@ fun TimeEntryEditorScreen(id: Long, projectId: Long, onDone: () -> Unit, onNewPr
     var kleinunternehmer by retain(id = "ZeitenScreens.TimeEntryEditorScreen.kleinunternehmer") { mutableStateOf(false) }
     val done = retain(id = "ZeitenScreens.TimeEntryEditorScreen.done") { booleanArrayOf(false) }
     val discardUnfinished = de.chc.rechnung.ui.components.rememberDraftDiscard()
-    val formSave = rememberFormSave("timeentry", id, "ZeitenScreens.TimeEntryEditorScreen", { message = it }, { onDone() }, onDone)
+    val formSave = de.chc.rechnung.ui.components.rememberOneSave<Long>("ZeitenScreens.TimeEntryEditorScreen", onSaved = { onDone() }, onError = { message = refusal(it) }, onBack = onDone)
 
     fun showTime(e: TimeEntry) {
         byDuration = e.startMinute == null
@@ -871,7 +808,7 @@ fun TimeEntryEditorScreen(id: Long, projectId: Long, onDone: () -> Unit, onNewPr
     Scaffold(topBar = {
         TopAppBar(
             title = { Text(if (id == 0L) "Zeit erfassen" else "Zeiteintrag") },
-            navigationIcon = { IconButton(onClick = formSave::leave) { Icon(Icons.Filled.ArrowBack, contentDescription = "Zurück") } },
+            navigationIcon = { IconButton(onClick = { formSave.leave(); onDone() }) { Icon(Icons.Filled.ArrowBack, contentDescription = "Zurück") } },
             actions = { if (id != 0L && !locked) IconButton(onClick = { confirmDelete = true }, enabled = !formSave.running) { Icon(Icons.Filled.Delete, contentDescription = "Eintrag löschen") } },
         )
     }) { padding ->

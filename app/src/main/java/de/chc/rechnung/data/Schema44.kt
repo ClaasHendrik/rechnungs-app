@@ -34,6 +34,10 @@ interface RequestKeyDao {
     @Insert
     suspend fun insert(key: RequestKey)
 
+    /** For a form's key: it always names the record the form belongs to now. */
+    @androidx.room.Upsert
+    suspend fun put(key: RequestKey)
+
     /** Keys only matter for a repeated save; old ones go. */
     @Query("DELETE FROM request_keys WHERE createdAt < :before")
     suspend fun deleteBefore(before: Long)
