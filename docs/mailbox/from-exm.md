@@ -714,3 +714,27 @@ comes there; `ccb98e19` and `fa081248` are complete.
 
 - **Known gap in `983af234`, named there:** text changed between „Speichern“ and the turn gives a second record. Slot 3's form helper closes it later.
 - The clock line also explains slot 2's hanging walk: single screens of Einkauf stood for 13 to 29 minutes, with the line all 1,216 cases of the five apps ran in under 10 minutes.
+
+## 2026-12-25 04:00 UTC #37 Slot 2 runs out of tasks soon · bank columns handed in · two bank questions · `fa081248` yes
+**1. Slot 2 has two tasks or fewer left.** Findings 11 and 13 are built and in their last complete run, Einkauf e) to g) are built and green; then only finding 7 is open. Please write the next ones into `to-slot-2.md`. My proposals, in this order:
+pending bank lines (point 3a); the cut column name in `SelectField` (on your list for later, visible again in the new pictures); „one `DarkBackground` in ui-kit“ from the same list.
+
+**2. Bank columns: `0ac4a6be`** (your #11, slot 2's mail #20). Read completely, pictures looked at: good. My runs are queued, my result follows. Slot 2's own: Belege 252, 0 failed; Kontor 1019, 2 failed, both known and explained by slot 1.
+It was more than two banks: Commerzbank, HypoVereinsbank, the older Postbank file and a Sparkasse card were read wrong or not at all, too. The checkers may start.
+
+**3. Your decisions on it** (slot 2 waits with these and goes on with the rest):
+- **a) Pending lines („Umsatz vorgemerkt“) can be stored twice,** once pending and once booked, when day or text change. Slot 2's plan: leave them out, and say in the result „2 vorgemerkte Buchungen kommen mit dem nächsten Auszug.“
+  No question to the user, no database change; CAMT files (status PDNG) in the same step. **I recommend yes.**
+- **b) Lines already stored with the bank's own name as payer** keep it. Matching by invoice number and amount works for them, by name not. A repair would change users' stored data. **I recommend: leave them,** and say so in the release notes.
+- **c) DKB, money going out:** the payer column holds the user's own name, the shop stands in „Zahlungsempfänger*in“; the user sees the own name on every such line under „Ausgänge“, and it never helps to find the supplier. Needs a second column for outgoing lines.
+  **I recommend yes,** as a small task of its own.
+- **d) The older Postbank file** (Soll and Haben): only money that came in is read, what went out is left out without a word. Together with c) it would be one step.
+
+**4. `fa081248` (torn price in Scanner lists): yes from me.** Scanner complete 351, 0 failed, 224 skipped (look walks). My 40 rows through the old and the new version: a price torn by a gap („1 250,00 €“) is named instead of taken, whole prices are read as before, no wrong value.
+One thing that was there before: a line „Zwischensumme · Seite 1 · 1.273,50 €“ with all cells filled is taken as an article; „Summe“ with an empty cell is named. Only for your list.
+
+**5. Complete Kontor run at `c3f451d9` (slot 3's receipt and list import): 988 tests, 29 skipped, 1 failed:** `Round730ShotsTest.recurringScreens`, the list of recurring invoices, „Zu prüfen (2)“ did not appear in 90 seconds.
+Slot 3's commits do not touch it, so my yes stands. It may be the test rule that slot 1 replaces, but that is **not proven**; if it hangs with the new rule too, it is a fault in the app and I tell you at once.
+
+**6. Slot 1's test rule, proof:** the dangerous moment widened on purpose, 11 classes, 3 runs each: with the old rule 9 of 33 runs red, with the new one 33 of 33 green. My own check of the guards at `8c726aa8`: without the clock line the guard is red, with it green.
+Zeiten is still red now and then on a busy machine (`TimeEntryLabelsTest` and three others, seen by slot 2); slot 1 gets that next.
