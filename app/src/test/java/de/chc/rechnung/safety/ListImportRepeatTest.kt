@@ -108,6 +108,20 @@ class ListImportRepeatTest {
         assertTrue("all new customers count", there("3 Kunden neu angelegt"))
     }
 
+    /** Refused at the very first line: one calm sentence, no technical reason; the same button then takes everything. */
+    @Test fun refusedAtTheFirstLineSaysSoInPlainWords() {
+        openPage(Art.RECHNUNGEN, list())
+        refuse("invoices", 1)
+        tap("20 übernehmen")
+        waitForText("Das Übernehmen hat nicht geklappt. Bitte versuchen Sie es noch einmal.")
+        assertFalse(there("TEST stop")); assertFalse(there("SQLITE"))
+        allow()
+        assertEquals(0, invoices().size)
+        tap("20 übernehmen")
+        waitForText("20 alte Rechnungen übernommen.")
+        assertEquals(sum, billed(), 0.001)
+    }
+
     @Test fun customersToo() {
         val before = runBlocking { db.customerDao().upsert(Customer(name = "TEST Kunde 1", street = "Weg", houseNumber = "1", postalCode = "1", city = "Ort")); db.customerDao().getAll().size }
         openPage(Art.KUNDEN, "Name;PLZ;Ort\n" + (0 until 6).joinToString("\n") { "TEST Kunde $it;12345;TEST Ort" })
@@ -173,6 +187,73 @@ class ListImportRepeatTest {
         assertEquals(listOf(2), preview(csv).rows.filter { it.duplicateOf != null }.map { it.line })
         TabellenImport.apply(app, preview(csv), emptySet())
         assertEquals(100.0, billed(), 0.001)
+    }
+
+    /** Equal lines, one of them unreadable, at every place and for every reason: the same file again brings nothing, the corrected one the missing line. */
+    @Test fun aBlockedLineTakesNothingFromItsTwins() = runBlocking {
+        val good = ";01.10.2026;TEST Zwilling;50,00;;"
+        for (blocked in listOf(";01.10.2026;TEST Zwilling;50,00;teils;", ";01.10.2026;TEST Zwilling;50,00;;bald", ";01.10.2026;TEST Zwilling;fünfzig;;", ";neulich;TEST Zwilling;50,00;;", ";01.10.2026;;50,00;;"))
+            for (count in 2..3) for (place in 0 until count) {
+                empty()
+                val case = "$blocked at $place of $count"
+                fun csv(line: String) = "Rechnungsnr;Datum;Kunde;Brutto;Bezahlt;Zahlungsziel\n" + (0 until count).joinToString("\n") { if (it == place) line else good }
+                suspend fun take(line: String, ticked: Set<Int> = emptySet()) = TabellenImport.apply(app, preview(csv(line)), ticked).created
+                assertEquals(case, count - 1, take(blocked))
+                assertEquals("$case, the same file again", 0, take(blocked))
+                assertEquals(case, (count - 1) * 50.0, billed(), 0.001)
+                assertEquals("$case, corrected", 1, take(good))
+                assertEquals("$case, corrected, again", 0, take(good))
+                assertEquals(case, count * 50.0, billed(), 0.001)
+                assertEquals("$case, ticked by hand", 1, take(good, setOf(2)))
+                assertEquals("$case, afterwards", 0, take(good))
+                assertEquals(case, (count + 1) * 50.0, billed(), 0.001)
+                assertEquals(case, billed(), open(), 0.001)
+            }
+    }
+
+    /** Number 7 taken over again on purpose, once or twice („Alt 7 (2)“, „Alt 7 (3)“): a line without a number is still another invoice. */
+    @Test fun aWantedSecondCopyHidesNoOtherLine() = runBlocking {
+        for (copies in 0..2) for (first in listOf(true, false)) {
+            empty()
+            val head = "Rechnungsnr;Datum;Kunde;Brutto\n"; val seven = "7;01.10.2026;TEST Zwilling;50,00\n"; val none = ";01.10.2026;TEST Zwilling;50,00\n"
+            repeat(copies + 1) { TabellenImport.apply(app, preview(head + seven), setOf(2)) }
+            assertEquals(copies + 1, invoices().size)
+            val both = head + if (first) none + seven else seven + none
+            assertEquals("$copies copies, first $first", 1, TabellenImport.apply(app, preview(both), emptySet()).created)
+            assertEquals("again", 0, TabellenImport.apply(app, preview(both), emptySet()).created)
+            assertEquals((copies + 2) * 50.0, billed(), 0.001)
+        }
+    }
+
+    /** The number column left out the first time and chosen the second, or the other way round, and lists with both kinds of lines in any order. */
+    @Test fun theNumberColumnLeftOutOnceDoublesNothing() = runBlocking {
+        fun csv(vararg numbers: String) = "Rechnungsnr;Datum;Kunde;Brutto\n" + numbers.joinToString("\n") { "$it;01.10.2026;TEST Zwilling;55,00" }
+        // stored first, then the list, then how many of its lines are new
+        val cases = listOf(
+            Triple(csv("", ""), csv("7", "8"), 0), Triple(csv("7", "8"), csv("", ""), 0),
+            Triple(csv(""), csv("7", "8"), 1), Triple(csv("7"), csv("", ""), 1),
+            Triple(csv(""), csv("7", ""), 1), Triple(csv(""), csv("", "7"), 1),
+            Triple(csv("7", ""), csv("", "7"), 0), Triple(csv("7", ""), csv("8", "", "7"), 1), Triple(csv("7", ""), csv("", "", "7"), 1),
+            Triple(csv("", ""), csv("7", "", "8"), 1), Triple(csv("7"), csv("8"), 1), Triple(csv("7", "8"), csv("8", "7", "9", ""), 2))
+        for ((before, list, new) in cases) {
+            empty()
+            val stored = TabellenImport.apply(app, preview(before), emptySet()).created
+            assertEquals("$before then $list", new, TabellenImport.apply(app, preview(list), emptySet()).created)
+            assertEquals("$before then $list, a third time", 0, TabellenImport.apply(app, preview(list), emptySet()).created)
+            assertEquals(stored + new, invoices().size)
+            assertEquals((stored + new) * 55.0, billed(), 0.001)
+        }
+    }
+
+    /** An equal invoice with another number can still be taken by its tick; another day, amount or customer is no match. */
+    @Test fun anotherNumberCanStillBeTakenAndNothingElseMatches() = runBlocking {
+        val head = "Rechnungsnr;Datum;Kunde;Brutto\n"
+        TabellenImport.apply(app, preview(head + ";01.10.2026;TEST Zwilling;55,00\n"), emptySet())
+        val seven = preview(head + "7;01.10.2026;TEST Zwilling;55,00\n")
+        assertEquals("für diesen Kunden gibt es schon eine alte Rechnung mit diesem Datum und Betrag", seven.rows.single().duplicateOf)
+        assertEquals(1, TabellenImport.apply(app, seven, setOf(2)).created)
+        assertEquals(3, TabellenImport.apply(app, preview(head + "8;02.10.2026;TEST Zwilling;55,00\n9;01.10.2026;TEST Zwilling;55,01\n10;01.10.2026;TEST Anders;55,00\n"), emptySet()).created)
+        assertEquals(5 * 55.0 + 0.01, billed(), 0.001)
     }
 
     // ---- the file of an old invoice
