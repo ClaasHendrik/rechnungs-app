@@ -4,12 +4,12 @@ import com.github.takahirom.roborazzi.captureScreenRoboImage
 import androidx.compose.ui.test.hasAnyDescendant
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasText
-import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onLast
 import androidx.compose.ui.test.performClick
 import de.chc.rechnung.RechnungApp
 import de.chc.rechnung.belege.Expense
+import de.chc.rechnung.createMainThreadAndroidComposeRule
 import kotlinx.coroutines.runBlocking
 import org.junit.After
 import org.junit.Before
@@ -26,7 +26,7 @@ import java.time.LocalDate
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 abstract class BelegeShotsBase(private val device: String) {
-    @get:Rule val compose = createAndroidComposeRule<MainActivity>()
+    @get:Rule val compose = createMainThreadAndroidComposeRule<MainActivity>()
 
     @Before fun kontorThere() { FakeKontor(compose.activity.application as RechnungApp).install(); KontorStatus.probe = { de.chc.verbund.KontorConnection.State.CONNECTED }; compose.activityRule.scenario.recreate() }
     @After fun reset() { KontorStatus.probe = KontorStatus::check }

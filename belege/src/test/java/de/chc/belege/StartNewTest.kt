@@ -1,9 +1,9 @@
 package de.chc.belege
 
-import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import de.chc.rechnung.RechnungApp
+import de.chc.rechnung.createMainThreadAndroidComposeRule
 import de.chc.rechnung.ui.theme.RechnungTheme
 import org.junit.After
 import org.junit.Assert.assertEquals
@@ -17,7 +17,7 @@ import org.robolectric.annotation.Config
 @RunWith(AndroidJUnit4::class)
 @Config(sdk = [34], qualifiers = "w411dp-h891dp-xxhdpi")
 class StartNewTest {
-    @get:Rule val compose = createAndroidComposeRule<androidx.activity.ComponentActivity>()
+    @get:Rule val compose = createMainThreadAndroidComposeRule<androidx.activity.ComponentActivity>()
 
     @Before fun kontorThere() { FakeKontor(compose.activity.application as RechnungApp).install(); KontorStatus.probe = { de.chc.verbund.KontorConnection.State.CONNECTED } }
     @After fun reset() { KontorStatus.probe = KontorStatus::check }

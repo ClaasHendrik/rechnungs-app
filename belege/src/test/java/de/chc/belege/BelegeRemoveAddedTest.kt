@@ -5,6 +5,7 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import de.chc.rechnung.RechnungApp
 import de.chc.rechnung.belege.bank.BankImport
 import de.chc.rechnung.belege.bank.BankImport.Parsed
+import de.chc.rechnung.createMainThreadAndroidComposeRule
 import de.chc.verbund.KontorBelegeContract as C
 import de.chc.verbund.KontorConnection
 import kotlinx.coroutines.runBlocking
@@ -18,7 +19,6 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.annotation.Config
 import androidx.compose.ui.test.hasText
-import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.performClick
 import org.junit.Before
@@ -63,7 +63,7 @@ class BelegeRemoveAddedTest {
 @RunWith(AndroidJUnit4::class)
 @Config(sdk = [34], qualifiers = "w411dp-h891dp-xxhdpi")
 class BelegeRemoveAndTurnTest {
-    @get:Rule val compose = createAndroidComposeRule<MainActivity>()
+    @get:Rule val compose = createMainThreadAndroidComposeRule<MainActivity>()
     private val app: RechnungApp get() = ApplicationProvider.getApplicationContext()
     private lateinit var kontor: FakeKontor
 
