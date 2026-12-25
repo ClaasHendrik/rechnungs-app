@@ -300,14 +300,17 @@ object BackupService {
     private fun saveLocal(context: Context, name: String, contents: BackupContents, password: String?): File {
         val file = File(localDir(context), name)
         writeChecked(contents, file, password)
-        prune(localDir(context).listFiles()?.filter { it.name.startsWith(FILE_PREFIX) && !it.name.endsWith(".part") }.orEmpty(), LOCAL_KEEP)
+        prune(localDir(context).listFiles()?.filter { it.name.startsWith(FILE_PREFIX) && !it.name.endsWith(".part") }.orEmpty(), LOCAL_KEEP, written = file)
         return file
     }
 
-    /** Keeps the newest [keep] files; beyond the newest two only while they fit into [budget]. */
-    internal fun prune(files: List<File>, keep: Int, budget: Long = LOCAL_BUDGET) {
+    /**
+     * Keeps the newest [keep] files; beyond the newest two only while they fit into [budget]. The one just [written] counts
+     * as the newest whatever its name says: after the clock was put back, older copies carry a later time.
+     */
+    internal fun prune(files: List<File>, keep: Int, budget: Long = LOCAL_BUDGET, written: File? = null) {
         var total = 0L
-        files.sortedByDescending { it.name }.forEachIndexed { i, f ->
+        files.sortedWith(compareByDescending<File> { it == written }.thenByDescending { it.name }).forEachIndexed { i, f ->
             total += f.length()
             if (i >= keep || (i >= 2 && total > budget)) f.delete()
         }
@@ -318,19 +321,20 @@ object BackupService {
         localDir(context).listFiles()?.filter { it.isFile && !it.name.endsWith(".part") && (it.name.startsWith(FILE_PREFIX) || it.name.startsWith(SAFETY_PREFIX)) }
             ?.sortedByDescending { it.lastModified() }.orEmpty()
 
-    private fun writeToTarget(context: Context, kind: BackupConfig.TargetKind, uri: Uri, name: String, source: File) {
+    private fun writeToTarget(context: Context, kind: BackupConfig.TargetKind, uri: Uri, name: String, source: File) = source.inputStream().use { input ->
+        // The copy is open before the target is touched: opening the target empties it, and it can hold the only other backup.
         val resolver = context.contentResolver
         when (kind) {
             BackupConfig.TargetKind.FILE -> {
                 val out = runCatching { resolver.openOutputStream(uri, "wt") }.getOrNull() ?: resolver.openOutputStream(uri, "w")
-                (out ?: throw de.chc.rechnung.ui.components.Refusal("Die Datei lässt sich nicht beschreiben. Bitte wählen Sie das Sicherungsziel neu aus.")).use { out2 -> source.inputStream().use { it.copyTo(out2) } }
+                (out ?: throw de.chc.rechnung.ui.components.Refusal("Die Datei lässt sich nicht beschreiben. Bitte wählen Sie das Sicherungsziel neu aus.")).use { input.copyTo(it) }
             }
             BackupConfig.TargetKind.FOLDER -> {
                 val dir = DocumentFile.fromTreeUri(context, uri) ?: throw de.chc.rechnung.ui.components.Refusal("Der Ordner wurde nicht gefunden. Bitte wählen Sie das Sicherungsziel neu aus.")
                 if (!dir.canWrite()) throw de.chc.rechnung.ui.components.Refusal("Für den Ordner fehlt die Schreibberechtigung. Bitte wählen Sie das Sicherungsziel neu aus.")
                 val file = dir.createFile(mimeType(name), name) ?: throw de.chc.rechnung.ui.components.Refusal("In dem Ordner lässt sich keine Datei anlegen. Bitte wählen Sie das Sicherungsziel neu aus.")
                 try {
-                    (resolver.openOutputStream(file.uri, "w") ?: throw de.chc.rechnung.ui.components.Refusal("Die Datei lässt sich nicht beschreiben. Bitte wählen Sie das Sicherungsziel neu aus.")).use { out -> source.inputStream().use { it.copyTo(out) } }
+                    (resolver.openOutputStream(file.uri, "w") ?: throw de.chc.rechnung.ui.components.Refusal("Die Datei lässt sich nicht beschreiben. Bitte wählen Sie das Sicherungsziel neu aus.")).use { input.copyTo(it) }
                 } catch (e: Exception) {
                     // Half a file must not look like a backup, nor push a good one out of the last ten.
                     runCatching { file.delete() }
@@ -340,7 +344,9 @@ object BackupService {
                     val n = f.name.orEmpty()
                     n.startsWith(FILE_PREFIX) && (n.endsWith(".zip") || n.endsWith(".rabk"))
                 }
-                ours.sortedByDescending { it.name.orEmpty() }.drop(TARGET_KEEP).forEach { it.delete() }
+                // The new file stays whatever its name says (see [prune]). The storage may have named it differently.
+                val new = ours.firstOrNull { it.uri == file.uri } ?: (file.name ?: name).let { n -> ours.firstOrNull { it.name == n } }
+                ours.sortedWith(compareByDescending<DocumentFile> { it === new }.thenByDescending { it.name.orEmpty() }).drop(TARGET_KEEP).forEach { it.delete() }
             }
         }
     }
@@ -458,7 +464,7 @@ object BackupService {
             try {
                 collect(app).use { writeChecked(it, File(localDir(app), safetyName), null) }
             } catch (e: Exception) { staged.delete(); throw e }
-            prune(localDir(app).listFiles()?.filter { it.name.startsWith(SAFETY_PREFIX) && !it.name.endsWith(".part") }.orEmpty(), 3)
+            prune(localDir(app).listFiles()?.filter { it.name.startsWith(SAFETY_PREFIX) && !it.name.endsWith(".part") }.orEmpty(), 3, written = File(localDir(app), safetyName))
 
             // 2. App files, before settings and database: this is the step that could still fail, and it can be undone.
             val work = try { replaceFiles(app, contents) } catch (e: Exception) { deleteDatabaseFiles(staged); throw e }

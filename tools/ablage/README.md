@@ -5,7 +5,8 @@ straight from the container (no tokens per file); Claas downloads them in any br
 
 - Address: `https://www.chc-advisory.com/storage/` (folder on the main domain – the Strato „Single Domain“ certificate
   doesn't cover subdomains, Claas 21.12.2026)
-- Folders: the same seven as on Drive (`docs/drive-ablage.md`).
+- Folders: the same seven as on Drive (`docs/drive-ablage.md`), plus `08 External Work/<model>/<task>`
+  (25.12.2026): work for external AI models. Task folders appear with the first upload into them; single files, no ZIP.
 - Files are never overwritten or deleted by the upload; every version stays.
 - Never upload: real customer data, keystores/keys, `Tester-Links.txt`, `codes.php`, Steven's tax-advisor data.
 
@@ -21,12 +22,15 @@ straight from the container (no tokens per file); Claas downloads them in any br
 | `.htaccess`, `daten/.htaccess`, `robots.txt` | no listing, HTTPS, storage folder closed, no search engines |
 
 ## „00 Archiv“ (23.12.2026)
-- Same seven sub-folders. It is filled only by moving: after each upload the server keeps the newest file of a series in
+- Same sub-folders as the active area. It is filled only by moving: after each upload the server keeps the newest file of a series in
   the active folder and moves the others. Nothing is deleted or overwritten; uploads can't write into the archive.
 - A series is `CHC-KON-<content>-<yymmdd>-v<version>[-suffix].<ext>` without date, version and numeric build suffix.
   Other suffixes (`-unterwegs`, `-DE`) and file types stay separate. All source zips count as one series.
   Files with other names are never moved. A changed content name starts a new series.
 - Old files: `tools/ablage/ablage-sweep.sh --dry` lists what would move, without `--dry` it moves.
+- **Always tidy (Claas, 25.12.2026):** every upload with `ablage-upload.sh` also sweeps all folders. The server does not
+  notice files copied by hand (FileZilla), so the session that hears about such an upload runs `ablage-sweep.sh` right away.
+  Signed files and files with „-unsigniert“ are two separate series: the newest of each stays.
 - **Update on the server:** copy `archive.php`, `lib.php`, `upload.php`, `download.php`, `index.php` into `storage`
   (overwrite; leave `daten` as it is).
 

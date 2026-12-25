@@ -502,7 +502,7 @@ private fun PracticeDataDialog(onDismiss: () -> Unit) {
         onDismissRequest = { if (!running) onDismiss() },
         title = { Text(if (result == null) "Übungsdaten löschen?" else "Übungsdaten") },
         text = {
-            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 val r = result
                 if (r != null) Text(r)
                 else {

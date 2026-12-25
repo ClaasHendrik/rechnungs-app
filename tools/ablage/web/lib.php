@@ -21,11 +21,14 @@ const ABLAGE_FOLDERS = [
     '07 Projekt & Leitlinien',
 ];
 
+// Work for external AI models: <this>/<model>/<task>. Task folders are created by the first upload into them.
+const ABLAGE_EXTERNAL = '08 External Work';
+
 // Older versions are moved here (same sub-folders). Nothing but ablage_tidy() writes into it: uploads can't.
 const ABLAGE_ARCHIVE = '00 Archiv';
 
 // Only these file types are accepted. Never anything a web server could run.
-const ABLAGE_EXTENSIONS = ['apk', 'aab', 'pdf', 'pptx', 'docx', 'xlsx', 'zip', 'md', 'csv', 'txt', 'png', 'jpg', 'json'];
+const ABLAGE_EXTENSIONS = ['apk', 'aab', 'pdf', 'pptx', 'docx', 'xlsx', 'zip', 'md', 'csv', 'txt', 'png', 'jpg', 'json', 'kt', 'html'];
 
 function ablage_config(): ?array
 {
@@ -54,7 +57,8 @@ function ablage_logged_in(): bool
 
 function ablage_folder_ok(string $folder): bool
 {
-    return in_array($folder, ABLAGE_FOLDERS, true);
+    return in_array($folder, ABLAGE_FOLDERS, true)
+        || preg_match('~^' . ABLAGE_EXTERNAL . '(/[A-Za-z0-9][A-Za-z0-9 _-]{0,60}){2}$~D', $folder) === 1;
 }
 
 // Plain file names only: letters, digits, dot, dash, underscore, plus a whitelisted extension.
@@ -141,10 +145,24 @@ function ablage_tidy(string $folder, bool $dry = false, string $base = ABLAGE_FI
     return $moved;
 }
 
-// Folders that may be read: the seven active ones and their archive twins.
+// The fixed folders plus the task folders that exist, in the order of their names.
+function ablage_active_folders(): array
+{
+    $ext = [];
+    foreach (glob(ABLAGE_FILES . '/' . ABLAGE_EXTERNAL . '/*/*', GLOB_ONLYDIR) ?: [] as $d) {
+        $f = substr($d, strlen(ABLAGE_FILES) + 1);
+        if (ablage_folder_ok($f)) {
+            $ext[] = $f;
+        }
+    }
+    sort($ext, SORT_NATURAL);
+    return array_merge(ABLAGE_FOLDERS, $ext);
+}
+
+// Folders that may be read: the active ones and their archive twins.
 function ablage_readable_folders(): array
 {
-    return array_merge(ABLAGE_FOLDERS, array_map(fn($f) => ABLAGE_ARCHIVE . '/' . $f, ABLAGE_FOLDERS));
+    return array_merge(ablage_active_folders(), array_map(fn($f) => ABLAGE_ARCHIVE . '/' . $f, ablage_active_folders()));
 }
 
 // Ends the request unless it carries the upload key.

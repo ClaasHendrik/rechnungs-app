@@ -149,3 +149,10 @@ Info pages without a result box: `"kind": "info"`.
 
 **7. Record.** README „Neu in …“, decisions log (append-only).
 Claas's claude.ai artifacts: `docs/artefakte/README.md`.
+
+## Lean source package for an external review (25.12.2026)
+
+`python3 tools/review/make_review_package.py --name <yymmdd>-v<#> --notes <guide.md> --prompts <prompts.md> --roles <roles.txt>`
+writes two ZIPs to `out/review/` in about ten seconds: the readable source tree (no pictures, fonts, OCR data, old schemas)
+with a list of every shipped library and its licence, and the same main code as at most ten text files for Gemini. It reads
+only files known to git and needs a filled Gradle cache. Guide, prompts and the name list stay outside the repository.

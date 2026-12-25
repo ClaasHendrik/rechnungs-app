@@ -35,6 +35,8 @@ installieren, nicht vorher deinstallieren.
 - Teilen Sie einen Zeiteintrag zwischen Auftrag und Projekt auf, geht keine Stunde verloren.
 - Ein Beleg und sein Foto gehören zusammen: Es gibt keinen Beleg ohne sein Foto mehr, weil die Seite zu früh geschlossen
   wurde (TF 214).
+- Eine neue Datensicherung bleibt immer erhalten, auch wenn die Uhr des Telefons zurückgestellt wurde oder in der Nacht der
+  Zeitumstellung. Vorher konnte sie in seltenen Fällen gleich wieder gelöscht werden.
 - Preistabellen, Übungsdaten und alte Rechnungen werden ganz gespeichert oder gar nicht. Kann eine Datei nicht gespeichert
   werden, bleibt kein halber Eintrag zurück (TF 197).
 - Alte Rechnungen ohne Nummer erkennt Kontor jetzt wieder, wenn Sie dieselbe Liste noch einmal wählen (TF 208). Klappt das
@@ -66,6 +68,9 @@ installieren, nicht vorher deinstallieren.
   „Immer dunkel“ gewählt haben. Im dunklen Aussehen gibt es keine hellen Flächen mehr (TF 215).
 - Große Schrift: Die beiden Antworten einer Rückfrage liegen nie übereinander, Datumsfelder, Preise und lange Namen bleiben
   lesbar (TF 189, 198 bis 203).
+- Passen zwei Knöpfe bei großer Schrift nicht nebeneinander, stehen sie untereinander, statt ihre Wörter zu zerteilen (TF 189). Fenster
+  mit viel Text lassen sich scrollen, zum Beispiel „Rechnung abschließen?“ und „Alle Preise ändern“. Auf der Seite „Kontakte“
+  ist „vCard-Datei auswählen …“ auch bei großer Schrift erreichbar.
 
 ## Bekannte Einschränkungen
 
@@ -93,4 +98,7 @@ installieren, nicht vorher deinstallieren.
   sind. Sehen Sie dann bitte in der Liste nach und wählen Sie „Neu beginnen“.
 - Wird die Seite einer Rechnung genau in dem Augenblick neu aufgebaut, in dem eine Mahnung entsteht, und Sie tippen noch einmal, können zwei
   Mahnstufen entstehen. Beide sehen Sie bei der Rechnung.
+- Liegen alte Stunden oder Belege aus der Zeit vor Kontor auf zwei Telefonen, geben Sie sie bitte nur von einem Telefon an Kontor zurück.
+  Sonst können sie in Kontor doppelt stehen.
+- Eine interne Notiz bleibt nur erhalten, wenn Sie „Notiz speichern“ antippen, bevor Sie die Seite verlassen.
 - Scans der App „Scanner“ sind in keiner Datensicherung.

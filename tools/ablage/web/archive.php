@@ -16,7 +16,7 @@ ablage_require_key($cfg);
 
 $dry = !empty($_GET['dry']);
 $moved = [];
-foreach (ABLAGE_FOLDERS as $f) {
+foreach (ablage_active_folders() as $f) {
     $m = ablage_tidy($f, $dry);
     if ($m) {
         $moved[$f] = $m;

@@ -1,6 +1,8 @@
 package de.chc.rechnung.ui.screens
 
 import de.chc.rechnung.ui.components.counted
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -62,11 +64,11 @@ internal fun FirewoodVatCard(onDone: () -> Unit) {
         onDismissRequest = { askSwitch = false },
         title = { Text("Auf 19 % ändern?") },
         text = {
-            Text(
+            Column(Modifier.verticalScroll(rememberScrollState())) { Text(
                 "Die Preistabelle „Brennholz“, alle ihre Einträge und die vier Lieferzonen bekommen 19 %. " +
                     "Ihre Nettopreise bleiben gleich, die Endpreise steigen also. Bei Bedarf passen Sie sie danach mit „Alle Preise ändern“ an.\n\n" +
                     "Bereits geschriebene Rechnungen, Angebote und Aufträge ändern sich nicht."
-            )
+            ) }
         },
         confirmButton = { TextButton(onClick = { askSwitch = false; scope.launch { FirewoodVat.switchToStandard(app); onDone() } }) { Text("Auf 19 % ändern") } },
         dismissButton = { TextButton(onClick = { askSwitch = false }) { Text("Abbrechen") } }
@@ -121,7 +123,7 @@ internal fun BulkPriceDialog(
         text = {
             val d = done
             if (d != null) Text(d)
-            else Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            else Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Text("Welche Preise?", style = MaterialTheme.typography.labelLarge)
                 de.chc.rechnung.ui.components.ChoiceRow(scopes, selected, { it.label }, { selected = it }, maxPerRow = 2)
                 de.chc.rechnung.ui.components.ChoiceRow(

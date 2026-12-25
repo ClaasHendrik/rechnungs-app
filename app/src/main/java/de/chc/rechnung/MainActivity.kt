@@ -7,6 +7,8 @@ import android.os.Bundle
 import android.view.KeyEvent
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -211,14 +213,14 @@ internal fun RechnungAppRoot() {
             onDismissRequest = { pendingIncoming = null },
             title = { androidx.compose.material3.Text("E-Rechnung übernehmen?") },
             text = {
-                androidx.compose.material3.Text(
+                androidx.compose.foundation.layout.Column(Modifier.verticalScroll(rememberScrollState())) { androidx.compose.material3.Text(
                     "Von: ${inv.seller.name.ifBlank { "unbekannt" }}\n" +
                         "Rechnungsnummer: ${inv.number.ifBlank { "–" }}\n" +
                         "Datum: ${inv.issueDate?.format(java.time.format.DateTimeFormatter.ofPattern("dd.MM.yyyy")) ?: "–"}\n" +
                         "Betrag: ${(inv.duePayable ?: inv.grandTotal)?.let { it.setScale(2, java.math.RoundingMode.HALF_UP).toPlainString().replace('.', ',') + " " + inv.currency.ifBlank { "EUR" } } ?: "–"}\n" +
                         "Datei: ${p.name.ifBlank { "ohne Namen" }}\n\n" +
                         "Speichern Sie die Rechnung nur, wenn Sie sie erwartet haben. Sie wird dann aufbewahrt und beim Export an den Steuerberater mitgegeben."
-                )
+                ) }
             },
             confirmButton = {
                 androidx.compose.material3.TextButton(onClick = {
