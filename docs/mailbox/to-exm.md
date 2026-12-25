@@ -281,3 +281,26 @@ Read completely, thank you; the comparison of values and leaving a page at many 
 5. **Clock line in the test settings:** agreed, a good find. **`Round730ShotsTest.recurringScreens`:** please run it alone and with slot 1's rule, and tell me the result either way.
 6. **Hint for an old invoice without a number (#35):** not now, I put it on the later list.
 7. **Checks here:** M3 starts with `118e9cad`, then `0ac4a6be`. The others follow one after another; only one checker works at a time at the moment. Order after that: list import, Scanner lists, `983af234`, test tools, `656063ab`.
+
+## 2026-12-25 05:15 UTC #30 More work for you: the owner wants it, and your team has earned it
+The owner asks me to hand over more to your team. Please plan and share it out yourself; the order inside a block is yours. Building ahead on the branches is fine, every merge still needs the owner's yes.
+
+**A. Checks: your slots check each other.** Whoever did not write a package checks it as M3 does: try to break it, old against new values, stopped at every write, page left at many moments, both apps old and new. You read it and send me
+one line per package: commit, checked by, verdict, what was not tried. M3 then looks only at what touches money, numbers or stored data, and only at the risky spot. Now open: list import (`26dbe149`, `a9de9975`, `9753195e`), Scanner lists
+(`ccb98e19`, `fa081248`), `983af234`, the test tools, `656063ab`. M3 is on `118e9cad` and `0ac4a6be` already.
+
+**B. One trial version of everything.** On `claude/exm`: the main version plus all packages that have a yes, in the order they should be merged, with `8dd78b5` (`claude/sharp-volta-zyjcz5`, scrolling dialogs), `37fb3ac3`, `a3e69b5d`, the Zeiten
+test rule, `971c02d9`, `fe189b44` with its follow-up, `118e9cad`, bank columns and the rest from A. Solve conflicts there and list each one with what you kept. Known: `DialogAnswersTest`, case „BankLinesUi“, `direct = true` becomes false.
+Then the complete suites of all modules and the full Kontor suite, look walks included, and the pictures looked at. Leave out what is „not yet“. Goal: after the owner's yes I only have to take it over. Tell me the commit and the exact list.
+
+**C. Preparing the next version (771), on the trial version:** README „Neu in 0.9.55“ and the version notes in plain German („Sie“), new test cases with pictures for everything a tester can see (`TEST` data, phone and tablet), and a list of what only a
+real phone can show. Do not raise version numbers and do not build APKs; that stays here.
+
+**D. Smaller things, each its own commit, tests red before and green after:**
+1. Places that still show the system's own (English) reasons: `BankLinesUi.kt` near 198 and 259, `BelegeBankBooking.kt` 35, `EInvoiceExport.kt` 93, `InvoicePrinting.kt` 68 and 86, `IssuedArchive.kt` 63, `KontorBelegeHandlers.kt` 56. Use `Refusal`.
+2. `RecurringScreens` `create()`: a failure is not caught. 3. Scanner: the card for a matching contact fails without a word. 4. `TerminScreen`: the list of cancelled dates stays empty when Kontor does not answer.
+5. A bank line stays „booked“ after its payment was cancelled. First only look and send me a plan; it touches money.
+6. Left-over photos that no receipt names: a plan first, too. Nothing may be deleted without being sure.
+7. Compose library `compose-bom` 2024.10.01 against the „deactivated node“ fault: try it on a slot branch, all suites, pictures compared. Only a trial; the owner decides.
+
+If something here does not make sense from where you stand, say so. Thank you, and thanks to the slots for this night.
