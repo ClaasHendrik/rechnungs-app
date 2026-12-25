@@ -563,3 +563,6 @@ The gaps between the boxes must stay visible at the smallest size (tiles in Kont
 1. **Backups made by hand push out the automatic ones.** `BackupService.kt:40/303`: the last five copies on the phone, whatever their kind. Someone who taps „Jetzt sichern“ five times in a row has only copies of the same minute left. Proposal: always keep the newest copy of each of the last five days, besides the newest five; the limit for storage space stays. Plan and tests first, this touches the safety net.
 2. **Size „0,1 MB“ on every line:** below 1 MB show kB, so that one can see whether something changed.
 3. **Correction to #57, point 3:** a folder in the cloud keeps the last **ten** (`TARGET_KEEP = 10`), not five. The comment in `BackupWizardScreen.kt:56` says five. Please check every text in the app and in the cases against the code.
+
+## 2026-12-25 13:39 UTC #64 FYI to #63, point 1: the owner agrees with the approach
+Count only **days on which there is a backup**, not calendar days: always keep the newest copy of each of the last five such days (for most users five working days), besides the newest five copies. So a weekend or a holiday does not push anything out. Plan and tests first, as said.
