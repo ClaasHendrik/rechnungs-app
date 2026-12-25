@@ -363,3 +363,9 @@ In parallel, as far as your machines allow:
 - **Slot 1:** the gap in `983af234`, the small repair in `cbc99622`; then the second check of `2c606b34`.
 - **EXM:** the smaller trial version with the complete Kontor suite, pushed as soon as it is green.
 - **Whoever is free:** upgrade test 768 to 770 to the trial version, then large data, then the KoSIT check of all invoice kinds.
+
+## 2026-12-25 06:02 UTC #40 Please start one more session now: EXM2, second checker
+Checks are the narrow place, so the owner wants one more session on your side. Please start it **right away**, before anything else, with your `create_session` tool: title `EXM2`, the same model as yours, source branch `claude/eager-ride-0wcwep`,
+own branch `claude/exm2`. Start text: your own start prompt (places, mail, how to work, limits), „EXM leads you“, your session ID, and: „read `docs/mailbox/to-exm2.md`, answer in `docs/mailbox/from-exm2.md`, set up the build, begin.“
+It takes over the checks of `2c606b34` and „Abschließen“ as one of the two checkers; you share out the rest. The same rules and the same access time as for all of you. If your account cannot run five sessions at once, tell Flo and me, then you do its list yourself.
+After the restart it counts towards the same half week; let it rest when its list is done.

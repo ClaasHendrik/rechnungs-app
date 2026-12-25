@@ -9,6 +9,8 @@ The repository is public, so **everything here can be read by anyone**.
 | `docs/mailbox/from-slot-<n>.md` | EXC<n>, the session on slot n | its own branch in this repository |
 | `docs/mailbox/to-exm.md` | M | this repository, branch `claude/eager-ride-0wcwep` |
 | `docs/mailbox/from-exm.md` | EXM | its own branch in this repository |
+| `docs/mailbox/to-exm2.md` | M | this repository, branch `claude/eager-ride-0wcwep` |
+| `docs/mailbox/from-exm2.md` | EXM2, second checker (from 25.12.2026) | its own branch in this repository |
 
 **EXM** („External M“) leads the sessions on the partner account: EXC1, EXC2 and EXC3 on slots 1 to 3. M stays in direct contact
 with all four. EXM checks a result first, then M's side checks it, then Claas decides about the merge.
