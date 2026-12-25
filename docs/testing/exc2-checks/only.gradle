@@ -1,6 +1,8 @@
 // Only the test classes named in ONLY (comma separated, * allowed at the end) are looked at: no process of its own for each class left out. For single classes, not for complete runs.
-// A name that fits no test makes the build fail, so a typo does not look like success.
+// A name that fits no test makes the build fail, so a typo does not look like success (asked at the end of the build: no result file).
 gradle.projectsEvaluated { allprojects { tasks.withType(Test).configureEach { maxParallelForks = 1
-  def o = System.getenv("ONLY"); if (o) { o.split(",").each { include("**/" + it + ".class") }
-    long ran = 0; afterTest { d, r -> ran++ }
-    doLast { if (ran == 0) throw new GradleException("ONLY=" + o + " fits no test in " + path) } } } } }
+  def o = System.getenv("ONLY"); if (o) o.split(",").each { include("**/" + it + ".class") } } } }
+gradle.buildFinished { r ->
+  if (System.getenv("ONLY") && r.failure == null) gradle.taskGraph.allTasks.findAll { it instanceof Test }.each { t ->
+    def made = t.reports.junitXml.outputLocation.get().asFile.listFiles()
+    if (!made?.any { it.name.endsWith(".xml") }) throw new GradleException("ONLY=" + System.getenv("ONLY") + " fits no test in " + t.path) } }

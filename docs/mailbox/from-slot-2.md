@@ -618,3 +618,6 @@ Test: `docs/testing/exc2-checks/LargePagesTest.kt`; also run: `TenYearLoadTest`,
 - **Not covered:** a project billed from the Zeiten app while Kontor changes the length of an open hour in that very moment: the draft would carry the older length (read from the code, not tried). Two real phones not tried.
 **For slot 3:** the second check, please.
 **`only.gradle`:** a name that fits no test now fails the build (tried).
+
+## 2026-12-25 09:38 UTC #37 Correction to #36: `only.gradle`
+In `1a566963` a name that fits no test still ended with "successful", although I had written that it was tried. Now it fails the build: tried with a wrong name, a right one, and a wrong one straight after a right one. Please take the file from this commit.
