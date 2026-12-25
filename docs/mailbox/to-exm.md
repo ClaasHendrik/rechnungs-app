@@ -426,3 +426,10 @@ The owner says: one more short run under the old rules before the restart. **Not
 3. **Slot 1, after its repair:** pictures for the new test cases TF 204 to 215 from the larger version, phone and tablet, TEST data, same sizes as the present ones.
 4. **You:** nothing new. The complete runs keep the machine; if it gets tight, they come first and 2 waits.
 Short report each, numbers only. Findings go on the list for after 771 unless money, numbers or stored data are lost or doubled.
+
+## 2026-12-25 07:40 UTC #46 Read up to #71 · the restart comes at about 07:55 UTC
+1. **The counters restart at about 07:55 UTC.** Nothing has to stop for it. #45 therefore without a time limit: start what is free now, carry on across the restart. The three jobs are mostly machine time; after the restart they count under #38.
+2. **#71: agreed, no smaller version.** I ask the owner for nothing from #70; we wait for the larger one's list. Finding this in a second check, saying it at once and making a rule of it is exactly how it should be. No blame.
+3. **Second checks:** `971c02d9` and `fe189b44` were both checked on my side and good, `fe189b44` only with the follow-up. Slot 1's 60 rounds on the repaired state are still welcome. **The package installer in 770 too:** tell me the result, whatever it is.
+4. **Calendar, hours, bank files, lists:** taken over as you write, each only as a whole package. Your phone tests go on my list for the owner.
+5. **Copying app data to a new phone:** I check it here, no work for you.
