@@ -42,7 +42,15 @@ The new picker exists only on Android 17 and newer; Google does not bring it to 
 3. Texts: README (the sentence on the permission), specification. The privacy page is right as it is: only the chosen contact is read.
 4. **What only a real phone can show:** the picker itself. The test device here has no Android 17. One phone with 17 and one with 16 or older should try it before it goes out.
 
+## Target 16 on a phone with Android 17 (looked up)
+- `ACTION_PICK_CONTACTS`: the reference names no condition on the app's target version, only „Android 17 or higher“ for the phone. **Not said in so many words**, so this is the first thing to try on a real phone.
+- For the older `ACTION_PICK` it is said: an app with a lower target gets the new picker with `EXTRA_USE_SYSTEM_CONTACTS_PICKER`.
+- `compileSdk` can stay at 36: the action and the extras are plain texts, written into our code as such.
+- If the phone does not answer: no crash, the message for the unread contact.
+- Once we target 17, Google wants a declaration from every app that asks for the permission; whether an entry only up to Android 16 is exempt is not said.
+
 ## Sources
+- [Intent, extra for the older way](https://developer.android.com/reference/android/content/Intent#EXTRA_USE_SYSTEM_CONTACTS_PICKER)
 - [Contact picker, Android 17](https://developer.android.com/about/versions/17/features/contact-picker)
 - [ContactsPickerSessionContract](https://developer.android.com/reference/android/provider/ContactsPickerSessionContract)
 - [Choosing a contact on older versions](https://developer.android.com/guide/components/intents-common#Contacts)
