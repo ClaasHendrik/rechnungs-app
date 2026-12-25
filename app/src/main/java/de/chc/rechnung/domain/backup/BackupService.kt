@@ -226,6 +226,20 @@ object BackupService {
     fun fileName(encrypted: Boolean, now: LocalDateTime = LocalDateTime.now(), manual: Boolean? = null): String =
         FILE_PREFIX + now.format(nameFmt) + (when (manual) { true -> MANUAL_MARK; false -> AUTO_MARK; null -> "" }) + if (encrypted) ".rabk" else ".zip"
 
+    /**
+     * 772: a second backup in the same minute gets „_2“ and does not replace the first, which may be the one from before
+     * „Übungsdaten löschen“. The number goes after the last one given, not into a gap: so the newer name also sorts as newer.
+     */
+    internal fun freeName(context: Context, name: String): String {
+        val stem = name.substringBeforeLast('.')
+        val same = Regex(Regex.escape(stem) + "(?:_(\\d+))?\\.(?:zip|rabk)")
+        val last = localDir(context).list().orEmpty().mapNotNull { same.matchEntire(it) }.maxOfOrNull { it.groupValues[1].toIntOrNull() ?: 1 } ?: return name
+        return "${stem}_${last + 1}.${name.substringAfterLast('.')}"
+    }
+
+    /** What copies are sorted by: the name, with „_2“ before „_10“. Names without such a number stay as they are. */
+    private fun sortName(name: String) = name.replace(Regex("_(\\d{1,3})(?=\\.(?:zip|rabk)$)")) { "_" + it.groupValues[1].padStart(3, '0') }
+
     fun mimeType(fileName: String): String = if (fileName.endsWith(".zip")) "application/zip" else "application/octet-stream"
 
     // ------------------------------------------------------------- run
@@ -254,7 +268,7 @@ object BackupService {
             // 727 (review H4): fail closed – a password that was set but cannot be read never leads to an
             // unencrypted copy outside the device. The local copy (app-private, like the database itself) is kept.
             if (config.passwordUnreadable) {
-                val name = fileName(encrypted = false, manual = manual)
+                val name = freeName(app, fileName(encrypted = false, manual = manual))
                 withContext(Dispatchers.IO) { saveLocal(app, name, contents, null) }
                 val msg = "Das Backup-Passwort kann auf diesem Gerät nicht mehr gelesen werden. Auf das Sicherungsziel wurde deshalb nichts geschrieben " +
                     "(keine unverschlüsselte Kopie außerhalb des Geräts). Lokale Kopie wurde gespeichert. Bitte unter Datensicherung das Passwort neu festlegen."
@@ -263,7 +277,7 @@ object BackupService {
                 return@withLock RunResult.Failed(msg)
             }
             val password = config.password
-            val name = fileName(encrypted = password != null, manual = manual)
+            val name = freeName(app, fileName(encrypted = password != null, manual = manual))
             val saved = withContext(Dispatchers.IO) { saveLocal(app, name, contents, password) }
             val target = config.targetUri
             val kind = config.targetKind
@@ -310,7 +324,7 @@ object BackupService {
      */
     internal fun prune(files: List<File>, keep: Int, budget: Long = LOCAL_BUDGET, written: File? = null) {
         var total = 0L
-        files.sortedWith(compareByDescending<File> { it == written }.thenByDescending { it.name }).forEachIndexed { i, f ->
+        files.sortedWith(compareByDescending<File> { it == written }.thenByDescending { sortName(it.name) }).forEachIndexed { i, f ->
             total += f.length()
             if (i >= keep || (i >= 2 && total > budget)) f.delete()
         }
@@ -346,7 +360,7 @@ object BackupService {
                 }
                 // The new file stays whatever its name says (see [prune]). The storage may have named it differently.
                 val new = ours.firstOrNull { it.uri == file.uri } ?: (file.name ?: name).let { n -> ours.firstOrNull { it.name == n } }
-                ours.sortedWith(compareByDescending<DocumentFile> { it === new }.thenByDescending { it.name.orEmpty() }).drop(TARGET_KEEP).forEach { it.delete() }
+                ours.sortedWith(compareByDescending<DocumentFile> { it === new }.thenByDescending { sortName(it.name.orEmpty()) }).drop(TARGET_KEEP).forEach { it.delete() }
             }
         }
     }
