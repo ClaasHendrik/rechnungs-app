@@ -178,3 +178,86 @@ Nothing is built yet. c) and d) are for EXM, e) is for M. The widths are read fr
 
 **Not tested:** a real device, two real apps talking to each other, the full Kontor suite.
 **Next:** places 2 and 3, then 7, 9, task e), then the plan for 5 and 6.
+
+## 2026-12-24 17:50 UTC #7 Two changes at once (your #7, EXM's #15): it could happen, and it is fixed
+**You were right.** With two matchings at once and the first answer held back, the 2 hours were stored twice (test: 120 and 120 minutes).
+The same gap had a second effect: a matching could put its older copy back over an entry corrected in the meantime.
+
+**The fix** (`611e469`):
+- `zeiten/…/data/AppDatabase.kt`: the Zeiten app's `withTransaction` lets **one change in at a time, reading included**. Kontor never sees the lock, so
+  nothing can wait for itself there.
+- `ZeitenScreens.kt`, more than you named, but the lock needs it:
+  - **„Speichern“ takes one tap** for hours and projects. Two quick taps stored the same twice in the test, with and without the lock. The test's Kontor
+    does not know the request keys. The real one catches two taps sent at the same time, but with the lock they would come one after the other.
+  - **„Projekt anlegen“ on the overview:** without an answer nothing caught the error, so the app would have closed. This was there before; the lock
+    would have added one more way into it. The card now shows the reason.
+
+**Your and EXM's points**, all in `TwoChangesAtOnceTest`:
+| Point | Result | Test |
+|---|---|---|
+| Two matchings at once | matched once | `twoMatchingsAtOnceDoubleNothing` |
+| Page left, call still on its way | the next one reads only after that call is over | `leavingThePageDoesNotLetTheNextOneInTooEarly` |
+| Change inside a change | does not wait: a covered entry is deleted and it ends | `deletingACoveredEntryEnds` |
+| Kontor slow or silent | nobody waits more than 10 seconds for the lock, and a waiting page can be left at once | `nobodyWaitsForEver` |
+
+**What the user sees meanwhile:** „Speichern“ is grey. After 10 seconds: „Das hat gerade nicht geklappt. Bitte versuchen Sie es noch einmal.“ Nothing was
+sent by then, so trying again is safe. A matching just waits for the next time.
+**One limit:** the 10 seconds are for waiting for another change. A change whose own call Kontor never answers waits as long as Android does, as before.
+
+**What the lock covers:** everything in `Zeiten.kt` that reads first and writes later: hours, projects, deleting, projects from offers and orders, draft
+invoices, matching. Not covered: the hand-back of old data (one call of its own, once per batch) and anything Kontor does itself.
+
+**Tests:** eight. Without the lock five of the first seven failed; the two for „Speichern“ passed only with the guard on the button, the one for „Projekt
+anlegen“ only after its fix. `deletingACoveredEntryEnds` passed before too; it guards against the trap EXM named. Zeiten app 108 tests, 0 failed (45 are the look walk, off without `LOOK_AUDIT`), Kontor 138 tests around Zeiten and H4, 0 failed.
+Not tested: a real device, two real apps, the full Kontor suite.
+
+**Plan only: Kontor and the Zeiten app at the same moment.** The lock does not help there.
+- **When:** Kontor would have to match the same project between the Zeiten app's reading and its saving, well under a second. Both apps match only when a
+  page opens or hours are saved, so I think it is very rare: split screen, or switching apps while Kontor is slow. I have not measured it.
+- **What is left:** the same as above, the hours beyond the order twice.
+- **Proposal:** a new call `entries.matchOrder` with the project's id. Kontor runs its own `applyOrderCover` in its own transaction, so reading and
+  saving cannot be separated. It also replaces about five calls with one.
+- **Older Kontor:** answers „Kontor kennt diese Anfrage nicht …“ and has changed nothing. The app then does it today's way, with the lock. So
+  `NEEDS_KONTOR` stays. An older Zeiten app keeps using the old calls.
+- **Files:** `KontorZeitenContract.kt`, `KontorZeitenHandlers.kt`, `Zeiten.kt`, the Zeiten app's `AppDatabase.kt`, and tests with a new and an old Kontor.
+
+**Places 2, 3, 7, 9 and the practice data** are finished locally, one commit each. They follow after Kontor's full suite, because place 9 changes the first
+start. **Noted for later:** „Rechnung erstellen“ further left on short cards.
+
+## 2026-12-24 19:23 UTC #8 Places 2, 3, 7, 9 and practice data done · plan for places 5 and 6
+**Done**, one commit each; every test was turned round, failed before the fix and passes now:
+| Place | Commit | What is different |
+|---|---|---|
+| 2 + 3, paid old invoices | `6805478b` | The file is stored first, then invoice and payment together. In a list each line is whole, a new customer included; the repeat brings what is missing |
+| 7, price table | `ae0f0932` | The table and all its entries change together |
+| 9, first start | `ac98119f` | Units all or none; the marks for the forms are set after the forms. The same for the two units added in 731 |
+| e), practice data | `ac400b17` | One transaction around everything; tried with the offer refused and with the invoice refused |
+
+- **Stored data of existing users:** nothing is changed. **Not repaired:** old invoices without their payment, mixed tables (saving the table once more
+  helps) and a first start that already stayed incomplete, because its marks are set.
+- **2:** the stored files get another name (`invoice_<random>` instead of the invoice's id), because the file is there before the id. If the app is
+  closed exactly between file and invoice, a file is left that no invoice names.
+- **2 + 3 are one commit**, because 3 is only the transaction per line on top of 2.
+- **Not changed, same file as 7:** a new or deleted price table is still not all or nothing (H4, table 2). It would be one line each. Shall I?
+- **Tests:** full Kontor suite, 924 tests. In the first run five failed; each passed when the script ran it alone, and all five passed in three more
+  runs together. Unit tests of all modules compile. Not tested: a real device.
+  The five, none in `known-flaky.txt`: `Guide748CsvPhoneTest`, `Overdue751NordlichtIILightTest`, `StevenBeispieldatenTestPhone`,
+  `StyleWerk17LightPhoneTest`, `CustomerPageLargeFontTest`. The first failed once more in a small run that I cut off after three minutes, so it is
+  worth a look by EXC1 (a page touched from a background thread). I did not compare with the state before my fixes.
+
+**Plan for 5 and 6, receipt with two VAT rates and with a photo. No code yet.**
+- **New order:** store the photo first, then receipt, split, corrections and file name in **one** step.
+- **In Kontor:** one transaction around that step.
+- **From the Belege app:** the photo goes to Kontor as today (`belege.addFile`), then one new call `expense.save` with the receipt, its split (or
+  „unchanged“) and the corrections with their reason. Kontor checks everything **before** it writes, with the same locks for exported receipts as today, and
+  writes in one transaction. A new receipt carries a request key as today, so a lost answer makes no second one.
+- **Older Kontor, newer Belege app:** Kontor answers „Kontor kennt diese Anfrage nicht …“ and has stored nothing of the receipt. The app then takes today's
+  steps, but with the photo first. So 6 is solved there too, and 5 only once Kontor is updated. `NEEDS_KONTOR` stays as it is.
+- **Newer Kontor, older Belege app:** the old calls stay, nothing changes for it.
+- **What can be left:** at worst a photo in Kontor that no receipt names, if the app is closed between photo and receipt. It is not shown anywhere, but it
+  is a stored picture. Cleaning up such files at the start would be a task of its own.
+- **Files:** `Belege.kt` (`saveExpense`), both `BelegeHost.kt`, `BelegeDaoCalls.kt`, `KontorBelegeContract.kt`, `KontorBelegeHandlers.kt`, `RemoteBelege.kt`.
+  Your branch changed three of them today, so I would merge it first.
+- **Tests:** both GAP tests turned round; in the Belege app a stop before and after each call, a lost answer, an exported receipt with and without a
+  reason, a photo that is too large, and an older Kontor. The existing tests for corrections, locks and lost answers stay green.
+- **Question:** is the way for an older Kontor right for you, or do you prefer to raise `NEEDS_KONTOR`? I recommend it as written: nobody has to update.

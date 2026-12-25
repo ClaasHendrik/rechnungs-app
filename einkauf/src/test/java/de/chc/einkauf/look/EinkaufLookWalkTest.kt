@@ -26,6 +26,7 @@ abstract class EinkaufLook(private val cfg: String, scale: Float) {
         assumeTrue("measuring walk, set LOOK_AUDIT=1", looking)
         val app: EinkaufApp = ApplicationProvider.getApplicationContext()
         app.source = FakeEinkaufSource()
+        de.chc.verbund.KontorConnection.retry() // forget „no answer“ of an earlier step, it is kept for the whole process
         app.kontor = { KontorState.CONNECTED }
     }
 
@@ -52,6 +53,26 @@ abstract class EinkaufLook(private val cfg: String, scale: Float) {
     @Test fun s11() = look("11_rechnung_aufteilen") { start("Rechnungen"); tap("TEST Ölhandel") }
     @Test fun s12() = look("12_lager") { start("Lager") }
     @Test fun s13() = look("13_bestand") { start("Lager"); tap("TEST Rundholz Buche") }
+
+    // The dialogs and pages the first walk left out (H3).
+    @Test fun s20() = look("20_lizenzen") { start(); tap("Open-Source-Lizenzen") }
+    @Test fun s21() = look("21_dialog_kunde_waehlen") { start(); tap("Kunden auch als Lieferant führen") }
+    @Test fun s22() = look("22_dialog_artikel_hinzufuegen") {
+        start("Bestellungen"); tap("Neue Bestellung"); tap("Lieferant *"); tap("TEST Sägewerk", last = true); tap("Artikel hinzufügen")
+    }
+    @Test fun s23() = look("23_dialog_bestellung_stornieren") { start("Bestellungen"); tap("B-2026-001"); tap("Bestellung stornieren") }
+    @Test fun s24() = look("24_ware_ist_da") { start("Bestellungen"); tap("B-2026-001"); rule.tapAnywhere("Ware ist da", part = true) }
+    @Test fun s25() = look("25_dialog_bezugsquelle_entfernen") {
+        start("Artikel"); tap("TEST Rundholz Buche"); rule.tapAnywhere("TEST Sägewerk", part = true, last = true); tap("Bezugsquelle entfernen")
+    }
+    @Test fun s26() = look("26_keine_antwort") { app().source = FakeEinkaufSource(answering = false); start() }
+    @Test fun s27() = look("27_ohne_kontor") { app().kontor = { KontorState.MISSING }; start() }
+    @Test fun s28() = look("28_leer_lieferanten") { empty(); start() }
+    @Test fun s29() = look("29_leer_bestellungen") { empty(); start("Bestellungen") }
+    @Test fun s30() = look("30_leer_rechnungen") { empty(); start("Rechnungen") }
+
+    private fun app(): EinkaufApp = ApplicationProvider.getApplicationContext()
+    private fun empty() { app().source = FakeEinkaufSource().apply { suppliers.clear(); articles.clear(); orders.clear(); invoices.clear(); movements.clear(); items.clear() } }
 }
 
 @RunWith(RobolectricTestRunner::class) @GraphicsMode(GraphicsMode.Mode.NATIVE) @Config(sdk = [34], qualifiers = PHONE)
@@ -80,3 +101,29 @@ class EinkaufLookPage150Test : EinkaufLook("page_150", 1.5f)
 
 @RunWith(RobolectricTestRunner::class) @GraphicsMode(GraphicsMode.Mode.NATIVE) @Config(sdk = [34], qualifiers = PAGE)
 class EinkaufLookPage200Test : EinkaufLook("page_200", 2f)
+
+// H3: the text size 1.3 and dark colours, for all screens above.
+private const val PHONE_DARK = "w360dp-h740dp-night-xhdpi"
+private const val PAGE_DARK = "w360dp-h3200dp-night-xhdpi"
+private const val TABLET_DARK = "w1333dp-h800dp-land-night-hdpi"
+
+@RunWith(RobolectricTestRunner::class) @GraphicsMode(GraphicsMode.Mode.NATIVE) @Config(sdk = [34], qualifiers = PHONE)
+class EinkaufLookPhone130Test : EinkaufLook("phone_130", 1.3f)
+
+@RunWith(RobolectricTestRunner::class) @GraphicsMode(GraphicsMode.Mode.NATIVE) @Config(sdk = [34], qualifiers = TABLET)
+class EinkaufLookTablet130Test : EinkaufLook("tablet_130", 1.3f)
+
+@RunWith(RobolectricTestRunner::class) @GraphicsMode(GraphicsMode.Mode.NATIVE) @Config(sdk = [34], qualifiers = PAGE)
+class EinkaufLookPage130Test : EinkaufLook("page_130", 1.3f)
+
+@RunWith(RobolectricTestRunner::class) @GraphicsMode(GraphicsMode.Mode.NATIVE) @Config(sdk = [34], qualifiers = PHONE_DARK)
+class EinkaufLookPhoneDark100Test : EinkaufLook("phone_dark_100", 1f)
+
+@RunWith(RobolectricTestRunner::class) @GraphicsMode(GraphicsMode.Mode.NATIVE) @Config(sdk = [34], qualifiers = PHONE_DARK)
+class EinkaufLookPhoneDark200Test : EinkaufLook("phone_dark_200", 2f)
+
+@RunWith(RobolectricTestRunner::class) @GraphicsMode(GraphicsMode.Mode.NATIVE) @Config(sdk = [34], qualifiers = PAGE_DARK)
+class EinkaufLookPageDark100Test : EinkaufLook("page_dark_100", 1f)
+
+@RunWith(RobolectricTestRunner::class) @GraphicsMode(GraphicsMode.Mode.NATIVE) @Config(sdk = [34], qualifiers = TABLET_DARK)
+class EinkaufLookTabletDark100Test : EinkaufLook("tablet_dark_100", 1f)

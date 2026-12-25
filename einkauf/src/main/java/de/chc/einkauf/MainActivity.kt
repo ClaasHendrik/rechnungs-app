@@ -25,6 +25,8 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
+import androidx.compose.material3.LocalContentColor
+import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -37,6 +39,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.graphics.Color
 import de.chc.einkauf.ui.ArticleScreen
 import de.chc.einkauf.ui.ArticlesList
 import de.chc.einkauf.ui.InvoiceScreen
@@ -58,6 +61,7 @@ import de.chc.rechnung.ui.components.FilterChip
 import de.chc.rechnung.ui.components.TextButton
 import de.chc.rechnung.ui.components.TopAppBar
 import de.chc.rechnung.ui.theme.RechnungTheme
+import de.chc.rechnung.ui.theme.LocalDarkTheme
 import de.chc.rechnung.ui.components.absence
 import androidx.lifecycle.repeatOnLifecycle
 import de.chc.rechnung.ui.components.WithKontorRetry
@@ -85,7 +89,25 @@ class MainActivity : ComponentActivity() {
 private fun page(kind: String, vararg ids: Long) = (listOf(kind) + ids.map { it.toString() }).joinToString(":")
 
 @Composable
-fun EinkaufRoot(onExit: () -> Unit) {
+fun EinkaufRoot(onExit: () -> Unit) = DarkBackground { EinkaufPages(onExit) }
+
+/**
+ * The window behind the app is always light, whatever the look chosen in Kontor. In dark mode this paints everything
+ * that no page covers (beside or below a page, around a notice). Light mode keeps the window as it is.
+ */
+@Composable
+private fun DarkBackground(content: @Composable () -> Unit) {
+    val dark = LocalDarkTheme.current
+    Surface(
+        Modifier.fillMaxSize(),
+        color = if (dark) MaterialTheme.colorScheme.background else Color.Transparent,
+        contentColor = if (dark) MaterialTheme.colorScheme.onBackground else LocalContentColor.current,
+        content = content,
+    )
+}
+
+@Composable
+private fun EinkaufPages(onExit: () -> Unit) {
     val context = LocalContext.current
     val app = context.applicationContext as EinkaufApp
     var stack by rememberSaveable { mutableStateOf(listOf("home")) }

@@ -195,14 +195,15 @@ object PaketInstaller {
     /**
      * Practice data of a package: its TEST customers (added once, by name) and its practice cases as drafts without a
      * number. A practice case is only written for a customer that has no invoice or offer yet, so pressing the button
-     * twice adds nothing. Only before the first real invoice (the screen checks [PracticeData.ECHTSTART_FLAG]).
+     * twice adds nothing. All or nothing: customers without their cases would look like finished practice data.
+     * Only before the first real invoice (the screen checks [PracticeData.ECHTSTART_FLAG]).
      */
     suspend fun loadPractice(app: RechnungApp, paket: Branchenpaket, answers: Antworten = emptyMap()): Uebung {
         val db = app.database
         val settings = app.settingsRepository.settingsFlow.first()
-        var customers = 0
-        val drafts = mutableListOf<Pair<Long, UebungsBeleg>>()
-        db.withTransaction {
+        return db.withTransaction {
+            var customers = 0
+            val drafts = mutableListOf<Pair<Long, UebungsBeleg>>()
             val byName = db.customerDao().getAll().associateBy { it.name.trim().lowercase() }
             for (k in paket.practice.customers) {
                 require(k.name.startsWith("TEST")) { "Practice customers must start with TEST: ${k.name}" }
@@ -219,44 +220,44 @@ object PaketInstaller {
                 if (db.invoiceDao().countForCustomer(c.id) > 0 || db.offerDao().getAll().any { it.customerId == c.id }) continue
                 drafts += c.id to d
             }
-        }
-        // Saved through the repositories (outside the transaction above), like a draft typed in the editor.
-        val products = db.productDao().getAll().associateBy { it.name.trim().lowercase() }
-        var invoices = 0
-        var offers = 0
-        for ((customerId, d) in drafts) {
-            val customer = db.customerDao().getById(customerId) ?: continue
-            val lines = d.lines.filter { it.showIf(answers) }.mapIndexed { i, l ->
-                val p = products[l.product.trim().lowercase()]
-                Triple(i, l, p)
-            }
-            when (d.kind) {
-                UebungsBeleg.Art.RECHNUNG -> {
-                    // Same fallback as SampleData: the default Vordruck, else the first one; without any, no practice invoice.
-                    val templateId = (db.invoiceTemplateDao().getDefault() ?: db.invoiceTemplateDao().observeAll().first().firstOrNull())?.id ?: continue
-                    app.invoiceRepository.saveDraft(
-                        Invoice(customerId = customerId, templateId = templateId, performanceDate = java.time.LocalDate.now(),
-                            paymentTermsDays = settings.defaultPaymentTermsDays, paymentTerms = settings.defaultPaymentTerms,
-                            taxRelevant = customer.taxRelevant),
-                        lines.map { (i, l, p) ->
-                            InvoiceLineItem(invoiceId = 0, position = i, description = l.text, quantity = l.quantity, unit = l.unit,
-                                unitPriceNet = l.price, taxRateType = p?.defaultTaxRate ?: l.fallbackRate(answers), sourceProductId = p?.id)
-                        })
-                    invoices++
+            // Saved through the repositories, like a draft typed in the editor.
+            val products = db.productDao().getAll().associateBy { it.name.trim().lowercase() }
+            var invoices = 0
+            var offers = 0
+            for ((customerId, d) in drafts) {
+                val customer = db.customerDao().getById(customerId) ?: continue
+                val lines = d.lines.filter { it.showIf(answers) }.mapIndexed { i, l ->
+                    val p = products[l.product.trim().lowercase()]
+                    Triple(i, l, p)
                 }
-                UebungsBeleg.Art.ANGEBOT -> {
-                    app.offerRepository.saveDraft(
-                        Offer(customerId = customerId, validUntil = java.time.LocalDate.now().plusDays(settings.offerValidityDays.toLong()),
-                            introText = settings.offerIntroText, closingText = settings.offerClosingText),
-                        lines.map { (i, l, p) ->
-                            OfferLineItem(offerId = 0, position = i, description = l.text, quantity = l.quantity, unit = l.unit,
-                                unitPriceNet = l.price, taxRateType = p?.defaultTaxRate ?: l.fallbackRate(answers), sourceProductId = p?.id)
-                        })
-                    offers++
+                when (d.kind) {
+                    UebungsBeleg.Art.RECHNUNG -> {
+                        // Same fallback as SampleData: the default Vordruck, else the first one; without any, no practice invoice.
+                        val templateId = (db.invoiceTemplateDao().getDefault() ?: db.invoiceTemplateDao().observeAll().first().firstOrNull())?.id ?: continue
+                        app.invoiceRepository.saveDraft(
+                            Invoice(customerId = customerId, templateId = templateId, performanceDate = java.time.LocalDate.now(),
+                                paymentTermsDays = settings.defaultPaymentTermsDays, paymentTerms = settings.defaultPaymentTerms,
+                                taxRelevant = customer.taxRelevant),
+                            lines.map { (i, l, p) ->
+                                InvoiceLineItem(invoiceId = 0, position = i, description = l.text, quantity = l.quantity, unit = l.unit,
+                                    unitPriceNet = l.price, taxRateType = p?.defaultTaxRate ?: l.fallbackRate(answers), sourceProductId = p?.id)
+                            })
+                        invoices++
+                    }
+                    UebungsBeleg.Art.ANGEBOT -> {
+                        app.offerRepository.saveDraft(
+                            Offer(customerId = customerId, validUntil = java.time.LocalDate.now().plusDays(settings.offerValidityDays.toLong()),
+                                introText = settings.offerIntroText, closingText = settings.offerClosingText),
+                            lines.map { (i, l, p) ->
+                                OfferLineItem(offerId = 0, position = i, description = l.text, quantity = l.quantity, unit = l.unit,
+                                    unitPriceNet = l.price, taxRateType = p?.defaultTaxRate ?: l.fallbackRate(answers), sourceProductId = p?.id)
+                            })
+                        offers++
+                    }
                 }
             }
+            Uebung(customers, invoices, offers)
         }
-        return Uebung(customers, invoices, offers)
     }
 
     /** True when the user picked VAT rates in this setup (not the case for Kleinunternehmer, who are not asked). */

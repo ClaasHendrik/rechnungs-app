@@ -49,6 +49,8 @@ class InvoiceRepository(
      */
     suspend fun saveDraft(invoice: Invoice, lineItems: List<InvoiceLineItem>): Long {
         require(invoice.status == InvoiceStatus.DRAFT) { "saveDraft can only be used while status == DRAFT" }
+        // However the draft was made (offer, order, project, copy, recurring): it starts with today's tax setting.
+        val stamped = TaxCalculator.asShown(invoice, settingsRepo.settingsFlow.first().isKleinunternehmer)
         return db.withTransaction {
             // Pre-launch audit (H2): check the *stored* row's status, not the status on the
             // object the caller happened to pass in - a caller could otherwise overwrite a
@@ -59,7 +61,7 @@ class InvoiceRepository(
             }
             // Level B: the internal note is changed only through setInternalNote, never by a (possibly stale) editor copy.
             val stored = if (invoice.id != 0L) db.invoiceDao().getById(invoice.id) else null
-            val returned = db.invoiceDao().upsert(if (stored != null) invoice.copy(internalNote = stored.internalNote) else invoice.copy(internalNote = ""))
+            val returned = db.invoiceDao().upsert(if (stored != null) stamped.copy(internalNote = stored.internalNote) else stamped.copy(internalNote = ""))
             // Room's @Upsert returns -1 when it *updated* an existing row (only an insert
             // returns the new row id). For an existing draft the id is the one we already have.
             val id = if (invoice.id != 0L) invoice.id else returned
@@ -92,12 +94,12 @@ class InvoiceRepository(
             check(!customer?.customerNumber.isNullOrBlank()) { "Customer number missing" }
             // M3 (pre-launch audit): § 14 Abs. 4 UStG mandatory invoice content - refuse rather
             // than issue a document that can't legally stand as an invoice.
-            InvoiceMandatory.firstProblem(settings, customer)?.let { error(it) }
+            InvoiceMandatory.firstProblem(settings, customer)?.let { throw de.chc.rechnung.ui.components.Refusal(it) }
             // 731: never issue an invoice with a placeholder the app cannot fill (e.g. "{Objekt}").
             val open = TextPlaceholders.unfilled((current.introText ?: settings.introText) + "\n" + settings.closingText)
-            if (open.isNotEmpty()) error("Bitte im Einleitungs- oder Schlusstext noch ersetzen: ${open.joinToString(", ")}")
+            if (open.isNotEmpty()) throw de.chc.rechnung.ui.components.Refusal("Bitte im Einleitungs- oder Schlusstext noch ersetzen: ${open.joinToString(", ")}")
             // 732: Abschlags-/Schlussrechnung rules (job named, all partial invoices deducted, …).
-            AdvanceInvoices.problem(db, current, db.invoiceLineItemDao().getForInvoice(invoiceId), settings.isKleinunternehmer)?.let { error(it) }
+            AdvanceInvoices.problem(db, current, db.invoiceLineItemDao().getForInvoice(invoiceId), settings.isKleinunternehmer)?.let { throw de.chc.rechnung.ui.components.Refusal(it) }
             val advanceJob = current.advanceGroupId?.let { AdvanceInvoices.job(db, current.customerId, it) }
             val fmt = NumberFormats.invoice(settings)
             val (seq, number) = NumberFormats.firstFree(fmt, year,
@@ -267,7 +269,7 @@ class InvoiceRepository(
         require(reason.isNotBlank()) { "Bitte einen Grund angeben." }
         db.withTransaction {
             val all = db.paymentDao().getForInvoice(payment.invoiceId)
-            val stored = all.firstOrNull { it.id == payment.id } ?: error("Zahlung nicht gefunden")
+            val stored = all.firstOrNull { it.id == payment.id } ?: throw de.chc.rechnung.ui.components.Refusal("Zahlung nicht gefunden.")
             check(stored.reversesPaymentId == null) { "Eine Stornobuchung kann nicht storniert werden." }
             check(all.none { it.reversesPaymentId == stored.id }) { "Diese Zahlung ist bereits storniert." }
             db.paymentDao().upsert(Payment(invoiceId = stored.invoiceId, amount = -stored.amount, date = today,
