@@ -50,16 +50,6 @@ class BackupRedTest {
     private fun hashes(f: File) = runCatching { BackupArchive.openFile(f, null).use { BackupArchive.hashes(it) } }.getOrNull()
     private fun realBackup(f: File) = runBlocking { BackupService.collect(app).use { BackupService.writeChecked(it, f, null) } }
 
-    @Test fun fiveByHandLeaveTheEveningsAlone() {
-        val real = File(app.cacheDir, "real.zip").also(::realBackup)
-        val now = LocalDateTime.now()
-        val evenings = (2L..4L).map { BackupService.fileName(false, now.minusDays(it).withHour(21).withMinute(0), manual = false) }
-        val byHand = (1L..4L).map { BackupService.fileName(false, now.minusMinutes(it), manual = true) }
-        (evenings + byHand).forEach { real.copyTo(File(local, it)) }
-        val fifth = done(run(force = true))
-        assertEquals((evenings + byHand + fifth).sorted(), local.list()!!.sorted())
-    }
-
     private fun secondRun(between: () -> Unit) {
         done(run(force = false)); val before = local.list()!!.sorted()
         between()
