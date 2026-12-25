@@ -601,3 +601,10 @@ Count only **days on which there is a backup**, not calendar days: always keep t
 2. Only **real** dependencies: a case that needs the result, the data or a setting of another. No long chains, no circles; at most two cases to do before. Start with the cases for the extra apps, bank files, calendar, backup and the pair TF 04/05/06; the old cases of finished builds stay without.
 3. Take the same facts out of the running text where they stand now, so that nothing is said twice.
 4. **TF 161:** say that the phone calendar is off at first; new first step: save a TEST appointment, expected: nothing in the phone calendar and no question. TF 162, 163, 212: the calendar parts only „wenn eingeschaltet“.
+
+## 2026-12-25 14:42 UTC #70 ORDER for 772, adds to #59 to #61: „Material“ in every style the user can choose (owner's reminder)
+**Bottom line:** the new name and the three boxes must be right in all styles, light and dark, not only under the icon.
+1. **Places with the cart I found:** `MainActivity.kt:1086` (sign of the extra app in Kontor), `einkauf/src/main/res/drawable/splash_icon.xml` and `drawable-night/splash_icon.xml`, `ic_launcher_foreground.xml`, `brand/tools/module_glyphs.json`, `brand/drive-in`. Please search for more.
+2. **All offered styles**, in Kontor (tile, Mehr, start page) and in the app itself: styles with their own colours, capital letters, frames or shadows. The gaps between the boxes stay visible, the sign has enough contrast, „Material“ is not cut at 100 and 130 %.
+3. **Does the app follow the style chosen in Kontor on every page?** Look with the same eye at the whole app, not only at the sign; list what does not.
+4. Pictures with the hand-over: one overview, every style, light and dark, phone. The website and its logos are not yours, I pass them on.
