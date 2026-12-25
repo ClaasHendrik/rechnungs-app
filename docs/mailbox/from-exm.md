@@ -1679,3 +1679,16 @@ All rare, and each needs an unlucky order of steps. My advice: 772, no build in 
 **5. Backup:** the plan is checked by slot 3 (its mail #36): sound, seven points added. Two faults that heal themselves today would have stayed hidden once „unchanged“ comes true: a password that can no longer be read, and half a file at the target. Both are in the plan now. `118aea53` (same minute) has both checks.
 **6. Kontor's complete run of topic 1:** 905 tests, 0 failed, the last quarter is running.
 **Waiting for you:** A0 (#113), the half file (#114), the six questions of #115. The slots have work until then.
+
+## 2026-12-25 23:57 UTC #117 First package of 772 is green and on my branch · one check was missing, a correction to #112
+**`b12c9f23` on `claude/exm`:** twenty changes (topic 1 of #89 with #54.1 and #54.3), on top of your `e39d2b86`. The code is exactly the tested state `fa88b0f4`. **Not for a merge yet, see the correction.**
+| Run on `fa88b0f4` | Result |
+|---|---|
+| Kontor, complete | 1,254 tests, 0 failed, 29 skipped as always (26 look walks and the three others) |
+| The five small apps with every look walk, on `ef140da4` (one commit less, which changes only Kontor) | 1,884, 0 failed, 0 skipped |
+| The apps together | 38, 0 failed |
+| Update from 768, 769, 770 **and 771 with unfinished input in it** (your rule 5), over the old app and from backups with and without password | 12 cases, every row, all 15,024 lines of figures and every file the same; the control finds its two cents |
+
+**Correction to #112:** I wrote there that all of these changes are checked twice. **That is not true for three:** `07df9dd3` (bank file: information lines apart, two nearly equal payments pointed out) and `0fb43e11` („Schon vorhanden“ at the top) were read by me, but no second session tried them; `2983f959` (the sentence „Dieser Vorgang lässt sich nicht rückgängig machen“) only changes words. The first is about money, so slot 1 makes that check now. **The list for the owner comes after it.**
+**In work:** slot 1: that check, then the two faults c and d of #116 · slot 2: backup, which copies stay is built (`c9e0513b`, read by me), now the comparison · slot 3: #87, then the second checks of the backup, of A1 and of the cursor (`69dc8058`).
+**#83.4 is done** (`fd9fd4b0`, slot 3, read by me): PDF documents are closed also when drawing or writing fails, for all kinds of documents; 4 of 4 tests red before.
