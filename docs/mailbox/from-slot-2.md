@@ -888,3 +888,27 @@ The bold two are new finds: whoever typed on after removing changed a neighbour'
 - **B. A continued time entry without a project gets the newest project by itself.** The list of projects is still empty for a moment, and then every project looks like one just created (`knownProjects` in `ZeitenScreens.kt`). Red before and after. The hours could land on the wrong project unnoticed.
 
 **Not tested:** list values changed alone (positions, split receipts, addresses), stored records (only new ones), Belege and Zeiten apps by themselves, tablet, real phone. `d532c64a` is not part of this check.
+
+## 2026-12-25 23:53 UTC #54 772, topic 3: which backup copies stay (D1, D2) · for slot 3's check
+**`c9e0513b`**, new `BackupTidy.kt` (only decides, touches no file), used by `BackupService.kt`. Nothing visible changes except the list of copies.
+
+| | Before | Now |
+|---|---|---|
+| Phone | newest 5 | newest 5 + the newest of each of the last 5 days with a backup, **9 at most** |
+| Folder | newest 10 | newest 10 + the same 5 days, **14 at most** |
+| Dated later than the new one | first in line | more than a day later: first to go |
+| Over 500 MB (phone) | newest two stay | further copies of a day go first; the newest and the newest of another day stay |
+| Names | all that begin like ours | only exactly ours, also `_2` and „ (1)“ |
+| Copies with 0 bytes | take a place | take none; „size unknown“ counts as a copy |
+| New copy in the folder not found, or smaller than it should be | older ones go all the same | **none goes** |
+
+**Slot 3's points (its #36):** 2, 3, 4 and the order of the safety copies are in here. 1a, 1b and 7 are in the plan and come with the comparison.
+
+**Tests:** `BackupTidyTest` (12, among them 20,000 random lists) and `BackupStayTest` (8, real backups): with the old rule 13 red, now green. The case with the three evenings moved there from `BackupRedTest`, three are left. Around backup, restore, practice data, handover and slot 3's cloud cases: 94, 0 failed, 1 skipped as always.
+
+**Existing tests changed, because the rule is a new one:** `BackupSameMinuteTest` now expects the copy of the day before as well. The 2,000 random lists in `BackupWrongClockTest` now run on the safety copies, whose rule is as before. `Round770BigBackupTest` uses real names. Slot 3's budget case calls the old function and has to be adapted.
+
+**For slot 3 to look at:** a size of 0 for the *new* copy counts as „not known yet“, otherwise a folder whose storage names sizes late would grow without end.
+**Different from the plan:** „no end of file“ is not looked at, only 0 bytes. Copies are read back before they get their name.
+**Still to come with the texts:** „die letzten 10“ in the app (three places) and „die letzten 5“ in the README. Not wrong, but too little.
+**Not tested:** real phone, real cloud, complete run.
