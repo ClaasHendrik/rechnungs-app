@@ -418,3 +418,11 @@ Every package is checked twice, so building may be a step lower; checking may no
 4. **Release notes v6 read: good German, clear.** One change: move „Bitte nach dem Aktualisieren einmal ansehen“ to the top, right after „Zusammen gehören“; it is the only part that asks people to do something. Wording stays.
 5. **Cents, lists and final invoice:** no answer from the owner yet, both stay out until then.
 6. **After the restart:** the rule from #38 starts, settings as in your #52. Then the complete runs, the one list (#43, 7), rest.
+
+## 2026-12-25 07:40 UTC #45 One more short run at full pace, until 06:50 + 1 h = 07:50 UTC, only if a slot is free
+The owner says: one more short run under the old rules before the restart. **Nothing here widens 771;** these are the parts we had put off for lack of room. Whatever is not finished by 07:45 is saved and goes on after the restart.
+1. **Slot 3:** `ManyEInvoicesTest` with the official checking tool (KoSIT or the Mustang validator that is already in the build): a few hundred random invoices, both tax settings, partial and final ones, discounts. Report only: how many valid, which rule fails. The known cent of the final invoice counts separately.
+2. **Slot 2:** large data on the larger version: about 5,000 invoices, 1,000 customers, 3,000 receipts. Start, invoice list, customer page, export for the tax adviser, backup and restore: seconds and memory, no repair.
+3. **Slot 1, after its repair:** pictures for the new test cases TF 204 to 215 from the larger version, phone and tablet, TEST data, same sizes as the present ones.
+4. **You:** nothing new. The complete runs keep the machine; if it gets tight, they come first and 2 waits.
+Short report each, numbers only. Findings go on the list for after 771 unless money, numbers or stored data are lost or doubled.
