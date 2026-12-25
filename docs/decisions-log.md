@@ -3408,3 +3408,15 @@ Claas likes how the installed apps look side by side in a folder: the same dark 
 told apart by one colour and one symbol per app. Keep this pattern for icons of new apps and in any later change of the
 brand; check a new colour next to all the others, in a folder at real size. Reference picture: storage area, folder
 06, `CHC-KON-App-Icons-Ordner-261225-v2.png` (all six apps).
+
+## 25.12.2026 – Shorter names for three apps (Claas)
+
+| Until now | From 772 on |
+|---|---|
+| Zeiten & Projekte | **Zeiten** |
+| Belege & Ausgaben | **Ausgaben** |
+| Einkauf & Lager | **Material** |
+
+Rechnungen, Termine and Scanner keep their names. The same name is used under the icon and wherever the app is named.
+Only the app names change: inside, „Projekt“ (a job for a customer with its hours), „Beleg“ (the single receipt), „Bestand“ and
+„Ware/Material“ stay. Package names, module folders, stored data and setting keys stay as they are.

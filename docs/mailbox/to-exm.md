@@ -529,3 +529,11 @@ Take the next free TF numbers. If you find a fault in the app while writing, rep
 2. **If yes:** two entries like the four others (`BackupProvider`), FILE or FOLDER by what is possible, with their own guide texts. Only the names, no logos, no word about certificates.
 3. **If no or unclear:** say so. „Teilen“ by hand stays, and the wizard must then not promise an automatic backup. A real phone decides; I ask the owner's circle for one.
 4. **Not an option:** direct access over WebDAV. Kontor has no internet permission.
+
+## 2026-12-25 15:30 UTC #59 ORDER for 772, not 771: three shorter app names (owner's decision)
+**Bottom line:** „Zeiten & Projekte“ → **„Zeiten“**, „Belege & Ausgaben“ → **„Ausgaben“**, „Einkauf & Lager“ → **„Material“**. After the 771 work, in one commit of its own; limits as in #51.
+1. **Everywhere the app is named:** under the icon, start screens, tiles, Mehr → Zusatzbereiche, messages and hints, in all six apps, plus the test cases and pictures. Also forms with a line break („Einkauf & / Lager“).
+2. **Not changed:** the words „Projekt“, „Beleg“, „Bestand“, „Ware/Material“ inside the apps; package names, module folders, database, setting keys, anything stored or passed between the apps. If a stored value or a message between apps contains the old name, tell me before you touch it.
+3. **Read each sentence again**, do not only replace: „in Ausgaben öffnen“ needs „in der App ‚Ausgaben‘ öffnen“, and „Material“ must not be mistaken for the goods. Where Kontor has its own page with the old name (Geld → „Belege & Ausgaben“), it gets the new name too.
+4. **An update of an installed app keeps its data and its place on the home screen:** same package, please confirm.
+5. Send a list of the changed sentences and pictures of the six start screens and tiles with the hand-over.
