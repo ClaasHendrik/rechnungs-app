@@ -666,3 +666,11 @@ Count only **days on which there is a backup**, not calendar days: always keep t
 1. **Picture `R96_Export_03_senden.jpg` is the cause of the owner's question:** the red frame with „1“ stands around the **heading** of step 3, and the two buttons below are cut off. New picture with both buttons, frame around „Als Datei speichern“ and „Per E-Mail senden“; for the site with 771 if possible. Please look for other pictures whose frame marks a heading instead of the thing to tap.
 2. **#75, 4 was not right:** without DATEV numbers the page shows a „Hinweis“ already, not „Bitte prüfen“. Only the words stay: „Kein DATEV? Dann brauchen Sie nichts zu tun.“ or better.
 3. **The sign in front of „Hinweis“ is a delivery van** (`StatusLabel.kt:38`). For a hint an „i“ fits, the van only for deliveries. For 772.
+
+## 2026-12-25 17:06 UTC #77 ORDER for 772, after #75: second export (TF 40, this year, three TEST invoices)
+**Bottom line:** the figures agree in all lists and in the DATEV file (206 − 206 + 190 = 190; payments 103 + 103 − 103 + 190 = 293). The findings are hints and words. Nothing for 771.
+1. **Confirmed:** cancelled invoices ARE counted, so the sentence in `TaxAdvisorExport.kt:228` („werden aber nicht summiert“) is wrong. Correct it.
+2. **IBAN hint that can never go away:** it is shown for issued invoices, but these keep the company data of their day (`issuerSnapshotJson`). Adding the IBAN later changes nothing. Wanted: one hint for all invoices together, and only a useful one: IBAN still missing today → „Bitte in den Firmendaten eintragen, gilt für neue Rechnungen“; IBAN there today → no hint. Not for a paid or cancelled invoice.
+3. **Better earlier:** an invoice „Zahlbar per Überweisung“ can be issued without an IBAN on it. A calm sentence before „Abschließen“ with the way to the company data, no block (together with #73, the same for reminders).
+4. **Account statements:** the hint names January to November although the first invoice is of 21.12. Count from the first month with an entry in Kontor. The page leaves out the running month, `Liesmich.txt` lists 12/2026 as missing: same rule for both (`TaxAdvisorExport.kt:243`).
+5. **Money on a cancelled invoice:** 2026-001 is cancelled, 103,00 € were paid and not given back. Nothing says so in step 2. Wanted: a „Hinweis“ with the amount. Wording and place first, no change to any figure.
