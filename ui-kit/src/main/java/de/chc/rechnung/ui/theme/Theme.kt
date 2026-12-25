@@ -234,6 +234,7 @@ fun RechnungTheme(content: @Composable () -> Unit) {
             extraLarge = androidx.compose.foundation.shape.RoundedCornerShape(r * 2)
         )
     }
+    SystemBarIcons(dark, look.extras)
     CompositionLocalProvider(
         LocalAppPalette provides look.palette, LocalDarkTheme provides dark,
         LocalStyleSpec provides style.spec, LocalLookExtras provides look.extras

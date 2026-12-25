@@ -237,7 +237,7 @@ fun TabellenImportScreen(art: Art, onBack: () -> Unit, onOpenList: () -> Unit) {
                                 }
                                 .onFailure { e ->
                                     val stored = (e as? TabellenImport.Abgebrochen)?.stored.orEmpty()
-                                    if (stored.isEmpty()) messageText = de.chc.rechnung.ui.components.failureText(e.cause ?: e, "Übernehmen fehlgeschlagen", "Das Übernehmen hat nicht geklappt. Bitte versuchen Sie es noch einmal.")
+                                    if (stored.isEmpty()) messageText = de.chc.rechnung.ui.components.failureText(e.cause.takeIf { e is TabellenImport.Abgebrochen } ?: e, "Übernehmen fehlgeschlagen", "Das Übernehmen hat nicht geklappt. Bitte versuchen Sie es noch einmal.")
                                     else {
                                         // What is in is marked: the same button now takes only the rest, nothing comes in twice.
                                         vorschau = TabellenImport.rest(v, stored); takeDuplicates = takeDuplicates - stored

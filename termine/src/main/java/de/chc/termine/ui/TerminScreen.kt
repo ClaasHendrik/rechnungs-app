@@ -1,7 +1,6 @@
 package de.chc.termine.ui
 
 import androidx.compose.ui.Alignment
-import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.foundation.layout.Arrangement
@@ -66,9 +65,12 @@ fun TerminScreen(id: Long, day: LocalDate, reload: Int, onBack: () -> Unit, onEd
         runCatching { context.startActivity(de.chc.termine.PhoneCalendar.insertIntent(de.chc.termine.PhoneCalendar.entry(x, app.skipsOf(x)))) }
             .onFailure { error = "Auf diesem Telefon ist keine Kalender-App, die Termine übernehmen kann." }
     }
-    /** Cancelled dates of a series, so one can be brought back („Findet doch statt“). */
-    var skipped by remember { mutableStateOf<List<LocalDate>>(emptyList()) }
-    LaunchedEffect(id, reload) { t = app.source.get(id); loaded = true; skipped = t?.let { app.skipsOf(it) }.orEmpty().sorted() }
+    /** Cancelled dates of a series, so one can be brought back („Findet doch statt“); null until Kontor has answered. */
+    var skipped by remember { mutableStateOf<List<LocalDate>?>(null) }
+    var skipsAsked by remember { mutableStateOf(false) }
+    /** Without an answer the days known so far stay. */
+    suspend fun loadSkips(x: C.Termin) { app.readSkips(x)?.let { skipped = it.sorted() }; skipsAsked = true }
+    LaunchedEffect(id, reload) { t = app.source.get(id); loaded = true; t?.let { loadSkips(it) } }
 
     fun apply(a: C.Answer<*>, then: () -> Unit = onChanged) { if (a.ok) { error = null; app.rescheduleReminders(); then() } else error = a.error }
     fun done(d: C.Done) = scope.launch { apply(app.source.done(d)) { onChanged(); scope.launch { t = app.source.get(id) } } }
@@ -77,7 +79,8 @@ fun TerminScreen(id: Long, day: LocalDate, reload: Int, onBack: () -> Unit, onEd
     }
     fun restoreDay(x: C.Termin, date: LocalDate) = scope.launch {
         apply(app.source.skip(C.Skip(x.id, date.toString(), skipped = false))) {
-            onChanged(); scope.launch { app.syncCalendar(x.id); skipped = app.skipsOf(x).sorted() }
+            skipped = skipped?.minus(date)
+            onChanged(); scope.launch { app.syncCalendar(x.id); loadSkips(x) }
         }
     }
 
@@ -115,9 +118,11 @@ fun TerminScreen(id: Long, day: LocalDate, reload: Int, onBack: () -> Unit, onEd
             if (occ.isDone) OutlinedButton(onClick = { done(C.Done(x.id, false, day.toString())) },
                 modifier = Modifier.actionButton()) { Text("Wieder auf „geplant“") }
             if (x.isSeries) OutlinedButton(onClick = { askSkip = true }, modifier = Modifier.actionButton()) { Text("Fällt an diesem Tag aus") }
-            if (x.isSeries && skipped.isNotEmpty()) {
+            if (x.isSeries && skipped == null && skipsAsked)
+                Text("Die ausgefallenen Tage erscheinen hier, sobald Kontor antwortet.", style = MaterialTheme.typography.bodySmall)
+            if (x.isSeries && !skipped.isNullOrEmpty()) {
                 Section("Ausgefallene Tage")
-                skipped.forEach { d ->
+                skipped.orEmpty().forEach { d ->
                     androidx.compose.foundation.layout.Row(Modifier.fillMaxWidth(), verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
                         Text("${dayName(d)}, ${deDate(d)}", Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium)
                         TextButton(onClick = { restoreDay(x, d) },
@@ -166,7 +171,7 @@ fun TerminScreen(id: Long, day: LocalDate, reload: Int, onBack: () -> Unit, onEd
             if (askDelete) LoudConfirmDialog(
                 title = if (x.isSeries) "Ganze Reihe löschen?" else "Termin löschen?",
                 confirmLabel = if (x.isSeries) "Reihe löschen" else "Termin löschen",
-                onConfirm = { askDelete = false; scope.launch { apply(app.source.delete(x.id)) { app.removeFromCalendar(x.id); onDeleted() } } },
+                onConfirm = { askDelete = false; scope.launch { apply(app.source.delete(x.id)) { app.calendarForgets(x.id); onDeleted() } } },
                 onDismiss = { askDelete = false },
             ) { Text(if (x.isSeries) "Alle Termine dieser Reihe werden gelöscht. Das lässt sich nicht rückgängig machen."
                      else "Der Termin wird gelöscht. Das lässt sich nicht rückgängig machen.") }
@@ -182,20 +187,14 @@ private fun Fact(label: String, value: String) {
     }
 }
 
-/**
- * A question with two answers. Material's dialog lays them over each other when „yes“ needs two lines and „no“ one,
- * so at large text they stand below each other in one column.
- */
+/** A question with two answers. */
 @Composable
 private fun Question(title: String, text: String, yes: String, onYes: () -> Unit, no: String, onNo: () -> Unit, onDismiss: () -> Unit) {
-    val stacked = LocalDensity.current.fontScale > 1.3f
-    val yesButton: @Composable () -> Unit = { TextButton(onClick = onYes) { Text(yes) } }
-    val noButton: @Composable () -> Unit = { TextButton(onClick = onNo) { Text(no) } }
     AlertDialog(
         onDismissRequest = onDismiss,
         title = { Text(title) },
         text = { Text(text) },
-        confirmButton = if (stacked) ({ Column(horizontalAlignment = Alignment.End) { yesButton(); noButton() } }) else yesButton,
-        dismissButton = if (stacked) null else noButton,
+        confirmButton = { TextButton(onClick = onYes) { Text(yes) } },
+        dismissButton = { TextButton(onClick = onNo) { Text(no) } },
     )
 }

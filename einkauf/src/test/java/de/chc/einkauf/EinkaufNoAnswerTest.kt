@@ -5,7 +5,6 @@ import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasText
-import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.onNodeWithText
@@ -14,6 +13,7 @@ import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.performTextReplacement
 import androidx.test.core.app.ApplicationProvider
+import de.chc.rechnung.createMainThreadAndroidComposeRule
 import de.chc.rechnung.ui.theme.RechnungTheme
 import de.chc.verbund.KontorConnection
 import kotlinx.coroutines.runBlocking
@@ -34,7 +34,7 @@ import org.robolectric.annotation.Config
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [34], qualifiers = "w411dp-h891dp-xxhdpi")
 class EinkaufNoAnswerTest {
-    @get:Rule val rule = createAndroidComposeRule<androidx.activity.ComponentActivity>()
+    @get:Rule val rule = createMainThreadAndroidComposeRule<androidx.activity.ComponentActivity>()
     private val fake = FakeEinkaufSource()
     private val app: EinkaufApp get() = ApplicationProvider.getApplicationContext()
 

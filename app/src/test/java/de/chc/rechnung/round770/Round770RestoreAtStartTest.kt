@@ -1,10 +1,10 @@
 package de.chc.rechnung.round770
 
-import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import de.chc.rechnung.createMainThreadAndroidComposeRule
 import de.chc.rechnung.onboarding.ErsterStartTexte
 import de.chc.rechnung.onboarding.ui.ErsterStartFlow
 import de.chc.rechnung.ui.navigation.Screen
@@ -19,7 +19,7 @@ import org.robolectric.annotation.Config
 @RunWith(AndroidJUnit4::class)
 @Config(sdk = [34], qualifiers = "w411dp-h891dp-xxhdpi")
 class Round770RestoreAtStartTest {
-    @get:Rule val compose = createAndroidComposeRule<androidx.activity.ComponentActivity>()
+    @get:Rule val compose = createMainThreadAndroidComposeRule<androidx.activity.ComponentActivity>()
 
     @Test fun welcomePageOffersTheBackup() {
         var route: String? = "nothing"

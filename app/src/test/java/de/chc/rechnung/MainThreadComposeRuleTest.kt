@@ -67,3 +67,25 @@ class MainThreadComposeRuleTest {
         assertTrue(compose.mainClock.currentTime - before >= 3_600_000)
     }
 }
+
+/** The same for [createMainThreadAndroidComposeRule], the rule of tests that start an activity. */
+@RunWith(AndroidJUnit4::class)
+class MainThreadAndroidComposeRuleTest {
+    @get:Rule val compose = createMainThreadAndroidComposeRule<androidx.activity.ComponentActivity>()
+
+    @Test fun effectsStayOnTheMainThread() {
+        val offMain: MutableList<String> = Collections.synchronizedList(mutableListOf())
+        var rounds = 0
+        compose.setContent {
+            LaunchedEffect(Unit) {
+                repeat(20) {
+                    withContext(Dispatchers.IO) { Thread.sleep(5) }
+                    if (Looper.myLooper() != Looper.getMainLooper()) offMain += Thread.currentThread().name
+                    rounds++
+                }
+            }
+        }
+        compose.waitUntil(UI_WAIT_MS) { rounds == 20 }
+        assertEquals(emptyList<String>(), offMain.distinct())
+    }
+}

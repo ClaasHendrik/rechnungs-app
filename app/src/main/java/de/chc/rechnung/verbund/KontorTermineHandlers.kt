@@ -48,7 +48,9 @@ object KontorTermineHandlers {
                 }
                 C.LINKS -> arg?.toLongOrNull()?.let { C.linksJson(links(app, it)) }
                 C.WORKERS -> C.workersJson(app.database.appointmentDao().knownWorkers())
-                C.SAVE -> C.termin(arg)?.let { t -> RequestKeys.once(app.database, extras?.getString(de.chc.verbund.PendingRequests.EXTRA)) { save(app, t) } }
+                C.SAVE -> C.termin(arg)?.let { t -> RequestKeys.once(app.database, extras?.getString(de.chc.verbund.PendingRequests.EXTRA),
+                    made = { if (t.id == 0L) listOf(it.getJSONObject("value").getLong("id")) else emptyList() },
+                    exists = { app.database.appointmentDao().getById(it) != null }) { save(app, t) } }
                     ?: return@runBlocking C.bundle(C.errorJson(C.UNCLEAR))
                 C.DELETE -> arg?.toLongOrNull()?.let { id ->
                     app.database.appointmentDao().delete(id); C.okJson(C.deletedJson(id))
@@ -177,8 +179,9 @@ object KontorTermineHandlers {
      * not confirmed yet is confirmed on the same day, as in Kontor's own order screen (that also creates its draft
      * invoice). [C.Done.takeDateForInvoice]: that day becomes the Leistungsdatum of the order's invoice while it is a draft.
      * A series is marked done per date (table appointment_dones); its own status is not touched.
+     * All of it or nothing.
      */
-    private suspend fun done(app: RechnungApp, d: C.Done): String {
+    private suspend fun done(app: RechnungApp, d: C.Done): String = app.database.withTransaction {
         val db = app.database
         val dao = db.appointmentDao()
         val a = dao.getById(d.id) ?: throw IllegalArgumentException("Diesen Termin gibt es nicht mehr.")
@@ -196,6 +199,6 @@ object KontorTermineHandlers {
             // Series (schema 42): only this date; the series itself stays geplant.
             if (d.done) dao.addDone(AppointmentDone(a.id, date)) else dao.removeDone(a.id, date)
         } else dao.upsert(a.copy(status = if (d.done) "ERLEDIGT" else "GEPLANT", doneAt = if (d.done) date else null))
-        return C.okJson(C.terminJson(display(app, listOf(dao.getById(a.id)!!)).single()))
+        C.okJson(C.terminJson(display(app, listOf(dao.getById(a.id)!!)).single()))
     }
 }

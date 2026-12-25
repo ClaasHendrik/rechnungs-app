@@ -46,7 +46,7 @@ class OneSave<R : Any> internal constructor(
         if (running) return
         state.value = true
         val input = store?.snapshot()
-        val saved = try { save() } catch (e: Exception) {
+        val saved = try { withContext(de.chc.verbund.FormKey(key)) { save() } } catch (e: Exception) {
             withContext(Dispatchers.Main) { notSaved(); onError(e) }
             return
         }

@@ -7,6 +7,20 @@ Beim Ausstellen einer Rechnung wählst du Kunde, Positionen und Vordruck aus —
 die App berechnet Netto/USt./Brutto und druckt bzw. exportiert das Ergebnis
 als PDF.
 
+## Neu in 0.9.55 (Build 771) — Kontoauszug der üblichen Banken, nichts doppelt, klarere Antworten
+
+- **Kontoauszug:** Kontor schlägt für die Dateien der üblichen Banken die richtigen Spalten vor; die eigene Bank steht nicht mehr als
+  Zahler da. Passt eine Auswahl nicht, fragt Kontor noch einmal. Eine selbst hinzugefügte Zahlung lässt sich wieder entfernen.
+- **Nichts doppelt, nichts halb:** Termine, Lieferanten, Bestellungen und Stunden werden genau einmal gespeichert, auch wenn Sie das
+  Gerät dabei drehen. Belege, Preistabellen und alte Rechnungen kommen ganz an oder gar nicht.
+- **Klare Antworten:** Antwortet Kontor einer Zusatz-App nicht, steht das ruhig auf der Seite. Fehlermeldungen sind an vielen
+  Stellen verständliche deutsche Sätze.
+- **Kunden:** Beim Kunden sehen Sie seine Angebote und Aufträge.
+- **Scanner:** Kurze Zeilen einer Liste werden übernommen; was nicht sicher zu lesen ist, wird genannt.
+- **Aussehen:** Uhrzeit und Akku bleiben in allen Apps lesbar, im dunklen Aussehen gibt es keine hellen Flächen mehr. Bei großer
+  Schrift liegen die Antworten einer Rückfrage nie übereinander.
+- Einzelheiten und bekannte Einschränkungen: `docs/testing/CHC-KON-Versionshinweise-261225-v6.md`.
+
 ## Neu in 0.9.54 (24.12.2026, Build 770) — Angebote zu Aufträgen, Ausgaben vom Konto, sichere Daten
 
 - **Angebote:** Aus einem Angebot wird ein Auftrag oder eine Rechnung, nicht beides. Ein Projekt geht zum Auftrag mit, wenn

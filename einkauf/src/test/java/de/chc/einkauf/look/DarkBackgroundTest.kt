@@ -2,12 +2,12 @@ package de.chc.einkauf.look
 
 import android.graphics.Bitmap
 import android.graphics.Canvas
-import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.test.core.app.ApplicationProvider
 import de.chc.einkauf.EinkaufApp
 import de.chc.einkauf.EinkaufRoot
 import de.chc.einkauf.FakeEinkaufSource
 import de.chc.einkauf.KontorState
+import de.chc.rechnung.createMainThreadAndroidComposeRule
 import de.chc.rechnung.ui.theme.DarkChoice
 import de.chc.rechnung.ui.theme.RechnungTheme
 import de.chc.verbund.KontorConnection
@@ -26,7 +26,7 @@ private const val TABLET_NIGHT = "w1333dp-h800dp-land-night-hdpi"
 /** Look finding 8: in dark mode no part of the screen stays light. TEST data only. */
 @RunWith(RobolectricTestRunner::class) @GraphicsMode(GraphicsMode.Mode.NATIVE) @Config(sdk = [34], qualifiers = PHONE_NIGHT)
 class DarkBackgroundTest {
-    @get:Rule val rule = createAndroidComposeRule<androidx.activity.ComponentActivity>()
+    @get:Rule val rule = createMainThreadAndroidComposeRule<androidx.activity.ComponentActivity>()
 
     private fun start(answering: Boolean = true) {
         val app: EinkaufApp = ApplicationProvider.getApplicationContext()

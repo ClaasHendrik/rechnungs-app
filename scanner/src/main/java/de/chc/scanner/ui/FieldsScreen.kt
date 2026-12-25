@@ -307,6 +307,11 @@ private fun TableForm(t: Fields.Table, art: Art, onChange: (Fields.Table) -> Uni
     }
     val n = Fields.fromTable(t, art).let { if (art == Art.ARTIKEL) it.products.size else it.customers.size }
     Text(if (art == Art.ARTIKEL) "$n Artikel werden übernommen." else "$n Kunden werden übernommen.", fontWeight = FontWeight.SemiBold)
+    val unread = Fields.unread(t, art)
+    if (unread.isNotEmpty()) Text(
+        (if (unread.size == 1) "1 Zeile nicht erkannt: " else "${unread.size} Zeilen nicht erkannt: ") +
+            unread.take(3).joinToString { "„$it“" } + (if (unread.size > 3) " und ${unread.size - 3} weitere" else ""),
+        style = MaterialTheme.typography.bodySmall)
 }
 
 @Composable

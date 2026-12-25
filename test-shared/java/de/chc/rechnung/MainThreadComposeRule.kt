@@ -2,11 +2,15 @@ package de.chc.rechnung
 
 import android.os.Handler
 import android.os.Looper
+import androidx.activity.ComponentActivity
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.InternalTestApi
 import androidx.compose.ui.test.internal.DelayPropagatingContinuationInterceptorWrapper
+import androidx.compose.ui.test.junit4.AndroidComposeTestRule
 import androidx.compose.ui.test.junit4.ComposeContentTestRule
+import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.test.ext.junit.rules.ActivityScenarioRule
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.TestCoroutineScheduler
@@ -25,16 +29,28 @@ import kotlin.coroutines.CoroutineContext
  * `launch { delay(16); performFrame() }`. If the main thread advances the clock before the database thread has finished
  * suspending in that `delay`, the coroutine does not suspend at all: `performFrame()` runs on the database thread and
  * draws there. Results, only under load: CalledFromWrongThreadException, "The current thread must have a looper!",
- * a broken slot table (ArrayIndexOutOfBounds), or a screen that never becomes ready.
+ * a broken slot table (ArrayIndexOutOfBounds), a screen that never becomes ready, or a part of the screen that silently
+ * keeps its old state although the data has changed.
  *
  * Here everything resumed on another thread is handed to the main thread. What is resumed on the main thread runs at
- * once, exactly as with the plain rule.
+ * once, exactly as with the plain rule. With mainClock.autoAdvance = false, work after a background wait therefore goes
+ * on only when the test runs the main thread or advances the clock.
+ *
+ * Lives in test-shared/java, which Kontor and the extra apps add to their unit test sources only: it is never in an app.
  *
  * It relies on an internal class of the Compose test library (DelayPropagatingContinuationInterceptorWrapper): after a
  * Compose update, look here first.
  */
 @OptIn(ExperimentalTestApi::class)
-fun createMainThreadComposeRule(): ComposeContentTestRule = createComposeRule(MainThreadEffects())
+fun createMainThreadComposeRule(): ComposeContentTestRule = createComposeRule(mainThreadEffects())
+
+/** The same for a test that starts the activity [A]: the main-thread version of [createAndroidComposeRule]. */
+@OptIn(ExperimentalTestApi::class)
+inline fun <reified A : ComponentActivity> createMainThreadAndroidComposeRule(): AndroidComposeTestRule<ActivityScenarioRule<A>, A> =
+    createAndroidComposeRule<A>(mainThreadEffects())
+
+/** One context per rule: it holds that rule's test clock. */
+fun mainThreadEffects(): CoroutineContext = MainThreadEffects()
 
 /**
  * The test environment takes its dispatcher from this context and then adds its own interceptor to it. A normal

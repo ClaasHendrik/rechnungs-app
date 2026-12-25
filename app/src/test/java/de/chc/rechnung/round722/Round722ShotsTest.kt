@@ -2,7 +2,6 @@ package de.chc.rechnung.round722
 
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasText
-import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
@@ -16,6 +15,7 @@ import androidx.work.testing.SynchronousExecutor
 import androidx.work.testing.WorkManagerTestInitHelper
 import com.github.takahirom.roborazzi.captureScreenRoboImage
 import de.chc.rechnung.RechnungApp
+import de.chc.rechnung.createMainThreadComposeRule
 import de.chc.rechnung.domain.PostalDirectory
 import de.chc.rechnung.guide.MARKETING_PHONE
 import org.junit.Assert.assertTrue
@@ -28,7 +28,7 @@ import org.robolectric.annotation.GraphicsMode
 /** Visual checks for build 722 at phone size: PLZ check in the customer form, backup setup wizard. */
 @RunWith(AndroidJUnit4::class) @GraphicsMode(GraphicsMode.Mode.NATIVE) @Config(qualifiers = MARKETING_PHONE)
 class Round722ShotsTest {
-    @get:Rule val compose = createComposeRule()
+    @get:Rule val compose = createMainThreadComposeRule()
     private val dir = "build/guide-shots/722"
 
     @Test fun customerFormPostalCheck() {

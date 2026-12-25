@@ -5,9 +5,9 @@ import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onRoot
 import com.github.takahirom.roborazzi.captureRoboImage
+import de.chc.rechnung.createMainThreadComposeRule
 import de.chc.rechnung.ui.theme.RechnungTheme
 import de.chc.scanner.core.PageText
 import de.chc.scanner.ui.Kind
@@ -27,7 +27,7 @@ import java.nio.file.Files
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 abstract class ScannerShotsBase(private val device: String) {
-    @get:Rule val rule = createComposeRule()
+    @get:Rule val rule = createMainThreadComposeRule()
 
     private fun shot(name: String, content: @Composable () -> Unit) {
         rule.setContent { RechnungTheme { content() } }
@@ -67,7 +67,7 @@ abstract class ScannerShotsBase(private val device: String) {
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 abstract class ScannerMatchShotsBase(private val device: String) {
-    @get:Rule val rule = createComposeRule()
+    @get:Rule val rule = createMainThreadComposeRule()
     private val receipt = "TEST Holzhandel Müller GmbH\nTEST-Hauptstraße 5 · 00001 TEST-Dorf\nTel.: 0123 / 456 789\ninfo@test-holz.example\n" +
         "USt-IdNr.: DE 123 456 789\nRechnung Nr. B-TEST-77\nDatum 03.11.2026\nGesamt 119,00 €\nIBAN: DE89 3704 0044 0532 0130 00"
     private val kontor = object : de.chc.scanner.core.Matching {

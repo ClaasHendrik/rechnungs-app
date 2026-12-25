@@ -3,7 +3,7 @@ package de.chc.scanner.look
 import androidx.compose.ui.semantics.SemanticsNode
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasText
-import androidx.compose.ui.test.junit4.createComposeRule
+import de.chc.rechnung.createMainThreadComposeRule
 import de.chc.rechnung.ui.theme.RechnungTheme
 import de.chc.scanner.ui.FieldsScreen
 import de.chc.verbund.ScannerHandover.Art
@@ -21,7 +21,7 @@ private const val TALL_TABLET = "w1333dp-h2400dp-hdpi" // tablet width, tall eno
 /** Look finding 7: short values are never cut in the form; pairs stand below each other when they no longer fit. TEST data only. */
 @RunWith(RobolectricTestRunner::class) @GraphicsMode(GraphicsMode.Mode.NATIVE) @Config(sdk = [34], qualifiers = PAGE)
 class FieldValuesFitTest {
-    @get:Rule val rule = createComposeRule()
+    @get:Rule val rule = createMainThreadComposeRule()
 
     private val invoice = "TEST Kunde Meier\nTEST-Weg 12\n44444 TEST-Stadt\nRechnungsnummer: R-TEST-0469\nRechnungsdatum: 03.11.2026\n" +
         "2 rm Buche gespalten 95,00 190,00\nGesamtbetrag 190,00 €\nGemäß § 19 UStG keine Umsatzsteuer"

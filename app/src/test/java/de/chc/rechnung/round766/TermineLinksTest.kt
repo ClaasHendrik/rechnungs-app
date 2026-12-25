@@ -2,10 +2,10 @@ package de.chc.rechnung.round766
 
 import android.app.Activity
 import android.content.Intent
-import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import de.chc.rechnung.createMainThreadAndroidComposeRule
 import de.chc.rechnung.round764.installExtraApps
 import de.chc.rechnung.ui.screens.PlanAppointmentButton
 import de.chc.rechnung.verbund.ModuleApps
@@ -21,7 +21,7 @@ import org.robolectric.Shadows.shadowOf
 /** Termine „D“ (Claas 20.12.2026): separate apps, direct buttons both ways – Kontor's side. */
 @RunWith(AndroidJUnit4::class)
 class TermineLinksTest {
-    @get:Rule val rule = createAndroidComposeRule<androidx.activity.ComponentActivity>()
+    @get:Rule val rule = createMainThreadAndroidComposeRule<androidx.activity.ComponentActivity>()
 
     @Test fun planOpensTermineInKontorsTaskWithCustomerAndOrder() {
         installExtraApps("de.chc.termine")

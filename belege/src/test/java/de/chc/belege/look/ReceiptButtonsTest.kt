@@ -1,7 +1,6 @@
 package de.chc.belege.look
 
 import androidx.compose.ui.test.*
-import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import de.chc.belege.FakeKontor
 import de.chc.belege.KontorStatus
 import de.chc.belege.MainActivity
@@ -9,6 +8,7 @@ import de.chc.rechnung.RechnungApp
 import de.chc.rechnung.belege.BankLine
 import de.chc.rechnung.belege.BankStatement
 import de.chc.rechnung.belege.Expense
+import de.chc.rechnung.createMainThreadAndroidComposeRule
 import java.time.LocalDate
 import kotlinx.coroutines.runBlocking
 import org.junit.After
@@ -24,7 +24,7 @@ import org.robolectric.annotation.GraphicsMode
 /** Look finding 5: „Datei wählen“ stays readable at large text. TEST data only. */
 @RunWith(RobolectricTestRunner::class) @GraphicsMode(GraphicsMode.Mode.NATIVE) @Config(sdk = [34], qualifiers = PAGE)
 class ReceiptButtonsTest {
-    @get:Rule val compose = createAndroidComposeRule<MainActivity>()
+    @get:Rule val compose = createMainThreadAndroidComposeRule<MainActivity>()
 
     @Before fun setUp() {
         val app = compose.activity.application as RechnungApp

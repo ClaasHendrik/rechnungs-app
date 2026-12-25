@@ -371,8 +371,7 @@ abstract class KontorRestLook(private val cfg: String, private val fontScale: Fl
         screen("h14_ausgaben_zuordnen", { OutgoingReview(onClose = {}) })
         screen("h20_dialog_beleg_waehlen", { OutgoingReview(onClose = {}) }) { press("Ohne Vorschlag", part = true); press("Beleg wählen"); check(compose.onAllNodes(isRoot()).fetchSemanticsNodes().size > 2) { "no dialog opened" } }
         val csv = file("TEST-umsaetze.csv", "\"Buchungstag\";\"Verwendungszweck\";\"Beguenstigter/Zahlungspflichtiger\";\"IBAN\";\"Betrag\"\n\"05.12.26\";\"TEST\";\"TEST Maria Beispiel\";\"DE00TEST0000000001\";\"10,00\"\n")
-        if (!cfg.startsWith("phone") && !cfg.startsWith("page")) // drop-downs in this dialog never settle under Robolectric on a narrow screen (Guide748)
-            screen("h15_dialog_csv_spalten", { BankStatementImport(Uri.fromFile(csv), onClose = {}) })
+        screen("h15_dialog_csv_spalten", { BankStatementImport(Uri.fromFile(csv), onClose = {}) })
         screen("h16_export_steuerberater", { TaxAdvisorExportScreen(onBack = {}, onOpenInvoice = {}, onOpenReceived = {}, onOpenBackup = {}, onOpenDatev = {}, onOpenBelege = {}) })
         screen("h17_datev", { DatevSettingsScreen(onBack = {}) })
         val pdf = Eingang.Datei(Uri.EMPTY, "TEST-Rechnung-Forstmaschinen-2026.pdf", ByteArray(0), Eingang.Art.PDF)

@@ -80,6 +80,8 @@ object KontorZeitenContract {
     const val ENTRY_DELETE = "entry.delete"                      // id
 
     const val NO_KONTOR = "Kontor ist nicht erreichbar. Bitte installieren oder aktualisieren Sie Kontor."
+    /** After [NO_KONTOR], when a new record was sent and no answer came: Kontor may have stored it all the same. */
+    const val MAYBE_SAVED = "Vielleicht ist der Eintrag schon gespeichert. Bitte sehen Sie in der Liste nach."
     const val NOT_SAVED = "Das hat gerade nicht geklappt. Bitte versuchen Sie es noch einmal."
 
     /**

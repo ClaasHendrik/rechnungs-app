@@ -2,9 +2,9 @@ package de.chc.zeiten.look
 
 import android.os.Bundle
 import androidx.compose.ui.test.*
-import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.test.core.app.ApplicationProvider
 import de.chc.rechnung.RechnungApp
+import de.chc.rechnung.createMainThreadAndroidComposeRule
 import de.chc.rechnung.zeiten.TimeEntry
 import de.chc.rechnung.zeiten.Zeiten
 import de.chc.verbund.KontorZeitenContract as C
@@ -26,7 +26,7 @@ import org.robolectric.annotation.GraphicsMode
 /** Look finding 4: a screen reader can say what the „+“ button does. TEST data only. */
 @RunWith(RobolectricTestRunner::class) @GraphicsMode(GraphicsMode.Mode.NATIVE) @Config(sdk = [34], qualifiers = PAGE)
 class PlusButtonNameTest {
-    @get:Rule val compose = createAndroidComposeRule<MainActivity>()
+    @get:Rule val compose = createMainThreadAndroidComposeRule<MainActivity>()
     private lateinit var kontor: FakeKontor
     private val customer = "TEST Forstbetriebsgemeinschaft Oberlausitz-Niederschlesien GbR"
 

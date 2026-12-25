@@ -12,7 +12,9 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
@@ -20,6 +22,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import kotlinx.coroutines.launch
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -38,6 +41,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import de.chc.rechnung.belege.BelegeEntry
+import de.chc.rechnung.ui.theme.LocalDarkTheme
 import de.chc.rechnung.ui.theme.RechnungTheme
 
 /**
@@ -59,7 +63,25 @@ class MainActivity : ComponentActivity() {
 private enum class Page { OVERVIEW, EXPENSE, STATEMENT }
 
 @Composable
-fun BelegeAppRoot(onExit: () -> Unit, startNew: Boolean = false) {
+fun BelegeAppRoot(onExit: () -> Unit, startNew: Boolean = false) = DarkBackground { BelegeAppPages(onExit, startNew) }
+
+/**
+ * The window behind the app is always light, whatever the look chosen in Kontor. In dark mode this paints everything
+ * that no page covers (beside or below a page, around a notice). Light mode keeps the window as it is.
+ */
+@Composable
+private fun DarkBackground(content: @Composable () -> Unit) {
+    val dark = LocalDarkTheme.current
+    Surface(
+        Modifier.fillMaxSize(),
+        color = if (dark) MaterialTheme.colorScheme.background else Color.Transparent,
+        contentColor = if (dark) MaterialTheme.colorScheme.onBackground else LocalContentColor.current,
+        content = content,
+    )
+}
+
+@Composable
+private fun BelegeAppPages(onExit: () -> Unit, startNew: Boolean) {
     // Kontor present? Checked again whenever the app comes to the front (the user may just have installed it).
     val context = LocalContext.current
     val lifecycle = LocalLifecycleOwner.current.lifecycle

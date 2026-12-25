@@ -6,7 +6,6 @@ import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasText
-import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performTextReplacement
 import androidx.test.core.app.ApplicationProvider
@@ -15,6 +14,7 @@ import com.github.takahirom.roborazzi.captureScreenRoboImage
 import de.chc.rechnung.RechnungApp
 import de.chc.rechnung.belege.BankLine
 import de.chc.rechnung.belege.KontorBankContract
+import de.chc.rechnung.createMainThreadComposeRule
 import de.chc.rechnung.data.ContactRole
 import de.chc.rechnung.data.Customer
 import de.chc.rechnung.data.Product
@@ -210,7 +210,7 @@ class PurchaseAmountsTest {
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 @Config(sdk = [34], qualifiers = "w411dp-h891dp-xxhdpi")
 class PaymentDialogAmountTest {
-    @get:Rule val compose = createComposeRule()
+    @get:Rule val compose = createMainThreadComposeRule()
 
     @Test fun theFieldAsksForAnAmount() {
         val saved = mutableListOf<Double>()

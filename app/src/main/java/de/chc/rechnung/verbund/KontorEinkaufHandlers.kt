@@ -1,5 +1,6 @@
 package de.chc.rechnung.verbund
 
+import org.json.JSONObject
 import android.os.Bundle
 import android.os.ParcelFileDescriptor
 import androidx.room.withTransaction
@@ -99,8 +100,12 @@ object KontorEinkaufHandlers {
                     val a = C.assignment(arg) ?: throw Refused(INCOMPLETE)
                     val inv = db.receivedInvoiceDao().getById(a.invoiceId) ?: throw Refused(INVOICE_MISSING)
                     if (a.orderId != null) db.einkaufDao().order(a.orderId!!) ?: throw Refused(ORDER_MISSING)
-                    db.receivedInvoiceDao().setPurchaseOrder(inv.id, a.orderId)
-                    if (a.orderId != null) runCatching { Einkauf.rememberPaidPrices(db, a.orderId!!, ReceivedInvoices.read(app, inv), inv.issueDate) }
+                    // A file that cannot be read only means no price paid. What is stored is stored together.
+                    val file = a.orderId?.let { runCatching { ReceivedInvoices.read(app, inv) }.getOrNull() }
+                    db.withTransaction {
+                        db.receivedInvoiceDao().setPurchaseOrder(inv.id, a.orderId)
+                        if (file != null) Einkauf.rememberPaidPrices(db, a.orderId!!, file, inv.issueDate)
+                    }
                     ok(C.receivedInvoiceJson(received(app, db.receivedInvoiceDao().getById(a.invoiceId)!!)))
                 }
                 C.SAVE_SPLITS -> ok(C.receivedInvoiceJson(saveSplits(app, C.splits(arg) ?: throw Refused(INCOMPLETE))))
@@ -112,7 +117,17 @@ object KontorEinkaufHandlers {
             VerbundPaging.request(extras)?.let { p -> KontorEinkaufPages.page(app, method, arg, p)?.let { return@runBlocking it } }
             val key = extras?.getString(de.chc.verbund.PendingRequests.EXTRA)
             if (key == null || method !in CREATING) answer()
-            else bundle(RequestKeys.once(db, key) { answer()!!.getString(C.KEY_JSON)!! })
+            else bundle(RequestKeys.once(db, key,
+                made = { if (method == C.ADD_RECEIVED_FILE || JSONObject(arg!!).optLong("id") == 0L) listOf(it.getJSONObject("value").getLong("id")) else emptyList() },
+                exists = { id ->
+                    when (method) {
+                        C.SAVE_SUPPLIER -> db.customerDao().getById(id) != null
+                        C.SAVE_ARTICLE -> db.productDao().getById(id) != null
+                        C.SAVE_SOURCE -> db.einkaufDao().allSources().any { it.id == id }
+                        C.SAVE_ORDER -> db.einkaufDao().order(id) != null
+                        else -> db.receivedInvoiceDao().getById(id) != null
+                    }
+                }) { answer()!!.getString(C.KEY_JSON)!! })
         } catch (e: Refused) {
             bundle(C.errorJson(e.message.orEmpty()))
         } catch (e: Einkauf.NotPossible) {

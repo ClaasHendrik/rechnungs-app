@@ -2,9 +2,9 @@ package de.chc.zeiten.look
 
 import android.graphics.Bitmap
 import android.graphics.Canvas
-import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.test.core.app.ApplicationProvider
 import de.chc.rechnung.RechnungApp
+import de.chc.rechnung.createMainThreadAndroidComposeRule
 import de.chc.rechnung.ui.theme.DarkChoice
 import de.chc.verbund.KontorConnection
 import de.chc.zeiten.KontorStatus
@@ -25,7 +25,7 @@ private const val TABLET_NIGHT = "w1333dp-h800dp-land-night-hdpi"
 /** Look finding 8: in dark mode no part of the screen stays light. */
 @RunWith(RobolectricTestRunner::class) @GraphicsMode(GraphicsMode.Mode.NATIVE) @Config(sdk = [34], qualifiers = PHONE_NIGHT)
 class DarkBackgroundTest {
-    @get:Rule val rule = createAndroidComposeRule<MainActivity>()
+    @get:Rule val rule = createMainThreadAndroidComposeRule<MainActivity>()
 
     private fun start(state: KontorConnection.State) {
         KontorStatus.probe = { state }

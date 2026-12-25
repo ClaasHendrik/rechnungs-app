@@ -80,7 +80,7 @@ object EInvoiceExport {
         val enabled = app.settingsRepository.settingsFlow.first().eInvoice
         val eligible = enabled && !data.isDraft && !inv.isImported && inv.invoiceNumber != null && inv.status != InvoiceStatus.DRAFT
         if (!eligible) return Result(data, plain, false)
-        return runCatching {
+        return orPlain(data, plain) {
             val extras = extrasFor(data)
             val xml = ZugferdXml.build(data, extras)
             val meta = ZugferdPdf.Meta(
@@ -89,7 +89,12 @@ object EInvoiceExport {
                 subject = "${data.title} ${data.invoiceNumberOrDraftLabel} an ${data.customer.name}",
                 profile = ZugferdXml.profileFor(extras)
             )
-            Result(data, ZugferdPdf.convert(app, plain, xml, meta), true)
-        }.getOrElse { Result(data, plain, false, it.message ?: it.javaClass.simpleName) }
+            ZugferdPdf.convert(app, plain, xml, meta)
+        }
     }
+
+    /** The e-invoice [make] gives, or the plain PDF with the reason in words of this app. */
+    internal inline fun orPlain(data: InvoiceRenderData, plain: ByteArray, make: () -> ByteArray): Result =
+        runCatching { Result(data, make(), true) }
+            .getOrElse { Result(data, plain, false, de.chc.rechnung.ui.components.ownReason(it) ?: "Das Umwandeln hat nicht geklappt.") }
 }
