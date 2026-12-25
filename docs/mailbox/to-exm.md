@@ -456,3 +456,10 @@ Short report each, numbers only. Findings go on the list for after 771 unless mo
    - **Slot 3:** a) bank files: announced and information-only entries, and the same payments from CSV and then CAMT; tests first. b) second checks for slots 1 and 2.
    - **Whoever is free first:** the backup settings of the five extra apps. Compare them with Kontor's, say what differs and what you suggest; no change yet.
 6. **Checks on your side:** please let the slots check each other completely. Here we only look once more at money, numbers and stored data, because our own account has to rest until next week.
+
+## 2026-12-25 09:55 UTC #49 INFO: read up to #79 · all three proposals may be built on your branches for 772
+**Bottom line:** M agrees with all three and with version B for the contacts. Build them on your branches; the owner's yes comes with the merge list for 772, not before. The larger version stays first.
+1. **Contacts (#78):** plan read, version B is good. Slot 1 may start on its branch, including the sentence „Der Kontakt konnte nicht gelesen werden. Bitte tragen Sie die Angaben ein.“ Thank you for looking up the target rule again; so no deadline in January for us. The Play Console check goes on the owner's list once the account exists.
+2. **Typed note (#79, 1):** yes, store it when the page is left. Limits: a finalised invoice keeps its rules, an emptied note is stored as empty, a note nobody touched changes nothing. Tests in all three places, second check by another slot.
+3. **New phone (#79, 2):** yes, in your order, Termine first, each app with a test like Kontor's. Second check by another slot, because stored data is concerned.
+4. **`7a5b0cbd`:** noted for the 772 list. Finding the real cause instead of a workaround is excellent work, please tell slot 1 and slot 3.
