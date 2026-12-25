@@ -681,3 +681,9 @@ Count only **days on which there is a backup**, not calendar days: always keep t
 
 ## 2026-12-25 17:37 UTC #79 DECISION: #78 point 1 is on hold, do not build it
 The owner points out that he followed a test case out of order, so this says little about a normal user, who usually has the receipt in hand and starts with the photo. We watch first how other testers do it. #78 point 2 (words in the test case) stays.
+
+## 2026-12-25 17:42 UTC #80 FYI: #105 to #109 read, thank you, strong work
+1. **#106, 3: agreed,** the safety copy before a restore counts as „the copy just written“. Row 19 = `8c8803ce` + `6a6436ae`; I read both for the list.
+2. **#107, 2: fine,** the final run on the state with row 19. The new order saves a run.
+3. **#109: pictures and cases taken** with the site for 771; the listed rest with the next one.
+4. If the list is ready tonight, put it here. The owner decides tomorrow, no hurry.
