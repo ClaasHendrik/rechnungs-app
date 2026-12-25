@@ -99,8 +99,12 @@ object KontorEinkaufHandlers {
                     val a = C.assignment(arg) ?: throw Refused(INCOMPLETE)
                     val inv = db.receivedInvoiceDao().getById(a.invoiceId) ?: throw Refused(INVOICE_MISSING)
                     if (a.orderId != null) db.einkaufDao().order(a.orderId!!) ?: throw Refused(ORDER_MISSING)
-                    db.receivedInvoiceDao().setPurchaseOrder(inv.id, a.orderId)
-                    if (a.orderId != null) runCatching { Einkauf.rememberPaidPrices(db, a.orderId!!, ReceivedInvoices.read(app, inv), inv.issueDate) }
+                    // A file that cannot be read only means no price paid. What is stored is stored together.
+                    val file = a.orderId?.let { runCatching { ReceivedInvoices.read(app, inv) }.getOrNull() }
+                    db.withTransaction {
+                        db.receivedInvoiceDao().setPurchaseOrder(inv.id, a.orderId)
+                        if (file != null) Einkauf.rememberPaidPrices(db, a.orderId!!, file, inv.issueDate)
+                    }
                     ok(C.receivedInvoiceJson(received(app, db.receivedInvoiceDao().getById(a.invoiceId)!!)))
                 }
                 C.SAVE_SPLITS -> ok(C.receivedInvoiceJson(saveSplits(app, C.splits(arg) ?: throw Refused(INCOMPLETE))))
