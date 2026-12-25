@@ -1,0 +1,111 @@
+package de.chc.termine
+
+import android.content.ContentValues
+import android.content.Context
+import android.provider.CalendarContract.Events
+import androidx.test.core.app.ApplicationProvider
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.runBlocking
+import org.junit.After
+import org.junit.Assert.assertEquals
+import org.junit.Before
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
+import java.time.LocalDate
+import java.util.TimeZone
+import de.chc.verbund.KontorTermineContract as C
+
+/** Second check of cbc99622, e960ad18, 7e454d8a: two entries for one appointment, or a foreign entry touched? TEST data only. */
+@RunWith(RobolectricTestRunner::class) @Config(sdk = [34])
+class CalendarSecondCheck {
+    private val app: TermineApp = ApplicationProvider.getApplicationContext()
+    private val fake = FakeTermineSource()
+    private val store = FakeCalendarStore()
+    private var today = LocalDate.of(2026, 12, 21)
+    private val zone = TimeZone.getDefault()
+    @Before fun setUp() {
+        fake.termine.clear()
+        app.source = fake // cancelled dates of the whole series, as Kontor answers
+        app.clock = { today }; app.calendarAllowed = { true }; app.calendarMode = PhoneCalendar.ALWAYS
+        app.calendarStore = store; app.calendarThread = Dispatchers.Unconfined
+    }
+    @After fun back() { TimeZone.setDefault(zone) }
+    private fun termin(id: Long, title: String = "TEST $id", date: String = "2026-12-28") = C.Termin(id, title, "EINSATZ", date, startMinute = 600, endMinute = 660)
+    private fun change(id: Long, f: (C.Termin) -> C.Termin) = fake.termine.replaceAll { if (it.id == id) f(it) else it }
+    private fun catchUp() = runBlocking { app.catchUpCalendar() }
+    private fun titles() = store.events.values.map { it.getAsString(Events.TITLE) }.sorted()
+    private fun foreign() = ContentValues().apply { put(Events.TITLE, "TEST Zahnarzt"); put(Events.CALENDAR_ID, 7L) }
+
+    @Test fun appDataDeletedAndSetUpAgain() {
+        fake.termine += termin(50); catchUp()
+        app.getSharedPreferences("termine_calendar", Context.MODE_PRIVATE).edit().clear().commit()
+        catchUp()
+        assertEquals("one entry", listOf("TEST 50"), titles())
+    }
+    /** The remembered numbers came along to a new phone (or the calendar was emptied): there they belong to something else. */
+    @Test fun aRememberedNumberIsAForeignEntry() {
+        fake.termine += termin(50); catchUp()
+        val n = app.eventId(50)!!; store.events.clear(); store.events[n] = foreign()
+        change(50) { it.copy(title = "TEST neu") }; catchUp()
+        assertEquals("the foreign entry stays", listOf("TEST Zahnarzt", "TEST neu"), titles())
+    }
+    @Test fun aRememberedNumberIsAForeignEntryAndTheAppointmentIsDeleted() {
+        fake.termine += termin(50); catchUp()
+        val n = app.eventId(50)!!; store.events.clear(); store.events[n] = foreign()
+        fake.termine.clear(); catchUp()
+        assertEquals("the foreign entry stays", listOf("TEST Zahnarzt"), titles())
+    }
+    @Test fun anotherCalendarInBetween() {
+        fake.termine += listOf(termin(50), termin(51)); catchUp()
+        store.calendar = 9; change(50) { it.copy(title = "TEST neu") }; catchUp()
+        assertEquals(listOf("TEST 51", "TEST neu"), titles())
+        println("CAL calendars: " + store.events.values.map { it.getAsLong(Events.CALENDAR_ID) })
+        store.calendar = null; change(51) { it.copy(title = "TEST auch neu") }; catchUp(); assertEquals(listOf("TEST 51", "TEST neu"), titles())
+        store.calendar = 9; catchUp(); assertEquals(listOf("TEST auch neu", "TEST neu"), titles())
+    }
+    @Test fun changedOrDeletedInTheCalendarByHand() {
+        fake.termine += listOf(termin(50), termin(51)); store.events[1] = foreign(); catchUp()
+        store.events[app.eventId(50)!!]!!.put(Events.TITLE, "TEST von Hand"); store.events.remove(app.eventId(51)); repeat(2) { catchUp() }
+        assertEquals("left alone", listOf("TEST Zahnarzt", "TEST von Hand"), titles())
+        change(50) { it.copy(date = "2026-12-29") }; change(51) { it.copy(date = "2026-12-30") }; repeat(2) { catchUp() }
+        assertEquals(listOf("TEST 50", "TEST 51", "TEST Zahnarzt"), titles())
+    }
+    @Test fun clockAndTimeZoneChanged() {
+        fake.termine += listOf(termin(50), termin(51, date = "2027-03-01"), termin(3, "TEST Reihe", "2026-12-07").copy(repeatRule = "WEEKLY")); catchUp()
+        for (d in listOf("2031-01-01", "2020-01-01", "2027-02-01", "2026-12-21")) { today = LocalDate.parse(d); catchUp(); assertEquals(d, listOf("TEST 50", "TEST 51", "TEST Reihe"), titles()) }
+        val at = store.events[app.eventId(50)]!!.getAsLong(Events.DTSTART)
+        for (z in listOf("America/New_York", "Asia/Tokyo", "Europe/Berlin")) { TimeZone.setDefault(TimeZone.getTimeZone(z)); catchUp(); assertEquals(z, 3, store.events.size) }
+        println("CAL start before and after: $at ${store.events[app.eventId(50)]!!.getAsLong(Events.DTSTART)}")
+        today = LocalDate.of(2031, 1, 1); fake.termine.clear(); catchUp(); println("CAL deleted while the clock was wrong: ${titles()}")
+        today = LocalDate.of(2026, 12, 21); catchUp(); assertEquals("gone once the clock is right", emptyList<String>(), titles())
+    }
+    @Test fun aSeriesOfManyYears() {
+        fake.termine += termin(3, "TEST Reihe", "2023-12-04").copy(repeatRule = "WEEKLY"); catchUp()
+        fake.skips += C.Skip(3, "2026-12-28"); catchUp()
+        assertEquals("the cancelled date is not in the calendar", true, store.events[app.eventId(3)]!!.getAsString(Events.EXDATE)?.contains("20261228T") == true)
+    }
+    /** Dates cancelled, moved, brought back and the whole series moved, at random: never a second entry. */
+    @Test fun seriesAtRandom() {
+        val r = java.util.Random(7)
+        fake.termine += termin(3, "TEST Reihe", "2026-12-07").copy(repeatRule = "WEEKLY"); store.events[1] = foreign()
+        repeat(300) { n ->
+            val day = LocalDate.of(2026, 12, 7).plusWeeks(r.nextInt(20).toLong()).toString()
+            when (r.nextInt(5)) {
+                0 -> fake.skips += C.Skip(3, day)
+                1 -> fake.skips.removeAll { it.date == day }
+                2 -> { fake.skips += C.Skip(3, day); fake.termine += termin(100L + n, "TEST verlegt $n", day) }
+                3 -> change(3) { it.copy(startMinute = 480 + r.nextInt(8) * 30, endMinute = 780) }
+                else -> fake.termine.filter { it.id >= 100 }.randomOrNull(kotlin.random.Random(n))?.let { fake.termine.remove(it) }
+            }
+            if (r.nextInt(3) == 0) catchUp()
+        }
+        catchUp()
+        val past = fake.termine.filter { it.day < today }.map { it.title }
+        println("CAL moved to a past day, not written: ${past.size}")
+        assertEquals((fake.termine.map { it.title } - past.toSet() + "TEST Reihe" + "TEST Zahnarzt").sorted(), titles())
+        val want = fake.skips.map { it.date }.toSet().size
+        assertEquals("cancelled dates", want, store.events[app.eventId(3)]!!.getAsString(Events.EXDATE)?.split(",")?.toSet()?.size ?: 0)
+    }
+}
