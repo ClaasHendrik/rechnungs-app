@@ -235,6 +235,52 @@ class PaymentAgainTest : OneTapOneRecord() {
     }
 }
 
+// ---------------------------------------------------------------- reminders
+
+@RunWith(AndroidJUnit4::class) @GraphicsMode(GraphicsMode.Mode.NATIVE) @Config(qualifiers = PHONE_GUIDE)
+class ReminderTwoTapsTest : OneTapOneRecord() {
+    @Test fun oneLetter() {
+        seedVat(); val id = issued()
+        compose.setContent { RechnungTheme { de.chc.rechnung.ui.screens.ReminderCard(id, "TEST", isOpen = true, isOverdue = true, onMessage = {}) } }
+        val open = hasText("erstellen …", substring = true) and hasClickAction()
+        waitFor(open); oneTap(open); compose.waitForIdle()
+        twoTapsAtOnce(inDialog("Erstellen"))
+        assertEquals("one letter, first stage", listOf(1), runBlocking { app.database.reminderDao().observeForInvoice(id).first() }.map { it.level })
+    }
+}
+
+@RunWith(AndroidJUnit4::class) @GraphicsMode(GraphicsMode.Mode.NATIVE) @Config(qualifiers = PHONE_GUIDE)
+class FingerReminderTest : OneTapOneRecord() {
+    @Test fun once() {
+        seedVat(); val id = issued()
+        compose.setContent { RechnungTheme { de.chc.rechnung.ui.screens.ReminderCard(id, "TEST", isOpen = true, isOverdue = true, onMessage = {}) } }
+        val open = hasText("erstellen …", substring = true) and hasClickAction()
+        waitFor(open); oneTap(open); compose.waitForIdle()
+        twoTouches(inDialog("Erstellen"))
+        assertEquals("one letter, first stage", listOf(1), runBlocking { app.database.reminderDao().observeForInvoice(id).first() }.map { it.level })
+    }
+}
+
+/** The page is left or turned while the letter is stored; the next stage is a new dialog and is still possible. */
+@RunWith(AndroidJUnit4::class) @GraphicsMode(GraphicsMode.Mode.NATIVE) @Config(qualifiers = PHONE_GUIDE)
+class ReminderLeaveTest : OneTapOneRecord() {
+    @Test fun storedOnceThenTheNextStage() {
+        seedVat(); val id = issued()
+        val there = mutableStateOf(true)
+        compose.setContent { RechnungTheme { if (there.value) de.chc.rechnung.ui.screens.ReminderCard(id, "TEST", isOpen = true, isOverdue = true, onMessage = {}) } }
+        fun levels() = runBlocking { app.database.reminderDao().observeForInvoice(id).first() }.map { it.level }.sorted()
+        val open = hasText("erstellen …", substring = true) and hasClickAction()
+        waitFor(open); oneTap(open); compose.waitForIdle(); waitFor(inDialog("Erstellen"))
+        whileBusy { oneTap(inDialog("Erstellen")); redraw(); compose.runOnUiThread { there.value = false }; redraw() }
+        settle()
+        assertEquals("stored although the page was left", listOf(1), levels())
+        compose.runOnUiThread { there.value = true }
+        waitForText("Mahnung erstellen …", substring = true); oneTap(open); compose.waitForIdle(); waitFor(inDialog("Erstellen"))
+        oneTap(inDialog("Erstellen")); settle()
+        assertEquals("the next stage, once", listOf(1, 2), levels())
+    }
+}
+
 // ---------------------------------------------------------------- issuing an invoice
 
 @RunWith(AndroidJUnit4::class) @GraphicsMode(GraphicsMode.Mode.NATIVE) @Config(qualifiers = PHONE_GUIDE)
