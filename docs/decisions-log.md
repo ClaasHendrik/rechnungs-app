@@ -3402,3 +3402,58 @@ Not tested on a real device. The next code change starts version 771.
 - Merged with it, **no answer from Kontor** (C7; M3: merge): the extra apps say so and offer „Noch einmal versuchen“ instead of looking empty; when Kontor is missing or too old the card says that and offers to install it. The last part (Belege, Zeiten, install button) was read by M, not by M3. The notice hides while the keyboard is open; it does not go by itself when a later read works.
 - **Phone calendar** (C7): an entry is removed only when Kontor clearly says the appointment is gone or the user deletes it. Protects fully only with the new Kontor and the new Termine together.
 - To try on a real phone: the notice with the keyboard open, on Android 15 and on an older version.
+
+### 25.12.2026 – App icons: one shape, one colour per app (Claas, M chat)
+Claas likes how the installed apps look side by side in a folder: the same dark tile, corner marks and bottom band,
+told apart by one colour and one symbol per app. Keep this pattern for icons of new apps and in any later change of the
+brand; check a new colour next to all the others, in a folder at real size. Reference picture: storage area, folder
+06, `CHC-KON-App-Icons-Ordner-261225-v2.png` (all six apps).
+
+## 25.12.2026 – Shorter names for three apps (Claas)
+
+| Until now | From 772 on |
+|---|---|
+| Zeiten & Projekte | **Zeiten** |
+| Belege & Ausgaben | **Ausgaben** |
+| Einkauf & Lager | **Material** |
+
+Rechnungen, Termine and Scanner keep their names. The same name is used under the icon and wherever the app is named.
+Only the app names change: inside, „Projekt“ (a job for a customer with its hours), „Beleg“ (the single receipt), „Bestand“ and
+„Ware/Material“ stay. Package names, module folders, stored data and setting keys stay as they are.
+Icon of „Material“ from 772 on: a parcel with a strip of tape instead of the shopping cart; colour, tile, corner marks and band stay.
+Changed the same day (Claas): not the parcel but **three separate flat boxes** (3a in `CHC-KON-Icon-Material-261225-v2.png`, storage folder 06).
+Reason: a parcel looks like mail or sending; three boxes can be boxes or drawers in a store room.
+
+### 25.12.2026 · „Zurück“ returns to the start page (Claas, TF 148; for 772)
+What is opened from the start page returns to the start page with „Zurück“ (arrow and Android key). Opened from a list or area:
+back to that list, as before. Changes the behaviour of 721 (`TabNavigation.openInTab` puts the list of the area underneath);
+„Start“ in the bar still always shows the start page. Order: `docs/mailbox/to-exm.md` #82.
+
+### 25.12.2026 · 771 merged (Claas's yes to the merge list, rows 1 to 19; condition: M's own check is clean)
+- Merged: `5bdee4d6` from `claude/exm` with its documents. Checked by M before the merge: all changed main files read, no
+  blocking fault; all tests run again on the state that was built: Kontor 1,186 (29 skipped), five extra apps 1,843 (look
+  walks skipped here, run by EXM), interface 38; 0 failed. No new permission, no new dependency, schema stays 44.
+- Known until 772, also in 770: hours or receipts of the same person handed back from two phones count twice; hours changed
+  at the very moment of billing; the internal note is lost without „Notiz speichern“; the same days read as CSV and CAMT.
+- Not in it: cents in lists (`6f0a7c23`), a separate decision.
+- Noted while testing, not from 771: if drawing an invoice PDF fails or is broken off, `InvoicePdfRenderer.render` does not
+  close the document (memory only, no wrong data). Small fix for 772.
+- M's own changes (version numbers of the five extra apps, test website with automatic saving and attachments) follow in a
+  commit of their own after the second check by M3.
+
+### 25.12.2026 · Test website: saves by itself, takes attachments (M's code, checked by M3 in three rounds)
+- What a tester types is saved while they write (Claas's wish); pictures and files can be attached; earlier results stay visible.
+- Order of saves: each save of a visit carries a rising number (`n`), so a late one never replaces a newer one. Two visits in
+  the same browser are ordered by the time of typing (`br`, `at`); two devices are never compared by clock, the last to
+  arrive counts. Nothing typed is dropped: what is not replaced stays as an entry of its own.
+- A page still open from before an update must go on working with the new `api.php` (it sends no `n`). Keep that in mind for
+  every later change there.
+- Codes go in a header, never in the address of a picture or file. Limits: 12 MB per file, 400 MB per tester, 3 GB together.
+- Version numbers of the five extra apps for 771 came in with the same commit.
+
+### 25.12.2026 · Unfinished input belongs to the record, and nothing is overwritten silently (Claas; planned for 772)
+- However the user gets to a form, unsaved input is shown at once, with a coloured line and a reminder in „To Do“. This replaces
+  the question page of 744 and „one unfinished input per form type“ (interface rule 3) once it is built.
+- Saving writes only the fields the user changed. The same field changed in two places: Kontor asks once, never decides silently.
+- Two devices: the main device decides, the other one is told. A restored older backup gets no special handling.
+- An address changed while writing an invoice: „Beim Kunden ändern“ or „Nur für diese Rechnung“.

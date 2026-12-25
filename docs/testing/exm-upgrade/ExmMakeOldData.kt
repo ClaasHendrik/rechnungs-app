@@ -24,6 +24,7 @@ class ExmMakeOldData {
 
     @Test fun write(): Unit = runBlocking {
         out.deleteRecursively(); out.mkdirs()
+        GuideSeed.base(app) // company, template, catalogs, as in the released load test
         app.settingsRepository.save(GuideSeed.COMPANY.copy(businessName = "TEST Betrieb alt", isKleinunternehmer = false))
         app.settingsRepository.setUiChoice("TEST_choice", "alt")
         TenYearData.fill(app, TenYearData.Scale(customers = 300, suppliers = 30, products = 60, invoices = 1200, orders = 400, offers = 200, projects = 80,

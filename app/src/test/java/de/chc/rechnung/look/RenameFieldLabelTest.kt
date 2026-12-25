@@ -18,7 +18,6 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RuntimeEnvironment
@@ -47,8 +46,12 @@ class RenameFieldLabelTest : GuideHarness() {
         compose.onNode(field).performTextReplacement("TEST Birke")
         assertEquals("the typed text is still told", "TEST Birke", said().getOrNull(SemanticsProperties.EditableText)?.text)
         compose.onNode(hasText("Speichern") and androidx.compose.ui.test.hasAnyAncestor(isDialog())).performClick()
+        // Not the text: it stands in the field of the dialog already, so waiting for it would not wait for the saving.
+        fun saved() = runBlocking { app.database.attributeOptionDao().observeForCategory(catalog.id).first() }.count { it.label == "TEST Birke" }
+        compose.waitUntil(UI_TIMEOUT_MS) { saved() > 0 }
+        assertEquals("saved once", 1, saved())
+        compose.waitUntil(UI_TIMEOUT_MS) { compose.onAllNodes(isDialog()).fetchSemanticsNodes().isEmpty() }
         waitFor(hasText("TEST Birke"))
-        assertTrue(runBlocking { app.database.attributeOptionDao().observeForCategory(catalog.id).first() }.count { it.label == "TEST Birke" } == 1)
     }
 
     @Test fun phone() = check(1f, "phone-100")

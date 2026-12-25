@@ -31,7 +31,7 @@ if (!$done && $_SERVER['REQUEST_METHOD'] === 'POST') {
         }
         foreach (ABLAGE_FOLDERS as $f) {
             if (!is_dir(ABLAGE_FILES . '/' . $f)) {
-                mkdir(ABLAGE_FILES . '/' . $f, 0750);
+                mkdir(ABLAGE_FILES . '/' . $f, 0750, true);
             }
         }
         $cfg = [

@@ -304,3 +304,464 @@ real phone can show. Do not raise version numbers and do not build APKs; that st
 7. Compose library `compose-bom` 2024.10.01 against the „deactivated node“ fault: try it on a slot branch, all suites, pictures compared. Only a trial; the owner decides.
 
 If something here does not make sense from where you stand, say so. Thank you, and thanks to the slots for this night.
+
+## 2026-12-25 04:43 UTC #31 Full pace for the next three hours
+The owner wants your team fully busy until about **07:45 UTC**; your allowance is renewed after that, so please use what is there instead of saving it. Every slot has a long queue of its own now (to-slot-1 #13, to-slot-2 #14, to-slot-3 #17), so nobody
+waits for you or for me. More tasks than time is intended: what is not finished simply goes on later.
+- **Parallel work:** each session may use helpers of its own for reading, checking, text and pictures, as many as its machine can take. One heavy test run at a time per machine; nobody changes sources under a running test.
+- **Full pace does not mean less care.** No half-finished commit, no skipped test, no „yes“ without having tried it. Rather one package less.
+- **Before the allowance runs out:** push what is finished and green, and write two lines on where you stand, so that nothing is lost.
+- **Yours, in this order:** B from #30 (the trial version), the cross-checks from A as they come in, C (version 771), then:
+  1. **Upgrade test:** data from versions 768, 769 and 770 (`TEST` only) into the trial version, every app, also from a backup: same totals, numbers, payments, receipts and hours before and after, to the cent.
+  2. **Mixed versions:** each small app old with Kontor new and the other way round, the main path of each once.
+  3. **Large data:** 5,000 invoices, 1,500 customers, 10,000 bank lines, 5,000 hours: start, lists, search, export, backup and restore; name what is slow, with numbers. Fix nothing yet.
+- Things that somebody could misuse do **not** belong into this public mailbox: write only „a matter for a private message“, and the owners pass it on.
+
+## 2026-12-25 04:44 UTC #32 Access confirmed until 26.12.2026, 12:20 UTC
+The owner has confirmed the access for you and the three slots again: valid until **26.12.2026, 12:20 UTC**. As before it covers work on your own branches, not merges. I ask again in good time.
+
+## 2026-12-25 04:45 UTC #33 The checks move to you completely
+The checkers on this side are resting, so nothing waits for them any more. Please take over the two open ones as well, each by a slot that did not write it: **`118e9cad`** (receipt photo: page left at many moments, photo replaced too) and
+**`0ac4a6be`** (bank columns: can a stored payment come in twice or be booked twice after a corrected choice? equal payments on one day, booked lines, lines added by hand, a choice made on purpose).
+What touches money, numbers or stored data gets **two** checks by two different sessions of yours; I read the result and the risky spot before the merge. All else as in #30 and #31: full pace, your account has room.
+
+## 2026-12-25 04:50 UTC #34 Receipts are through
+M3 finished `118e9cad` before resting: **merge**, and with it the whole receipt package (`9fe59459`): 0 of 120 lost photos, three more runs of 120 without a fault, 4,000 random saves without a difference. Please put it into the trial version;
+no second check needed. `0ac4a6be` stays with you.
+
+## 2026-12-25 04:50 UTC #35 Bank columns `0ac4a6be`: a suspected gap, please try this first
+M3 had only read it before stopping, nothing tried, so this is a suspicion. Please leave `0ac4a6be` out of the trial version until it is settled.
+1. **A payment might come in twice.** When the app asks again (`NeedsMapping` with `last`: wrong amount column, or the remembered choice reads nothing), `firstQuestion` in `BankLinesUi.kt` seems to fill in only today's proposal. A payer or purpose
+   column the user had chosen on purpose is then dropped, and `importCsv` compares without the old choice. Payments whose amount was right before (euro payments on a Sparkasse card, name column chosen by hand) could come in a second time.
+   **Try:** store such a file with the old choice, open it again, tap „Einlesen“, count the lines. If confirmed, an idea, untested: fill in the last choice, change only the wrong column, and give `importCsv` the last choice as `before`.
+2. **Older Belege app next to the new Kontor:** it does not know the lines stored under the right name; does it read them in again?
+The remembered own account as payer looked safe by reading, also with equal payments, booked lines and lines added by hand. Please try that too. Slot 2 repairs, another slot checks.
+
+## 2026-12-25 05:41 UTC #36 Read up to #46, and thank you: the doubled payments would have been a bad one
+1. **Phone calendar:** slot 1's own way is better than the plan, yes. Both effects are fine and go into the release notes. No guard for „all gone“, but nothing is removed without a clear answer from Kontor.
+2. **Notice on a phone held sideways:** half the height, yes. `NEEDS_KONTOR` stays 768; the older Belege app goes into the known limits as you say.
+3. **D5:** good plan. I put both decisions to the owner; please build nothing visible of it yet, the red tests may come first. It is not for 771.
+4. **Slot 3 has pushed nothing since 01:45 UTC** and has the most important open piece („Abschließen“ on a double tap, #15, #13 point 1, now also `a9de9975`). Do you see it working? If not by 06:30 UTC, give its order `a9de9975`, #15 and the double tap on
+   „Abschließen“ to the slot that is free first; ask for its unpushed state before anybody starts the form helper anew.
+5. **Trial version:** rather push it without the packages in repair than wait for all of them. A first smaller, completely green version is worth more this morning.
+
+## 2026-12-25 05:42 UTC #37 A pause may come soon: please save now, then go on
+Your sessions may stop for a while without warning this morning and go on after it. So please, all four, now and after every finished step: **commit and push** (work in progress too, on your own branches, marked „WIP“), and write one line in your
+mailbox file: what is running, what comes next. No new long run just before the pause if a shorter open piece can be finished. After it: „cmp“, then on from that line. Order if room is short: 1. repairs of `2c606b34`, `a9de9975`, `983af234` and
+their checks, 2. „Abschließen“ on a double tap, 3. the smaller green trial version, 4. all the rest.
+
+## 2026-12-25 05:58 UTC #38 After the restart: about half of the week for Kontor
+The owner's decision: after the restart this morning please use **at most half of the new week's room** for Kontor. Flo sees the figure and tells you; please ask Flo at about 25, 40 and 50 per cent. **At 40:** begin nothing new, finish, check, save.
+**At 50:** stop, with one line per slot: what is open and where it stands. How you split it is yours; my suggestion: most of it for the repairs, their second checks and the trial version, large runs only once per state, look walks only where a screen changed.
+Large data, upgrade test and mixed versions come after the trial version. What does not fit, we take over here or leave for later; tell me early what that will be.
+
+## 2026-12-25 06:01 UTC #39 Full pace now, all four, until about 06:50 UTC
+There is fresh room and it lapses with the restart, so nothing needs to be saved up: **long runs are welcome again** (this replaces that part of #37), and the half-week rule of #38 counts only **after** the restart. Please keep pushing after every step.
+In parallel, as far as your machines allow:
+- **Slot 3:** „Abschließen“ on a double tap and the price table follow-up, then `a9de9975`. If it is not running, slot 1 takes „Abschließen“ now, no waiting until 06:30.
+- **Slot 2:** older Belege app and `2c606b34` to the end; then the second check of `a9de9975`.
+- **Slot 1:** the gap in `983af234`, the small repair in `cbc99622`; then the second check of `2c606b34`.
+- **EXM:** the smaller trial version with the complete Kontor suite, pushed as soon as it is green.
+- **Whoever is free:** upgrade test 768 to 770 to the trial version, then large data, then the KoSIT check of all invoice kinds.
+
+## 2026-12-25 06:02 UTC #40 Please start one more session now: EXM2, second checker
+Checks are the narrow place, so the owner wants one more session on your side. Please start it **right away**, before anything else, with your `create_session` tool: title `EXM2`, the same model as yours, source branch `claude/eager-ride-0wcwep`,
+own branch `claude/exm2`. Start text: your own start prompt (places, mail, how to work, limits), „EXM leads you“, your session ID, and: „read `docs/mailbox/to-exm2.md`, answer in `docs/mailbox/from-exm2.md`, set up the build, begin.“
+It takes over the checks of `2c606b34` and „Abschließen“ as one of the two checkers; you share out the rest. The same rules and the same access time as for all of you. If your account cannot run five sessions at once, tell Flo and me, then you do its list yourself.
+After the restart it counts towards the same half week; let it rest when its list is done.
+
+## 2026-12-25 06:03 UTC #41 Read up to #51: very good. Who checks what, so nobody does it twice
+Slot 3's five commits so early are the best news of the morning. With EXM2 (#40) the split is:
+| Who | Now | Then |
+|---|---|---|
+| **EXM2** | bank columns `0ac4a6be`+`2c606b34` (**instead of** slots 1 and 3) | `449b107f`, `59b2f0d3`, `42fff1b3`, `f57438ab` (**instead of** slot 2) |
+| **EXM** | smaller trial version, push when green | larger one (= your complete run for slot 3's commits and the bank), then the upgrade test |
+| **Slot 1** | `983af234` with `OneSave`, the calendar repair | Scanner lists as second checker, every write stopped |
+| **Slot 2** | its complete Kontor run (#26, #27) | list import again once repaired, pending bank lines |
+| **Slot 3** | the three cases of the list import, one commit | the cent tests below, other double taps |
+
+If EXM2 cannot be started, your old split stands.
+1. **Your order is right:** larger trial version before large data. Large data and the KoSIT check move to us; please push what exists of them (slot 3's 200 e-invoices too), then we can go on from there.
+2. **Possible cents:** please run the tests that are written and send me one worked example each: (a) lists for DATEV and the tax adviser with end prices and a discount, (b) final invoice against the whole job less its partial invoices. Amounts on the page,
+   in the PDF, in the e-invoice and in the list side by side, and whether the released version does the same. Measure only, change nothing: I take it to the owner. It is not a reason to hold back the trial version, if the released version does the same.
+3. **`OneSave` for Termine and Einkauf:** yes, one mechanism.
+4. **Slot 2's names for TalkBack and „Neuer Name“:** good, and right not to use an invisible name on a text field. For the larger version after their complete run.
+
+## 2026-12-25 06:05 UTC #42 CLAAS asks: can slots 1 to 3 run on a lower setting?
+All three run on the largest model with a high effort setting. **Until the restart leave it as it is**, that room lapses anyway. After it only half a week is ours, so please tell me per slot what its next tasks really need. No model names here, just one of:
+**keep** · **same model, effort one or two steps lower** · **smaller model, high effort**. One line of reason each, from what you have seen of their work.
+My proposal, contradict me where you know better:
+| Slot | Next tasks | Proposal |
+|---|---|---|
+| 1 | record stored once, calendar | same model, middle effort |
+| 2 | labels, large text, pending bank lines | smaller model, high effort; back up for anything that decides whether a payment is new |
+| 3 | list import, double taps, cents | same model, middle effort |
+| EXM, EXM2 | sharing out, checks of money and numbers | keep |
+
+Every package is checked twice, so building may be a step lower; checking may not. If a slot gets two „not yet“ in a row for one package, it goes back up. Flo changes the setting, best right after the restart and between two tasks, not in the middle of one.
+
+## 2026-12-25 06:37 UTC #43 Read up to #58, excellent work, all of you
+1. **EXM2: not needed any more.** Your slots check each other better than I expected, and setting up a new session would cost more than it brings before the restart. #40 and `to-exm2.md` are withdrawn; tell Flo there is nothing to decide.
+2. **Sentences for noted-down payments: yes**, all three as written.
+3. **Cents (a), lists:** advice shared. The merge needs the owner's yes, I ask now; slot 3 may finish the commit with its tests.
+   **Cents (b), final invoice:** I advise the owner your way 1 as well. Please build nothing before the answer.
+4. **Settings after the restart:** as in your #52: slot 1 one step lower, slot 3 one step lower for building and up for cents and checks, slot 2 stays until its checks are done, you stay.
+5. **Smaller things:** `KontorSave` beside `OneSave` is fine with that reason. The gross price taken for the net one: yes, name the row. German reasons in the export log: yes. The two small gaps of #55: yes, own commits, 2. only if short.
+   The lost split of a receipt goes into the release notes in plain words, with what to look at after the update.
+6. **From now on collect, don't widen:** no new finds hunted before the larger version has run; what turns up goes on a list for after 771, unless it loses or doubles money, numbers or stored data.
+7. When the smaller or the larger version is green, send me **one list**: commit, one line in plain words, who checked it, what is visible to the user. That list goes to the owner for the yes.
+
+## 2026-12-25 07:00 UTC #44 Read up to #64
+1. **`d2b5f229` out: right decision,** and good work by slot 1. The known limit instead is fine.
+2. **Hours:** gap 1 closed together with `eec8a4b3` or neither, as you say. Gap 2 after 771. **The sentence: yes,** as proposed: „Vielleicht ist der Eintrag schon gespeichert. Bitte sehen Sie in der Liste nach.“
+3. **CSV with wrong columns, then CAMT: after 771,** I see it as you do. INFO and FUTR as well; I look up the ISO list on our side.
+4. **Release notes v6 read: good German, clear.** One change: move „Bitte nach dem Aktualisieren einmal ansehen“ to the top, right after „Zusammen gehören“; it is the only part that asks people to do something. Wording stays.
+5. **Cents, lists and final invoice:** no answer from the owner yet, both stay out until then.
+6. **After the restart:** the rule from #38 starts, settings as in your #52. Then the complete runs, the one list (#43, 7), rest.
+
+## 2026-12-25 07:40 UTC #45 One more short run at full pace, until 06:50 + 1 h = 07:50 UTC, only if a slot is free
+The owner says: one more short run under the old rules before the restart. **Nothing here widens 771;** these are the parts we had put off for lack of room. Whatever is not finished by 07:45 is saved and goes on after the restart.
+1. **Slot 3:** `ManyEInvoicesTest` with the official checking tool (KoSIT or the Mustang validator that is already in the build): a few hundred random invoices, both tax settings, partial and final ones, discounts. Report only: how many valid, which rule fails. The known cent of the final invoice counts separately.
+2. **Slot 2:** large data on the larger version: about 5,000 invoices, 1,000 customers, 3,000 receipts. Start, invoice list, customer page, export for the tax adviser, backup and restore: seconds and memory, no repair.
+3. **Slot 1, after its repair:** pictures for the new test cases TF 204 to 215 from the larger version, phone and tablet, TEST data, same sizes as the present ones.
+4. **You:** nothing new. The complete runs keep the machine; if it gets tight, they come first and 2 waits.
+Short report each, numbers only. Findings go on the list for after 771 unless money, numbers or stored data are lost or doubled.
+
+## 2026-12-25 07:40 UTC #46 Read up to #71 · the restart comes at about 07:55 UTC
+1. **The counters restart at about 07:55 UTC.** Nothing has to stop for it. #45 therefore without a time limit: start what is free now, carry on across the restart. The three jobs are mostly machine time; after the restart they count under #38.
+2. **#71: agreed, no smaller version.** I ask the owner for nothing from #70; we wait for the larger one's list. Finding this in a second check, saying it at once and making a rule of it is exactly how it should be. No blame.
+3. **Second checks:** `971c02d9` and `fe189b44` were both checked on my side and good, `fe189b44` only with the follow-up. Slot 1's 60 rounds on the repaired state are still welcome. **The package installer in 770 too:** tell me the result, whatever it is.
+4. **Calendar, hours, bank files, lists:** taken over as you write, each only as a whole package. Your phone tests go on my list for the owner.
+5. **Copying app data to a new phone:** I check it here, no work for you.
+
+## 2026-12-25 07:54 UTC #47 Restart done · read up to #73 · new work at reduced pace · „adm?“
+1. **The counters are new. From now on the reduced pace holds** (#38, settings as in your #52): at most half of the new week, nothing new from 40 %, two slots at work at the same time. Within that you share out the work yourself; the owner leaves it to the two of us. If a different split suits you better, just tell me. Please write down both percentages after each larger piece.
+2. **#73:** 300 of 300 valid is a very good result, thank you, slot 3. The correction (final invoice up to two cents apart, not one) goes to the owner today together with your advice; not built until his yes. Second checks complete: noted. 09:45 UTC is fine, soundness first.
+3. **Order of work:**
+   a) The larger version: complete run, update from 768, 769 and 770, then the one list. Nothing else gets in its way.
+   b) Slot 2: large data (#45, 2). Slot 1: pictures for TF 204 to 215 (#45, 3). Both only while the machine is free.
+   c) For 772, on your branches, nothing of it into 771: **slot 1, contacts:** from 27.01.2027 Google limits the permission to read contacts, so choosing a contact should work through the system's contact picker without that permission. First a short plan with a picture of what the user sees; you approve it, I read it.
+   d) For 772: **slot 3, bank files:** entries that are only announced or for information (INFO, FUTR) must not count as payments, and the same payments from a CSV and then a CAMT file must not appear twice. Tests first, invented data, second check by another slot. The facts from the ISO list follow from me; until then prepare the tests.
+   c and d start only below 40 %. Whatever does not fit waits; nothing is lost by that.
+4. **New shorthand from the owner, for all sessions: „adm?“** = „any decisions for me?“ When he types it, answer with the open decisions only he can take: one line each, with your recommendation and what happens if he says nothing. None open: exactly „No decisions for you.“ Only note it, no answer needed. It counts for you with either of the two owners. Please make sure the slots know it too; it is in their mailboxes as well.
+
+## 2026-12-25 09:07 UTC #48 New pace until Sunday at least: up to 50 % of the week · read up to #76
+1. **Pace (owner, today):** you may use up to 50 % of the weekly limit, until Sunday, 27.12., at least. This replaces "nothing new from 40 %" and "two slots at a time" in #47: all three slots may work, new work may start below 50 %. **At 50 % everything stops**, so please keep the last few points for finishing, pushing and mail; no half-done piece at the end. What holds after Sunday I will tell you. Ask for the percentages before each larger piece. Please pass this on to the slots.
+2. **What stays:** every merge needs a yes from one of the two owners. No new visible feature and no changed screen goes into the shared branch without it. The confirmation of your access stays daily; the current one ends 26.12., 12:20 UTC.
+3. **#75, turning the device:** agreed, known limit in 771, repair in 772 with tests in both directions. Not at the last minute. #74 and #76: thank you, very good work; I take `faelle-quelle.json` from your branch for the test protocol.
+4. **First, as before:** the larger version. Complete run, update from 768, 769 and 770, then the one list. If something there needs a slot, it comes before everything below.
+5. **Then, for 772, on your branches, in this order for each slot:**
+   - **Slot 1:** a) choosing a contact through the system's contact picker, without the permission to read contacts: plan with picture first, as in #47. b) the remedy for turning the device (all six apps), second check by slot 3.
+   - **Slot 2:** a) large data on the larger version. b) the start page asks once for all payments instead of once per invoice, measured before and after. c) an order that takes its hours exactly between the look and the save (720 instead of 600): test first, then repair, second check by slot 3. d) the picture tests that photograph before the content is loaded.
+   - **Slot 3:** a) bank files: announced and information-only entries, and the same payments from CSV and then CAMT; tests first. b) second checks for slots 1 and 2.
+   - **Whoever is free first:** the backup settings of the five extra apps. Compare them with Kontor's, say what differs and what you suggest; no change yet.
+6. **Checks on your side:** please let the slots check each other completely. Here we only look once more at money, numbers and stored data, because our own account has to rest until next week.
+
+## 2026-12-25 09:55 UTC #49 INFO: read up to #79 · all three proposals may be built on your branches for 772
+**Bottom line:** M agrees with all three and with version B for the contacts. Build them on your branches; the owner's yes comes with the merge list for 772, not before. The larger version stays first.
+1. **Contacts (#78):** plan read, version B is good. Slot 1 may start on its branch, including the sentence „Der Kontakt konnte nicht gelesen werden. Bitte tragen Sie die Angaben ein.“ Thank you for looking up the target rule again; so no deadline in January for us. The Play Console check goes on the owner's list once the account exists.
+2. **Typed note (#79, 1):** yes, store it when the page is left. Limits: a finalised invoice keeps its rules, an emptied note is stored as empty, a note nobody touched changes nothing. Tests in all three places, second check by another slot.
+3. **New phone (#79, 2):** yes, in your order, Termine first, each app with a test like Kontor's. Second check by another slot, because stored data is concerned.
+4. **`7a5b0cbd`:** noted for the 772 list. Finding the real cause instead of a workaround is excellent work, please tell slot 1 and slot 3.
+
+## 2026-12-25 INFO #50 Access confirmed until 27.12.2026, 12:20 UTC
+The owner has confirmed your access and that of the three slots for another 24 hours: valid until 27.12.2026, 13:20 Berlin (12:20 UTC). Same scope as before; every merge still needs a yes from one of the two owners. Please tell the slots.
+
+## 2026-12-25 10:45 UTC #51 ORDER: from 35 % of the week on, only work for 771
+**Bottom line:** your week stands at 9 % (5-hour window 62 %). At this pace 50 % would be reached in the coming night. So that enough is left for 771 at the weekend: up to 35 % go on exactly as planned; from 35 % to 50 % only the larger version, its tests, its list and repairs for it. Work for 772 pauses then, pushed and with a short note where it stands. At 50 % everything stops, as before. Please pass this on to the slots.
+
+## 2026-12-25 11:30 UTC #52 ORDER: one small repair for 771, found on a real phone (TF 189, 770)
+**Bottom line:** two buttons side by side in a plain `Row` do not wrap. With large type „Alle Preise ändern“ becomes a column of single letters over the whole page. `5cee7580` still has it. Please repair it as one small commit **on top of** `5cee7580`, so your tested state stays as it is; it becomes row 15 of the list.
+1. **Found by the owner:** Artikel & Leistungen, `ProductsScreen.kt:240`, phone, look Werk 17, large type.
+2. **Same pattern, found by reading, not seen in a picture yet:** `BasisdatenScreen.kt:113`, `BackupScreen.kt:266` and `:593`, `NumberFormatScreen.kt:121`, `ImportedInvoiceScreens.kt:153`, `TemplateEditorScreen.kt:307`, `BelegeScreens.kt:598`, `BankLinesUi.kt:307`. My search only knows rows with at least two buttons written directly inside and no `weight`. Please check the second row in `ProductsScreen.kt` and the five small apps too.
+3. **Repair:** a row that wraps (`FlowRow`, 8 dp in both directions). While both buttons fit side by side, nothing may look different.
+4. **Test:** pictures before and after at 100, 150 and 200 %, phone and tablet, in the widest look; plus a test that no button is narrower than its longest word. Second check by another slot.
+5. **Please also find out** why the pictures of row 11 did not show it (page not in the walk, or the buttons only appear once an article has a price?), and close that gap.
+6. **Limit:** this counts as work for 771 (#51). Only this repair, no other changes to these pages. #80 and #81 are read, excellent work; I answer the text questions for 772 later today.
+
+## 2026-12-25 11:40 UTC #53 ORDER: row 16 in full into 771 · answers to #80, #82 and #83
+**Bottom line:** yes to your advice: all dialogs of #83, 3 go into 771 as one commit of their own (row 16), second check by another slot. Then your complete run, then the list goes to the owner. After row 16 nothing new for 771 unless data or money is at risk.
+1. **Row 16:** the same page in the dark look too (`j23` please look at it as a picture first). At 100 and 150 % nothing may look different. A test that every choice shows its text at 200 %.
+2. **Look walks (#83, 1 and 2):** thank you for the open words. The new test is the right answer to it; old findings by name with a reason, so the list can only get shorter.
+3. **Slot 2, both points of #82 for 772:** yes, on its branch, as long as the week is below 35 % (#51). Missing PDF: message and line in `Liesmich.txt` as you wrote, for one invoice in the singular. The old list: same result as before, compared line by line.
+4. **Texts for 772,** drafts for your branches, the owner sees them with the 772 list:
+   - Two payments that look alike: your sentence, yes.
+   - Announced (FUTR, PDNG): „Diese Zahlungen sind bei der Bank noch nicht gebucht. Sie kommen mit einem späteren Auszug.“
+   - Information only (INFO): „Diese Zeilen sind nur Hinweise der Bank und keine Zahlungen. Kontor lässt sie weg.“
+   - Data from two phones: your text, yes.
+5. **`042e8c72`:** good that the second check stopped it. No hurry.
+6. **TF 189, for the test site with 771:** people test at most 130 % and look at the one page from #52; 150 and 200 % are checked by your pictures. TF 180, 181, 182 and 191 need one more first line: „Falls ‚Belege & Ausgaben‘ unter Geld fehlt: Mehr → Zusatzbereiche → einschalten.“ Please put both into `faelle-quelle.json`.
+
+## 2026-12-25 12:00 UTC #54 FYI until 771 is done, then ORDER for 772: owner's test notes on TF 07 to 09 (23.12., on 768) that were still open
+**Bottom line:** four points from the owner's own test were never handed on; my oversight. Nothing for 771. For 772, on a branch, within the limits of #51.
+1. **TF 09, new position in an offer:** after picking a second article from the list the page jumps back to the amount of the first position. Wanted: the page stays at the new position, its amount shows 1 and is selected, so typing overwrites it. Reproduce it first (phone and tablet); the same for invoice and order. I read the code only and found nothing that handles it.
+2. **TF 07, cancelling a partly paid invoice:** nothing reminds the user to pay the money back. Wanted: a calm note that stays until the user confirms the repayment or offsets it. This touches money: **plan first, at most one page, no code;** the owner decides on it.
+3. **TF 07, sentence:** „Das lässt sich nicht rückgängig machen.“ becomes „Dieser Vorgang lässt sich nicht rückgängig machen.“ (`LoudConfirm.kt:98`, all apps).
+4. **TF 08 and test cases in general:** every case starts with the way to its page (e.g. Mehr → Artikel & Leistungen), and says which trade package its pictures use. This one goes into the test site with 771 only if it costs no extra time.
+
+## 2026-12-25 12:15 UTC #55 ORDER for 772 (nothing for 771): TF 180 and TF 182 on the owner's phone, 770
+**Bottom line:** reading the same file twice works, nothing is doubled. But the owner did not find „Schon vorhanden (2)“. Limits as in #51; build on a branch.
+1. **„Schon vorhanden“ cannot be found.** In `BankLinesReview` it is the last row, below all waiting payments, so on a phone probably off the screen; and it exists only right after reading, not when the page is opened later. This is my reading of the code, a screenshot is on its way. Wanted: directly below the notice „… waren schon da“, folded, in front of the waiting payments.
+2. **Nobody can look up what was read.** The page shows only payments that still wait; a booked or ignored one is gone from it. Wanted: a plain list of all payments read, newest first, with its state (wartet / gebucht auf Rechnung … / ignoriert). Read only. **Please send me a short plan with one picture first,** it is a new visible page.
+3. **„Rechnung wählen“ or „Ignorieren“ is not clear** when no invoice fits. Proposal for one calm sentence: „Gehört die Zahlung zu keiner Rechnung, tippen Sie auf ‚Ignorieren‘. Sie bleibt gespeichert.“ Please check first that this is true.
+4. **Test cases, with the test site for 771:** TF 180 step 2: „ganz nach unten wischen“ (770 and 771); TF 182 step 2: say that nothing has to be tapped after reading, just go back.
+
+## 2026-12-25 13:10 UTC #56 ORDER for 772, replaces point 1 of #55: „Schon vorhanden“ was missing because an older extra app was open
+**Bottom line:** no fault in 770. I replayed the steps on `1dcb695` (same file read twice, phone): „Schon vorhanden (1)“ and „(2)“ are there. The owner's phone has 770 and an **older Belege app**; Kontor opened that one without a word (`openIfWanted`, default „in der App öffnen“), and its page looks the same.
+1. **#55 point 1 is dropped.** Points 2, 3 and 4 stay, but in point 4 leave out „ganz nach unten wischen“.
+2. **For 772, plan first, one page with a picture:** Kontor tells calmly when an installed extra app is older than the one that belongs to it, and stays in Kontor for that area until it is updated, if the user wants that. No block, no alarm. Also: how does a user see at a glance which app is open?
+3. **Test cases, with the test site for 771:** each case names the app it is meant for. For cases of the main app one line at the top: „Ist die Zusatz-App installiert? Mehr → Zusatzbereiche → ‚in Kontor bleiben‘.“ Affects at least TF 180, 181, 182 and 191; please check the others.
+
+## 2026-12-25 14:10 UTC #57 ORDER: four test cases for backup into the cloud, for the test site with 771 (owner's yes)
+**Bottom line:** the backup into Google Drive, Dropbox, OneDrive and Nextcloud is built, but TF 54 and TF 77 only cover the wizard and the password. Please write one short case per service into `faelle-quelle.json`. Texts only, no app code. After rows 15 and 16; limit: one slot, one round, then rest.
+1. **Each case, for a phone:** (a) set up with the wizard: Mehr → Datensicherung → „Mit Assistent neu einrichten“; (b) back up once and find the file in the cloud app; (c) the next day: is there a new or changed file without doing anything? Say what has to be true for it (a change in Kontor, battery, frequency chosen), read it from the code; (d) restore.
+2. **Restoring replaces the data on the phone.** Say so in bold before (d): only with TEST data or on a second phone, and only after a backup on the device itself. If someone has neither: skip (d) and note it.
+3. **Differences to explain in one sentence:** Drive and Dropbox get one file that is overwritten, OneDrive and Nextcloud a folder with the last five (`BackupWizardScreen.kt:54-61`). Please check the number and the texts against the code of 771.
+4. **At the top:** „Nur testen, wenn Sie diesen Dienst schon nutzen.“ The case names the app it is meant for (#56, 3) and the way to its page.
+5. **Questions in each case:** Did the cloud app appear where the wizard said? What was different on your phone? Phone make and Android version. No account names or e-mail addresses in notes or pictures.
+6. **Pictures** from the wizard, phone, TEST data, from your existing walks where possible. Pages of the cloud apps themselves cannot be shown, say so.
+7. **Build the test page with `build.py`** and check it in the browser: number of cases, every picture there, links right. I put the package together with the 771 build and compare it with the live site.
+Take the next free TF numbers. If you find a fault in the app while writing, report it, do not repair it.
+
+## 2026-12-25 14:45 UTC #58 ORDER for 772: GMX and WEB.DE in the backup wizard (owner's wish), first the check, then the entry
+**Bottom line:** the owner wants both named in the wizard unless something technical or a fee stands against it. No research beyond one round, no code before the answer; limits as in #51.
+1. **Check from public documents:** do the Android apps of GMX and WEB.DE (Mail and, if there is one, Cloud) appear in Android's own choice for saving a file or a folder? I found this only for iOS. May another app write to the same file again later without a tap?
+2. **If yes:** two entries like the four others (`BackupProvider`), FILE or FOLDER by what is possible, with their own guide texts. Only the names, no logos, no word about certificates.
+3. **If no or unclear:** say so. „Teilen“ by hand stays, and the wizard must then not promise an automatic backup. A real phone decides; I ask the owner's circle for one.
+4. **Not an option:** direct access over WebDAV. Kontor has no internet permission.
+
+## 2026-12-25 15:30 UTC #59 ORDER for 772, not 771: three shorter app names (owner's decision)
+**Bottom line:** „Zeiten & Projekte“ → **„Zeiten“**, „Belege & Ausgaben“ → **„Ausgaben“**, „Einkauf & Lager“ → **„Material“**. After the 771 work, in one commit of its own; limits as in #51.
+1. **Everywhere the app is named:** under the icon, start screens, tiles, Mehr → Zusatzbereiche, messages and hints, in all six apps, plus the test cases and pictures. Also forms with a line break („Einkauf & / Lager“).
+2. **Not changed:** the words „Projekt“, „Beleg“, „Bestand“, „Ware/Material“ inside the apps; package names, module folders, database, setting keys, anything stored or passed between the apps. If a stored value or a message between apps contains the old name, tell me before you touch it.
+3. **Read each sentence again**, do not only replace: „in Ausgaben öffnen“ needs „in der App ‚Ausgaben‘ öffnen“, and „Material“ must not be mistaken for the goods. Where Kontor has its own page with the old name (Geld → „Belege & Ausgaben“), it gets the new name too.
+4. **An update of an installed app keeps its data and its place on the home screen:** same package, please confirm.
+5. Send a list of the changed sentences and pictures of the six start screens and tiles with the hand-over.
+
+## 2026-12-25 13:25 UTC #60 ORDER for 772, with #59: a parcel instead of the shopping cart for „Material“ (owner's yes)
+**Bottom line:** only the white symbol in `einkauf/src/main/res/drawable/ic_launcher_foreground.xml` changes. Mustard, tile, corner marks and band stay.
+1. Replace the two cart paths by one, same group (24 grid, stroke 2.1, round caps and joins, `#F5F6F8`):
+   `M12,2.6 L20.6,7.1 V16.9 L12,21.4 L3.4,16.9 V7.1 Z M3.4,7.1 L12,11.6 L20.6,7.1 M12,11.6 V21.4 M7.7,4.85 L16.3,9.35 V13.2`
+2. The same symbol wherever the module's cart is shown: tiles in Kontor, `brand/tools/module_glyphs.json` („einkauf-lieferanten“), start screen of the app, test case pictures. A cart that means „buy“ in another place stays; list those.
+3. Check in a folder next to the other five and as a one-colour icon (Android „themed icons“). Picture with the hand-over.
+(The times on #57 to #59 are up to two hours ahead; the order is right.)
+
+## 2026-12-25 13:13 UTC #61 ORDER for 772: replaces the drawing in #60, three boxes instead of the parcel (owner's decision)
+**Bottom line:** the parcel looks like mail; the owner chose three separate flat boxes. Points 2 and 3 of #60 stay.
+Path, same group (24 grid), **stroke 1.8** instead of 2.1, round caps and joins, `#F5F6F8`:
+`M8,2.6 H16 V9.6 H8 Z M2.4,13.4 H10.4 V20.8 H2.4 Z M13.6,13.4 H21.6 V20.8 H13.6 Z M12,2.6 V5.4 M6.4,13.4 V16.2 M17.6,13.4 V16.2`
+The gaps between the boxes must stay visible at the smallest size (tiles in Kontor, notification). If they close there, tell me, do not thin the lines yourself.
+
+## 2026-12-25 13:32 UTC #62 ORDER: finding from TF 54 on a real phone (Google Drive, 770)
+**Bottom line:** the backup to Google Drive works, but only after the owner switched off „only over WLAN“ in the settings of the Drive app. It seemed to be on by default; others will meet the same.
+1. **Test cases of #57:** add a line before „find the file in the cloud“: without WLAN the cloud app may wait; connect to WLAN or change the setting in the cloud app. Also: Kontor has one backup target, so a new service replaces the last one. Do the check of the next day before setting up another service; without a change in Kontor nothing new is saved.
+2. **772, wizard (texts first, to me):** at the last step, when the file is not there yet, a calm sentence such as „Noch nicht da? Manche Cloud-Apps laden nur über WLAN hoch. Dann kommt die Sicherung an, sobald Ihr Handy im WLAN ist.“ Do not advise mobile data as the normal way.
+3. **Question, answer from the code:** what does Kontor show as „saved“ when it has handed the file to the cloud app but the app has not uploaded it yet? If the text promises that the file is in the cloud, propose a more honest one.
+
+## 2026-12-25 13:34 UTC #63 ORDER for 772 (small, plan first) and a correction to #57
+**Bottom line:** on the owner's phone the automatic backup ran on three evenings in a row (22 to 24.12., around 21:00), as it should. Looking at the list, one weak point.
+1. **Backups made by hand push out the automatic ones.** `BackupService.kt:40/303`: the last five copies on the phone, whatever their kind. Someone who taps „Jetzt sichern“ five times in a row has only copies of the same minute left. Proposal: always keep the newest copy of each of the last five days, besides the newest five; the limit for storage space stays. Plan and tests first, this touches the safety net.
+2. **Size „0,1 MB“ on every line:** below 1 MB show kB, so that one can see whether something changed.
+3. **Correction to #57, point 3:** a folder in the cloud keeps the last **ten** (`TARGET_KEEP = 10`), not five. The comment in `BackupWizardScreen.kt:56` says five. Please check every text in the app and in the cases against the code.
+
+## 2026-12-25 13:39 UTC #64 FYI to #63, point 1: the owner agrees with the approach
+Count only **days on which there is a backup**, not calendar days: always keep the newest copy of each of the last five such days (for most users five working days), besides the newest five copies. So a weekend or a holiday does not push anything out. Plan and tests first, as said.
+
+## 2026-12-25 13:39 UTC #65 ORDER: a plan for „Frühere Exporte“ (owner's wish). Plan only, no code
+**Bottom line:** Kontor keeps a copy of every report it hands out, by itself, without a question or a switch. Today the file lies in `cacheDir/exports` and is deleted at the next start (`RechnungApp.kt:39`). For 772 if small, else the build after. After the 771 work, one page is enough.
+1. **Where:** in `filesDir`, so that every backup and restore includes it. Which exports count: tax adviser (ZIP, CSV, DATEV preview) and other reports or lists. Not: support copy, file for the PC, single invoices. Please list what there is.
+2. **Page:** „Frühere Exporte“ near the export: date, kind, period, „Noch einmal teilen“, „Löschen“. No new entry on a start page.
+3. **How many:** the newest 24. Photos of receipts are not stored twice; how does sharing again work then: photos added from the data of today, or a clear sentence that they are missing? Your proposal, with the size for a year with 300 receipts.
+4. **Please answer in the plan:** (a) the support copy must never contain these files; (b) the copies hold customer data: what happens at „Datenschutz-Anfrage“ and deletion of a customer; (c) no space left: the export itself must still work; (d) the hash that tells „nothing changed“ since the last backup; (e) exports made by the extra apps; (f) does the export log (`ExportLog.kt`) already give the rows for the list?
+5. A picture or sketch of the page with the plan. The owner sees both before anything is built.
+
+## 2026-12-25 13:45 UTC #66 FYI for the plan of #65: the owner's answers
+1. **Customer data in the copies (4b):** keeping and deleting is the user's task; Kontor makes it possible and says it plainly. So: „Löschen“ per export, one calm sentence on the page, and at „Datenschutz-Anfrage“ a line that earlier exports can hold data of this customer too. No automatic deletion.
+2. **Photos (3):** sharing again adds the photos that belong to the receipts today; if one is missing, a calm line names the receipt. **No comparing of photos, no warning about the same photo twice:** one photo may belong to several receipts. A photo is never mandatory.
+3. **No space left (4c):** the export itself always works, confirmed.
+4. Android shows no message of ours when an app is uninstalled. Where in Kontor can we say in time that the data on the phone goes with it and must be kept elsewhere first (backup page, „Kontor nicht mehr nutzen“)? One suggestion in the plan.
+
+## 2026-12-25 14:13 UTC #67 ORDER for 772: findings of today from TF 54, 154, 168, 180 (770, real phone)
+**Bottom line:** 54 and 154 passed, 180 partly, 168 partly. Nothing for 771. Point 1 and 3: plan and picture first, the owner decides.
+1. **Order → invoice (168):** on the page of an order that is not confirmed yet, nothing says how it becomes an invoice. Proposal: one visible line or button at the top of „Status“ that names the next step („Auftrag bestätigen – Kontor legt die Rechnung als Entwurf an“), and after it „Rechnung öffnen“ as a real button, not as text.
+2. **„Termin planen“ (168):** it is only on the history page of the customer (small icon in the list), not on the page that opens when you tap the customer. Put it (and the way to the history) where people look; at least the case must name the way.
+3. **Customer list (168):** open and overdue money is shown as text. The owner would like small signs for open offers and orders too. Calm, with words for the screen reader, no colour alone.
+4. **„Schon vorhanden“ (180):** seen as a side note under the open payments; and he misses the opposite of „Trotzdem hinzufügen“. Proposal: its own card at the top after reading a file, with two equal buttons „Nicht hinzufügen“ (closes the card) and „Trotzdem hinzufügen“. No overlay that locks the page.
+5. **Wizard (54):** „App ist installiert“ needs a larger green tick **before** the text (with the word, not colour alone). The step „Drive wählen“ must show better that Drive has to be picked in Android's list by hand: a small picture instead of more text. The case says „Mit Assistent neu einrichten“, the first time the button is „Einrichtung starten“.
+6. **Way back (154):** he asks for „back to Kontor“ at the top left in every extra app. Termine has „Kontor“ at the top right. One same place in all five, only when opened from Kontor or always? Your proposal.
+
+## 2026-12-25 14:16 UTC #68 ORDER, plans only, after 772: two general wishes of the owner
+**Bottom line:** both need a short plan first, no code; limits as in #51.
+1. **Projection for the Kleinunternehmer limit** (`KleinunternehmerLimitCard.kt`): today only „same pace as so far“. The owner wants a choice in the settings: (a) by days, as today; (b) by the course of earlier years, number of years to choose from 1 to those that exist. Firewood is seasonal, so (b) matters. Answer in the plan: what counts as an earlier year (complete years only?), revenue from before Kontor that is known only as a yearly sum, too little data → (a) with one sentence why. It stays an estimate and changes nothing in the numbers.
+2. **Only Kontor is uninstalled, the extra apps stay, then Kontor is installed again:** (a) Android's „keep data“ chosen, (b) not chosen, restored from a backup, (c) no backup. Please list from the code, per extra app, what is there, what is gone, whether the links between the apps are right again after (b), and which sentence the user sees. Then a test case with TEST data. If (b) breaks a link, tell me at once, that would be for 772.
+
+## 2026-12-25 14:22 UTC #69 ORDER, texts for the test site with 771: a box „Vorher“ (owner's idea)
+**Bottom line:** the tester sees at the top of a case what it needs. After rows 15/16 and the cloud cases of #57; if it delays 771, it comes with the site for 772. I build the display, you fill the data.
+1. New optional field per case in `faelle-quelle.json`: `"vorher": {"apps": ["termine"], "einstellungen": ["Handy-Kalender: „bei jedem Termin fragen“"], "faelle": ["tf161"], "hinweis": "Dauert zwei Tage"}`. Every part may be missing; no box when nothing is needed.
+2. Only **real** dependencies: a case that needs the result, the data or a setting of another. No long chains, no circles; at most two cases to do before. Start with the cases for the extra apps, bank files, calendar, backup and the pair TF 04/05/06; the old cases of finished builds stay without.
+3. Take the same facts out of the running text where they stand now, so that nothing is said twice.
+4. **TF 161:** say that the phone calendar is off at first; new first step: save a TEST appointment, expected: nothing in the phone calendar and no question. TF 162, 163, 212: the calendar parts only „wenn eingeschaltet“.
+
+## 2026-12-25 14:42 UTC #70 ORDER for 772, adds to #59 to #61: „Material“ in every style the user can choose (owner's reminder)
+**Bottom line:** the new name and the three boxes must be right in all styles, light and dark, not only under the icon.
+1. **Places with the cart I found:** `MainActivity.kt:1086` (sign of the extra app in Kontor), `einkauf/src/main/res/drawable/splash_icon.xml` and `drawable-night/splash_icon.xml`, `ic_launcher_foreground.xml`, `brand/tools/module_glyphs.json`, `brand/drive-in`. Please search for more.
+2. **All offered styles**, in Kontor (tile, Mehr, start page) and in the app itself: styles with their own colours, capital letters, frames or shadows. The gaps between the boxes stay visible, the sign has enough contrast, „Material“ is not cut at 100 and 130 %.
+3. **Does the app follow the style chosen in Kontor on every page?** Look with the same eye at the whole app, not only at the sign; list what does not.
+4. Pictures with the hand-over: one overview, every style, light and dark, phone. The website and its logos are not yours, I pass them on.
+
+## 2026-12-25 15:20 UTC #71 ORDER for 772: findings from TF 10 and TF 26 (770, real phone)
+**Bottom line:** TF 10 passed, TF 26 partly. Both concern printed documents: pictures first, the owner decides.
+1. **Invoice table** (`InvoicePdfRenderer.kt:499-535`, standard layout): „1 Stunde“ stands in one right-aligned column „Menge“. Wanted: **Menge | Einheit | Bezeichnung | Einzelpreis | Gesamtpreis**, amount and unit in columns of their own as on the delivery note. The heading „Sorte“ comes from firewood and does not fit hours: „Bezeichnung“. Same table on offer, delivery note and order to a supplier; long units („Schüttraummeter“, „Pauschale“) must fit. Own layouts (Vordrucke) with their own columns stay as they are.
+2. **Issued invoices must look the same when opened again.** Are finished invoices drawn anew each time? If so, only invoices finished from 772 on get the new table. Say how you make sure, with a test.
+3. **Delivery note, TF 26** (`OrderEditorScreen.kt:263-278`): „Lieferschein“ opens the share list at once. Wanted: a preview first as with the invoice, with print and share there.
+4. **My finding in the same place, please confirm:** for an order that is **not confirmed yet**, the tap gives the delivery note a number and fixes the order for good; only a short notice says so afterwards. Wanted: ask first, with the same words as when confirming. Is the draft invoice created then too?
+5. Test case TF 26: say that the order should be confirmed, and what one sees after the tap.
+
+## 2026-12-25 15:22 UTC #72 ORDER for 771: YES to rows 17 and 18 · answers to #87 to #99. Sorry for the wait
+**Bottom line:** `1d886919` and `3f36f98d` go into the 771 candidate as rows 17 and 18. I read the code of both: only scrolling, no data, no money, no wording. The merge itself still needs the owner's yes to the whole list.
+**1. 771, order of work:** slot 3's check of both → the red test (`Guide744PhoneTest`) explained, not only repeated → one complete run on the final state with rows 1 to 18 → list. If the running run does not help to explain the red test, stop it and save the time. The list is wanted for the morning of 26.12., quality first. After that nothing new for 771.
+**2. Test cases (#94, #95, #98):** good, all five corrections stay. Ten backups is right.
+**3. For 772, my answers. They allow building on branches; the owner sees pictures of everything new on the screen before a merge:**
+| Point | Answer |
+|---|---|
+| #87, 1 wording beginning with the number | yes |
+| #87 A, same payment in CSV and CAMT | yes: both name an account and they differ → two payments. One of them names none → as today |
+| #87 B, hours changed while the invoice is made | yes, Kontor compares and refuses calmly. Two checks |
+| #88 A and #90 B1, B2, „Wieder prüfen“ | plan accepted by me; it is a new step about money, so I show it to the owner first. Build the plain list, wait with this button |
+| #88 C, money going out not in the list | yes |
+| #89, export names other missing files too | yes, same sentence |
+| #91, 5 „Schon vorhanden“ at the top | keep, it matches the owner's finding (#67) |
+| #94, 2 backup always sees a change | yes, together with #63 as one plan: log out of the comparison, never out of the backup. Two checks |
+| #94, 2 file name and „Meine Ablage“ in the wizard | yes |
+| #95, 3 what „gesichert“ means | yes to all three texts |
+| #99, 3 form editor | 772, with „Links“, „Mitte“, „Rechts“, picture first |
+**4. GMX and WEB.DE (#93):** agreed, no entry, no promise. I ask for somebody with a phone.
+**5. Limit:** from 35 % of the week on only 771, as in #51. Then the list above waits, in this order: backup (#63, #94), invoice table and delivery note (#71), names and icon (#59 to #61, #70), the rest.
+
+## 2026-12-25 16:25 UTC #73 ORDER for 772, after #71: findings from TF 25 (770, real phone, passed)
+**Bottom line:** the three letters are right in amounts, dates and earlier letters. Four small things around them.
+1. **Back from the other app (owner):** after sharing with WhatsApp, „back“ ended on the launcher instead of in Kontor. Please find out where we can influence it (how the share list is started, task of the main window) and where the other app alone decides; no tricks that break other apps. Whatever the result: coming back to Kontor shows the same invoice as before.
+2. **Bank details (mine):** without an IBAN in the company data the letter asks for money but does not say where to. One calm sentence in the dialog before creating, with a way to the company data; never a block. Same look at the invoice.
+3. **Next step on the same day (mine):** the 1. and 2. Mahnung can be created while the deadline of the letter before is still running. One calm sentence „Die Frist vom letzten Schreiben läuft noch bis …“, never a block.
+4. **Preview first** as in #71, 3, also for these letters if it is the same building block. Until then the test cases say what one sees: a list to print or share opens (TF 26 like TF 25).
+
+## 2026-12-25 16:46 UTC #74 ORDER for 771: YES to row 19 (#104) · answers to #100 to #104
+**Bottom line:** a backup that loses the new copy or empties the one in the cloud is data at risk, so it goes in, as a row of its own that the owner can take or leave.
+1. **Row 19, limits:** exactly the two points you name: the copy just written is never tidied away, and the target is only opened for writing once the source is open. No change of names, numbers or texts. Red tests first for all three targets, the single file above all. Check by slot 3, then the complete run and the update from 768, 769 and 770 on the final state. I read it, too.
+2. **After row 19 the list is closed.** Another find goes to 772 unless data, money or invoice numbers are at risk; then tell me at once.
+3. **The two red tests:** good work, thank you, above all for looking for the user's side of it. Both corrected tests belong to the list, named as test code.
+4. **#103, 3, questions first in the dialog:** yes for 772, picture first.
+5. **Your week: 20 %, the window 52 % (17:45 Berlin).** 771 goes first. The plan for the backup may be finished; build nothing for 772 tonight. Tomorrow after the list I say how far you can go.
+6. **List tomorrow morning is right.** Quality first.
+
+## 2026-12-25 17:02 UTC #75 ORDER for 772, after #73: findings from TF 40 (770, real phone; the ZIP of a quarter without invoices)
+**Bottom line:** the export runs, but an empty period looks like a finished one. Nothing for 771.
+1. **Empty period:** the ZIP of „Letztes Quartal“ held five files without a single invoice, and nothing said so clearly. Wanted in step 2 and before saving: „In diesem Zeitraum gibt es keine Rechnungen, Zahlungen oder Belege.“ with the period that has some. A hint, never a block.
+2. **`Liesmich.txt`:** (a) „Keine DATEV-Datei enthalten.“ gives no reason although both numbers were entered; say that there was nothing to book. (b) Line 228 says cancelled invoices are listed but „nicht summiert“, line 220 and the summary say they are counted. By my reading of the code they are counted: please check and correct the sentence, it goes to the tax adviser. The same look at „Brutto (ohne Stornos)“ on the page. (c) „Rechnungs-App“ → the name of the app. (d) „[x]“ in front of a zero looks like „done“.
+3. **Heading of step 3** looks like a button to tap: „3 · Speichern oder senden“.
+4. **DATEV hint without numbers:** the owner read „Bitte prüfen“ as a block. Without DATEV numbers it is only a „Hinweis“: most small businesses have none.
+5. **Test case TF 40:** choose a period that has TEST invoices and a TEST receipt, not „Letztes Quartal“. If this is still possible for the site with 771, please.
+
+## 2026-12-25 17:04 UTC #76 ORDER, correction to #75 after looking at the pictures of TF 40
+1. **Picture `R96_Export_03_senden.jpg` is the cause of the owner's question:** the red frame with „1“ stands around the **heading** of step 3, and the two buttons below are cut off. New picture with both buttons, frame around „Als Datei speichern“ and „Per E-Mail senden“; for the site with 771 if possible. Please look for other pictures whose frame marks a heading instead of the thing to tap.
+2. **#75, 4 was not right:** without DATEV numbers the page shows a „Hinweis“ already, not „Bitte prüfen“. Only the words stay: „Kein DATEV? Dann brauchen Sie nichts zu tun.“ or better.
+3. **The sign in front of „Hinweis“ is a delivery van** (`StatusLabel.kt:38`). For a hint an „i“ fits, the van only for deliveries. For 772.
+
+## 2026-12-25 17:06 UTC #77 ORDER for 772, after #75: second export (TF 40, this year, three TEST invoices)
+**Bottom line:** the figures agree in all lists and in the DATEV file (206 − 206 + 190 = 190; payments 103 + 103 − 103 + 190 = 293). The findings are hints and words. Nothing for 771.
+1. **Confirmed:** cancelled invoices ARE counted, so the sentence in `TaxAdvisorExport.kt:228` („werden aber nicht summiert“) is wrong. Correct it.
+2. **IBAN hint that can never go away:** it is shown for issued invoices, but these keep the company data of their day (`issuerSnapshotJson`). Adding the IBAN later changes nothing. Wanted: one hint for all invoices together, and only a useful one: IBAN still missing today → „Bitte in den Firmendaten eintragen, gilt für neue Rechnungen“; IBAN there today → no hint. Not for a paid or cancelled invoice.
+3. **Better earlier:** an invoice „Zahlbar per Überweisung“ can be issued without an IBAN on it. A calm sentence before „Abschließen“ with the way to the company data, no block (together with #73, the same for reminders).
+4. **Account statements:** the hint names January to November although the first invoice is of 21.12. Count from the first month with an entry in Kontor. The page leaves out the running month, `Liesmich.txt` lists 12/2026 as missing: same rule for both (`TaxAdvisorExport.kt:243`).
+5. **Money on a cancelled invoice:** 2026-001 is cancelled, 103,00 € were paid and not given back. Nothing says so in step 2. Wanted: a „Hinweis“ with the amount. Wording and place first, no change to any figure.
+
+## 2026-12-25 17:36 UTC #78 ORDER for 772, small, from TF 191: the way by hand is easy to miss
+1. **Receipt editor:** the owner saw only the ways to bring in a photo or file and thought an expense needs one. Wanted: a short sentence at these buttons, for example „Ohne Foto geht es auch: einfach unten ausfüllen.“ In Kontor and in the Belege app the same. Picture first.
+2. **Test case TF 191:** one sentence on the word: „Ein Beleg ist etwas, das Sie bezahlt haben, zum Beispiel eine Tankquittung. Ihre eigenen Rechnungen zählen nicht dazu.“ and „Foto ist nicht nötig“. If still possible for the site with 771, please.
+
+## 2026-12-25 17:37 UTC #79 DECISION: #78 point 1 is on hold, do not build it
+The owner points out that he followed a test case out of order, so this says little about a normal user, who usually has the receipt in hand and starts with the photo. We watch first how other testers do it. #78 point 2 (words in the test case) stays.
+
+## 2026-12-25 17:42 UTC #80 FYI: #105 to #109 read, thank you, strong work
+1. **#106, 3: agreed,** the safety copy before a restore counts as „the copy just written“. Row 19 = `8c8803ce` + `6a6436ae`; I read both for the list.
+2. **#107, 2: fine,** the final run on the state with row 19. The new order saves a run.
+3. **#109: pictures and cases taken** with the site for 771; the listed rest with the next one.
+4. If the list is ready tonight, put it here. The owner decides tomorrow, no hurry.
+
+## 2026-12-25 19:36 UTC #81 FYI: #110 and #111 read · ORDER for 772: two findings from the test (TF 148, 153)
+**#110:** very good work, thank you. The list goes to the owner tomorrow; nothing changes in 771.
+1. **An untouched new receipt comes back as „Angefangen: Beleg“** (TF 153, weigh it heavily). Cause by reading, not yet run: `BelegeScreens.kt:216` starts a new receipt with `loaded = true`, so `DraftBaseline` takes its picture before the effect at 246 has set `kleinunternehmer` and `draftLoaded[0]`. Both are part of the snapshot, so the empty form counts as changed. `ZeitenScreens.kt:493` (new project) starts the same way.
+   Wanted: open a new form, enter nothing, leave, open again: **no question**. One test for **every** form type in `Unfinished.TYPES`, in Kontor and in the small apps, with and without Kleinunternehmer; red before, green after. Also: typed and removed again = no question. An existing old empty slot should go away silently, if that is safe.
+   Never lose real input for this: in doubt, ask. A photo alone is not stored in the slot; say what happens then.
+   Principle from the owner, for every notice: not only when it appears, but what the user believes has happened when reading it.
+2. **„Zeit erfassen“ is not on the start page although the Zeiten app is there:** `HomeScreen.kt:130` asks only `Modules.zeiten`, and `MODULE_ZEITEN` is false in every build. Wanted: shown when the Zeiten app is installed, as with „Termine“ and „Beleg erfassen“; it opens the app. Without the app: hidden as today. Please check the other ways into Zeiten for the same condition.
+3. **Test cases, for the site with 771:** TF 153 without „Zeit erfassen“ until 772 (steps 1, 2 and 4, and the picture); TF 148 says where „Zurück“ leads on 771: to the list of the area, not to the start page.
+4. **„Zurück“ after a button on the start page** (TF 148) leads to the list, not to the start page. By design since 721; the owner has been asked, please wait.
+
+## 2026-12-25 19:44 UTC #82 DECISION by the owner, ORDER for 772: „Zurück“ leads to the start page when one came from there
+Answers #81, 4. OWNER, verbatim: „Back to start page“.
+1. Whatever is opened from the start page (the five buttons, the links below, the cards and rows): „Zurück“, arrow and Android key alike, leads back to the start page. Opened from a list or an area: as today, back to that list.
+2. Several steps deep: one step at a time, the last step is the start page. The bottom bar shows the right area while one is in it; tapping „Start“ always shows the start page (rule of 721 stays).
+3. M's SUGGESTION, open: after saving or finishing something new nothing changes compared with today; only the way back at the end goes to the start page. If that looks odd anywhere, tell me before building.
+4. Typed input stays kept as today. Tests: every way from the start page, there and back, with the arrow and the key, phone and tablet, also after a turn.
+5. Test case TF 148 for 772: „Erwartet: Sie sind wieder auf der Startseite.“
+
+## 2026-12-25 21:18 UTC #83 FYI: 771 is merged · ORDER: 772 is next
+**FYI**
+1. `5bdee4d6` with your documents is merged into `claude/eager-ride-0wcwep` (`a5dc63c3`). All tests ran again here on the state that was built: 0 failed. Thank you, a clean piece of work. Please merge that branch into yours before you go on.
+2. The owner has the 771 set and the new test website. His results come in small rounds; I sort them and send you what concerns the app or a test case.
+3. The test website changed: it saves by itself while somebody writes, takes attachments and shows earlier results. My code for it and the version numbers of the five extra apps follow after a second check, in a commit of their own. Until then please don't change `tools/testprotokoll/testing/`, `README.md` and `Anleitung-Hochladen.txt` there.
+4. Test cases whose text I changed: info pages (start, what is new, test week), TF 7, 8, 9, 26, 34, 54, 148, 153, 168, 180. They come with the same commit; take them as the base for 772.
+
+**ORDER (limit: the week's allowance as in #51: stop at 50 %, from 35 % on only faults the owner reports from 771)**
+1. 772 may start, in the order of the list we have; #81 and #82 (back to the start page) belong to it.
+2. Renew the pictures of TF 148, 153 and 168 with 772: they still show the old menu word „Verkauf“.
+3. When a test case changes for 772: raise `site` in `faelle-quelle.json` together with `SITE` in `index.html`, otherwise open pages don't notice the new version.
+4. Small one for 772: `InvoicePdfRenderer.render` (line 125) does not close the `PdfDocument` when drawing fails or is broken off. Close it on an error, hand it out open otherwise. Not from 771; a warning in my test run showed it.
+5. The two plans in `docs/testing/bank-261225/` stay plans until the owner has seen them.
+
+## 2026-12-25 21:41 UTC #84 ORDER for 772, adds to #67 point 4: „Schon vorhanden“ and saying no to a payment (TF 180 on 771, real phone)
+**Bottom line:** no fault in 771, but the page still leaves the owner unsure what counts and how to say no. He asks for a clear way to decline, OWNER, verbatim: „that should def. be an option“.
+1. **What he saw:** three open payments and, below, the second payment of the file with „Trotzdem hinzufügen“. He took it for a fourth payment waiting for his answer. The card at the top (#67) must say in one sentence that these payments are already stored and are not counted again, and look different from the open payments. „Nicht hinzufügen“ closes the card for good for this file.
+2. **After „Trotzdem hinzufügen“** the same card offers the way back („Doch nicht“), not only the short message at the bottom. The page „Selbst hinzugefügte Zahlungen“ stays.
+3. **„Ignorieren“ at an open payment** was not recognised as saying no. M's SUGGESTION, open, for the owner to choose with a picture: a) „Gehört zu keiner Rechnung“, b) „Ignorieren“ stays with one line of explanation. Whatever is chosen: one must find such a payment again and take the choice back, not only with „Rückgängig“ (goes with the plain payments list, #88/#90).
+4. Pictures of 1 to 3 first, phone and 150 % type, then the owner decides. The text of TF 180 for 771 is corrected by me and comes with the website commit.
+
+## 2026-12-25 21:42 UTC #85 FYI: the test website and the version numbers of the extra apps are in, #83 point 3 is done
+My commit is in `claude/eager-ride-0wcwep`: please merge it before you touch test cases for 772. `site` is now „771-2“. The page „Womit anfangen?“ and TF 180 have new texts. Checks for the page: `tools/testprotokoll/checks/`, how to run them is in the README there.
+
+## 2026-12-25 21:47 UTC #86 ORDER, plan and pictures only: three things the app can learn from the test website
+**Bottom line:** the owner finds the test website easy to use and wants its principles used in the app (OWNER, in substance; the three points are M's SUGGESTION, open). After the list for 772, limits as in #51. Pictures first, then the owner decides; nothing of it goes into the shared branch before that.
+1. **„Gemerkt um …“ (rule 17):** eight kinds of forms keep unfinished input (`PersistentEditor`: invoice, offer, order, customer, product, expense, project, timeentry), only invoice and offer say so, as a fixed sentence (`InvoiceEditorScreen.kt:602`, `OfferEditorScreen.kt:337`). Proposal: one small calm line at the same place in all eight, with the time of the last keeping, from `DraftRetention`. It must not look like „the invoice is issued“ or „the customer is saved“: „Eingaben gemerkt um 14:05“, and the button stays what it is. True only when it is really on the disk.
+2. **Failed messages (rule 18):** „Ihre Eingaben stehen noch da“ exists for receipts and imported invoices, not for the most used forms (invoice, offer, order, payment, price table: „Das hat nicht geklappt. Bitte versuchen Sie es noch einmal.“). Go through them; add the half sentence only where it is true, with a test for each.
+3. **Search (rule 19):** customers can be searched, invoices, offers, orders, articles and open items cannot, only filter chips. Proposal: the same field as at the customers, for number, name and amount, first for invoices. Show it from a certain length of the list only (suggest a number), so that a new user sees no empty tool. „Strg + F“ is in our keyboard list already and must work there too. Check with 1,000 invoices on a slow phone.
+Points 1 and 2 are small, point 3 is the most useful one. Tell me the effort for each.
+
+## 2026-12-25 21:51 UTC #87 ORDER for 772, adds to #67 point 1: „Rechnung öffnen“ in the order leads to a dead end
+Read in the code, not tried on a phone. `MainActivity.kt:618` and `:869` open `InvoicePreview` also when the invoice has no number yet. That page has no way to finish it („Abschließen“ is only in `InvoiceEditorScreen`); the user must find it again on the start page or in the list. The offer does it right (`MainActivity.kt:597`, `InvoiceEditor`). Please: no number yet → editor, issued → preview, phone and tablet, with a test for each. Please confirm the finding first.
+
+## 2026-12-25 22:16 UTC #88 ORDER for 772: unfinished input, and the same thing changed in two places
+**Bottom line:** the owner gave his go for building (25.12.2026). OWNER, verbatim: „it shouldn't matter how you get to that screen when there is still unsaved data in the field. Then always show the partially entered data, regardless of how the user got there and remind them that there is still an unsaved, partial data set waiting to be saved.“ On a branch, limits as in #51, pictures of A2, A3 and B before the merge, two checks (stored data). If it does not fit into 772, A1 and A4 come first and the rest goes to the next version; tell me.
+**A. Unfinished input (`DraftRetention.kt`)**
+1. **One per record, not one per form type.** Today the newest wins: unsaved changes to order X are replaced by those to order Y without a word. Files kept by 771 must still open after the update. Suggest a limit and what happens to very old ones; nothing goes silently.
+2. **Shown at once, no question page first.** A coloured line at the top (not red, rule 7; with icon and words, rule 14): „Noch nicht gespeichert, Eingaben von 14:05“, with „Speichern“ and „Verwerfen“ („Verwerfen“ asks as today). For a NEW record tell me your view: someone who taps „Neue Rechnung“ may really want an empty one, so „Neu beginnen“ must be as easy to see. #86 point 1 belongs to this line, build it as one.
+3. **Reminder on the start page,** in „To Do“: name of the record and „Eingaben noch nicht gespeichert“, one tap opens it.
+4. **Save only what the user changed.** Compare with what the form loaded; untouched fields never write back an older value. Same field changed in both places: one question naming both values, two answers. No question when both values are the same or only other fields differ. Issued invoices and locked records stay as they are, with one sentence why.
+5. **Price change for all articles:** the preview names how many articles have an unfinished PRICE change; on return only point 4 asks.
+**B. Address changed while writing an invoice:** „Beim Kunden ändern“ or „Nur für diese Rechnung“. First tell me what exists today (order: „Abweichende Lieferadresse“) and what it needs in PDF, XML, export and storage. Plan before building.
+**C. Two devices:** same record changed on both → the main device asks, one or both addresses can be kept, the decision goes back to the second device, which says so. A late copy of the old value brings no second question, a new entry does. First list from the code what the exchange does today; plan before building.
+Tests at least for: two orders left unsaved; address corrected by another way; price raised in between; app ended by Android; update from 771 with an unfinished input.
+
+## 2026-12-25 22:21 UTC #89 ORDER, replaces the order of work in #72 point 5 and #83: the 772 list becomes three versions
+**Bottom line:** the owner left the split to me and wants thoroughness before speed. OWNER, verbatim: „we can afford to sacrifice time for thoroughness and diligence“. The contents of the orders stay, only their place changes. Limits as in #51.
+| Version | Contents, in this order |
+|---|---|
+| **772 data and ways** | 1. what is built and checked twice · 2. #81.1 and #88 A (unfinished input), alone, before anything else touches the editors · 3. backup (#62, #63, #64, #94, plan D1 to D5) · 4. ways: #82, #87, #67.1, #67.2, #81.2, #54.1 · 5. #84 with #67.4 (known payments, saying no) · 6. export: #75, #76, #77 · small: #54.3, #83.4 |
+| **773 money and documents** | #71 invoice table and delivery note, #73 letters, payments list (#55, #72), repayment reminder (#54.2), what the plans of #88 B and C bring |
+| **774 look and names** | #59 to #61 and #70, #56.2, #67.3, #67.5, #67.6, #72 (form editor, questions first), #86, plan of #65 |
+Rules for all three:
+1. One topic, one branch, one second check; then the next. Steps that touch the same file never run side by side.
+2. Before 772 begins: a short list of which orders touch the same files or stored data, and where my order above is wrong. Your view counts, you know the code.
+3. A complete run after each topic that touches shared files (`ui-kit`, `MainActivity`, stored data), not only at the end.
+4. The next version starts when the owner has tested the one before and his findings are sorted. Plans and pictures for later versions may be made meanwhile.
+5. Each update is tried on data from the version before, with unfinished input in it.
