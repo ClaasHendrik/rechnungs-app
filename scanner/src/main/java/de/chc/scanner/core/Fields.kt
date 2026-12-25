@@ -204,8 +204,11 @@ object Fields {
     val CUSTOMER_ROLES = listOf(Role.NAME, Role.STREET, Role.PLZ, Role.CITY, Role.PLZ_CITY, Role.PHONE, Role.EMAIL, Role.IGNORE)
     val PRODUCT_ROLES = listOf(Role.PRODUCT, Role.UNIT, Role.PRICE, Role.IGNORE)
 
-    /** A recognised table: rows of cells (already split), whether the first row is a header, and guessed roles. */
-    data class Table(val rows: List<List<String>>, val header: Boolean, val roles: List<Role>) {
+    /**
+     * A recognised table: rows of cells (already split), whether the first row is a header, and guessed roles.
+     * [outside]: rows that do not fit into the columns, as read; [unread] names them.
+     */
+    data class Table(val rows: List<List<String>>, val header: Boolean, val roles: List<Role>, val outside: List<String> = emptyList()) {
         val columns: Int get() = roles.size
         val body: List<List<String>> get() = if (header) rows.drop(1) else rows
     }
@@ -219,15 +222,22 @@ object Fields {
     )
 
     fun table(text: String, art: Art): Table {
-        val raw = ListCsv.rows(text)
+        val raw = ListCsv.rows(text).filter { it.isNotEmpty() }
         if (raw.isEmpty()) return Table(emptyList(), false, emptyList())
         // Column count: the most common row width (OCR may merge or split cells on single rows).
         val cols = raw.groupingBy { it.size }.eachCount().maxWith(compareBy({ it.value }, { it.key })).key
-        val rows = raw.filter { it.size in (cols - 1)..(cols + 1) }.map { r -> (r + List(cols) { "" }).take(cols) }
+        // A short row keeps its place with empty cells, one cell too many joins the last column. What is left cannot be
+        // assigned to the columns: far too many cells, or a single cell in a wide table (a heading, a page number).
+        val readable = raw.filter { it.size <= cols + 1 && (it.size > 1 || cols <= 2) }
         val allowed = if (art == Art.ARTIKEL) PRODUCT_ROLES else CUSTOMER_ROLES
-        val first = rows.firstOrNull().orEmpty()
+        // Short lines above the column titles („Stand  24.12.2026“) are headings, too.
+        val top = readable.indexOfFirst { it.size >= cols - 1 }
+        val first = readable[top]
         val headerRoles = first.map { cell -> HEADER_WORDS.entries.firstOrNull { (r, re) -> r in allowed && re.containsMatchIn(cell.trim()) }?.key }
         val header = headerRoles.count { it != null } >= minOf(2, cols) && first.none { amounts(it).isNotEmpty() }
+        val kept = if (header) readable.drop(top) else readable
+        val rows = kept.map { r -> List(cols) { c -> if (c == cols - 1) r.drop(c).joinToString(" ") else r.getOrElse(c) { "" } } }
+        val outside = raw.filter { r -> kept.none { it === r } }.map(::asRead)
         val body = if (header) rows.drop(1) else rows
         val roles = (0 until cols).map { c ->
             headerRoles.getOrNull(c).takeIf { header } ?: guess(body.map { it[c] }, art)
@@ -238,7 +248,7 @@ object Fields {
         // A role should appear only once; later duplicates are switched off.
         val seen = mutableSetOf<Role>()
         for (i in roles.indices) if (roles[i] != Role.IGNORE && !seen.add(roles[i])) roles[i] = Role.IGNORE
-        return Table(rows, header, roles)
+        return Table(rows, header, roles, outside)
     }
 
     private fun guess(cells: List<String>, art: Art): Role {
@@ -274,6 +284,15 @@ object Fields {
             )
         })
     }
+
+    /** Rows [fromTable] leaves out, as read, so the user hears about each of them. */
+    fun unread(t: Table, art: Art): List<String> {
+        val main = t.roles.indexOf(if (art == Art.ARTIKEL) Role.PRODUCT else Role.NAME)
+        // No column chosen as the name yet: that is for the user to do, no row is to blame.
+        return t.outside + if (main < 0) emptyList() else t.body.filter { it[main].isBlank() }.map(::asRead)
+    }
+
+    private fun asRead(row: List<String>) = row.filter { it.isNotBlank() }.joinToString("  ")
 
     private fun Product(name: String, unit: String, price: String?) = ScannerHandover.Product(name, unit, price)
 }

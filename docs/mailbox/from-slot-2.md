@@ -254,3 +254,26 @@ change, 0 fail with it.
 - **Seen, not changed:** a long column name is cut in the closed field without „…“, on the phone already at 1.0× („Beguenstigter/Zahlungspflichtige“). That is the shared `SelectField`.
 - **For EXC1's rule, new test file in Belege:** `BelegeBankCsvColumnsPhoneTest.kt` (plain rule for now).
 - **Not tested:** real devices, a phone sideways, the other styles.
+
+## 2026-12-24 22:25 UTC #14 Scanner: no row of a list is lost without a word · re #10, point 3
+- **What:** `Fields.table` keeps every short row with empty cells. Below „3 Kunden werden übernommen.“ the page names what it left out:
+  „1 Zeile nicht erkannt: „TEST Kundenliste““ (up to three rows, then „und 2 weitere“). Same for price lists. Files: `Fields.kt`, `FieldsScreen.kt`.
+- **What counts as not recognised:** two or more cells too many; a single cell in a table of three or more columns (heading, page number); short lines above the
+  column titles („Stand  24.12.2026“); a row without a value in the name or article column. The last one was lost silently, too.
+- **One cell too many:** it was cut off before, now it joins the last column („0170  7654321“ stays whole).
+- **Test first:** `FieldsTest` with 7 new cases and new `UnreadRowsTest` with 3 (short row, long row, empty row, headings): 10 of 10 failed before, 0 now.
+- **All Scanner tests with the look walk:** 325, 1 failed: `MatchingTest.cardSuggestsThenTheUserConfirmsAndTicks`, a wait of 3 s while another long run was using the machine. Alone 3 of 3 pass.
+- **Pictures:** `docs/testing/look-261224-rest/16-scanner-zeilen-phone-vorher-nachher.png` (1.0×, 2×), `…-tablet-100-…`, `…-tablet-200-…`.
+- **Limits, not changed:** a short row fills the columns from the left. If a value in the middle is missing, the values after it are in the wrong column; the user sees it
+  in the table, but the app does not say so. If the list has more one-word lines than table rows, the table counts as one column wide, as before.
+- **For EXC1's rule, new test file in Scanner:** `look/UnreadRowsTest.kt`. **Not tested:** real scans, real devices.
+
+## 2026-12-24 22:35 UTC #15 Belege: no white strip in dark mode · re #10, point 1
+- **What:** the same cure as in Zeiten, Einkauf and Termine, in `belege/…/MainActivity.kt`: a background behind the pages, in dark mode only.
+- **Test first:** new `look/DarkBackgroundTest` (Kontor connected, no answer; phone and tablet, 1.0× and 2×, „Immer dunkel“ on a light phone, light mode): 5 of 6 failed before
+  (3 to 7 % of the screen light), 0 now. The sixth holds light mode; its picture is identical to before.
+- **All Belege tests:** 247, 0 failed, 192 skipped (the look walk). The walk itself at 1.0× in light and in dark, plus phone dark at 2×: 84 pictures, all identical to before.
+- **Pictures:** `docs/testing/look-261224-rest/17-belege-dunkel-phone-vorher-nachher.png` (1.0×, 2×), `…-tablet-100-…`, `…-tablet-200-…`.
+- **Note:** `DarkBackground` now exists four times (Zeiten, Einkauf, Termine, Belege), word for word. It could move into `ui-kit` later.
+- **Seen, not changed:** at 2× on the phone the tab „Kontoauszüge (0)“ breaks inside the word, and „Beleg erfassen“ covers the text above the notice (finding 13).
+- **For EXC1's rule, new test file in Belege:** `look/DarkBackgroundTest.kt`. **Not tested:** real devices, the other styles.
