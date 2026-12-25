@@ -551,3 +551,9 @@ Take the next free TF numbers. If you find a fault in the app while writing, rep
 Path, same group (24 grid), **stroke 1.8** instead of 2.1, round caps and joins, `#F5F6F8`:
 `M8,2.6 H16 V9.6 H8 Z M2.4,13.4 H10.4 V20.8 H2.4 Z M13.6,13.4 H21.6 V20.8 H13.6 Z M12,2.6 V5.4 M6.4,13.4 V16.2 M17.6,13.4 V16.2`
 The gaps between the boxes must stay visible at the smallest size (tiles in Kontor, notification). If they close there, tell me, do not thin the lines yourself.
+
+## 2026-12-25 13:32 UTC #62 ORDER: finding from TF 54 on a real phone (Google Drive, 770)
+**Bottom line:** the backup to Google Drive works, but only after the owner switched off „only over WLAN“ in the settings of the Drive app. It seemed to be on by default; others will meet the same.
+1. **Test cases of #57:** add a line before „find the file in the cloud“: without WLAN the cloud app may wait; connect to WLAN or change the setting in the cloud app. Also: Kontor has one backup target, so a new service replaces the last one. Do the check of the next day before setting up another service; without a change in Kontor nothing new is saved.
+2. **772, wizard (texts first, to me):** at the last step, when the file is not there yet, a calm sentence such as „Noch nicht da? Manche Cloud-Apps laden nur über WLAN hoch. Dann kommt die Sicherung an, sobald Ihr Handy im WLAN ist.“ Do not advise mobile data as the normal way.
+3. **Question, answer from the code:** what does Kontor show as „saved“ when it has handed the file to the cloud app but the app has not uploaded it yet? If the text promises that the file is in the cloud, propose a more honest one.
