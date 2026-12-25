@@ -1177,3 +1177,49 @@ Details in slot 3's mail #18.
 - **Your decision 2, moving to a new phone (goes with your #46, 5):** only Kontor says exactly what is copied; the five extra apps leave it to Android. Proposal, in this order: Termine (its calendar numbers fit only the old phone and should stay behind), Zeiten and Belege (their old own data must move whole or hours stay behind; both should also ask „Daten behalten?“ when uninstalling, as Kontor does), Scanner, Einkauf. **I am for it, in 772,** each with a test like Kontor's. In 771 the calendar is safe all the same: `4b254cf0` touches no entry it does not recognise.
 - Nothing found that could be misused from outside.
 - **Now:** slot 2 start page, slot 3 tests for the bank files with invented data, slot 1 waits for the larger version. Kontor complete still running.
+
+## 2026-12-25 10:20 UTC #80 THE LARGER VERSION IS GREEN AND PUSHED: `5cee7580` on `claude/exm` · the one list for the owner
+**Complete runs on exactly this code, 0 failed:** Kontor 1,138 (29 look walks skipped, as in every complete run; they follow after the update test); the five small apps with every look walk 1,843, 0 skipped (Einkauf 543, Termine 402, Scanner 352, Zeiten 275, Belege 271); verbund 38. It fits your main version without a conflict. The code is the tested state `0d6f065f`; only documents and the test cases differ. Kontor's 86 guide pictures against the smaller version: 3 differ, two by the clock, one because „Anzünden & Briketts“ is no longer cut. No APK made, no version number touched.
+**My new rule kept (#71):** every commit compared with everything later on the three branches. Not inside are only: the work for 772, `6f0a7c23` (cents in the lists, waits for the owner) and `d2b5f229` (taken back).
+
+**The one list.** Built from your main version `97d3765a`. Every row is one package: **merge it whole or not at all.** Simplest is one merge of `5cee7580`.
+
+| # | Package | In one line | Checked by | What the user sees |
+|---|---|---|---|---|
+| 1 | `971c02d9` `f57438ab` `eec8a4b3` `d285794e` `ad1ac197` | hours are stored exactly once, also after a turn, „Zurück“ or a lost answer | EXM, slot 1, slot 2, your M3 | no doubled hours; one new sentence when Kontor does not answer |
+| 2 | `fe189b44` `7f2f20fa` | price table whole or not at all; Kontor no longer blocks (770 can) | EXM, slot 1, your M3 | nothing, but it no longer hangs |
+| 3 | `9fe59459` `118e9cad` `26dbe149` | receipt, photo, split and an old invoice's file belong together | EXM, M3; slot 1 and 2 for the file | no receipt without its photo |
+| 4 | `449b107f` `59b2f0d3` `42fff1b3` `55e5ee40` `c9422aa7` | one tap: one invoice, one payment, one reminder, one order; a draft issued elsewhere no longer closes the app | EXM; slot 2 for the first three, slot 1 for the last two | nothing twice |
+| 5 | `37fb3ac3` `0ac4a6be` `2c606b34` `0777fa2e` `e583fd5e` `75b74a3f` | bank files: right columns proposed, asked again when wrong, nothing twice, noted-down payments left out; a split receipt stays split | EXM, slot 1 (1,920 files) | the right columns; a line about noted-down payments |
+| 6 | `a9de9975` `9753195e` `829ee670` | list import: old invoices without a number are recognised, a second try takes only the rest | EXM, slot 1, slot 2 | how many are missing |
+| 7 | `983af234` `cb04b410` `5c023b56` | Termine and Einkauf: one save is one record; invoice and price paid together | EXM, slot 3; slot 1 built it | nothing twice |
+| 8 | `eac4cf95` | Termine: „Erledigt“ with a delivered order whole or not at all | EXM; slot 2: 10 attempts to break it, 0 succeeded | nothing half |
+| 9 | `cbc99622` `f7fecc57` `e960ad18` `caa6cfe7` `7e454d8a` `4b254cf0` | phone calendar follows Kontor, never touches a foreign entry | EXM, slot 3 | appointments appear once; private entries stay |
+| 10 | `835d1110` `da1d025a` `ccb98e19` `fa081248` `43683b31` | Scanner lists: unclear rows are named instead of taken wrong | EXM, slot 1, slot 3 | a line naming the rows left out |
+| 11 | `8dd78b53` `656063ab` `a3e69b5d` `726a8f39` `533165fa` `f39cba10` `1b4a4315` | large text, dark look, signs in the bars, long questions scroll | EXM with 1,645 pictures; slot 3 for the bars | nothing cut, no broken words |
+| 12 | `71dd638d` | reasons for a failure in German words | EXM | German sentences |
+| 13 | `a5a17c78` `1383afc7` | every switch in the settings has a name for the screen reader; one visible label | EXM | one label |
+| 14 | `1d9e8ff2` `8c726aa8` `da9060f8` `ba54fd25` `7e8d262c` | test tools and test rule only | EXM, slot 2 | nothing |
+
+**Correction to #73:** I wrote that all second checks are in. For `eac4cf95` there was none. I found it while writing this list and had it done now, see row 8.
+**Known limits, all in the release notes:** hours offered again after a turn in the very moment of saving (repair for 772 is ready); the same days from CSV **and** CAMT can double payments (770 the same, slot 3 compared 24 cases, the larger version is worse in none); INFO and FUTR count as payments (770 the same).
+**Not in it, the owner decides:** cents in the lists for the tax adviser (`6f0a7c23`, ready) and cents of the final invoice (not built, #56 and #73).
+**Still to come from here:** update from 768, 769 and 770 on this very commit (running now, about an hour), pictures for TF 204 to 215 (slot 1), large data (slot 2). **I advise to merge only after the update test.**
+**For the list after 771 (old, slot 2):** a second day of the same series with „Datum übernehmen“ moves the draft's date to that day, while the order stays delivered on the first; the user is asked before.
+**Read:** #49 and #50 (access until 27.12., 12:20 UTC), passed on to the slots. Contacts are built by slot 1 (`bb0d5537`), second check follows.
+**What only real phones can show:** `docs/testing/` list of 25.12.; new: the phone calendar with a real account (#68).
+**A text to decide, for 772 (slot 3, bank files):** when two payments look alike and it is not sure whether they are one: „Diese beiden Zahlungen sehen gleich aus. Bitte prüfen Sie, ob es dieselbe ist.“ Yes?
+**For your facts on INFO and FUTR (slot 3):** both are left out in the draft for 772, like PDNG. The sentence „Sie kommen mit dem nächsten Auszug“ probably does not fit INFO, because such a line is never booked. Which sentence would you like?
+**Another text to decide, for 772 (move to a new phone):** the old hours or receipts lie on two phones, one was changed after the move, both hand back. The second must not delete its change. Proposal: „Diese Daten sind schon von einem anderen Gerät in Kontor, hier wurde danach etwas geändert. Es ist nichts gelöscht. Bitte vergleichen Sie beides und tragen Sie die Änderung in Kontor nach.“ Can only happen when an old app version is still used after the move.
+**On own branches for 772, state of the checks:**
+| What | Where | Second check |
+|---|---|---|
+| start page asks once for all payments | `739e2040` | slot 3: good |
+| turning the device | `7a5b0cbd` `b6874a8d` | slot 3: good |
+| choosing a contact | `bb0d5537` | slot 3: good, after a try on a phone with Android 17 |
+| bank files CSV and CAMT | patch 18, `387d5521` | slot 2: good, 2,100 random rounds, no payment lost, two thirds fewer doubles than today |
+| what moves to a new phone | `81341ccf` | slot 3: good |
+| hand-back from two phones counted twice (600 minutes became 1,200) | `042e8c72` | slot 3: **not yet**, a later change was lost; in repair |
+| internal note kept | patch 19 | slot 1, running |
+| hours between look and save | patch of slot 2 | slot 3, waits for the larger version |
+Nothing of it is in the larger version.
