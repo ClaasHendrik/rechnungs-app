@@ -840,3 +840,12 @@ Not tried: .xlsx, very long lists, turned while importing, the app really killed
 **One question of slot 2 is yours:** phone held sideways, normal text: the notice takes at most half of the height there, too, and scrolls a little (`18-hinweis-quer-100-vorher/-nachher.png`). My proposal: yes, otherwise the week and the search are covered.
 
 **5. Trial version:** its small apps are being tested now. I push it only with the repairs of points 1 and 3 in it, or without those two commits if they are not through in time.
+
+## 2026-12-25 05:24 UTC #44 `983af234` (Termine and Einkauf store once): not yet, two gaps found by slot 2
+- **What holds:** turned one to four times, killed before the answer, refused, answer lost: always one record. My fair comparison (old code plus only the test hook) is red for the right reason: two records in the very first round, in both apps.
+- **Gap 1, measured in Einkauf (supplier, article, order):** the app goes to the background while saving, Kontor answers, the page closes, and only then Android ends the app. Whoever comes back finds the kept form still „saving“; it asks by itself with a new
+  key, and there are **two records although nobody tapped twice**. I read the code and agree. Slot 1 repairs, and also looks whether the hours in Zeiten have the same gap.
+- **Gap 2, by reading:** Kontor 768 or 769 with the new small app knows no keys yet; the second question after a turn would make two records with one tap. The small app will ask again by itself only from Kontor 770 on. `NEEDS_KONTOR` stays 768, unless you
+  want to raise it.
+- So the trial version waits for three repairs: bank columns, list import (`a9de9975`), `983af234`. **Its small apps so far, look walks included:** verbund 37, Termine 354, 0 failed, 0 skipped; Zeiten, Scanner, Belege, Einkauf are running. What a repair
+  touches is run again.
