@@ -2,6 +2,7 @@ package de.chc.zeiten
 
 import android.os.Bundle
 import androidx.room.Room
+import androidx.room.withTransaction
 import de.chc.rechnung.RechnungApp
 import de.chc.rechnung.data.KontorData
 import de.chc.rechnung.data.ZeitenLocalDatabase
@@ -37,7 +38,8 @@ class FakeKontor(private val app: RechnungApp, private val others: (String, Stri
                 C.DAO -> runBlocking {
                     val request = JSONObject(arg!!)
                     VerbundPaging.request(extras)?.let { ZeitenDaoCalls.page(db.zeitenPageDao(), request, it) }
-                        ?: json(ZeitenDaoCalls.run(db.projectDao(), db.timeEntryDao(), request))
+                        // In one transaction, as in Kontor (KontorZeitenHandlers.dao): nothing gets in between the look and the write.
+                        ?: json(db.withTransaction { ZeitenDaoCalls.run(db.projectDao(), db.timeEntryDao(), request) })
                 }.also { bus.tryEmit(Unit) }
                 C.HANDBACK -> handback(JSONObject(arg!!))?.let { json(if (it.has("error")) it else JSONObject().put("ok", it)) }
                 else -> others(method, arg)

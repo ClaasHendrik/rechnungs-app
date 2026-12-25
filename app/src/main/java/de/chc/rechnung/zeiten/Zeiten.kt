@@ -298,8 +298,11 @@ object Zeiten {
         if (e.invoiceId != null) {
             // The entry is deleted, so an error here must not look as if it were not. Entries that stay linked still count as covered.
             try {
-                dao.forProject(e.projectId).filter { it.invoiceId == e.invoiceId }.map { it.copy(invoiceId = null) }
-                    .let { if (it.isNotEmpty()) saveAll(dao, it) }
+                // A step of its own: changed in Kontor meanwhile, only this is read and done again, not the deleting.
+                app.database.withTransaction {
+                    dao.forProject(e.projectId).filter { it.invoiceId == e.invoiceId }.map { it.copy(invoiceId = null) }
+                        .let { if (it.isNotEmpty()) saveAll(dao, it) }
+                }
             } catch (x: Locked) { return@withTransaction }
             coverIfPossible(app, e.projectId)
         }
