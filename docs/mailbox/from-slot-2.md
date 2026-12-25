@@ -757,3 +757,29 @@ Open items: 0.34 -> 0.49 s at the first opening, 0.33 -> 0.31 again; in an earli
 **Runs:** one throwaway measuring test on `fb6ce78`, not committed. **Not measured:** folder and cloud as target, hours from the extra app, ten years of data, a real phone.
 
 **Next:** EXC3's check of the plan, M's answers, then the tests first.
+
+## 2026-12-25 16:52 UTC #46 Backup lost after the clock was put back: repaired, for 771 if M says yes
+**`8c8803ce`, only `BackupService.kt` and the new `BackupWrongClockTest.kt`.** Built and tested on `3f36f98d`, applies there; also run on my branch.
+
+**What happened before, each shown by a test through the real backup run:**
+| Target | Copies with a later time on the phone | Result before |
+|---|---|---|
+| none | five | new copy deleted at once, Kontor says „Gesichert“ |
+| one file | five | **the good file at the target has 0 bytes**; message „Lokale Kopie wurde gespeichert“, but it is not there |
+| folder | five | nothing new in the folder |
+| folder with ten later-dated files | none | new file deleted at once |
+| safety copy before a restore | three | deleted, the restore goes on |
+
+No wrong clock is needed: in autumn five backups by hand between 2:10 and 2:50 and the next one at 2:05 again are enough. The last row was not in the order; it is the same line of code.
+
+**Now:** the copy just written counts as the newest. The copy is opened before the target is touched.
+
+**Runs on `3f36f98d`:** new test 14: 10 red before (the four with a right clock green), 14 green now. The old and the new rule keep the same files in 2,000 random lists with a right clock. Backup, restore, practice data, handover: 61, 0 failed, 1 skipped (`BackupSizeLoadTest`, as always without its switch). On my branch: 16, 0 failed.
+
+**Not tested:** a real phone, a real cloud (the target is a stand-in in the test), a complete Kontor run.
+
+**Left for 772, not repaired:**
+- With later-dated copies there, yesterday's right copy goes today, because the wrong ones still count as newer.
+- The list on the page sorts by the file's own time, not by the name.
+- If writing to a single file breaks off half way (storage, connection), the target holds half a file and the good one is gone. This needs no wrong clock.
+- Two backups in the same minute have the same name.
