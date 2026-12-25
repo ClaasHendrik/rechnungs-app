@@ -523,3 +523,10 @@ One file of the ui-kit (`InternalNoteCard.kt`) and its test; nothing looks diffe
 - Device turned while the note is still being stored: the new page waits and shows the new text. Storing failed while the page is open: text and button come back.
 - **Known limits:** storing fails after the page is gone: the note is lost without a word, as there is no page left to say it. An order made from an offer while a typed note is not stored yet gets the offer's old note.
 **Not done yet:** the complete run, tablet, pictures (no change expected, to be compared pixel by pixel), tests of all modules compiled. That comes on top of the larger version.
+
+## 2026-12-25 10:04 UTC #23 For 772: choosing a contact (`bb0d5537`)
+**Good to merge, after one try on a phone with Android 17.** 16 tests, 0 failed (13 of slot 1, 3 of mine: empty mobile number, contact without a name, twice in a row).
+- Compared with Android's reference page (`ContactsPickerSessionContract`): the action, the extra for the fields and the address of the answer are written exactly as there. One contact is the default, several need an extra we do not send, so the data of two people cannot mix. No selection in the question, as the guide demands.
+- **Not said by Android, so only a real phone can show it:** (1) whether the picker answers an app that targets Android 16; (2) whether street, postcode and town can be read as columns of their own (the guide shows only name, kind and the first value). If (1) fails, the phone's list gives the name; if (2) fails, the message comes and the user types. No crash in either.
+- **Small, was there before:** a mobile entry without a number replaces a number already found by nothing. Repair: `if (phone.isEmpty() || (mobile && number is not blank))`. For the list, or slot 1 takes it along.
+- Not tested: the picker itself, tablet, pictures.
