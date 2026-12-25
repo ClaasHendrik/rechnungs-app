@@ -60,6 +60,7 @@ internal fun orderNet(o: C.Order): BigDecimal =
     o.lines.fold(BigDecimal.ZERO) { sum, l -> sum + (Money.parse(l.quantity) ?: BigDecimal.ZERO) * (Money.parse(l.unitPriceNet) ?: BigDecimal.ZERO) }
 
 /** Bestellungen: open first (bestellt, teilweise geliefert), then delivered and cancelled. */
+@OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
 @Composable
 fun OrdersList(reload: Int, onOpen: (Long) -> Unit, onNew: () -> Unit) {
     val app = einkaufApp()
@@ -82,7 +83,7 @@ fun OrdersList(reload: Int, onOpen: (Long) -> Unit, onNew: () -> Unit) {
         }
         LazyColumn(contentPadding = PaddingValues(start = 16.dp, end = 16.dp, bottom = 96.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             item {
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                androidx.compose.foundation.layout.FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     listOf("offen" to "Offen", "geliefert" to "Geliefert", "alle" to "Alle").forEach { (k, label) ->
                         FilterChip(selected = filter == k, onClick = { filter = k }, label = { Text(label) })
                     }
@@ -108,9 +109,11 @@ fun OrdersList(reload: Int, onOpen: (Long) -> Unit, onNew: () -> Unit) {
 private fun OrderCard(o: C.Order, supplier: String?, onClick: () -> Unit) {
     Card(Modifier.fillMaxWidth().clickable(onClickLabel = "öffnen", onClick = onClick)) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Text(o.number, style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
-                Text(STATUS_LABEL[o.status] ?: o.status, style = MaterialTheme.typography.labelLarge)
+            val status = STATUS_LABEL[o.status] ?: o.status
+            SideBySide(Side(o.number, MaterialTheme.typography.titleMedium, whole = true), Side(status, MaterialTheme.typography.labelLarge, whole = true),
+                secondWeight = 0f, align = Alignment.CenterVertically) {
+                Text(o.number, style = MaterialTheme.typography.titleMedium)
+                Text(status, style = MaterialTheme.typography.labelLarge)
             }
             Text(supplier ?: "Lieferant", style = MaterialTheme.typography.bodyMedium)
             val facts = listOfNotNull(
@@ -285,9 +288,9 @@ fun OrderEditorScreen(id: Long, onBack: () -> Unit, onSaved: (Long) -> Unit, reo
                 }
             }
         }
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            OutlinedButton(onClick = { picking = true }, enabled = supplierId != null, modifier = Modifier.weight(1f)) { Text("Artikel hinzufügen") }
-            OutlinedButton(onClick = { lines = lines + LineForm(null, "", "1", "Stück", "", "STANDARD") }, modifier = Modifier.weight(1f)) { Text("Freie Position") }
+        SideBySide(buttonSide("Artikel hinzufügen"), buttonSide("Freie Position")) {
+            OutlinedButton(onClick = { picking = true }, enabled = supplierId != null) { Text("Artikel hinzufügen") }
+            OutlinedButton(onClick = { lines = lines + LineForm(null, "", "1", "Stück", "", "STANDARD") }) { Text("Freie Position") }
         }
         if (supplierId == null) Text("Wählen Sie zuerst den Lieferanten – dann stehen seine Preise schon drin.", style = MaterialTheme.typography.bodySmall)
         Field("Notiz für den Lieferanten", notes, singleLine = false) { notes = it }
