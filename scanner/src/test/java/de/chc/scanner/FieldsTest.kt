@@ -2,6 +2,7 @@ package de.chc.scanner
 
 import de.chc.scanner.core.Fields
 import de.chc.scanner.core.Fields.Role
+import de.chc.verbund.ScannerHandover
 import de.chc.verbund.ScannerHandover.Art
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
@@ -303,5 +304,26 @@ class FieldsTest {
     @Test fun emptyTextGivesEmptySuggestion() {
         val h = Fields.document("", Art.BELEG, today = today)
         assertNull(h.gross); assertNull(h.party)
+    }
+
+    /** Net price, then gross: one cell not read moves the others, and the gross price looked like the net one. Every cell of every row left out once. */
+    @Test fun twoPriceColumnsNeverSwapTheirPrices() {
+        val rows = listOf("TEST Buche;rm;90,00;107,10", "TEST Eiche;rm;100,00;119,00", "TEST Birke;Sack;5,00;5,95").map { it.split(";") }
+        for (head in listOf("Artikel;Einheit;Netto;Brutto", "Artikel;Einheit;Preis netto;Preis brutto", null)) {
+            fun read(all: List<List<String>>) = Fields.table((listOfNotNull(head?.split(";")) + all).joinToString("\n") { it.joinToString("   ") }, Art.ARTIKEL)
+            assertEquals("$head", rows.map { ScannerHandover.Product(it[0], it[1], it[2].replace(',', '.')) }, Fields.fromTable(read(rows), Art.ARTIKEL).products)
+            for (r in rows.indices) for (c in 2..3) {
+                val t = read(rows.mapIndexed { i, cells -> if (i == r) cells.filterIndexed { x, _ -> x != c } else cells })
+                val got = Fields.fromTable(t, Art.ARTIKEL).products
+                assertEquals("$head: row $r without cell $c is not taken", rows.map { it[0] } - rows[r][0], got.map { it.name })
+                assertEquals("$head: it is named", listOf(rows[r].filterIndexed { x, _ -> x != c }.joinToString("  ")), Fields.unread(t, Art.ARTIKEL))
+            }
+        }
+    }
+    /** One price column: a row without its unit stays readable as before when the price stands in its place. */
+    @Test fun onePriceColumnIsAsBefore() {
+        val t = Fields.table("Artikel   Preis   Einheit\nTEST Buche   90,00   rm\nTEST Eiche   100,00   rm\nTEST Birke   5,00", Art.ARTIKEL)
+        assertEquals(listOf("90.00", "100.00", "5.00"), Fields.fromTable(t, Art.ARTIKEL).products.map { it.price })
+        assertEquals(emptyList<String>(), Fields.unread(t, Art.ARTIKEL))
     }
 }
