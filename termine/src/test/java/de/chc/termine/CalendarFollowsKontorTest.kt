@@ -18,7 +18,6 @@ import de.chc.verbund.KontorConnection
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertNull
 import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
@@ -77,9 +76,10 @@ class CalendarFollowsKontorTest {
     private fun start() { rule.setContent { RechnungTheme { TermineRoot(onExit = {}, today = today) } }; rule.waitForIdle() }
     /** As Kontor does after a change of its own. */
     private fun inKontor(change: () -> Unit) { change(); changes.tryEmit(Unit); rule.waitForIdle() }
-    private fun entries(title: String) = store.events.values.count { it.getAsString(Events.TITLE) == title }
+    private fun entries(title: String) = synchronized(store.events) { store.events.values.toList() }.count { it.getAsString(Events.TITLE) == title }
     private fun termin(id: Long, title: String, date: String = "2026-12-28") = C.Termin(id, title, "EINSATZ", date, startMinute = 600, endMinute = 660)
-    private fun comes(title: String, n: Int = 1) = rule.waitUntil(WAIT) { rule.waitForIdle(); entries(title) == n }
+    /** Written off the main thread, and its number remembered right after. */
+    private fun comes(title: String, n: Int = 1) = rule.waitUntil(WAIT) { rule.waitForIdle(); entries(title) == n && synchronized(store.events) { store.events.keys.toList() }.all { e -> (1L..60L).any { app.eventId(it) == e } } }
 
     @Test fun enteredInKontorWhileOpen() {
         start()
@@ -100,7 +100,7 @@ class CalendarFollowsKontorTest {
         assertEquals(0, entries("TEST aus Kontor"))
         inKontor { fake.termine.removeAll { it.id == 50L } }
         comes("TEST verschoben", 0)
-        assertNull(app.eventId(50))
+        rule.waitUntil(WAIT) { rule.waitForIdle(); app.eventId(50) == null }
     }
 
     @Test fun movedIntoThePastInKontor() {
@@ -132,6 +132,8 @@ class CalendarFollowsKontorTest {
     @Test fun whatIsUnchangedIsNotWrittenAgain() {
         fake.termine += termin(50, "TEST aus Kontor")
         start(); comes("TEST aus Kontor")
+        rule.waitUntil(WAIT) { rule.waitForIdle(); store.events.size == 4 }
+        repeat(20) { Thread.sleep(20); rule.waitForIdle() } // the start is through, it writes off the main thread
         store.events.remove(app.eventId(50))
         val before = writes
         inKontor { fake.termine += termin(51, "TEST noch einer") }

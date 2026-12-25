@@ -77,7 +77,7 @@ class PhoneCalendarEntryTest {
 
 /** Remembers what would go into the phone's calendar. */
 class FakeCalendarStore(var calendar: Long? = 7) : CalendarStore {
-    val events = linkedMapOf<Long, android.content.ContentValues>()
+    val events: MutableMap<Long, android.content.ContentValues> = java.util.Collections.synchronizedMap(linkedMapOf())
     private var next = 100L
     override fun calendarId() = calendar
     override fun upsert(eventId: Long?, values: android.content.ContentValues): Long {
@@ -100,10 +100,10 @@ class PhoneCalendarUiTest {
         app = ApplicationProvider.getApplicationContext()
         app.source = fake; app.kontor = { KontorState.CONNECTED }; app.view = null
         app.changes = { kotlinx.coroutines.flow.flowOf(Unit) }
-        app.calendarStore = store; app.calendarAllowed = { true }
+        app.calendarStore = store; app.calendarAllowed = { true }; app.calendarThread = kotlinx.coroutines.Dispatchers.Unconfined
         app.clock = { LocalDate.of(2026, 12, 21) }
         app.calendarMode = PhoneCalendar.OFF
-        (1L..20L).forEach { app.removeFromCalendar(it) }
+        (1L..20L).forEach { kotlinx.coroutines.runBlocking { app.removeFromCalendar(it) } }
     }
     private fun start() { rule.setContent { RechnungTheme { TermineRoot(onExit = {}, today = LocalDate.of(2026, 12, 21)) } }; rule.waitForIdle() }
     private fun click(t: String) { rule.onNodeWithText(t).performScrollTo().performClick(); rule.waitForIdle() }

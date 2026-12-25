@@ -79,7 +79,7 @@ class TurnedWhileSavingTest {
         }
         app.kontor = { KontorState.CONNECTED }; app.view = null
         app.changes = { kotlinx.coroutines.flow.flowOf(Unit) }
-        app.calendarStore = store; app.calendarAllowed = { true }
+        app.calendarStore = store; app.calendarAllowed = { true }; app.calendarThread = kotlinx.coroutines.Dispatchers.Unconfined
         app.clock = { LocalDate.of(2026, 12, 21) }
         restore.setContent { RechnungTheme { TermineRoot(onExit = {}, today = LocalDate.of(2026, 12, 21)) } }
         rule.waitForIdle()

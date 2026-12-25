@@ -38,7 +38,7 @@ class CalendarNoAnswerTest {
         app = ApplicationProvider.getApplicationContext()
         app.source = fake; app.kontor = { KontorState.CONNECTED }; app.view = null
         app.changes = { kotlinx.coroutines.flow.flowOf(Unit) }
-        app.calendarStore = store; app.calendarAllowed = { true }
+        app.calendarStore = store; app.calendarAllowed = { true }; app.calendarThread = kotlinx.coroutines.Dispatchers.Unconfined
         app.clock = { LocalDate.of(2026, 12, 21) }
         app.calendarMode = PhoneCalendar.ALWAYS
     }
