@@ -3450,3 +3450,10 @@ back to that list, as before. Changes the behaviour of 721 (`TabNavigation.openI
   every later change there.
 - Codes go in a header, never in the address of a picture or file. Limits: 12 MB per file, 400 MB per tester, 3 GB together.
 - Version numbers of the five extra apps for 771 came in with the same commit.
+
+### 25.12.2026 · Unfinished input belongs to the record, and nothing is overwritten silently (Claas; planned for 772)
+- However the user gets to a form, unsaved input is shown at once, with a coloured line and a reminder in „To Do“. This replaces
+  the question page of 744 and „one unfinished input per form type“ (interface rule 3) once it is built.
+- Saving writes only the fields the user changed. The same field changed in two places: Kontor asks once, never decides silently.
+- Two devices: the main device decides, the other one is told. A restored older backup gets no special handling.
+- An address changed while writing an invoice: „Beim Kunden ändern“ or „Nur für diese Rechnung“.
