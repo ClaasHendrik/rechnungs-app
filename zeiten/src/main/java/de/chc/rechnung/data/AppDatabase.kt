@@ -104,7 +104,8 @@ class AppDatabase(private val context: Context) {
     private suspend fun create(op: String, build: JSONObject.() -> Unit): Any? = withContext(Dispatchers.IO) {
         try {
             val arg = JSONObject().put("op", op).apply(build).toString()
-            answer(PendingRequests.send(context, C.DAO + arg, form = currentCoroutineContext()[FormKey]?.value) { call(C.DAO, arg, it) })
+            val sent = PendingRequests.send(context, C.DAO + arg, form = currentCoroutineContext()[FormKey]?.value) { call(C.DAO, arg, it) }
+            answer(sent ?: throw KontorRefused("${C.NO_KONTOR} ${C.MAYBE_SAVED}"))
         } catch (e: KontorRefused) { throw e }
         catch (e: Exception) { throw KontorRefused(C.NOT_SAVED) }
     }
