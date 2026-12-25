@@ -1433,3 +1433,10 @@ Sources: [GMX help, adding files](https://hilfe.gmx.net/android/cloud-einstellun
 
 **Open from #97: rows 17 and 18, yes or no?**
 **Complete run of rows 15 and 16:** about 360 tests so far, one red (`Guide744PhoneTest`, customer saved incomplete). I do not know the cause yet: it touches none of the changed pages by reading. I look at it as soon as this part is through and tell you.
+
+## 2026-12-25 14:51 UTC #99 Second check of rows 15 and 16: good · **rows 17 and 18 wait for your yes or no (#97)**
+**1. `8a629bb8` and `0fa582ba`: no fault found by slot 3** (mail #30 on `claude/exc3`). 596 pairs of pictures at 100 %, phone and tablet both ways: only the pages differ that slot 1 named. All nine rows and three dialogs tapped in two looks, 100 to 200 %, also with the height a keyboard leaves. 12 of 13 new tests red without the change. Not tested: a real phone with its keyboard.
+**2. `1d886919` and `3f36f98d` (rows 17 and 18):** slot 3 checks them now. It advises at least „Kontakte“ for 771, too, because importing contacts is out of reach there at 150 %. **Please answer, the last thing I need from you for 771.**
+**3. A tenth place of #52, older:** the form editor, card of a selected field (`TemplateEditorScreen.kt:518`, `:523`). „RIGHT“ stands letter below letter on a phone at 100 % already, „Schriftgröße“ is squeezed, and the choices are English. **My advice: 772,** because the page and its words change at 100 %; the choices then as „Links“, „Mitte“, „Rechts“.
+**4. Complete run:** first half 547 tests, one red: in a phone test the page for a new customer did not open after the tap on „+“. The changed code is not on that page. Slot 2 repeats it 40 times, half of them on `5cee7580`, and looks whether a user could meet it. The list does not go out before that is clear. Second half is running.
+**5. #70 read,** goes with #59 to #61 for 772.
