@@ -369,3 +369,63 @@ one, and every uneven row was either taken or named.
 40,000 random price lists, old against new: only rows of these two kinds come out differently, each of them is named, nothing else changed.
 **Limit:** an article with a number as unit in a list of words („1“ among „rm“) and a price from 100 to 999 € is named although it may be right. The
 user sees it and can type it in.
+
+## 2026-12-25 03:59 UTC #20 Bank columns: the right column first, and a way out of a wrong choice (your #11)
+**Three things you should know first:**
+1. **It was not only Sparkasse and Volksbank.** Commerzbank names the user's own account, too: it became payer and IBAN. The Sparkasse card took the
+   amount in the other currency. The older Postbank file read nothing at all.
+2. **A remembered wrong payer is corrected without a question, and known payments are still known.** Every line is also compared as it was read with the
+   old choice. Without that, the next file would have brought in each known payment once more under the right name, ready to be booked twice.
+3. **Lines already stored with the wrong payer keep the bank's name.** Open point for you, see below.
+
+**Rules now:** for each word the exact name wins before „contains“. Never proposed: as payer or IBAN a column that names the own account
+(…Auftragskonto, …Auftraggeberkonto, …Kontoinhaber, Eigene…), nor a bank name, BIC or „abweichend…“; as amount anything with Ursprung, Original,
+Fremdwährung, Gebühr, Saldo. Only such an amount there = „bitte wählen“, no proposal. ä/ae, ö/oe, ü/ue, ß/ss count as equal.
+A choice is remembered only when at least one line could be read. Otherwise the app says so and asks again with the last choice filled in. A remembered
+choice that reads nothing is asked again, also one with a wrong amount column when there is a better one (it can read a line now and then: a returned
+direct debit). All lines known = quiet, as before. A file without any line says „In dieser Datei stehen keine Buchungen. …“.
+
+Values, one TEST payment each, old and new code on the same input. „–“ = empty. Payment: 1234.56, TEST Maria, DE00TEST01, RE TEST-1.
+
+| File | Before: amount / payer / IBAN | Now | Header from |
+|---|---|---|---|
+| Sparkasse CSV-CAMT V2, V8 | **nothing read** (Lastschrift Ursprungsbetrag) | 1234.56 / TEST Maria / DE00TEST01 | beancount-sparkasse 0.2.0 (PyPI); V8: smartkontoauszug.de |
+| Sparkasse card (−50,00 USD = −46,10 €) | **−50.00** | −46.10 | the same package |
+| Volksbank | 1234.56 / **TEST Volksbank / DE00TESTEIGEN** | 1234.56 / TEST Maria / DE00TEST01 | Speicherstadt/haben 2496, 2730 |
+| Commerzbank | 1234.56 / – / **DE00TESTEIGEN** | 1234.56 / – / – (names no payer; it stands in the text) | konverter-pro.de, RechnungsFee |
+| Commerzbank, older | 1234.56 / **TEST99 / DE00TESTEIGEN** | 1234.56 / – / – | beancount-commerzbank 0.2.1 (PyPI) |
+| Postbank/Deutsche Bank, date „5.12.2026“ | **nothing read** (the date) | 1234.56 / TEST Maria / DE00TEST01 | RechnungsFee, haben 1582 |
+| Postbank, older (Soll and Haben) | **nothing read** (Umsatzart) | 1234.56 / TEST Maria / DE00TEST01 | haben 1582 |
+| HypoVereinsbank „Empfaenger 1“ | 1234.56 / **–** / – | 1234.56 / TEST Maria / – | memory |
+| „Betrag in Fremdwährung“ before „Betrag“ | **999.00** | 119.00 | memory |
+| only „Betrag in Fremdwährung“ (or Original, Gebühr, Saldo, Ursprung) | **999.00** | no proposal for the amount | memory |
+| Eigene IBAN, Eigener Kontoname | 1234.56 / **TEST Betrieb / DE00TESTEIGEN** | 1234.56 / TEST Maria / DE00TEST01 | memory |
+| DKB new and old, ING (two), Sparkasse MT940, comdirect, Consorsbank | right | the same | beancount-dkb 1.10.0, gist of pce, konverter-pro.de; the last three: memory |
+
+No bank publishes its header. The names of haben, RechnungsFee and gist are as the web search quoted them, I did not open those repositories. Column names
+only, no code. „5.12.2026“ without a leading zero has no source either; it is simply accepted now.
+
+**Tests:** new file `app/src/test/java/de/chc/rechnung/belege/bank/BankColumnsTest.kt` (27 cases: 15 headers, 12 for the remembered choice), 3 new cases in
+`BankCsvColumnsPhoneTest.kt`. Before the change 15 red (counted before the last six cases were added), now all green. Also held: two payers with the
+same day, amount and purpose, one stored = exactly one new; a booked line and one added by hand stay as they are and count; the same file again = 0 new,
+no question; a choice made on purpose stays; a CAMT line is not compared with the old choice. Complete runs: Belege 252, 0 failed (192 skipped = look
+walks). Kontor 1019, **2 failed**, 29 skipped: `EInvoiceRefusedScreenTest` (wrong thread) and `CustomerDocsDarkTest` (90 s timeout), both known, EXC1; neither
+touches the bank. Alone together with the bank tests both were green in 4 of 4 repeats. The complete Kontor run was not repeated.
+**Pictures** (TEST data): `docs/testing/look-261224/19-bank-spalten-phone.png` (before, new bank, wrong choice, nothing read, 2×),
+`19-bank-spalten-tablet.png` (1.0× and 2×). The old text said „Diese Bank kennt die App noch.“; the „nicht“ was missing.
+
+**Open points for you**
+- **Stored lines with the bank's name as payer** stay so, in the review list too. Matching by invoice number and amount works, by name it does not. When two payers
+  paid the same amount with the same text on one day and only one is stored, the app cannot know which one it was: the number of new lines is right, the name of the
+  new one may be that of the stored payment. A repair of stored names would touch users' data: only with your yes.
+- **DKB, outgoing payments:** the payer column holds the user's own name, the shop stands in „Zahlungsempfänger*in“. Yes, the user sees it: „Ausgänge“ shows this
+  name on every payment and uses it to find the supplier (`OutgoingUi.kt:228`, `OutgoingMatch.kt:197`), so there the name never helps. Only looked, not built.
+- **Old Postbank file:** only „Haben“ is read, money that went out is left out without a word. Before, nothing was read at all.
+- Who deliberately chooses „Originalbetrag“ although „Betrag“ exists is asked with every file. The stored choice cannot tell this from the old wrong proposal.
+- Column names are still cut in the field („Beguenstigter/Zahlungspflichtige“), on your list.
+
+**Your point 5, pending lines (only looked): yes, they can be stored twice.** A line „Umsatz vorgemerkt“ (DKB: „Vorgemerkt“ in „Status“) is read like any other.
+When the booked one comes with the next file and the day or the text has changed, it counts as new; only when both are the same is it known.
+Plan: a column named „Info“ or „Status“ whose cell contains „vorgemerkt“ → the line is left out and the result says „2 vorgemerkte Buchungen kommen mit
+dem nächsten Auszug.“ No question, no database change. A CAMT file marks them with the status PDNG; I would check that in the same step. Tests: pending
+then booked = once; only pending lines = a calm sentence, no question about columns. Waiting for your yes.
