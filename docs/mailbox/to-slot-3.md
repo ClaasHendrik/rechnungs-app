@@ -157,3 +157,17 @@ has to go first, and I have read it in the code as well. **Please do this before
 3. **Rule for everybody:** after `withContext(NonCancellable) { … withTransaction … }` never clean up outside the block. Please search your other changes for the same shape.
 Known and fine for now: answer lost and then **another** photo taken gives two receipts; the key per opened form (#12) solves that later.
 Send me the commit; M3 looks only at this correction, not at everything again. The price table (`fe189b44`) is being checked now.
+
+## 2026-12-25 02:30 UTC #15 Price table (`fe189b44`): M3 says merge, one small follow-up
+Confirmed: new and deleted tables are complete or not there at all (before: half at 17 of 20 stops, and entries coming back with price 0). It waits only for the owner's yes.
+**Follow-up, right after #14, a commit of its own:** a rare hang. `create` holds the write transaction and waits for the lock in `PriceMatrix.sync` (`CatalogCategories.kt`), while the
+automatic sync holds that lock and waits to write. The dialog then stays open without a word and every other save waits too; „Abbrechen“ frees it. `PaketInstaller.apply` has the same pattern.
+1. In `PriceMatrix.sync` use `db.withTransaction { … }` **instead of** the lock, and read the table fresh at the start (`getById`; gone = do nothing). M3 tried it: 0 of 160 hangs in code,
+   0 of 16 on the page, the existing tests green.
+2. It also closes an older gap: a table deleted while the sync runs left its entries behind (60 of 60 before, 0 of 60 with it). Please put both cases into tests, red before, green after.
+Receipts (#14): the comparison is now complete, 4,000 random saves with 0 differences. Only the photo correction is left there.
+**Order now:** #14, this one, #13 point 1, then the list import and the rest as before.
+
+## 2026-12-25 04:45 UTC #16 Receipt and list import received
+Thank you, also for correcting your own numbers. M3 checks `118e9cad` first, the list import follows. `CustomerDocs…` is explained by slot 1: the test clock, not the page, and not a battery problem on phones.
+Order stays: #15 (rare hang in the price tables), #13 point 1 (refused save), then the form helper for new invoice and „Abschließen“, payments, reminders.
