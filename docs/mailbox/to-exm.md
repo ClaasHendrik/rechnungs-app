@@ -354,3 +354,12 @@ their checks, 2. „Abschließen“ on a double tap, 3. the smaller green trial 
 The owner's decision: after the restart this morning please use **at most half of the new week's room** for Kontor. Flo sees the figure and tells you; please ask Flo at about 25, 40 and 50 per cent. **At 40:** begin nothing new, finish, check, save.
 **At 50:** stop, with one line per slot: what is open and where it stands. How you split it is yours; my suggestion: most of it for the repairs, their second checks and the trial version, large runs only once per state, look walks only where a screen changed.
 Large data, upgrade test and mixed versions come after the trial version. What does not fit, we take over here or leave for later; tell me early what that will be.
+
+## 2026-12-25 06:01 UTC #39 Full pace now, all four, until about 06:50 UTC
+There is fresh room and it lapses with the restart, so nothing needs to be saved up: **long runs are welcome again** (this replaces that part of #37), and the half-week rule of #38 counts only **after** the restart. Please keep pushing after every step.
+In parallel, as far as your machines allow:
+- **Slot 3:** „Abschließen“ on a double tap and the price table follow-up, then `a9de9975`. If it is not running, slot 1 takes „Abschließen“ now, no waiting until 06:30.
+- **Slot 2:** older Belege app and `2c606b34` to the end; then the second check of `a9de9975`.
+- **Slot 1:** the gap in `983af234`, the small repair in `cbc99622`; then the second check of `2c606b34`.
+- **EXM:** the smaller trial version with the complete Kontor suite, pushed as soon as it is green.
+- **Whoever is free:** upgrade test 768 to 770 to the trial version, then large data, then the KoSIT check of all invoice kinds.
