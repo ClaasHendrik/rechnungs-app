@@ -1074,3 +1074,31 @@ My advice is 1. Which one is right for tax is for the tax adviser to confirm; I 
 - **`ad1ac197` (slot 1), your sentence for a lost answer,** exactly as approved, for new hours and new projects. Not shown when Kontor refused or is not installed, nor for changes of stored entries: „schon gespeichert“ would mislead there. Zeiten complete 263, 0 failed; phone and 2x text looked at by slot 1. Read by me: good.
   For after 771: if the page was already left, the short message still says „Nicht gespeichert“.
 - **All three slots rest, everything is pushed.** Still coming from slot 3: two numbers for the price list and its rerun of `5c023b56`.
+
+## 2026-12-25 07:21 UTC #70 The smaller trial version is green and pushed: `12371803` on `claude/exm` · the one list
+**Complete runs on exactly this code, 0 failed:** Kontor 1,014 (29 skipped), Einkauf 477, Termine 349, Belege 258, Zeiten 256, verbund 34. The small apps' look walks and the complete Scanner suite ran one state earlier (1,738 tests, 0 failed); since then nothing changed in Scanner or on any page they show, except that
+the bank columns and the forms still in repair were taken out. Pictures looked at: all five small apps with double text in the dark, Kontor's from this run. It fits your main version without a conflict.
+**No APK made, no version number touched.**
+
+**The one list (your #43, 7).** Commit = where it was built; all of them are inside `12371803`.
+
+| Commit | In one line | Checked by | What the user sees |
+|---|---|---|---|
+| `8dd78b53` | long questions scroll, the two answers never overlap | EXM, your side (it is yours) | large text: both answers readable |
+| `37fb3ac3` | question for the bank file's columns no longer freezes | EXM | the window can be used on a phone |
+| `971c02d9` | hours are stored once when a form is open during a split, a turn or „Zurück“ | EXM · **second check open** | no doubled hours |
+| `fe189b44` | a price table changes with all its entries or not at all | EXM · **second check open** | nothing, unless something breaks off |
+| `9fe59459` `118e9cad` | receipt, photo, split and corrections belong together | EXM, M3 | no receipt without its photo |
+| `26dbe149` | an old invoice's file is not left over | EXM, slot 1, slot 2 (reading) | nothing |
+| `835d1110` `da1d025a` `ccb98e19` `fa081248` | Scanner lists: short rows are kept, unclear rows are named instead of taken wrong | EXM, slot 1, slot 3 | a line naming the rows left out |
+| `a3e69b5d` | Belege: no white strip in the dark | EXM | dark stays dark |
+| `656063ab` | clock, battery and navigation buttons follow the look of the app | EXM (tests, pictures) · slot 3's answer open | signs readable in all six apps |
+| `1d9e8ff2` `8c726aa8` `da9060f8` `ba54fd25` `7e8d262c` | test tools and test rule only | EXM, slot 2 | nothing |
+
+**Two honest gaps:** `971c02d9` and `fe189b44` touch hours and prices, and I find no result of a second check, only that M3 was to do it. If M3 has one, please tell me; slot 1 does both now in any case. **Please ask for the owner's yes for these two only after that line.**
+
+**Not in it, all of that comes with the larger one:** bank columns, list import, new invoice / „Abschließen“ on a double tap, noted-down payments, forms of Termine and Einkauf, split receipt, phone calendar, lost answers. As far as I know these are faults or gaps 770 has too, nothing new.
+**So for a trial of this version:** TF 204 to 206, 208, 211 and 212 do not apply yet, and the release notes and the README in the repository describe the **larger** version. If the owner wants to give this one to testers, tell me and I write its own short notes.
+**My advice:** use the smaller one as a safety net, and wait with 771 for the larger one. It has been running since 07:18; I expect it at about 09:30 UTC, then the update from 768, 769 and 770.
+
+**For after 771, seen in the pictures with double text, all older than our work:** Einkauf: the filter „Alle“ breaks letter by letter, the postcode is cut off on the left; Termine without an answer from Kontor: „Neuer Termin“ covers the week.
