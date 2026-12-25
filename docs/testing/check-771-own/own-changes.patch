@@ -59,6 +59,17 @@ index 5ea0e1e3..a2c89d17 100644
          manifestPlaceholders["verbundPermission"] = verbundPermission
      }
  
+diff --git a/tools/ablage/ablage-sweep.sh b/tools/ablage/ablage-sweep.sh
+index dc3fb472..a79019f8 100755
+--- a/tools/ablage/ablage-sweep.sh
++++ b/tools/ablage/ablage-sweep.sh
+@@ -4,5 +4,5 @@ set -euo pipefail
+ Q=""; [ "${1:-}" = "--dry" ] && { Q="?dry=1"; shift; }
+ BASE="${1:-${ABLAGE_URL:-https://www.chc-advisory.com/storage}}"
+ KEY="${ABLAGE_KEY:-placeholder_replaced_by_proxy_000000}"
+-curl -sS --fail-with-body -X POST -H "Authorization: Bearer $KEY" "$BASE/archive.php$Q"
++curl -sS --max-time 60 --fail-with-body -X POST -H "Authorization: Bearer $KEY" "$BASE/archive.php$Q"
+ echo
 diff --git a/tools/testprotokoll/Anleitung-Hochladen.txt b/tools/testprotokoll/Anleitung-Hochladen.txt
 index 1e731734..a84e72b3 100644
 --- a/tools/testprotokoll/Anleitung-Hochladen.txt
@@ -87,7 +98,7 @@ index 1e731734..a84e72b3 100644
  D) SPÄTER: MEHR TESTER
  ----------------------
 diff --git a/tools/testprotokoll/README.md b/tools/testprotokoll/README.md
-index cdc58b54..174ea32e 100644
+index cdc58b54..99bc4978 100644
 --- a/tools/testprotokoll/README.md
 +++ b/tools/testprotokoll/README.md
 @@ -12,7 +12,7 @@ General for all testers; testers are identified only by a pre-assigned number in
@@ -99,27 +110,36 @@ index cdc58b54..174ea32e 100644
  | `build.py` | Assembles the upload folder. `--codes N` only for the first install (writes `codes.php` with SHA-256 hashes and `Tester-Links.txt` next to `testing/`). |
  | `hochgeladen.json` | SHA-256 of every file as it is on the server. Update packages contain only files that differ (Claas 17.12.: copy "everything" in FileZilla without risk). Updated by each `build.py` run unless `--dry`. |
  | `Anleitung-Hochladen.txt` | German upload guide for Claas (goes into the zip). |
-@@ -30,5 +30,18 @@ General for all testers; testers are identified only by a pre-assigned number in
- **Never commit** `Tester-Links.txt` or a generated `codes.php` that is tied to links you do not keep (the hashes alone are
- harmless, but there is no reason to keep them in git). Never put real customer data or tester names in cases.
+@@ -27,8 +27,25 @@ General for all testers; testers are identified only by a pre-assigned number in
+ 4. `python3 tools/testprotokoll/build.py <out>` (changed files only; check `Geaenderte-Dateien.txt`) → zip `<out>/testing` as `CHC-KON-Testprotokoll-Web-Update-<yymmdd>-v<n>.zip`.
+ 5. Commit `faelle-quelle.json`, `nummern.txt`, new images.
  
+-**Never commit** `Tester-Links.txt` or a generated `codes.php` that is tied to links you do not keep (the hashes alone are
+-harmless, but there is no reason to keep them in git). Never put real customer data or tester names in cases.
++**Never commit** `Tester-Links.txt` or a generated `codes.php` that is tied to links you do not keep (the codes are
++short: with enough computing power a link can be worked out from its hash, so the hashes must stay private, too). Never put real customer data or tester names in cases.
++
 +## Since build 771
 +
 +- **Saving by itself:** the page saves 2.5 s after typing stops, at once when a result is picked or the case is left, and
 +  keeps unsent text in the browser (`localStorage`) until the server has it. One visit = one log entry that grows
-+  (`sid`); if the text shrinks to less than half, a new entry starts, so nothing written is lost.
++  (`sid`). A new entry starts when less than half of the old text is left or another device wrote in between. Each save
++  carries a rising number (`n`): one that arrives late is ignored. Unsent text is kept per visit, so tabs and builds
++  don't mix. Known limit: text typed without a connection counts from the moment it arrives, not when it was typed.
 +- **Attachments:** `a=datei` (raw body, tester code in header `X-Code`), `a=dateiweg`, `a=bild`. Type by content, not by
 +  name: pictures, PDF, text, ZIP, MP4. Files live in `daten/anhang/<nr>/` (denied from outside); a tester reads only
-+  their own, the admin all. Photos are shrunk in the browser, which also drops location data.
++  their own, the admin all. Photos are shrunk in the browser, which also drops location data; videos, and HEIC
++  photos the browser can't read, are kept as they are, location included (the page says so). Limits: 12 MB per file, 400 MB
++  per tester, 3 GB together. The page sends the code in a header, so picture addresses never contain a link.
 +- **`area`** per entry (`app`, `text`, `seite`; optional) and the CSV columns „Betrifft“ and „Anhang“ (last columns).
 +- **`"site"`** at the top level of `faelle-quelle.json` must equal `SITE` in `index.html`; raise both when `index.html`
 +  changes. An open old page then offers „Neu laden“.
 +- **`"vorher"`** per case (`apps`, `einstellungen`, `faelle`, `hinweis`) feeds the box „Vorher“; leave it out if nothing is needed.
-+
+ 
  Results are stored per build: a tester's latest entry for (case, build) is "the" result; earlier entries stay in the log
  and in the CSV export.
 diff --git a/tools/testprotokoll/faelle-quelle.json b/tools/testprotokoll/faelle-quelle.json
-index 1618eab1..bb10523d 100644
+index 1618eab1..c711db1c 100644
 --- a/tools/testprotokoll/faelle-quelle.json
 +++ b/tools/testprotokoll/faelle-quelle.json
 @@ -8,22 +8,22 @@
@@ -259,7 +279,7 @@ index 1618eab1..bb10523d 100644
    }
 - ]
 + ],
-+ "site": "771"
++ "site": "771-2"
  }
 diff --git a/tools/testprotokoll/hochgeladen.json b/tools/testprotokoll/hochgeladen.json
 index 2912176c..7c05371b 100644
@@ -552,37 +572,73 @@ index 8f1d1a15..07c0cd11 100644
    Require all denied
  </FilesMatch>
 diff --git a/tools/testprotokoll/testing/api.php b/tools/testprotokoll/testing/api.php
-index a1eb65ed..666af154 100644
+index a1eb65ed..b16096cb 100644
 --- a/tools/testprotokoll/testing/api.php
 +++ b/tools/testprotokoll/testing/api.php
-@@ -8,6 +8,10 @@
+@@ -8,10 +8,16 @@
   *  - Case ids/numbers come from faelle.json and are permanent; retired cases stay in the file as inactive.
   *  - Updating the protocol = uploading a new faelle.json + img/. This script creates daten/ and its
   *    deny-all .htaccess itself, so an update package never contains (and never overwrites) daten/.
 + *  - Saving is automatic (Claas 25.12.2026). While somebody keeps writing at one case, the entries of that visit ("sid")
-+ *    are one entry that grows; a much shorter text is a new entry, so nothing written is ever lost.
++ *    are one entry that grows; if less than half of the old text is left, or another device wrote in between, it is a new
++ *    entry. Every save of a visit carries a rising number ("n"): one that arrives late never replaces a newer one.
 + *  - Attachments (Claas 25.12.2026): daten/anhang/<nr>/<id>.<ext>, listed under "files" of the tester. The type is read
 + *    from the content, never from the name; daten/ is closed, so a file is only handed out by this script.
   *  - Access codes: only SHA-256 hashes are on the server (codes*.php). More testers later = upload an
   *    additional codes-<n>.php; existing files stay.
   */
-@@ -21,6 +25,12 @@ header('X-Content-Type-Options: nosniff');
+ declare(strict_types=1);
++ini_set('display_errors', '0'); // an error text in front of the JSON would tell a visitor about the server
+ date_default_timezone_set('Europe/Berlin');
+ header('Content-Type: application/json; charset=utf-8');
+ header('X-Robots-Tag: noindex, nofollow');
+@@ -21,6 +27,13 @@ header('X-Content-Type-Options: nosniff');
  const DATA_DIR = __DIR__ . '/daten';
  const MAX_NOTE = 4000;
  const MAX_ENTRIES = 20000;
 +const MAX_FILE = 12 * 1024 * 1024;   // one attachment
 +const MAX_FILES = 500;               // per tester
 +const MAX_BYTES = 400 * 1024 * 1024; // per tester
++const MAX_ALL = 3 * 1024 * 1024 * 1024; // attachments of all testers together
 +const AREAS = ['app' => 'App', 'text' => 'Testanleitung', 'seite' => 'Testseite'];
 +const TYPES = ['jpg' => 'image/jpeg', 'png' => 'image/png', 'gif' => 'image/gif', 'webp' => 'image/webp', 'heic' => 'image/heic',
 +    'mp4' => 'video/mp4', 'pdf' => 'application/pdf', 'zip' => 'application/zip', 'txt' => 'text/plain; charset=utf-8'];
  const STATUSES = ['ok', 'teilweise', 'fehler', 'offen', 'antwort'];
  const LABELS = ['ok' => 'Bestanden', 'teilweise' => 'Teilweise', 'fehler' => 'Nicht bestanden', 'offen' => 'Nicht getestet', 'antwort' => 'Beantwortet', 'phone' => 'Telefon', 'tablet' => 'Tablet'];
  
-@@ -96,8 +106,56 @@ function clean(string $s, int $max): string {
+@@ -39,9 +52,12 @@ function codes(): array {
+     return $all;
+ }
+ 
++/** A value from outside as text; a list or anything else counts as empty. */
++function text(mixed $v): string { return is_string($v) ? $v : (is_int($v) ? (string)$v : ''); }
++
+ /** Returns the tester number ("07") or "admin" for a valid code; fails with 403 otherwise. */
+-function who(?string $code): string {
+-    $code = strtoupper(trim((string)$code));
++function who(mixed $code): string {
++    $code = strtoupper(trim(text($code)));
+     if ($code === '' || strlen($code) > 40) fail(403, 'Link ungültig');
+     $h = hash('sha256', $code);
+     foreach (codes() as $hash => $role) {
+@@ -78,9 +94,12 @@ function updateTester(string $nr, callable $change): array {
+     $lock = fopen("$f.lock", 'c');
+     if (!$lock || !flock($lock, LOCK_EX)) fail(500, 'Speichern nicht möglich (Sperre)');
+     try {
++        // A file that cannot be read is never replaced by an empty one.
++        if (is_file($f) && !is_array(json_decode((string)file_get_contents($f), true))) fail(500, 'Die Datei mit den Ergebnissen ist nicht lesbar');
+         $d = readTester($nr);
+         $d = $change($d);
+         $json = json_encode($d, JSON_UNESCAPED_UNICODE | JSON_PRETTY_PRINT);
++        if ($json === false) fail(500, 'Speichern fehlgeschlagen');
+         if (is_file($f)) @copy($f, "$f.bak");
+         $tmp = "$f.tmp";
+         if (file_put_contents($tmp, $json) === false || !rename($tmp, $f)) fail(500, 'Speichern fehlgeschlagen');
+@@ -96,7 +115,66 @@ function clean(string $s, int $max): string {
      return mb_substr(trim($s), 0, $max);
  }
  
+-$a = $_GET['a'] ?? '';
 +/** What a file is, by its first bytes; null = nothing we take. Text (also CSV, XML) is handed out as plain text only. */
 +function kindOf(string $b): ?string {
 +    if (str_starts_with($b, "\xFF\xD8\xFF")) return 'jpg';
@@ -596,6 +652,16 @@ index a1eb65ed..666af154 100644
 +    return null;
 +}
 +
++/** True if at least half of the old text is still there, at the start and the end: the text was carried on or corrected. */
++function carriedOn(string $old, string $new): bool {
++    $min = min(strlen($old), strlen($new));
++    $start = strspn($old ^ $new, "\0");
++    $end = min($min - $start, strspn(strrev($old) ^ strrev($new), "\0"));
++    return ($start + $end) * 2 >= strlen($old);
++}
++/** One line of the CSV, without PHP's own escape character: every text stays in its cell, as Excel expects it. */
++function csvRow($out, array $row): void { fputcsv($out, $row, ';', '"', ''); }
++
 +function validCase(string $case): void { if (!preg_match('/^[a-z0-9_-]{1,20}$/', $case)) fail(400, 'Ungültiger Testfall'); }
 +function validBuild(string $build): void { if (!preg_match('/^[0-9]{1,6}$/', $build)) fail(400, 'Ungültiger Build'); }
 +function filePath(string $nr, array $f): string {
@@ -603,13 +669,13 @@ index a1eb65ed..666af154 100644
 +    return DATA_DIR . "/anhang/$nr/{$f['id']}.{$f['ext']}";
 +}
 +
- $a = $_GET['a'] ?? '';
- 
++$a = text($_GET['a'] ?? '');
++
 +// An attachment comes as the plain body of the request: that way the server's own upload limit for forms does not apply.
 +if ($_SERVER['REQUEST_METHOD'] === 'POST' && $a === 'datei') {
 +    $role = who($_SERVER['HTTP_X_CODE'] ?? null);
 +    if ($role === 'admin') fail(403, 'Der Admin-Link kann keine Dateien anhängen');
-+    $case = (string)($_GET['case'] ?? ''); $build = (string)($_GET['build'] ?? '');
++    $case = text($_GET['case'] ?? ''); $build = text($_GET['build'] ?? '');
 +    validCase($case); validBuild($build);
 +    $body = (string)file_get_contents('php://input', false, null, 0, MAX_FILE + 1);
 +    if (strlen($body) > MAX_FILE) fail(413, 'Die Datei ist zu groß (höchstens 12 MB)');
@@ -618,11 +684,12 @@ index a1eb65ed..666af154 100644
 +    $ext = kindOf($body);
 +    if ($ext === null) fail(415, 'Diese Dateiart geht hier nicht. Möglich sind Bilder, PDF, Text, ZIP und kurze Videos (MP4)');
 +    $f = ['id' => bin2hex(random_bytes(12)), 'ext' => $ext, 'case' => $case, 'build' => $build,
-+        'name' => clean(basename(str_replace('\\', '/', (string)($_GET['name'] ?? ''))), 120) ?: "Datei.$ext", 'size' => strlen($body), 'time' => date('c')];
++        'name' => clean(basename(str_replace('\\', '/', text($_GET['name'] ?? ''))), 120) ?: "Datei.$ext", 'size' => strlen($body), 'time' => date('c')];
 +    ensureDataDir();
 +    updateTester($role, function ($d) use ($role, $f, $body) {
 +        $there = array_filter($d['files'] ?? [], fn($x) => empty($x['removed']));
 +        if (count($there) >= MAX_FILES || array_sum(array_column($there, 'size')) + $f['size'] > MAX_BYTES) fail(507, 'Der Platz für Dateien ist voll. Bitte sagen Sie Claas Bescheid');
++        if (array_sum(array_map(fn($p) => (int)@filesize($p), glob(DATA_DIR . '/anhang/*/*') ?: [])) + $f['size'] > MAX_ALL) fail(507, 'Der Platz für Dateien ist voll. Bitte sagen Sie Claas Bescheid');
 +        $path = filePath($role, $f);
 +        if (!is_dir(dirname($path)) && !@mkdir(dirname($path), 0755, true)) fail(500, 'Der Ordner für Dateien konnte nicht angelegt werden');
 +        if (file_put_contents($path, $body) !== strlen($body)) { @unlink($path); fail(500, 'Die Datei konnte nicht gespeichert werden'); }
@@ -632,32 +699,50 @@ index a1eb65ed..666af154 100644
 +    echo json_encode(['ok' => true, 'file' => $f], JSON_UNESCAPED_UNICODE);
 +    exit;
 +}
-+
+ 
  if ($_SERVER['REQUEST_METHOD'] === 'POST') {
      $in = json_decode((string)file_get_contents('php://input', false, null, 0, 200000), true);
-     if (!is_array($in)) fail(400, 'Ungültige Anfrage');
-@@ -113,8 +171,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-         $case = (string)($in['case'] ?? '');
-         $build = (string)($in['build'] ?? '');
-         $status = (string)($in['status'] ?? '');
+@@ -104,36 +182,61 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+     $role = who($in['t'] ?? null);
+     if ($role === 'admin') fail(403, 'Der Admin-Link kann keine Ergebnisse eintragen');
+     if ($a === 'name') {
+-        $name = clean((string)($in['name'] ?? ''), 40);
++        $name = clean(text($in['name'] ?? ''), 40);
+         updateTester($role, function ($d) use ($name) { $d['name'] = $name; return $d; });
+         echo json_encode(['ok' => true]);
+         exit;
+     }
+     if ($a === 'save') {
+-        $case = (string)($in['case'] ?? '');
+-        $build = (string)($in['build'] ?? '');
+-        $status = (string)($in['status'] ?? '');
 -        if (!preg_match('/^[a-z0-9_-]{1,20}$/', $case)) fail(400, 'Ungültiger Testfall');
 -        if (!preg_match('/^[0-9]{1,6}$/', $build)) fail(400, 'Ungültiger Build');
++        $case = text($in['case'] ?? '');
++        $build = text($in['build'] ?? '');
++        $status = text($in['status'] ?? '');
 +        validCase($case); validBuild($build);
          if (!in_array($status, STATUSES, true)) fail(400, 'Ungültiges Ergebnis');
          $entry = [
              'case' => $case, 'build' => $build, 'status' => $status,
-@@ -122,12 +179,35 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-             'device' => clean((string)($in['device'] ?? ''), 20),
+-            'note' => clean((string)($in['note'] ?? ''), MAX_NOTE),
+-            'device' => clean((string)($in['device'] ?? ''), 20),
++            'note' => clean(text($in['note'] ?? ''), MAX_NOTE),
++            'device' => clean(text($in['device'] ?? ''), 20),
              'time' => date('c'),
          ];
-+        if (isset(AREAS[$in['area'] ?? ''])) $entry['area'] = $in['area'];
-+        if (preg_match('/^[a-z0-9]{8,20}$/', (string)($in['sid'] ?? ''))) $entry['sid'] = $in['sid'];
-         $d = updateTester($role, function ($d) use ($entry) {
-+            // The same visit goes on: its entry grows. Looked for from the end, among the last entries only.
-+            for ($i = count($d['log']) - 1; isset($entry['sid']) && $i >= max(0, count($d['log']) - 50); $i--) {
+-        $d = updateTester($role, function ($d) use ($entry) {
++        if (isset(AREAS[text($in['area'] ?? '')])) $entry['area'] = $in['area'];
++        if (preg_match('/^[a-z0-9]{8,20}$/', text($in['sid'] ?? ''))) { $entry['sid'] = $in['sid']; $entry['n'] = max(0, (int)text($in['n'] ?? 0)); }
++        $d = updateTester($role, function ($d) use (&$entry) {
++            // The same visit goes on: its entry grows, as long as it is the newest one of this case.
++            $newest = true;
++            for ($i = count($d['log']) - 1; isset($entry['sid']) && $i >= 0; $i--) {
 +                $e = $d['log'][$i];
-+                if (($e['sid'] ?? '') !== $entry['sid'] || $e['case'] !== $entry['case'] || $e['build'] !== $entry['build']) continue;
-+                if (mb_strlen($entry['note']) * 2 < mb_strlen($e['note'])) break; // much of the text is gone: keep the old one, too
++                if ($e['case'] !== $entry['case'] || $e['build'] !== $entry['build']) continue;
++                if (($e['sid'] ?? '') !== $entry['sid']) { $newest = false; continue; }
++                if (isset($e['n']) && $e['n'] >= $entry['n']) { $entry = $e; return $d; } // came late or twice: the newer one stays
++                if (!$newest || !carriedOn($e['note'], $entry['note'])) break; // a new entry; the old one stays readable
 +                $d['log'][$i] = $entry;
 +                return $d;
 +            }
@@ -670,7 +755,7 @@ index a1eb65ed..666af154 100644
 +        exit;
 +    }
 +    if ($a === 'dateiweg') {
-+        $id = (string)($in['id'] ?? '');
++        $id = text($in['id'] ?? '');
 +        updateTester($role, function ($d) use ($role, $id) {
 +            foreach ($d['files'] ?? [] as $i => $f) if ($f['id'] === $id && empty($f['removed'])) {
 +                @unlink(filePath($role, $f));
@@ -683,18 +768,26 @@ index a1eb65ed..666af154 100644
          exit;
      }
      fail(400, 'Unbekannte Aktion');
-@@ -141,6 +221,23 @@ if ($a === 'load') {
+ }
+ 
+-$role = who($_GET['t'] ?? null);
++$role = who($_SERVER['HTTP_X_CODE'] ?? $_GET['t'] ?? null);
+ 
+ if ($a === 'load') {
+     if ($role === 'admin') { echo json_encode(['role' => 'admin']); exit; }
+@@ -141,6 +244,24 @@ if ($a === 'load') {
      exit;
  }
  
 +if ($a === 'bild') {
-+    $nr = $role === 'admin' ? (string)($_GET['nr'] ?? '') : $role; // a tester only ever gets the own files
++    $nr = $role === 'admin' ? text($_GET['nr'] ?? '') : $role; // a tester only ever gets the own files
 +    foreach (readTester($nr)['files'] ?? [] as $f) if ($f['id'] === ($_GET['id'] ?? '') && empty($f['removed'])) {
 +        $path = filePath($nr, $f);
 +        if (!is_file($path)) break;
 +        header('Content-Type: ' . TYPES[$f['ext']]);
 +        header('Content-Length: ' . filesize($path));
 +        header('Cache-Control: private, max-age=86400');
++        header('Vary: X-Code');
 +        header("Content-Security-Policy: default-src 'none'; sandbox");
 +        $ascii = preg_replace('/[^A-Za-z0-9._ -]/', '_', $f['name']);
 +        header('Content-Disposition: ' . (in_array($f['ext'], ['jpg', 'png', 'gif', 'webp'], true) ? 'inline' : 'attachment') . "; filename=\"$ascii\"; filename*=UTF-8''" . rawurlencode($f['name']));
@@ -707,25 +800,25 @@ index a1eb65ed..666af154 100644
  if ($role !== 'admin') fail(403, 'Nur mit dem Admin-Link');
  
  function allTesters(): array {
-@@ -165,12 +262,14 @@ if ($a === 'csv') {
+@@ -165,12 +286,14 @@ if ($a === 'csv') {
      header('Content-Disposition: attachment; filename="Testprotokoll-Ergebnisse-' . date('ymd') . '.csv"');
      $out = fopen('php://output', 'w');
      fwrite($out, "\xEF\xBB\xBF"); // Excel: UTF-8
 -    fputcsv($out, ['Tester', 'Name', 'Testfall', 'Build', 'Ergebnis', 'Gerät', 'Zeit', 'Notiz'], ';');
-+    fputcsv($out, ['Tester', 'Name', 'Testfall', 'Build', 'Ergebnis', 'Gerät', 'Zeit', 'Notiz', 'Betrifft', 'Anhang'], ';');
++    csvRow($out, ['Tester', 'Name', 'Testfall', 'Build', 'Ergebnis', 'Gerät', 'Zeit', 'Notiz', 'Betrifft', 'Anhang']);
      foreach (allTesters() as $t) {
          foreach ($t['log'] as $e) {
              // Leading = + - @ would be read as a formula by Excel; prefix with an apostrophe.
 -            fputcsv($out, [$t['tester'], safe($t['name']), $e['case'], $e['build'], LABELS[$e['status']] ?? $e['status'], LABELS[$e['device'] ?? ''] ?? '', date('d.m.Y H:i', strtotime($e['time'])), safe($e['note'])], ';');
-+            fputcsv($out, [$t['tester'], safe($t['name']), $e['case'], $e['build'], LABELS[$e['status']] ?? $e['status'], LABELS[$e['device'] ?? ''] ?? '', date('d.m.Y H:i', strtotime($e['time'])), safe($e['note']), AREAS[$e['area'] ?? ''] ?? '', ''], ';');
++            csvRow($out, [$t['tester'], safe($t['name']), $e['case'], $e['build'], LABELS[$e['status']] ?? $e['status'], LABELS[$e['device'] ?? ''] ?? '', date('d.m.Y H:i', strtotime($e['time'])), safe($e['note']), AREAS[$e['area'] ?? ''] ?? '', '']);
          }
 +        foreach ($t['files'] ?? [] as $f) if (empty($f['removed']))
-+            fputcsv($out, [$t['tester'], safe($t['name']), $f['case'], $f['build'], 'Anhang', '', date('d.m.Y H:i', strtotime($f['time'])), safe($f['name']), '', $f['id']], ';');
++            csvRow($out, [$t['tester'], safe($t['name']), $f['case'], $f['build'], 'Anhang', '', date('d.m.Y H:i', strtotime($f['time'])), safe($f['name']), '', $f['id']]);
      }
      exit;
  }
 diff --git a/tools/testprotokoll/testing/index.html b/tools/testprotokoll/testing/index.html
-index e4f580fe..f7288c26 100644
+index e4f580fe..a18b1c4d 100644
 --- a/tools/testprotokoll/testing/index.html
 +++ b/tools/testprotokoll/testing/index.html
 @@ -24,8 +24,8 @@ header .sp{flex:1}
@@ -749,7 +842,7 @@ index e4f580fe..f7288c26 100644
  details.old summary{cursor:pointer;color:var(--muted);font-size:14px;margin:14px 8px 4px}
  article{padding:20px 28px 80px;max-width:980px}
  article h2{margin:0 0 4px;font-size:24px}
-@@ -61,13 +64,34 @@ textarea{width:100%;min-height:90px;margin-top:10px;font:inherit;padding:8px;bor
+@@ -61,13 +64,35 @@ textarea{width:100%;min-height:90px;margin-top:10px;font:inherit;padding:8px;bor
  .btn.ghost{background:transparent;color:var(--accent);border:1px solid var(--accent)}
  .btn:disabled{opacity:.5;cursor:default}
  .msg{font-size:14px;color:var(--muted)}
@@ -772,6 +865,7 @@ index e4f580fe..f7288c26 100644
 +.files .f{width:150px;font-size:13px;border:1px solid var(--line);border-radius:8px;padding:8px;overflow-wrap:anywhere}
 +.files .f img{display:block;width:100%;height:110px;object-fit:contain;background:var(--open-soft);border-radius:4px;margin-bottom:4px}
 +.files .f button{font:inherit;color:var(--accent);background:none;border:0;padding:4px 0;cursor:pointer;text-decoration:underline}
++#notice{position:fixed;left:16px;right:16px;bottom:16px;max-width:640px;margin:auto;background:var(--card);color:var(--ink);border:2px solid var(--bad);border-radius:12px;padding:12px 16px;display:flex;gap:12px;align-items:center;justify-content:space-between;z-index:9}
 +.box.drop{outline:3px dashed var(--accent)}
 +button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
  .hist{font-size:14px;margin:8px 0 0;padding:0;list-style:none}
@@ -785,7 +879,7 @@ index e4f580fe..f7288c26 100644
  td.c{text-align:center}
  .menu-btn{display:none}
  .pn{display:flex;gap:10px;justify-content:space-between;margin:0 0 14px}
-@@ -80,6 +104,7 @@ td.c{text-align:center}
+@@ -80,6 +105,7 @@ td.c{text-align:center}
    nav{display:none;position:static;max-height:none;border-right:0;border-bottom:1px solid var(--line)}
    nav.open{display:block}
    .menu-btn{display:inline-block}
@@ -793,17 +887,44 @@ index e4f580fe..f7288c26 100644
    article{padding:16px 16px 80px}
    .choices{grid-template-columns:repeat(2,1fr)}
    .body.phone img{max-width:100%}
-@@ -97,6 +122,9 @@ const $ = (s, r = document) => r.querySelector(s);
+@@ -97,6 +123,9 @@ const $ = (s, r = document) => r.querySelector(s);
  const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"}[c]));
  const code = new URLSearchParams(location.search).get("t") || "";
  const app = $("#app");
 +/** Fassung of this page. faelle.json names the one it belongs to; if they differ, the browser shows an old copy. */
-+const SITE = "771";
++const SITE = "771-2";
 +const AREAS = {app: "App", text: "Testanleitung", seite: "Testseite"};
  let data, me, cur, device = "tablet", appSel = "kontor";
  try { device = localStorage.getItem("kontor-device") || "tablet"; } catch (e) {}
  try { appSel = localStorage.getItem("kontor-app") || "kontor"; } catch (e) {}
-@@ -123,6 +151,29 @@ function latest(log, build) {
+@@ -111,10 +140,24 @@ async function api(a, body) {
+   const r = body
+     ? await fetch(`api.php?a=${a}`, {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify({t: code, ...body})})
+     : await fetch(`api.php?a=${a}&t=${encodeURIComponent(code)}`);
+-  const j = await r.json().catch(() => ({error: "Keine Verbindung"}));
+-  if (!r.ok) throw new Error(j.error || "Fehler");
++  return answer(r, j => !!body || !!(j.role || j.testers));
++}
++/** The server's answer, but only if it really is ours: anything else counts as „not done“, so nothing typed is let go. */
++async function answer(r, good) {
++  const j = await r.json().catch(() => null);
++  if (!r.ok || !j || !(j.ok || j.role || j.testers) || !good(j)) throw new Error(j?.error || "Der Server hat nicht richtig geantwortet");
+   return j;
+ }
++/** Every browser words a lost connection differently; it is always a TypeError. */
++const why = e => e instanceof TypeError ? "keine Verbindung" : e.message;
++/** A message that stays until it is closed, for something that went wrong at a case the person has already left. */
++function notice(t) {
++  $("#notice")?.remove();
++  const n = document.createElement("div"); n.id = "notice"; n.setAttribute("role", "alert");
++  n.innerHTML = `<span>${esc(t)}</span><button class="btn ghost" type="button">Schließen</button>`;
++  n.querySelector("button").onclick = () => n.remove();
++  document.body.append(n);
++}
+ 
+ /** Latest entry per case for one build (the log is append-only; later entries win). */
+ function latest(log, build) {
+@@ -123,6 +166,61 @@ function latest(log, build) {
    return m;
  }
  
@@ -823,23 +944,56 @@ index e4f580fe..f7288c26 100644
 +  get(k) { try { return JSON.parse(localStorage.getItem(k)); } catch (e) { return null; } },
 +  set(k, v) { try { v === null ? localStorage.removeItem(k) : localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} },
 +};
-+/** What is typed but not on the server yet stays in the browser, per case, until it is. */
-+const draftKey = id => `kontor-draft-${me.tester}-${id}`;
++/**
++ * What is typed but not on the server yet stays in the browser until it is: one draft per visit of a case, so two tabs
++ * or an earlier build never overwrite each other. (Until 25.12.2026 one per case, without „:“; those are still sent.)
++ */
++const draftHead = () => `kontor-draft-${me.tester}-`;
++const draftKey = (id, sid) => `${draftHead()}${id}:${sid}`;
++function drafts() {
++  const out = [];
++  try { for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (k.startsWith(draftHead())) out.push(k); } } catch (e) {}
++  return out.map(k => ({key: k, id: k.slice(draftHead().length).split(":")[0], d: store.get(k)})).filter(x => x.d && data.cases.some(c => c.id === x.id));
++}
++/** The code goes along in a header, so that the address of a picture never contains a person's link. */
++const blobs = {};
++const blobOf = q => blobs[q] ||= fetch(`api.php?${q}`, {headers: {"X-Code": code}}).then(async r => {
++  if (!r.ok) throw new Error((await r.json().catch(() => ({}))).error || "Fehler");
++  return URL.createObjectURL(await r.blob());
++}).catch(e => { delete blobs[q]; throw e; });
++const seen = new IntersectionObserver(es => es.forEach(e => {
++  if (!e.isIntersecting) return;
++  seen.unobserve(e.target);
++  blobOf(e.target.dataset.q).then(u => { e.target.src = u; }).catch(() => { e.target.alt += " (nicht geladen)"; });
++}), {rootMargin: "300px"});
++const showPictures = r => r?.querySelectorAll("img[data-q]:not([src])").forEach(i => seen.observe(i));
++addEventListener("click", async ev => {
++  const a = ev.target.closest?.("a[data-q]"); if (!a) return;
++  ev.preventDefault();
++  const w = "view" in a.dataset ? open("", "_blank") : null; // opened within the click, otherwise the browser blocks it
++  try {
++    const u = await blobOf(a.dataset.q);
++    if (w) { w.location = u; return; }
++    const l = document.createElement("a"); l.href = u; l.download = a.dataset.name; document.body.append(l); l.click(); l.remove();
++    if (a.dataset.q.startsWith("a=csv")) delete blobs[a.dataset.q]; // the next one is to be fresh
++  } catch (e) { w?.close(); notice(`„${a.dataset.name}“ konnte nicht geöffnet werden: ${why(e)}.`); }
++});
 +const filesOf = id => (me.files || []).filter(f => f.case === id && !f.removed);
-+const fileUrl = (f, nr) => `api.php?a=bild&id=${f.id}${nr ? "&nr=" + nr : ""}&t=${encodeURIComponent(code)}`;
++const fileQ = (f, nr) => `a=bild&id=${f.id}${nr ? "&nr=" + nr : ""}`;
 +const isPicture = f => ["jpg", "png", "gif", "webp"].includes(f.ext);
 +const size = b => b > 1e6 ? (b / 1e6).toLocaleString("de-DE", {maximumFractionDigits: 1}) + " MB" : Math.max(1, Math.round(b / 1000)) + " KB";
 +
  async function start() {
    if (!code) return center("Bitte verwenden Sie Ihren persönlichen Link.");
    try {
-@@ -136,70 +187,152 @@ async function start() {
+@@ -136,70 +234,152 @@ async function start() {
      if (!APPS.some(a => a[0] === appSel)) appSel = "kontor";
      cur = hit ? first : (data.cases.find(c => inApp(c, appSel)) || data.cases[0]).id;
      render();
 +    sendDrafts(); setInterval(sendDrafts, 20000); addEventListener("online", sendDrafts);
    } catch (e) {
-     center(e.message === "Link ungültig" ? "Link ungültig." : "Das Protokoll konnte nicht geladen werden: " + e.message);
+-    center(e.message === "Link ungültig" ? "Link ungültig." : "Das Protokoll konnte nicht geladen werden: " + e.message);
++    center(e.message === "Link ungültig" ? "Link ungültig." : "Das Protokoll konnte nicht geladen werden: " + why(e));
    }
  }
  
@@ -1009,7 +1163,7 @@ index e4f580fe..f7288c26 100644
    const now = last[c.id];
    // Previous / next within the cases shown for the selected app (active ones, nav order).
    const seq = data.cases.filter(x => inApp(x, appSel) && x.active !== false);
-@@ -214,16 +347,13 @@ function article(last) {
+@@ -214,16 +394,13 @@ function article(last) {
        ${c.active === false ? `<span class="badge">nicht mehr aktiv seit Build ${esc(c.retired || "?")}</span>` : ""}
        ${c.since === data.build ? `<span class="badge new">neu in Build ${esc(c.since)}</span>` : ""}</h2>
      ${c.retiredNote ? `<p class="msg">${esc(c.retiredNote)}</p>` : ""}
@@ -1030,8 +1184,18 @@ index e4f580fe..f7288c26 100644
    // Phone mode: swap to the phone screenshot where one exists.
    art.querySelectorAll("img[data-phone]").forEach(i => { if (device === "phone") i.src = i.dataset.phone; });
    if (device === "phone") art.querySelectorAll("img:not([data-phone])").forEach(i => i.closest("figure")?.classList.add("tabletonly"));
-@@ -247,39 +377,155 @@ function wireName() {
+@@ -241,45 +418,178 @@ function wireName() {
+   const b = $("#nmsave"); if (!b) return;
+   b.onclick = async () => {
+     try { await api("name", {name: $("#nm").value}); me.name = $("#nm").value.trim(); render(); }
+-    catch (e) { $("#nmmsg").textContent = "Nicht gespeichert: " + e.message; }
++    catch (e) { $("#nmmsg").textContent = "Nicht gespeichert: " + why(e); }
+   };
+ }
  
++/** Unsent text of this case and build, the newest one; an earlier build's is only sent, never shown as today's. */
++const openDraft = id => drafts().filter(x => x.id === id && x.d.build === data.build).map(x => x.d).sort((a, b) => (b.at || 0) - (a.at || 0))[0] || null;
++
  function resultBox(now, c) {
    if (c && c.kind === "info") return ""; // info page (e.g. the test-week plan): nothing to record
 -  if (c && c.kind === "frage") return `<div class="box"><h3>Ihre Antwort</h3>
@@ -1043,8 +1207,7 @@ index e4f580fe..f7288c26 100644
 -    <textarea id="note" maxlength="4000" placeholder="Was ist passiert? Was haben Sie erwartet? (bei „Teilweise“ und „Nicht bestanden“ bitte ausfüllen; eine Notiz geht auch ohne Ergebnis)">${esc(now?.note || "")}</textarea>
 -    <div class="row"><button class="btn" id="save" disabled>Speichern</button><span class="msg" id="msg">${now ? "Zuletzt gespeichert: " + esc(new Date(now.time).toLocaleString("de-DE")) : ""}</span></div>
 -    <p class="msg">Jede Speicherung wird mit Datum festgehalten; frühere Einträge bleiben erhalten.</p></div>`;
-+  const draft = store.get(draftKey(c.id));
-+  const d = draft && draft.build === data.build ? draft : null;
++  const d = openDraft(c.id);
 +  const note = d ? d.note : now?.note || "", pick = d ? d.status : now?.status, area = d ? d.area : now?.area;
 +  const state = d ? "Noch nicht gespeichert." : now ? "Zuletzt gespeichert: " + when(now.time) : "";
 +  const foot = `<div class="files" id="files">${filesHtml(c.id)}</div>
@@ -1053,7 +1216,8 @@ index e4f580fe..f7288c26 100644
 +      <input type="file" id="file" multiple hidden accept="image/*,video/mp4,.pdf,.txt,.csv,.xml,.zip">
 +      <span class="msg" id="msg" role="status">${esc(state)}</span></div>
 +    <p class="msg">Ihre Eingaben werden von selbst gespeichert, sobald Sie kurz aufhören zu tippen (sofort: Strg + Enter). Frühere Einträge bleiben erhalten.
-+      Bilder können Sie auch mit Strg + V einfügen oder hierher ziehen. Bitte nur Bilder mit TEST-Daten.</p>`;
++      Bilder können Sie auch mit Strg + V einfügen oder hierher ziehen. Bitte nur Bilder mit TEST-Daten.
++      Bei Videos und manchen iPhone-Fotos (HEIC) bleibt eine Ortsangabe in der Datei, falls das Gerät sie speichert.</p>`;
 +  if (c.kind === "frage") return `<div class="box" id="result"><h3>Ihre Antwort</h3>
 +    <textarea id="note" maxlength="4000" aria-label="Ihre Antwort" placeholder="Ihre Antwort – gern in eigenen Worten">${esc(note)}</textarea>${foot}</div>`;
 +  const was = !now || now.status === "offen" ? earlier(c.id) : null, n = lastNote(c.id);
@@ -1066,39 +1230,39 @@ index e4f580fe..f7288c26 100644
 +    <div class="area" id="area"><span>Worum geht es? (freiwillig)</span>${Object.entries(AREAS).map(([k, t]) => `<button type="button" data-k="${k}" class="${area === k ? "on" : ""}" aria-pressed="${area === k}">${t}</button>`).join("")}</div>${foot}</div>`;
 +}
 +function filesHtml(id) {
-+  return filesOf(id).map(f => `<div class="f">${isPicture(f) ? `<a href="${fileUrl(f)}" target="_blank" rel="noopener"><img src="${fileUrl(f)}" alt="${esc(f.name)}" loading="lazy"></a>` : `<a href="${fileUrl(f)}">`}${esc(f.name)}${isPicture(f) ? "" : "</a>"}<br>
++  return filesOf(id).map(f => `<div class="f"><a href="#" data-q="${fileQ(f)}" data-name="${esc(f.name)}" ${isPicture(f) ? "data-view" : ""}>${isPicture(f) ? `<img data-q="${fileQ(f)}" alt="">` : ""}${esc(f.name)}</a><br>
 +    <span class="msg">${size(f.size)} · Build ${esc(f.build)}</span><br><button type="button" data-rm="${f.id}" aria-label="${esc(f.name)} entfernen">Entfernen</button></div>`).join("");
 +}
 +
 +/** Set while a case with a result box is open: saves what is not saved yet. */
 +let leave = null;
 +
-+async function send(id, x) {
++/** [key] = where the draft is kept; it goes only if nothing newer has been typed meanwhile. */
++async function send(id, x, key) {
 +  const r = await fetch("api.php?a=save", {method: "POST", keepalive: true, headers: {"Content-Type": "application/json"},
-+    body: JSON.stringify({t: code, case: id, build: x.build, status: x.status || "offen", note: x.note, area: x.area || "", sid: x.sid, device: x.device})});
-+  const j = await r.json().catch(() => ({error: "Keine Verbindung"}));
-+  if (!r.ok) throw new Error(j.error || "Fehler");
++    body: JSON.stringify({t: code, case: id, build: x.build, status: x.status || "offen", note: x.note, area: x.area || "", sid: x.sid, n: x.n || 0, device: x.device})});
++  const j = await answer(r, j => j.entry && Array.isArray(j.log));
 +  me.log = me.log.filter(e => e.case !== id).concat(j.log); // the server's list of this case, whichever entry it changed
-+  const d = store.get(draftKey(id));
-+  if (d && d.sid === x.sid && d.note === x.note && d.status === x.status && d.area === x.area) store.set(draftKey(id), null);
++  const d = store.get(key);
++  if (d && (d.n || 0) === (x.n || 0) && d.note === x.note && d.status === x.status && d.area === x.area) store.set(key, null);
 +  return j.entry;
 +}
 +/** What did not get through before (no connection, page closed) follows by itself; the open case looks after itself. */
-+let sending = false;
++let sending = false, mine = "";
 +async function sendDrafts() {
 +  if (sending || !me) return;
 +  sending = true;
 +  try {
-+    for (const c of data.cases) {
-+      if (c.id === cur && leave) continue;
-+      const d = store.get(draftKey(c.id)); if (!d) continue;
-+      try { await send(c.id, d); refresh(); } catch (e) { break; }
++    for (const x of drafts().sort((a, b) => (a.d.at || 0) - (b.d.at || 0))) {
++      if (x.key === mine) continue;
++      try { await send(x.id, x.d, x.key); refresh(); } catch (e) { break; }
 +    }
 +  } finally { sending = false; }
  }
 +
  function wireResult(c, now) {
-+  leave = null;
++  leave = null; mine = "";
++  showPictures($("#files"));
    const save = $("#save"); if (!save) return;
 -  let pick = c.kind === "frage" ? "antwort" : (now?.status || null);
 -  // A note alone is enough: without a chosen result it is saved as „Nicht getestet“ (or keeps the last result).
@@ -1106,9 +1270,12 @@ index e4f580fe..f7288c26 100644
 -    const note = $("#note").value.trim();
 -    save.disabled = (!pick && !note) || (c.kind === "frage" && !note) || (now && (pick || "offen") === now.status && note === (now.note || ""));
 +  const note = $("#note"), msg = $("#msg"), here = () => note.isConnected;
-+  const draft = store.get(draftKey(c.id)), d = draft && draft.build === data.build ? draft : null;
++  const d = openDraft(c.id);
 +  const x = {build: data.build, status: c.kind === "frage" ? "antwort" : d ? d.status : now?.status || null, note: d ? d.note : now?.note || "", area: d ? d.area : now?.area || null,
-+    sid: d?.sid || Array.from(crypto.getRandomValues(new Uint8Array(8)), b => b.toString(36).padStart(2, "0")).join(""), device};
++    sid: Array.from(crypto.getRandomValues(new Uint8Array(8)), b => b.toString(36).padStart(2, "0")).join(""), n: 0, at: 0, device};
++  const key = mine = draftKey(c.id, x.sid), keep = () => { x.n++; x.at = Date.now(); store.set(key, x); };
++  // Unsent text found here goes on in this visit; its old draft is not needed any more.
++  if (d) { keep(); drafts().filter(y => y.id === c.id && y.key !== key && y.d.build === data.build && y.d.note === d.note && y.d.status === d.status && y.d.area === d.area).forEach(y => store.set(y.key, null)); }
 +  // What the server has: nothing to save as long as it says the same.
 +  let there = {status: now?.status || null, note: now?.note || "", area: now?.area || null}, timer = 0, running = null;
 +  const dirty = () => (x.note.trim() !== there.note.trim() || (x.status || "offen") !== (there.status || "offen") || (x.area || null) !== (there.area || null))
@@ -1117,28 +1284,39 @@ index e4f580fe..f7288c26 100644
 +  const run = async () => {
 +    clearTimeout(timer);
 +    if (running) { await running; }
-+    if (!dirty()) { if (here()) save.disabled = true; return; }
++    // The same text may have arrived meanwhile, sent as a draft or by the visit before: then there is nothing to do.
++    const l = latest(me.log, data.build)[c.id];
++    if (l) there = {status: l.status, note: l.note, area: l.area || null};
++    if (!dirty()) { store.set(key, null); if (here()) { save.disabled = true; if (l) say("Gespeichert um " + clock(l.time) + " Uhr."); } return; }
 +    const sent = {...x};
 +    say("Wird gespeichert …");
-+    running = send(c.id, sent).then(e => {
++    running = send(c.id, sent, key).then(e => {
 +      there = {status: sent.status || "offen", note: sent.note, area: sent.area}; now = e;
 +      refresh();
-+      if (dirty()) later(); else { say("Gespeichert um " + clock(e.time) + " Uhr."); if (here()) save.disabled = true; }
++      if (dirty()) timer = setTimeout(run, 2500); else { store.set(key, null); say("Gespeichert um " + clock(e.time) + " Uhr."); if (here()) save.disabled = true; }
 +    }).catch(e => {
-+      say(`Noch nicht gespeichert: ${e.message === "Failed to fetch" ? "keine Verbindung" : e.message}. Ihr Text bleibt hier und wird gleich noch einmal gesendet.`, true);
++      say(`Noch nicht gespeichert: ${why(e)}. Ihr Text bleibt hier und wird gleich noch einmal gesendet.`, true);
 +      if (here()) { save.disabled = false; timer = setTimeout(run, 15000); }
 +    }).finally(() => { running = null; });
 +    await running;
 +  };
 +  const later = (ms = 2500) => {
 +    clearTimeout(timer);
-+    if (!dirty()) { store.set(draftKey(c.id), null); save.disabled = true; say(now ? "Gespeichert." : ""); return; }
-+    store.set(draftKey(c.id), x); save.disabled = false; say("Wird gleich gespeichert …");
++    keep();
++    if (!dirty()) { if (!running) store.set(key, null); save.disabled = true; say(now ? "Gespeichert." : ""); return; }
++    save.disabled = false; say("Wird gleich gespeichert …");
 +    timer = setTimeout(run, ms);
++  };
++  // Closing the page does not wait for a save under way: the number n tells the server which of the two is newer.
++  leave = closing => {
++    clearTimeout(timer);
++    if (!dirty()) return;
++    if (!closing || !running) { run(); return; }
++    const sent = {...x};
++    send(c.id, sent, key).then(e => { there = {status: sent.status || "offen", note: sent.note, area: sent.area}; now = e; refresh(); }).catch(() => {});
    };
 -  app.querySelectorAll(".choices button").forEach(b => b.onclick = () => {
 -    pick = b.dataset.s; app.querySelectorAll(".choices button").forEach(x => x.classList.toggle("on", x === b)); dirty();
-+  leave = () => { clearTimeout(timer); if (dirty()) run(); };
 +  const choose = (box, key, attr, again) => box.forEach(b => b.onclick = () => {
 +    x[key] = again && x[key] === b.dataset[attr] ? null : b.dataset[attr];
 +    box.forEach(y => { const on = y.dataset[attr] === x[key]; y.classList.toggle("on", on); y.setAttribute("aria-pressed", on); });
@@ -1162,15 +1340,15 @@ index e4f580fe..f7288c26 100644
 +  note.onblur = () => { if (dirty()) run(); };
 +  save.onclick = run;
 +  $("#result").onkeydown = ev => { if (ev.key === "Enter" && (ev.ctrlKey || ev.metaKey)) { ev.preventDefault(); run(); } };
-+  if (dirty()) later(500);
++  if (dirty()) { save.disabled = false; timer = setTimeout(run, 500); } else if (d) { store.set(key, null); say("Zuletzt gespeichert: " + when(now.time)); } // it had arrived after all
 +  // The text box keeps the height it was given, here and at the next case.
 +  const h = store.get("kontor-note-h"); if (h) note.style.height = h + "px";
 +  let first = true;
 +  new ResizeObserver(() => { if (first || !here() || !note.offsetHeight) { first = false; return; } if (note.style.height) store.set("kontor-note-h", note.offsetHeight); }).observe(note);
 +  wireFiles(c, say);
 +}
-+addEventListener("visibilitychange", () => { if (document.visibilityState === "hidden" && leave) leave(); });
-+addEventListener("pagehide", () => { if (leave) leave(); });
++addEventListener("visibilitychange", () => { if (document.visibilityState === "hidden" && leave) leave(true); });
++addEventListener("pagehide", () => { if (leave) leave(true); });
 +
 +/** Pictures are redrawn as JPEG when large or a photo: quicker, and place and camera data of a photo stay behind. */
 +async function lighter(file) {
@@ -1185,7 +1363,7 @@ index e4f580fe..f7288c26 100644
 +}
 +function wireFiles(c, say) {
 +  const box = $("#result"), list = $("#files"), pick = $("#file");
-+  const draw = () => { if (list.isConnected) list.innerHTML = filesHtml(c.id); };
++  const draw = () => { if (list.isConnected) { list.innerHTML = filesHtml(c.id); showPictures(list); } };
 +  const add = async files => {
 +    let n = 0, bad = "";
 +    for (const f of files) {
@@ -1194,11 +1372,11 @@ index e4f580fe..f7288c26 100644
 +        const b = await lighter(f);
 +        if (b.size > 12 * 1024 * 1024) throw new Error("größer als 12 MB");
 +        const r = await fetch(`api.php?a=datei&case=${c.id}&build=${data.build}&name=${encodeURIComponent(b.name)}`, {method: "POST", headers: {"X-Code": code, "Content-Type": "application/octet-stream"}, body: b});
-+        const j = await r.json().catch(() => ({error: "keine Antwort"}));
-+        if (!r.ok) throw new Error(j.error || "Fehler");
++        const j = await answer(r, j => j.file?.id);
 +        (me.files ||= []).push(j.file); n++; draw();
-+      } catch (e) { bad = `„${f.name}“ wurde nicht angehängt: ${e.message === "Failed to fetch" ? "keine Verbindung" : e.message}.`; }
++      } catch (e) { bad += `${bad ? " " : ""}„${f.name}“ wurde nicht angehängt: ${why(e)}.`; }
 +    }
++    if (bad && !list.isConnected) notice(`${c.nr || c.title}: ${bad}`);
 +    say(bad || (n === 1 ? "Datei angehängt." : `${n} Dateien angehängt.`), !!bad);
 +  };
 +  $("#attach").onclick = () => pick.click();
@@ -1210,11 +1388,19 @@ index e4f580fe..f7288c26 100644
 +  list.onclick = async ev => {
 +    const id = ev.target.dataset?.rm; if (!id || !confirm("Diese Datei entfernen? Sie wird auf dem Server gelöscht.")) return;
 +    try { await api("dateiweg", {id}); me.files = me.files.filter(f => f.id !== id); draw(); say("Datei entfernt."); }
-+    catch (e) { say("Nicht entfernt: " + e.message, true); }
++    catch (e) { say("Nicht entfernt: " + why(e), true); }
    };
  }
  
-@@ -301,8 +547,10 @@ async function admin() {
+@@ -294,15 +604,18 @@ async function admin() {
+       <span class="meta">${testers.length} Tester mit Einträgen</span><span class="sp"></span>
+       <label class="meta">App <select id="ap"><option value="">alle</option>${APPS.map(([k, n]) => `<option value="${k}" ${k === appF ? "selected" : ""}>${esc(n)}</option>`).join("")}</select></label>
+       <label class="meta">Build <select id="b">${builds.map(b => `<option ${b === build ? "selected" : ""}>${esc(b)}</option>`).join("")}</select></label>
+-      <a class="btn" href="api.php?a=csv&t=${encodeURIComponent(code)}">Alle Einträge als CSV</a></header>
++      <a class="btn" href="#" data-q="a=csv" data-name="Testprotokoll-Ergebnisse-${new Date().toISOString().slice(2, 10).replace(/-/g, "")}.csv">Alle Einträge als CSV</a></header>
+       <article style="max-width:none"><table><thead><tr><th>Testfall</th>${testers.map(t => `<th class="c">${esc(t.tester)}${t.name ? "<br>" + esc(t.name) : ""}</th>`).join("")}</tr></thead><tbody>
+       ${cases.map(c => `<tr style="${c.active === false ? "opacity:.55" : ""}"><td>${esc(c.nr)} · ${appOf(c) !== "kontor" ? `<span class="badge">${esc((APPS.find(a => a[0] === appOf(c)) || ["", appOf(c)])[1])}</span> ` : ""}${esc(c.title)}${c.active === false ? " (inaktiv)" : ""}</td>${L.map(l => {
+         const e = l[c.id];
          return `<td class="c" title="${e ? esc(STATUS[e.status] + (e.note ? ": " + e.note : "")) : ""}">${e ? `<span class="dot ${e.status}" style="display:inline-block"></span>${e.note ? " 💬" : ""}` : ""}</td>`;
        }).join("")}</tr>`).join("")}
        </tbody></table>
@@ -1223,7 +1409,8 @@ index e4f580fe..f7288c26 100644
 +      <h3 style="margin-top:28px">Bemerkungen (Build ${esc(build)})</h3><ul class="hist">${testers.flatMap(t => t.log.filter((e, i) => e.build === build && e.note && !t.log.slice(i + 1).some(l => l.case === e.case && l.build === build && l.note === e.note)).map(e =>
 +        `<li><b>${esc(data.cases.find(c => c.id === e.case)?.nr || e.case)}</b> · Tester ${esc(t.tester)} · ${esc(STATUS[e.status])}${e.area ? " · betrifft: " + esc(AREAS[e.area] || e.area) : ""} · <span class="when">${esc(when(e.time))}</span><div class="note">${esc(e.note)}</div></li>`)).join("") || "<li>Keine.</li>"}</ul>
 +      <h3 style="margin-top:28px">Bilder und Dateien (Build ${esc(build)})</h3><div class="files">${testers.flatMap(t => (t.files || []).filter(f => !f.removed && f.build === build).map(f =>
-+        `<div class="f"><a href="${fileUrl(f, t.tester)}" target="_blank" rel="noopener">${isPicture(f) ? `<img src="${fileUrl(f, t.tester)}" alt="" loading="lazy">` : ""}${esc(f.name)}</a><br><span class="msg">${esc(data.cases.find(c => c.id === f.case)?.nr || f.case)} · Tester ${esc(t.tester)} · ${size(f.size)}</span></div>`)).join("") || "Keine."}</div></article>`;
++        `<div class="f"><a href="#" data-q="${fileQ(f, t.tester)}" data-name="${esc(f.name)}" ${isPicture(f) ? "data-view" : ""}>${isPicture(f) ? `<img data-q="${fileQ(f, t.tester)}" alt="">` : ""}${esc(f.name)}</a><br><span class="msg">${esc(data.cases.find(c => c.id === f.case)?.nr || f.case)} · Tester ${esc(t.tester)} · ${size(f.size)}</span></div>`)).join("") || "Keine."}</div></article>`;
++    showPictures(app);
      $("#b").onchange = ev => { build = ev.target.value; draw(); };
      $("#ap").onchange = ev => { appF = ev.target.value; draw(); };
    };
