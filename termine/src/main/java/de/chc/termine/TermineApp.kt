@@ -79,7 +79,7 @@ class TermineApp : Application(), UiChoiceSource {
     suspend fun skipsOf(t: de.chc.verbund.KontorTermineContract.Termin): List<java.time.LocalDate> = readSkips(t).orEmpty()
 
     /** As [skipsOf], but null when Kontor gives no answer: unknown is not „none“. */
-    private suspend fun readSkips(t: de.chc.verbund.KontorTermineContract.Termin): List<java.time.LocalDate>? {
+    suspend fun readSkips(t: de.chc.verbund.KontorTermineContract.Termin): List<java.time.LocalDate>? {
         if (!t.isSeries) return emptyList()
         val week = source.week(t.day, t.until ?: t.day.plusYears(2)) ?: return null
         return week.skips.filter { it.id == t.id && it.skipped }.map { java.time.LocalDate.parse(it.date) }

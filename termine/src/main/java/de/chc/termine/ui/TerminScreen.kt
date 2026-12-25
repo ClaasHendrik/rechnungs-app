@@ -66,9 +66,12 @@ fun TerminScreen(id: Long, day: LocalDate, reload: Int, onBack: () -> Unit, onEd
         runCatching { context.startActivity(de.chc.termine.PhoneCalendar.insertIntent(de.chc.termine.PhoneCalendar.entry(x, app.skipsOf(x)))) }
             .onFailure { error = "Auf diesem Telefon ist keine Kalender-App, die Termine übernehmen kann." }
     }
-    /** Cancelled dates of a series, so one can be brought back („Findet doch statt“). */
-    var skipped by remember { mutableStateOf<List<LocalDate>>(emptyList()) }
-    LaunchedEffect(id, reload) { t = app.source.get(id); loaded = true; skipped = t?.let { app.skipsOf(it) }.orEmpty().sorted() }
+    /** Cancelled dates of a series, so one can be brought back („Findet doch statt“); null until Kontor has answered. */
+    var skipped by remember { mutableStateOf<List<LocalDate>?>(null) }
+    var skipsAsked by remember { mutableStateOf(false) }
+    /** Without an answer the days known so far stay. */
+    suspend fun loadSkips(x: C.Termin) { app.readSkips(x)?.let { skipped = it.sorted() }; skipsAsked = true }
+    LaunchedEffect(id, reload) { t = app.source.get(id); loaded = true; t?.let { loadSkips(it) } }
 
     fun apply(a: C.Answer<*>, then: () -> Unit = onChanged) { if (a.ok) { error = null; app.rescheduleReminders(); then() } else error = a.error }
     fun done(d: C.Done) = scope.launch { apply(app.source.done(d)) { onChanged(); scope.launch { t = app.source.get(id) } } }
@@ -77,7 +80,8 @@ fun TerminScreen(id: Long, day: LocalDate, reload: Int, onBack: () -> Unit, onEd
     }
     fun restoreDay(x: C.Termin, date: LocalDate) = scope.launch {
         apply(app.source.skip(C.Skip(x.id, date.toString(), skipped = false))) {
-            onChanged(); scope.launch { app.syncCalendar(x.id); skipped = app.skipsOf(x).sorted() }
+            skipped = skipped?.minus(date)
+            onChanged(); scope.launch { app.syncCalendar(x.id); loadSkips(x) }
         }
     }
 
@@ -115,9 +119,11 @@ fun TerminScreen(id: Long, day: LocalDate, reload: Int, onBack: () -> Unit, onEd
             if (occ.isDone) OutlinedButton(onClick = { done(C.Done(x.id, false, day.toString())) },
                 modifier = Modifier.actionButton()) { Text("Wieder auf „geplant“") }
             if (x.isSeries) OutlinedButton(onClick = { askSkip = true }, modifier = Modifier.actionButton()) { Text("Fällt an diesem Tag aus") }
-            if (x.isSeries && skipped.isNotEmpty()) {
+            if (x.isSeries && skipped == null && skipsAsked)
+                Text("Die ausgefallenen Tage erscheinen hier, sobald Kontor antwortet.", style = MaterialTheme.typography.bodySmall)
+            if (x.isSeries && !skipped.isNullOrEmpty()) {
                 Section("Ausgefallene Tage")
-                skipped.forEach { d ->
+                skipped.orEmpty().forEach { d ->
                     androidx.compose.foundation.layout.Row(Modifier.fillMaxWidth(), verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
                         Text("${dayName(d)}, ${deDate(d)}", Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium)
                         TextButton(onClick = { restoreDay(x, d) },
