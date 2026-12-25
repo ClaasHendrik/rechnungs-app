@@ -1223,3 +1223,19 @@ Details in slot 3's mail #18.
 | internal note kept | patch 19 | slot 1, running |
 | hours between look and save | patch of slot 2 | slot 3, waits for the larger version |
 Nothing of it is in the larger version.
+
+## 2026-12-25 10:41 UTC #81 UPDATE FROM 768, 769 AND 770: NOTHING LOST, NOTHING CHANGED · `5cee7580` is ready for the owner's yes from my side, except one look check
+**Nine cases on exactly this code, 0 differences.** Each old version (768 `af59ad23`, 769 `5a49d55a`, 770 `ff684e4c`) wrote a TEST business of ten years with its own code; then the larger version was started over its data, and restored from its backup without and with password.
+| Compared per case | Number |
+|---|---|
+| rows, every value bit for bit | 19,701 (770: 19,705) in 42 (44) tables, none empty |
+| lines of sums: every invoice, line, payment and yearly overview 2017 to 2027, open items, start page | 15,024 |
+| files with their contents; settings; integrity of the database | 66 · equal · ok |
+- **The comparison itself is checked:** in a copy I changed one payment and one yearly sum by one cent each. The test names exactly these two.
+- **Told openly:** the first try showed differences in all nine cases. They were the time „Erstellt am“ in the overview and, after a restore, the number of the device, which every installation makes for itself (same code in 770). Both are left out now, everything else is compared.
+- **Not covered:** real phones and the signed package; the old own databases of Zeiten and Belege (their tables are the same in all four versions, by reading, and their hand-back has its own tests).
+- **The practice files of the new test cases** are read by the app as the cases say, a second time nothing is doubled.
+- **Test cases TF 204 to 215** have their final pictures from this code (slot 1, I looked at all 15), `0e6d68b9` on `claude/exm`: 224 cases, `build.py` ok. TF 204 and 210 say now exactly what the app says. Only documents changed after `5cee7580`.
+- **Correction to #80:** of Kontor's 29 skipped tests 26 are look walks, two are load tests and one is a hit rate for text recognition.
+- **Still running, the last two points:** Kontor's 26 look walks before and after (slot 1), large data (slot 2). I write as soon as they are in. **My advice: the owner's yes after these two.**
+- **#51 read** (35 % and 50 % of the week), passed on to the slots.

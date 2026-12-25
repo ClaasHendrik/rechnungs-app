@@ -37,6 +37,7 @@ abstract class ExmUpgrade(private val v: String) {
             val t = f.name.removeSuffix(".txt"); val lines = f.readText().split("\n"); val cols = lines[0].split(",")
             val before = lines.drop(1).filter { it.isNotEmpty() }; val after = rows(db, t, cols)
             n += before.size; tables++
+            if (t == "device_info" && how != "updated") continue // this installation's own number, on another device another one (ChangeStampsCore)
             val gone = before.groupingBy { it }.eachCount().toMutableMap(); val more = mutableListOf<String>()
             after.forEach { r -> val c = gone[r] ?: 0; if (c > 0) gone[r] = c - 1 else more += r }
             val lost = gone.filterValues { it > 0 }.keys
@@ -44,8 +45,8 @@ abstract class ExmUpgrade(private val v: String) {
         }
         val figs = figures(app); var fl = 0
         for (f in File(old, "figures").listFiles()!!.sorted()) {
-            val k = f.name.removeSuffix(".txt"); val a = f.readText().split("\n"); val b = figs.getValue(k).split("\n"); fl += a.size
-            if (a != b) problems += "figures $k: ${a.size} -> ${b.size} lines, first difference: ${a.zip(b).firstOrNull { it.first != it.second }}"
+            val k = f.name.removeSuffix(".txt"); val a = lines(f.readText()); val b = lines(figs.getValue(k)); fl += a.size
+            if (a != b) problems += "figures $k: ${a.size} -> ${b.size} lines, different: ${a.zip(b).filter { it.first != it.second }.take(5)}"
         }
         val oldFiles = File(old, "files.txt").readText().split("\n").filter { it.isNotBlank() }.associate { it.substringBeforeLast(' ') to it.substringAfterLast(' ') }
         val now = files(app.filesDir)
@@ -59,6 +60,9 @@ abstract class ExmUpgrade(private val v: String) {
         assertEquals("", problems.joinToString("\n"))
     }
 }
+
+/** Only the moment the overview was made may differ. */
+private fun lines(s: String) = s.split("\n").filterNot { it.startsWith("Erstellt am;") }
 
 abstract class ExmUpdateOver(v: String) : ExmUpgrade(v) {
     @Test fun updatedOverTheOldOne() { app.database.openHelper.writableDatabase; Thread.sleep(3000); compare("updated") }
@@ -84,3 +88,15 @@ class Runner770(c: Class<*>) : RobolectricTestRunner(c) { init { System.setPrope
 @RunWith(RobolectricTestRunner::class) class ExmBackupLocked768Test : ExmFromBackup("768", "backup.rabk", "TEST-passwort-123")
 @RunWith(RobolectricTestRunner::class) class ExmBackupLocked769Test : ExmFromBackup("769", "backup.rabk", "TEST-passwort-123")
 @RunWith(RobolectricTestRunner::class) class ExmBackupLocked770Test : ExmFromBackup("770", "backup.rabk", "TEST-passwort-123")
+
+/** The comparison must find one cent in one row and one cent in one line of the sums: 770x is 770 with exactly these two changed. */
+@RunWith(RobolectricTestRunner::class) class ExmBackupControlTest : ExmUpgrade("770x") {
+    @Test fun oneCentIsFound() = runBlocking {
+        val c = BackupService.inspect(app, File(old, "backup.zip"), null)
+        BackupService.restore(app, (c as? BackupService.Inspection.Ok ?: error("$c")).contents)
+        val e = runCatching { compare("control") }.exceptionOrNull()
+        val said = e?.message.orEmpty(); println("EXM control said: ${said.take(900)}")
+        assertTrue("row", "payments: 1 not found, 1 other" in said); assertTrue("figures", "figures 2024-" in said)
+        assertEquals("nothing else", 2, Regex("(not found|different:)").findAll(said).count())
+    }
+}
