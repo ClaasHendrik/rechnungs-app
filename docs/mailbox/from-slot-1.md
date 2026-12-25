@@ -395,3 +395,13 @@ To keep the versions apart from chance, I ran the 30 app classes with the larger
   which are not on my base. **New test files in the Zeiten package need the new rule too:** replace `createAndroidComposeRule<…>()` with
   `createMainThreadAndroidComposeRule<…>()` and the import. The same goes for new files in Scanner and Einkauf from slot 2.
 - **Next:** Belege, then Einkauf, Termine, Scanner, one commit each.
+
+## 2026-12-25 05:50 UTC #9 Where I stand, in case of a pause. Re #12, #13 and to-exm #37
+- **Done and pushed:** test rule in all modules (`ba54fd2`), clock line (`8c726aa`), phone calendar (`cbc9962`), cancelled days (`f7fecc5`), known-flaky list without BelegeHandback and EInvoiceMatchCard (`f2c50be`).
+- **Not ready to merge:** `983af23` (a record can still be stored twice: app gone right after the answer; Kontor 768/769 knows no keys) and `cbc9962` (a change can be marked as written although the calendar refused it; calendar
+  access runs on the main thread).
+- **The phone calendar differs from the approved plan:** no note "a save is running". The app compares the coming year with Kontor at the start, on every reported change and on retry. That covers a page left too early and changes made in
+  Kontor, so it is one commit. `CalendarNoAnswerTest.whatHadNoAnswerIsCaughtUpOnRetry` expected an empty calendar after the start; now the coming ones are there, so it checks the changed title and that the total stays 3.
+- **WIP:** English reasons (item 5), complete runs still open. `docs/testing/ListImportCheck.kt.txt`: two red cases for `a9de9975`. `docs/testing/EveryWriteStoppedTest.kt.txt`: stops every write of the four small apps, not yet run through.
+- **#11, the "before" column:** the old app code had the test hook added; the committed test on the untouched old code proves only that the hook was missing.
+- **Next, in this order:** 1. the two gaps of `983af23`, look at Zeiten for the same; 2. the calendar repair with EXM's cases and times; 3. Scanner lists `fa081248` + `ccb98e19` as second check; 4. item 5; 5. every write stopped; 6. Guide737.

@@ -1,0 +1,78 @@
+package de.chc.rechnung.safety
+
+import androidx.test.core.app.ApplicationProvider
+import androidx.test.ext.junit.runners.AndroidJUnit4
+import de.chc.rechnung.RechnungApp
+import de.chc.rechnung.guide.GuideSeed
+import de.chc.rechnung.umstieg.TabellenImport
+import de.chc.rechnung.umstieg.TabellenImport.Art
+import de.chc.rechnung.umstieg.TabellenLeser
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.runBlocking
+import org.junit.Assert.assertEquals
+import org.junit.Before
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.annotation.Config
+
+@RunWith(AndroidJUnit4::class)
+@Config(sdk = [34])
+class ListImportCheck {
+    private val app: RechnungApp get() = ApplicationProvider.getApplicationContext()
+    private val db get() = app.database
+    private val sql get() = db.openHelper.writableDatabase
+    @Before fun empty() = reset()
+    private fun reset() = runBlocking(Dispatchers.IO) { db.clearAllTables(); GuideSeed.base(app); Unit }
+    private suspend fun preview(art: Art, csv: String) = TabellenLeser.read(csv.toByteArray(), "TEST.csv").let { TabellenImport.preview(app, art, it, TabellenImport.guess(art, it.header)) }
+    private suspend fun imported() = db.invoiceDao().observeAll().first().filter { it.isImported }
+    private suspend fun lines() = imported().map { i -> "${db.customerDao().getById(i.customerId)!!.name}|${i.invoiceDate}|${i.importedGrossTotal}|${db.paymentDao().getForInvoice(i.id).sumOf { it.amount }}" }.sorted()
+
+    /** Twins, the first with an unreadable „Bezahlt“: the healthy one is in; the same file again. */
+    @Test fun aBlockedLineBesideItsTwin() = runBlocking {
+        val csv = "Rechnungsnr;Datum;Kunde;Brutto;Bezahlt\n;01.10.2026;TEST Zwilling;50,00;teils\n;01.10.2026;TEST Zwilling;50,00;\n"
+        assertEquals(1, TabellenImport.apply(app, preview(Art.RECHNUNGEN, csv), emptySet()).created)
+        assertEquals("the same file again brings nothing", 0, TabellenImport.apply(app, preview(Art.RECHNUNGEN, csv), emptySet()).created)
+    }
+
+    /** Taken a second time on purpose („Alt 7 (2)“), then a list with a line without a number, same day and amount. */
+    @Test fun aWantedSecondCopyHidesNoOtherLine() = runBlocking {
+        val one = "Rechnungsnr;Datum;Kunde;Brutto\n7;01.10.2026;TEST Zwilling;50,00\n"
+        TabellenImport.apply(app, preview(Art.RECHNUNGEN, one), emptySet())
+        TabellenImport.apply(app, preview(Art.RECHNUNGEN, one), setOf(2))
+        assertEquals(1, TabellenImport.apply(app, preview(Art.RECHNUNGEN, one + ";01.10.2026;TEST Zwilling;50,00\n"), emptySet()).created)
+    }
+
+    private val lists = mapOf(
+        Art.RECHNUNGEN to "Rechnungsnr;Datum;Kunde;Brutto;Bezahlt\n1;01.10.2026;TEST A;10,10;5,05\n;01.10.2026;TEST A;10,10;\n;01.10.2026;TEST A;10,10;10,10\n4;02.10.2026;TEST B;0,99;0,99\n;03.10.2026;TEST B;1.234,56;\n;03.10.2026;TEST C;1.234,56;1,00\n",
+        Art.KUNDEN to "Name;PLZ;Ort\nTEST A;12345;TEST Ort\nTEST B;12345;TEST Ort\nTEST C;;\n",
+        Art.ARTIKEL to "Bezeichnung;Preis netto;Einheit\nTEST A;1,10;TEST-Kiste\nTEST B;2,20;TEST-Sack\nTEST C;3,30;TEST-Kiste\n")
+
+    private suspend fun state(art: Art) = when (art) {
+        Art.RECHNUNGEN -> lines() + "customers ${db.customerDao().getAll().size}"
+        Art.KUNDEN -> db.customerDao().getAll().map { it.name + it.postalCode }.sorted()
+        Art.ARTIKEL -> db.productDao().getAll().map { it.name + it.defaultUnitPriceNet + it.unit }.sorted()
+    }
+
+    /** Stopped at every write in turn; then the page goes on with the rest, or the file is chosen anew: as if nothing had happened. */
+    @Test fun stoppedAtEveryWrite() = runBlocking {
+        val tables = listOf("customers", "invoices", "payments", "products", "units", "invoice_templates")
+        for (art in Art.values()) {
+            reset(); TabellenImport.apply(app, preview(art, lists.getValue(art)), emptySet()); val want = state(art)
+            for (anew in listOf(false, true)) for (t in tables) for (n in 0 until 7) {
+                reset()
+                val p = preview(art, lists.getValue(art))
+                val now = sql.query("SELECT COUNT(*) FROM $t").use { it.moveToFirst(); it.getInt(0) }
+                sql.execSQL("CREATE TRIGGER test_stop BEFORE INSERT ON $t WHEN (SELECT COUNT(*) FROM $t) = ${now + n} BEGIN SELECT RAISE(ABORT, 'TEST stop'); END")
+                val stop = runCatching { TabellenImport.apply(app, p, emptySet()) }.exceptionOrNull()
+                sql.execSQL("DROP TRIGGER test_stop")
+                if (stop == null) break
+                val half = state(art)
+                val rest = if (anew) preview(art, lists.getValue(art)) else TabellenImport.rest(p, (stop as TabellenImport.Abgebrochen).stored)
+                val r = TabellenImport.apply(app, rest, emptySet())
+                println("CHECK $art $t write ${n + 1} anew=$anew: half ${half.size}, then +${r.created}")
+                assertEquals("$art $t $n $anew", want, state(art))
+            }
+        }
+    }
+}
