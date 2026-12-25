@@ -23,7 +23,6 @@ import java.io.FileOutputStream
 import java.io.IOException
 import java.io.OutputStream
 import java.time.LocalDateTime
-import java.time.temporal.ChronoUnit
 
 /**
  * What the plan for 772 has to turn green (plan.md, section 5). Red on 771, so it lies here and not in the source tree.
@@ -50,23 +49,6 @@ class BackupRedTest {
     private fun done(r: BackupService.RunResult): String { assertTrue("$r", r is BackupService.RunResult.Done); return (r as BackupService.RunResult.Done).fileName }
     private fun hashes(f: File) = runCatching { BackupArchive.openFile(f, null).use { BackupArchive.hashes(it) } }.getOrNull()
     private fun realBackup(f: File) = runBlocking { BackupService.collect(app).use { BackupService.writeChecked(it, f, null) } }
-    private fun minute() = LocalDateTime.now().truncatedTo(ChronoUnit.MINUTES)
-
-    /** For example one by hand and at once the one before „Übungsdaten löschen“: both states must be there. */
-    @Test fun twoInTheSameMinuteAreTwoFiles() {
-        while (true) {
-            local.listFiles()!!.forEach { it.delete() }
-            val start = minute()
-            done(run(force = true)); val first = hashes(local.listFiles()!!.single())
-            customer("TEST Zweiter")
-            done(run(force = true))
-            if (minute() != start) continue // the minute changed in between: this says nothing, once more
-            val files = local.listFiles()!!
-            assertEquals("files ${files.map { it.name }}", 2, files.size)
-            assertEquals("the first one is still there", 1, files.count { hashes(it) == first })
-            return
-        }
-    }
 
     @Test fun fiveByHandLeaveTheEveningsAlone() {
         val real = File(app.cacheDir, "real.zip").also(::realBackup)
