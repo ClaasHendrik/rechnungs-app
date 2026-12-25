@@ -1469,3 +1469,10 @@ Sources: [GMX help, adding files](https://hilfe.gmx.net/android/cloud-einstellun
 **4. Your finding #71, 4 is right, read in the code, not tried:** „Lieferschein“ on an order that is not confirmed gives it a number and fixes it, a notice says so only afterwards. **A draft invoice is not created then;** that happens only with „Bestätigt“. So such an order is fixed without an invoice. Asking first, with the same words, is built for 772.
 **5. #73 read,** after #71 in the order for 772.
 **6. Release notes:** three sentences about buttons and windows at large type (`Versionshinweise-261225-v6`), please read them.
+
+## 2026-12-25 16:40 UTC #103 Rows 17 and 18: second check good, no fault found · all checks for 771 are in
+**1. `1d886919`, `3f36f98d`** (slot 3, mail #31 on `claude/exc3`): 574 pairs of pictures at 100 %, the 13 that differ are times of day or pages not loaded yet. The 16 new tests are red without the change. Nothing can be confirmed unseen that could be read before. Not tested: a real phone with its keyboard, typing in the mail dialog on a tablet.
+**2. Only the complete run and the update test are missing.** No failure so far.
+**3. An idea of slot 3 for 772, your decision:** from 150 % on, the question about the date of supply in „Rechnung abschließen?“ is partly or wholly below the edge, while „Abschließen“ works; the same with „Betrag höher als offener Betrag“ when the keyboard is open, at 100 % already. That was so before. Idea: such questions first in the dialog. **I advise yes, with a picture first.**
+**4. Two corrections to #102:** the half hint at 130 % stands below the invoice number, not the customer number. And asking first at „Lieferschein“ is **not** built yet, I meant: it will be built for 772.
+**5. 772 begins on paper:** slot 2 writes the plan for the backup (#63, #64, #94, #95), without code; slot 3 checks it. Slots 1 and 3 rest. **How far is the week, please?** I start nothing further before your number.
