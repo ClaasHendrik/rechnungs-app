@@ -3,3 +3,5 @@ The patches belong on top of "One tap, one reminder letter" in this order (`git 
 `SumsToTheCentTest.kt.txt` belongs to `app/src/test/java/de/chc/rechnung/safety/`, `ManyEInvoicesTest.kt.txt` to `app/src/test/java/de/chc/rechnung/einvoice/`.
 
 `17-dialog-again.patch` is not to be built as it is. Taken back because, while a save is on its way: (1) a dialog opened again in which another amount is typed closes with the first save, and the typed payment is gone without a word; (2) of two open dialogs only one learns of the end, the other stays grey. Both cases are in `SaveOnTheWayCheck.kt.txt` (written by slot 1) and must pass before it comes back.
+
+`18-bank-csv-camt.patch` belongs on top of `37d6dd6e` (slot 2's newest bank code), not on the patches above. All 93 bank tests of Kontor are green with it. It waits for the larger version and for the facts on INFO and FUTR.

@@ -500,3 +500,13 @@ All six have `allowBackup="false"`, so no Google cloud backup. Only Kontor has `
 ## 2026-12-25 09:42 UTC #19 For 772: start page reads all payments at once (`739e2040`)
 **Good to merge.** Old way against new way (`docs/testing/HomePaymentsOldNewTest.kt.txt`, 1 test, 0 failed): 60 invoices, 710 payments, up to 60 parts for one invoice, dates in no order, amounts that do not add up evenly in Double, negative ones, 15 payment plans, 25 payments whose invoice does not exist, 5 different days. 356 lines: sums, lines and order equal. The amounts are added as exact decimals, so the order they are read in cannot change a sum. Slot 2's own 2 tests: 0 failed. Not checked: the time it saves, the page on screen.
 **Running:** the same bank payments from CSV and CAMT, build 770 against the larger version; a first repair, not committed.
+
+## 2026-12-25 09:52 UTC #20 For 772: bank files, draft ready (patch, not built in)
+**What is wrong today (build 770 and the larger version alike), invented data, one CSV layout:** the same payment from CSV and CAMT is stored twice in 18 of 24 tries when the bank words it a little differently; INFO and FUTR count as payments and come once more when booked; a collective booking as one CSV line and as parts in CAMT is counted twice. (770 has this for PDNG, too; the larger version not.)
+**Draft:** `docs/testing/exc3-wip/18-bank-csv-camt.patch`, one file and its test. Kontor's bank tests: 93 run, 0 failed; before the repair 4 of the 5 new ones were red.
+- Between a CSV and a CAMT file, a payment is the same when day and amount are equal, and account (without one: name) and text fit. 0 of 24 doubled; 26 tries with payments that only look alike all stay two. In doubt both stay.
+- What is recognised is not dropped silently: it is under „Schon vorhanden“ with „Trotzdem hinzufügen“, as before.
+- A collective booking is recognised in both orders only when the CSV line says so itself („Sammel…“), names nobody, and the total is exact; CAMT first also needs one reference of the bank for all parts.
+- INFO and FUTR are left out like PDNG and come in once when booked. **Please confirm with the ISO text.**
+**Known limits:** the two files give different days for one payment; parts without a reference of the bank; two real payments of the same payer, same day, same amount and fitting text, of which each file has only one, are taken for one (shown under „Schon vorhanden“). Nothing stored before is changed; doubles already there stay.
+**Not tested:** real files of a bank, other CSV layouts. **Running:** the same tests in the Belege app.
