@@ -214,13 +214,16 @@ fun StockScreen(productId: Long, reload: Int, onBack: () -> Unit, onCorrect: () 
 
 @Composable
 private fun MovementRow(m: L.Movement, unit: String) {
-    Row(Modifier.fillMaxWidth().padding(vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
-        Column(Modifier.weight(1f)) {
-            Text(m.documentLabel.ifBlank { MOVEMENT_LABEL[m.kind] ?: m.kind }, style = MaterialTheme.typography.bodyMedium)
+    val title = m.documentLabel.ifBlank { MOVEMENT_LABEL[m.kind] ?: m.kind }
+    val quantity = signedQty(m.quantity, unit)
+    SideBySide(Side(title, MaterialTheme.typography.bodyMedium), Side(quantity, MaterialTheme.typography.bodyMedium, whole = true),
+        secondWeight = 0f, gap = 0.dp, align = Alignment.CenterVertically, modifier = Modifier.padding(vertical = 4.dp)) {
+        Column {
+            Text(title, style = MaterialTheme.typography.bodyMedium)
             Text(listOf(deDate(m.date), if (m.documentLabel.isNotBlank()) MOVEMENT_LABEL[m.kind] else null, m.note.ifBlank { null })
                 .filterNotNull().filter { it.isNotBlank() }.joinToString(" · "), style = MaterialTheme.typography.bodySmall)
         }
-        Text(signedQty(m.quantity, unit), style = MaterialTheme.typography.bodyMedium)
+        Text(quantity, style = MaterialTheme.typography.bodyMedium)
     }
 }
 

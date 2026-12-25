@@ -477,3 +477,13 @@ One helper for all rows of two in this app, `einkauf/ui/SideBySide.kt`. **The sa
 **Tests:** new file `einkauf/src/test/java/de/chc/einkauf/look/LargeTextRowsTest.kt` (plain compose rule). 9 cases: before 2 red (town cut at 1.5× and 2×, postcode at 2×), now all green.
 Complete Einkauf run with this step alone: 492, 0 failed (384 skipped = look walks).
 **Pictures:** `docs/testing/look-261224/21-einkauf-lieferant-phone-200.png` (before | after; the fields „Lieferzeit“ and „Zahlungsziel“ in it belong to #24). 1.0× and the tablet are identical to the pixel at every size.
+
+## 2026-12-25 04:54 UTC #24 Einkauf with large text: the other rows of two (g)
+All with the helper from #23. Side by side while no word breaks, otherwise below each other in full width:
+„Lieferzeit/Zahlungsziel“ (supplier), „Packeinheit/Menge je Pack“ and „Artikelnummer beim Lieferanten/Lieferzeit“ (source), „Artikel hinzufügen/Freie Position“ (order).
+Order list: „Alle“ goes to the next line instead of standing upright letter by letter, the chosen filter still shows. Order card: the state goes below the number when both do not fit.
+Stock movements: the quantity goes below the text when the text would break.
+**Tests** in `LargeTextRowsTest.kt`: 1.0×, 1.3×, 1.5×, 2×, among them a long order number with „teilweise geliefert“ and every filter tapped. 18 cases with those of #23: before this step 9 red, now all green.
+Complete Einkauf run: 501, 0 failed.
+**Look walk of the whole app after it:** 1.0× (light and dark) and the tablet at every size identical to the pixel; on the phone at 1.3× to 2× only these screens differ.
+**Pictures:** `docs/testing/look-261224/22-einkauf-reihen-phone-200.png` (before | after).

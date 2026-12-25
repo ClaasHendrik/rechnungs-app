@@ -70,11 +70,12 @@ class LargeTextRowsTest {
         assertEquals("at $scale", emptyList<String>(), broken(*texts))
     }
     private fun beside(a: String, b: String) = box(a).let { x -> box(b).let { y -> y.left >= x.right - 1 && kotlin.math.abs(y.center.y - x.center.y) < 40 * rule.density.density } }
+    private fun below(a: String, b: String) = box(b).top >= box(a).bottom - 1
 
     private fun supplierFits(scale: Float) {
         source.suppliers[0] = source.suppliers[0].copy(postalCode = "44444", city = "Mönchengladbach")
         start(scale); tap(source.suppliers[0].name)
-        fits(scale, "44444", "Mönchengladbach")
+        fits(scale, "44444", "Mönchengladbach", "Lieferzeit (Tage)", "Zahlungsziel (Tage)")
         assertEquals("postcode and town at $scale", scale < 1.5f, beside("44444", "Mönchengladbach"))
     }
     @Test fun supplierAt100() = supplierFits(1f)
@@ -82,16 +83,61 @@ class LargeTextRowsTest {
     @Test fun supplierAt150() = supplierFits(1.5f)
     @Test fun supplierAt200() = supplierFits(2f)
 
-    private fun priceFits(scale: Float) {
+    private fun sourceFits(scale: Float) {
+        start(scale); tap("Artikel"); tap("TEST Rundholz Buche"); tap("Bezugsquelle hinzufügen")
+        fits(scale, "Packeinheit", "Menge je Pack", "z. B. Kanister", "Festmeter", "Artikelnummer beim Lieferanten", "Lieferzeit (Tage)")
+        if (scale == 1f) assertTrue(listOf("Packeinheit", "Menge je Pack", "Artikelnummer beim Lieferanten", "Lieferzeit (Tage)").map { it to box(it) }.toString(), beside("Packeinheit", "Menge je Pack") && beside("Artikelnummer beim Lieferanten", "Lieferzeit (Tage)"))
+    }
+    @Test fun sourceAt100() = sourceFits(1f)
+    @Test fun sourceAt130() = sourceFits(1.3f)
+    @Test fun sourceAt150() = sourceFits(1.5f)
+    @Test fun sourceAt200() = sourceFits(2f)
+
+    private fun ordersFit(scale: Float) {
+        source.orders[0] = source.orders[0].copy(number = "B-2026-000001", status = "TEILWEISE_GELIEFERT")
+        start(scale); tap("Bestellungen")
+        fits(scale, "Offen", "Geliefert", "Alle", "B-2026-000001", "teilweise geliefert")
+        if (scale == 1f) assertTrue(listOf("Offen", "Geliefert", "Alle", "B-2026-000001", "teilweise geliefert").map { it to box(it) }.toString(), beside("Offen", "Geliefert") && beside("Geliefert", "Alle") && beside("B-2026-000001", "teilweise geliefert"))
+        if (scale == 2f) assertTrue(below("B-2026-000001", "teilweise geliefert"))
+        val screen = rule.onAllNodes(isRoot())[0].fetchSemanticsNode().size.width
+        // The chips still say which one is chosen, also in a second line, and can be tapped.
+        for (chip in listOf("Alle", "Geliefert", "Offen")) {
+            tap(chip)
+            assertTrue("$chip on the screen", box(chip).right <= screen)
+            assertEquals(chip, listOf(chip), listOf("Offen", "Geliefert", "Alle").filter { rule.onAllNodes(hasText(it) and isSelected()).fetchSemanticsNodes().isNotEmpty() })
+        }
+    }
+    @Test fun ordersAt100() = ordersFit(1f)
+    @Test fun ordersAt150() = ordersFit(1.5f)
+    @Test fun ordersAt200() = ordersFit(2f)
+
+    private fun newOrderFits(scale: Float) {
         start(scale); tap("Bestellungen"); tap("Neue Bestellung")
+        fits(scale, "Artikel hinzufügen", "Freie Position")
+        if (scale == 1f) assertTrue(beside("Artikel hinzufügen", "Freie Position"))
+        if (scale == 2f) assertTrue(below("Artikel hinzufügen", "Freie Position"))
+        if (scale == 1f) return
         // The price of a line stands alone: a long one is readable.
         tap("Freie Position")
         rule.onAllNodes(hasText("Preis netto €") and hasSetTextAction())[0].performTextReplacement("12.345,67")
         fits(scale, "12.345,67")
     }
-    @Test fun priceAt100() = priceFits(1f)
-    @Test fun priceAt150() = priceFits(1.5f)
-    @Test fun priceAt200() = priceFits(2f)
+    @Test fun newOrderAt100() = newOrderFits(1f)
+    @Test fun newOrderAt150() = newOrderFits(1.5f)
+    @Test fun newOrderAt200() = newOrderFits(2f)
+
+    private fun movementsFit(scale: Float) {
+        source.movements[0] = source.movements[0].copy(quantity = "1234.5", documentLabel = "Bestellung TEST-B-2026-000001")
+        start(scale); tap("Lager"); tap("TEST Rundholz Buche")
+        val quantity = rule.onAllNodes(hasText("+1", substring = true), useUnmergedTree = true).fetchSemanticsNodes().firstNotNullOf { n -> n.config.getOrNull(androidx.compose.ui.semantics.SemanticsProperties.Text)?.first()?.text }
+        fits(scale, "Bestellung TEST-B-2026-000001", quantity)
+        val label = box("Bestellung TEST-B-2026-000001")
+        // The text keeps at least half of the row.
+        assertTrue("the text has ${label.width} px at $scale", scale == 1f || label.width >= 150 * 2 || below("Bestellung TEST-B-2026-000001", quantity))
+        if (scale == 1f) assertTrue(beside("Bestellung TEST-B-2026-000001", quantity))
+    }
+    @Test fun movementsAt100() = movementsFit(1f)
+    @Test fun movementsAt200() = movementsFit(2f)
 
     /** Cured by the shared choice row; held here for this app. */
     private fun splitFits(scale: Float) { start(scale); tap("Rechnungen"); tap("TEST Ölhandel"); fits(scale, "Ware/Material", "Betriebsausgabe") }
