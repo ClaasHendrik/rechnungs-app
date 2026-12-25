@@ -70,9 +70,12 @@ object BankImport {
         val doc = runCatching { f.newDocumentBuilder().parse(ByteArrayInputStream(bytes)) }.getOrElse { throw NotReadable("Die Datei ist kein lesbarer CAMT-Kontoauszug.") }
         val entries = doc.getElementsByTagNameNS("*", "Ntry").let { nl -> (0 until nl.length).map { nl.item(it) as Element } }
         // „PDNG“ stands in Sts itself in older versions, in Sts/Cd in newer ones. Day and text can still change until it is booked.
-        val (pending, booked) = entries.withIndex().partition { (_, e) -> e.child("Sts")?.textContent?.trim() == "PDNG" }
+        val (pending, booked) = entries.withIndex().partition { (_, e) -> e.child("Sts")?.textContent?.trim() in NOT_BOOKED }
         return booked.flatMap { (i, e) -> parseEntry(e, i) } to pending.size
     }
+
+    /** Noted down, announced for a later day, or for information only: none of them is money that was booked. */
+    private val NOT_BOOKED = setOf("PDNG", "FUTR", "INFO")
 
     /** One booking (Ntry): one line, or one per payment when it is a collective booking whose parts add up to it. */
     private fun parseEntry(e: Element, index: Int): List<Parsed> {
@@ -360,11 +363,30 @@ object BankImport {
         // Stored from a CSV with the earlier choice of columns; a CAMT line never had the own bank as payer.
         fun before(p: Parsed) = p.before.any { b -> take(b) { it.dedupeKey.startsWith("CSV:") && it.content == b.content } }
         fun withoutRef(p: Parsed) = take(p) { it.content == p.content && hasNoRef(it) } || (p.bankRef.isEmpty() && take(p) { it.content == p.content })
+        // CSV and CAMT of one bank name the same payment a little differently. Only between the two: inside one format the wording is the same.
+        // For the whole file the closest texts first: of two equal payments, the one that is new must be the one that comes in.
+        fun otherFormat(open: List<Parsed>, there: BooleanArray) = open.indices.filter { !there[it] }.flatMap { i ->
+            left[open[i].date to cents(open[i].amount)].orEmpty()
+                .filter { it.dedupeKey.startsWith("CSV:") != (source == "CSV") && samePayment(it, open[i]) }
+                .map { Triple(i, it, kotlin.math.abs(plain(it.reference).length - plain(open[i].reference).length)) }
+        }.sortedBy { it.third }.forEach { (i, l, _) -> if (!there[i]) there[i] = take(open[i]) { it.id == l.id } }
+        // A CSV has one line without a name for a collective booking. It must say so itself, otherwise both stay.
+        fun wholeInCsv(p: Parsed) = source != "CSV" && take(p) { it.dedupeKey.startsWith("CSV:") && it.counterparty.isBlank() && it.iban.isBlank() && "sammel" in it.reference.lowercase() }
+
+        // The other way round: the parts are stored under one reference of the bank and add up to the line of the CSV.
+        fun partsInCamt(p: Parsed): Boolean {
+            if (source != "CSV" || p.counterparty.isNotBlank() || p.iban.isNotBlank() || "sammel" !in p.reference.lowercase()) return false
+            val day = left.filterKeys { it.first == p.date }.values.flatten()
+            val parts = day.filter { it.dedupeKey.startsWith("BANK:") && !hasNoRef(it) }.map { it.dedupeKey.removePrefix("BANK:") }
+                .firstNotNullOfOrNull { ref -> day.filter { it.hasRef(ref) }.takeIf { l -> l.size > 1 && l.sumOf { cents(it.amount) } == cents(p.amount) } } ?: return false
+            parts.forEach { left.getValue(it.bookingDate to cents(it.amount)).remove(it) }
+            return true
+        }
 
         val known = mutableListOf<Parsed>()
         // A collective booking stored as one line before 770 is not stored again in parts.
         val oldBookings = lines.filter { it.whole != null }.distinctBy { it.booking }
-            .filter { val w = it.whole!!; exactly(w) || byRef(w) || withoutRef(w) }.onEach { known += it.whole!! }.mapTo(HashSet()) { it.booking }
+            .filter { val w = it.whole!!; exactly(w) || byRef(w) || withoutRef(w) || wholeInCsv(w) }.onEach { known += it.whole!! }.mapTo(HashSet()) { it.booking }
         // The same booking twice in one file (same reference, same content) is one payment.
         val seen = HashSet<Triple<String, String, Int>>()
         val open = lines.filter { it.whole == null || it.booking !in oldBookings }
@@ -372,10 +394,37 @@ object BankImport {
         // Best fits first, for the whole file.
         val there = BooleanArray(open.size)
         for (fit in listOf<(Parsed) -> Boolean>(::exactly, ::byRef, ::withoutRef, ::before)) open.forEachIndexed { i, p -> if (!there[i]) there[i] = fit(p) }
+        otherFormat(open, there)
+        open.forEachIndexed { i, p -> if (!there[i]) there[i] = partsInCamt(p) }
         var added = 0
         open.forEachIndexed { i, p -> if (there[i] || insert(dao, p, source, keys) == null) known += p else added++ }
         Result(added, known.size, source).also { it.known = known }
     }
+
+    /**
+     * The same payment in the other format? Day and amount are the same already. Two different accounts never are; the text must fit,
+     * and without an account on both sides the name, too. In doubt no: a payment too many is seen, a missing one is not.
+     */
+    private fun samePayment(l: BankLine, p: Parsed): Boolean {
+        val a = plain(l.iban); val b = plain(p.iban)
+        if (a.isNotEmpty() && b.isNotEmpty()) return a == b && sameText(l.reference, p.reference)
+        val n = words(l.counterparty).joinToString(""); val m = words(p.counterparty).joinToString("")
+        if (n.isEmpty() || m.isEmpty()) return words(l.reference).joinToString("").let { it.isNotEmpty() && it == words(p.reference).joinToString("") }
+        // Banks cut long names off (at 27 or more characters); a short name inside a longer one is somebody else.
+        val cut = minOf(n.length, m.length) >= 20 && (n.startsWith(m) || m.startsWith(n))
+        return (n == m || cut) && sameText(l.reference, p.reference)
+    }
+
+    /** Equal but for spaces, or one is a part of the other in whole words: „2026-1“ is no part of „2026-12“. */
+    private fun sameText(a: String, b: String): Boolean {
+        val x = words(a); val y = words(b)
+        if (x.isEmpty() || y.isEmpty()) return false
+        if (x.joinToString("") == y.joinToString("")) return true
+        val (short, long) = if (x.size <= y.size) x to y else y to x
+        return long.windowed(short.size).any { it == short }
+    }
+    private fun words(s: String) = s.lowercase().replace("ä", "ae").replace("ö", "oe").replace("ü", "ue").replace("ß", "ss")
+        .split(Regex("[^\\p{L}\\p{N}]+")).filter { it.isNotEmpty() }
 
     private fun plain(s: String) = s.lowercase().filter { it.isLetterOrDigit() }
 
