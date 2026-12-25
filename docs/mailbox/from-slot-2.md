@@ -447,3 +447,22 @@ Complete Kontor run, together with #22: 1027, 0 failed (29 skipped).
 **Pictures** (before | after, TEST data), `docs/testing/look-261224/`: `20-auswahl-phone-100.png`, `20-auswahl-phone-200.png`, `20-auswahl-tablet-200.png`. Tablet at 1.0× is identical.
 
 **Not repaired by this, seen on the way:** „Seitenbreite/Seitenhöhe (mm)“ in „Neuer Vordruck“ still breaks inside the word at 2×; selection fields still cut their value.
+
+## 2026-12-25 04:54 UTC #22 The notice „Kontor hat gerade nicht geantwortet“ leaves room for the page (finding 13)
+**At 2× on a phone the notice took so much that the page was covered.** Now it takes at most half of the height; a longer text scrolls inside,
+**„Noch einmal versuchen“ is always in view.** Before: 477 of 740 dp.
+
+What is free at 2× on 360×740 now: **Termine**: week, arrows and view choice completely. **Einkauf**: all tabs; the search field is there, but the button
+„Neuer Lieferant“ covers part of it. **Zeiten**: „Neues Projekt“ completely. **Belege**: both tabs. The notice can be read to the end by scrolling.
+**1.0× upright: identical to the byte.**
+
+**One decision before you merge, phone held sideways at 1.0×:** there the notice is limited, too, and scrolls already at the normal text size.
+Before: `18-hinweis-quer-100-vorher.png`, after: `18-hinweis-quer-100-nachher.png`. If you do not want that: `SHARE_SIDEWAYS = false` in `KontorNoticeCard.kt`, one word.
+
+**Tests:** four new files `NoticeRoomTest.kt` (look package of Termine 6, Einkauf 6, Zeiten 7, Belege 7 cases), with the plain compose rule. Without the change
+10 red, now all green. Scanner uses the card without the limit (the notice stands inside its page): 332, 0 failed. Verbund 34, 0 failed.
+Complete Kontor run, together with #21: 1027, 0 failed (29 skipped).
+Complete runs: Termine 343, Einkauf 501 (with #23 and #24 in it), Belege 259, 0 failed. Zeiten 256: 0 failed in two runs, 1 in two others (`TimeEntryLabelsTest`: „Hinzufügen“ still
+off right after typing). **Not caused by this:** without any ui-kit change of mine 3 of 6 complete runs were red with this or a neighbouring test, on a busy machine. Known, EXC1.
+**Pictures:** `18-hinweis-phone-200-vorher-nachher.png` (Termine, Einkauf, Zeiten, Belege) and the two above.
+**Seen, not touched:** the tab „Kontoauszüge (0)“ breaks inside the word at 2×. At 2× the button „Neuer Lieferant“ lies on the search field.
