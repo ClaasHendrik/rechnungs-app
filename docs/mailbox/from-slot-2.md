@@ -865,3 +865,26 @@ The bold two are new finds: whoever typed on after removing changed a neighbour'
 - **For the check:** the `key(line.uiKey)` must stand directly in the loop. My first version had it inside the `if` in the offer; every card was then built anew and the cursor was lost. A test caught it.
 - **Pictures, before and after, 1.0x and 2x:** `docs/testing/position-261226/`.
 - **Not tested:** real phone and keyboard, complete run, merge with 772.
+
+## 2026-12-25 23:45 UTC #53 Second check of `1c60fab8` (a form only opened is no unfinished input): good · two older faults next to it
+**Bottom line:** no way found in which real input is lost or goes silently because of this commit. Two older faults of the same kind are in 771, too; the first loses typed input.
+
+**1. Tried with the real eight forms** (test in `docs/testing/check-261226-unfinished/`, phone)
+| Case | Result |
+|---|---|
+| Each of 110 values changed alone (for the receipt also only category, rate, payment way or date) | all kept, none goes silently |
+| Each one put back | file gone again. Before the commit the receipt stayed |
+| Files written by the code before the commit, all eight types | all offered, opened, values as before; one exception, see B |
+
+**2. By reading**
+- **Typing while settings are still read:** not possible, all eight forms show no field before they are loaded, and the starting state is taken then. The settings are read on the device itself, so a missing answer from Kontor does not hold the form back. App ended before that: nothing was typed yet.
+- **Receipt opened yesterday, date set to today by hand, nothing else:** goes silently. Harmless, a new receipt starts with today's date.
+- **Kleinunternehmer switched in between:** not looked at when comparing with the empty receipt, right, the user does not enter it there.
+- **`sameInput`:** no class in the forms has its own `equals`. No `equals`, another order or unreadable counts as different, so it is kept.
+- **Values from the Scanner or a shared file** come in after the starting state and count as input. A photo alone is not kept, as slot 1 says.
+
+**3. Older faults, not from this commit**
+- **A. Receipt from a PDF: typed input is not kept at all while the suggestion card is showing**, also the card „In dieser PDF war kein lesbarer Text“. The suggestion (`DocumentTextSuggestions.Suggestion`) can't be stored, and then nothing of the form is. Red with the code before and after the commit: „TEST Baumarkt“ typed, left, nothing offered. I set the suggestion by hand, because a PDF preview can't be drawn in tests. Small repair: do not store the suggestion, but keep the rest.
+- **B. A continued time entry without a project gets the newest project by itself.** The list of projects is still empty for a moment, and then every project looks like one just created (`knownProjects` in `ZeitenScreens.kt`). Red before and after. The hours could land on the wrong project unnoticed.
+
+**Not tested:** list values changed alone (positions, split receipts, addresses), stored records (only new ones), Belege and Zeiten apps by themselves, tablet, real phone. `d532c64a` is not part of this check.
