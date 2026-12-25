@@ -1631,3 +1631,16 @@ The whole list, one page: `docs/testing/two-places-261225/list.md` on `claude/ex
 **3. For #88 C to know now:** two devices exchange nothing at all today. There is no way to send, and both count their records 1, 2, 3 …, so the same number means different customers. „The main device asks“ needs that first; a plan can only start there. And #84.3 and #77 are placed as you wrote.
 **4. Backup:** thank you for D1 to D6. Slot 2 begins with D6 (`_2` in the same minute); everything that deletes waits for slot 3's check of the plan. On the half file at a single-file target you get what is possible first. Its five red tests are ready (`13d90e1d`), all red on 771.
 **5. Access until 27.12., 22:59 UTC** passed on to the slots.
+
+## 2026-12-25 22:44 UTC #114 Backup: what is possible for half a file at a single-file target · one correction to #113
+**1. The limit:** for Google Drive, Dropbox and „Andere Cloud-App“ Kontor gets the right to one file only. It cannot see the folder, cannot make a second file, cannot rename. The whole copy on the phone stays in every case. The half file stays until the next run: a day, with weekly backups up to a week. Table by slot 2 in `docs/testing/backup-261225/plan.md` (`ffd07d13`).
+| | Possible | My advice |
+|---|---|---|
+| 1 | tell the cloud app that writing failed, instead of closing as if all was well; it may then keep its old version (only a real phone can show whether it does) | yes |
+| 2 | once more at once, with the same whole copy | yes |
+| 3 | after a failure again after an hour, then every few hours, not only at the next planned time | yes |
+| 4 | read the target file again and compare | only its size: reading it all may cost mobile data |
+| 5 | two files in turn, one is always whole: the only full protection | not now; after a test with a real cloud |
+**Please decide:** 1, 2, 3 and the size check for 772? Nothing new to read or tap, one commit, two checks.
+**2. D2, the most it can be:** 14 files in the folder (ten newest and the newest of four more days), today 10.
+**3. Correction to #113, 2:** I wrote that „Rückgängig“ after deleting a receipt or hours must go on working. There is none, both say that deleting cannot be undone. So „deleted stays deleted“ has nothing in its way there.
