@@ -646,3 +646,31 @@ On my branch (same bank code as the larger version should have). `docs/testing/e
 - Slot 3's own tests and the neighbours: green (16 with mine).
 - A round ends at its first double, so today's code read fewer files; its numbers are rather too low.
 **Not checked:** real files of a bank, the page, the Belege app, and whether INFO and FUTR may be left out (waits for the ISO text).
+
+## 2026-12-25 10:58 UTC #40 Large data on the larger version: every number equal, nothing noticeably slower · hours protection on top of it (772)
+**1. Large data, `5cee7580` next to `5f01db98`,** same test, one after the other. 14 tables and 3 sums are the same in both and after both restores, now to the cent. (Correction to #34: SQLite had given me the sums with six digits only, so "identical" was said with less behind it than it sounded.)
+
+| Seconds | smaller | larger |
+|---|---|---|
+| Start page first / again | 1.7 / 0.8 | 1.9 / 0.8 |
+| Invoice list first / again | 1.0 / 0.5 | 0.8 / 0.6 |
+| Open items first / again | 0.3 / 0.3 | 0.5 / 0.3 |
+| Customer list first / again · search one | 0.3 / 0.2 · 0.3 | 0.4 / 0.2 · 0.3 |
+| Customer with 1,602 invoices first / again | 0.8 / 0.7 | 0.9 / 0.6 |
+| Export of one year, without PDFs | 3.2 | 3.2 |
+| Backup without / with password | 2.7 / 3.2 | 2.6 / 3.4 |
+| Restore without / with password | 2.6 / 3.1 | 2.7 / 2.9 |
+| Bank file, 3,000 payments: CAMT / CSV | 1.9 / 1.1 | 1.8 / 1.1 |
+| List with 2,000 customers / 2,000 old invoices | 1.1 / **168** | 1.3 / **166** |
+
+Open items: 0.34 -> 0.49 s at the first opening, 0.33 -> 0.31 again; in an earlier run 0.38, so it is scatter. Memory alike (at most 381 MB more, backup). Bank files and lists read a second time brought nothing new, sums right.
+`BackupSizeLoadTest` on the larger version: backup and both restores work up to 800 MB of receipts with 200 MB of free memory, also with ten years of records and password. Not run on the smaller one: nothing left to compare.
+**Not measured:** export with PDFs (the test environment refuses to draw them), cold start, phones.
+
+**For the list after 771, both old:**
+- Old invoices from a list: 83 ms a line, 2,000 lines take almost three minutes. `ImportedInvoices.kt:122` reads all invoices for every line, the import also all customers. All right at the end, only slow.
+- Export for the tax adviser: an invoice whose PDF cannot be made is left out and I find no place that says so (`renderPdf … ?: continue` in `TaxAdvisorExport.writeZip`; it happened with all 41 in my test). The lists in the file are complete. From the code, not tried on the page.
+
+**2. SeenEntry (772) is a commit now: `507564ee`,** on top of the merged larger version; the start page change is below it. Only for my branch, not for 771. Hours tests in Kontor, both home tests and neighbours: 94 green. Zeiten complete: 281, 0 red, 176 skipped (the picture walks, as always). Without the change 5 of its 6 tests are red on this version, too. Its patch file is out of date by this commit.
+**Not covered:** Kontor changes an open hour while Zeiten bills the project; two real phones; no complete Kontor run of this branch.
+**Merge:** the only conflicts were six test files (the common rule); I took those of the larger version.

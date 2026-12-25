@@ -44,7 +44,7 @@ import org.robolectric.annotation.GraphicsMode
 import java.io.File
 import java.time.LocalDate
 
-/** For app/src/test/java/de/chc/rechnung/load (needs TenYearData from there). Runs only with LOAD=1. Ten years of TEST data ([TenYearData]); times are from a server with Robolectric, not from a phone. */
+/** Runs only with LOAD=1. Ten years of TEST data ([TenYearData]); times are from a server with Robolectric, not from a phone. */
 abstract class Large {
     protected val app: RechnungApp get() = ApplicationProvider.getApplicationContext()
     protected val db get() = app.database
@@ -127,10 +127,10 @@ class LargePagesTest : Large() {
             }
             compose.runOnUiThread { page = null }; compose.waitForIdle()
         }
-        compose.runOnUiThread { page = pages[1].third }; await { there(newest) }
-        val search = compose.onAllNodes(hasSetTextAction())
-        if (search.fetchSemanticsNodes().isNotEmpty()) { val number = one("SELECT invoiceNumber FROM invoices ORDER BY id LIMIT 1")
-            timed("search an old invoice in the list") { search.onFirst().performTextInput(number); await { compose.waitForIdle(); compose.onAllNodes(hasText(number, substring = true)).fetchSemanticsNodes().size > 1 || !there(newest) } } }
+        // The invoice list has no search field, the customer list has one.
+        compose.runOnUiThread { page = pages[3].third }; await { there("TEST ") }
+        val last = one("SELECT name FROM customers WHERE name LIKE 'TEST %' ORDER BY name DESC LIMIT 1")
+        timed("search one of the customers") { compose.onAllNodes(hasSetTextAction()).onFirst().performTextInput(last); await { compose.onAllNodes(hasText(last, substring = true)).fetchSemanticsNodes().size > 1 && !there("TEST Annemarie") } }
     }
 }
 
@@ -138,7 +138,7 @@ class LargePagesTest : Large() {
 @Config(sdk = [34])
 class LargeBackupTest : Large() {
     private val tables = listOf("invoices", "invoice_line_items", "payments", "customers", "products", "expenses", "expense_lines", "bank_lines", "orders", "offers", "time_entries", "appointments", "received_invoices", "purchase_orders")
-    private fun state() = tables.associateWith { count(it) } + mapOf("paid" to one("SELECT ROUND(SUM(amount), 2) FROM payments"), "receipts" to one("SELECT ROUND(SUM(gross), 2) FROM expenses"), "billed" to one("SELECT ROUND(SUM(quantity * unitPriceNet), 2) FROM invoice_line_items"),
+    private fun state() = tables.associateWith { count(it) } + mapOf("paid" to one("SELECT CAST(ROUND(SUM(amount) * 100) AS INTEGER) FROM payments"), "receipts" to one("SELECT CAST(ROUND(SUM(gross) * 100) AS INTEGER) FROM expenses"), "billed" to one("SELECT CAST(ROUND(SUM(quantity * unitPriceNet) * 100) AS INTEGER) FROM invoice_line_items"),
         "check" to one("PRAGMA integrity_check"), "links" to one("SELECT COUNT(*) FROM pragma_foreign_key_check"))
 
     @Test fun exportBackupRestore() {
@@ -161,5 +161,50 @@ class LargeBackupTest : Large() {
             assertEquals("everything back, $how", before, state()); println("LARGE restored $how: all counts and sums as before")
         }
         BackupConfig(app).password = null
+    }
+}
+
+/** Files with many rows on top of the large data: a bank statement and lists from another program, each read twice. */
+@RunWith(AndroidJUnit4::class)
+@Config(sdk = [34])
+class LargeFilesTest : Large() {
+    private fun sum(t: String, c: String) = one("SELECT CAST(ROUND(SUM($c) * 100) AS INTEGER) FROM $t")
+    @Test fun manyRows() {
+        val rows = 3000
+        fun cents(i: Int) = 1000 + i * 7
+        val camt = "<?xml version=\"1.0\" encoding=\"UTF-8\"?><Document xmlns=\"urn:iso:std:iso:20022:tech:xsd:camt.053.001.08\"><BkToCstmrStmt><Stmt>" + (1..rows).joinToString("") { i ->
+            "<Ntry><Amt Ccy=\"EUR\">${cents(i) / 100}.${"%02d".format(cents(i) % 100)}</Amt><CdtDbtInd>CRDT</CdtDbtInd><Sts><Cd>BOOK</Cd></Sts><BookgDt><Dt>${LocalDate.of(2027, 1, 1).plusDays(i / 20L)}</Dt></BookgDt><AcctSvcrRef>L$i</AcctSvcrRef><NtryDtls><TxDtls><RltdPties><Dbtr><Nm>TEST Zahler ${i % 90}</Nm></Dbtr></RltdPties><RmtInf><Ustrd>TEST Zahlung $i</Ustrd></RmtInf></TxDtls></NtryDtls></Ntry>" } + "</Stmt></BkToCstmrStmt></Document>"
+        val csv = "Buchungstag;Verwendungszweck;Beguenstigter/Zahlungspflichtiger;Kontonummer/IBAN;Betrag;Info\n" + (1..rows).joinToString("") { i -> "%02d.%02d.28;TEST Zahlung $i;TEST Zahler ${i % 90};;${cents(i) / 100},${"%02d".format(cents(i) % 100)};Umsatz gebucht\n".format(1 + i % 28, 1 + i % 12) }
+        fun lines() = count("bank_lines").toInt()
+        val bank = de.chc.rechnung.belege.bank.BankImport; val before = lines(); val money = sum("bank_lines", "amount").toLong()
+        val added = (1..rows).sumOf { cents(it).toLong() }
+        for (again in listOf("", " again")) timed("bank file CAMT, $rows payments$again") { runBlocking { bank.importCamt(app, camt.toByteArray()) } }
+        assertEquals("each once", before + rows, lines())
+        for (again in listOf("", " again")) timed("bank file CSV, $rows payments$again") { runBlocking { bank.parseCsv(csv.toByteArray()).let { bank.importCsv(app, it, bank.guessMapping(it.header)!!) } } }
+        assertEquals("each once", before + 2 * rows, lines()); assertEquals("exact sum in cents", money + 2 * added, sum("bank_lines", "amount").toLong())
+        println("LARGE bank lines ${lines()}, sum ${sum("bank_lines", "amount")}")
+        val list = de.chc.rechnung.umstieg.TabellenImport; val n = 2000
+        fun table(text: String) = de.chc.rechnung.umstieg.TabellenLeser.read(text.toByteArray(), "TEST.csv")
+        val people = table("Kundennummer;Name;Straße;PLZ;Ort\n" + (1..n).joinToString("") { "L$it;TEST Neu $it;TEST-Weg $it;12345;TEST-Dorf\n" })
+        val old = table("Rechnungsnummer;Datum;Kunde;Betrag (brutto);Bezahlt\n" + (1..n).joinToString("") { "TEST-L$it;02.12.2026;TEST Neu $it;100,00;40,00\n" })
+        for ((art, t) in listOf(de.chc.rechnung.umstieg.TabellenImport.Art.KUNDEN to people, de.chc.rechnung.umstieg.TabellenImport.Art.RECHNUNGEN to old)) for (again in listOf("", " again")) {
+            val v = timed("list ${art.plural}, $n rows, preview$again") { runBlocking { list.preview(app, art, t, list.guess(art, t.header)) } }
+            timed("list ${art.plural}, $n rows, store$again") { runBlocking { list.apply(app, v, emptySet()) } }
+        }
+        println("LARGE after the lists: ${count("customers")} contacts, ${count("invoices")} invoices, ${count("payments")} payments, paid ${sum("payments", "amount")}")
+        assertEquals("customers, invoices, payments", "$n $n $n", listOf("customers WHERE name LIKE 'TEST Neu %'", "invoices WHERE invoiceNumber LIKE '%TEST-L%'", "payments WHERE amount = 40").joinToString(" ") { count(it) })
+    }
+}
+
+/** With real drawing, otherwise there are no PDFs. */
+@RunWith(AndroidJUnit4::class)
+@GraphicsMode(GraphicsMode.Mode.NATIVE)
+@Config(sdk = [34])
+class LargePdfTest : Large() {
+    @Test fun aMonthWithPdfs() {
+        val zip = File(app.cacheDir, "large.zip")
+        runCatching { runBlocking { de.chc.rechnung.print.InvoiceRenderDataLoader.renderPdf(app, one("SELECT id FROM invoices WHERE invoiceNumber IS NOT NULL LIMIT 1").toLong()) } }.onFailure { println("LARGE PDF: $it") }.onSuccess { println("LARGE one PDF: ${it?.size} bytes") }
+        timed("export of a month with PDFs") { runBlocking { TaxAdvisorExport.writeZip(app, TaxAdvisorExport.Period(LocalDate.of(2026, 6, 1), LocalDate.of(2026, 6, 30), "2026-06"), TaxAdvisorExport.Options(), zip) { id -> de.chc.rechnung.print.InvoiceRenderDataLoader.renderPdf(app, id) } } }
+        println("LARGE with PDFs: ${java.util.zip.ZipFile(zip).use { z -> z.entries().asSequence().count { it.name.endsWith(".pdf") } }} of ${one("SELECT COUNT(*) FROM invoices WHERE invoiceDate BETWEEN ${LocalDate.of(2026, 6, 1).toEpochDay()} AND ${LocalDate.of(2026, 6, 30).toEpochDay()}")} invoices, ${zip.length() / 1024} KB")
     }
 }
