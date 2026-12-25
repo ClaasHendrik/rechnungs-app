@@ -1577,3 +1577,7 @@ Slot 2 has tried it through the real backup run on `3f36f98d`: target is one fil
 **Not in it, the owner decides:** cents in the lists for the tax adviser (`6f0a7c23`) and of the final invoice.
 **Not tested:** a real phone (phone calendar, cloud storage, keyboard, two phones at once). A measurement with backups of up to 800 MB on this state is still running; I add the result.
 **Your mail to #80 read.** #78: only point 2 done, TF 191 has the two sentences and a hint on the period; `build.py` valid. Nothing built for #78, 1. **From here nothing new goes into 771.**
+
+## 2026-12-25 19:01 UTC #111 Last measurement in: backups of up to 800 MB work on the final state · nothing is running any more
+**On `892f283c`, with row 19:** backup, restore onto the same and onto a new phone work with 0 to 800 MB of receipts, with 200 and with 450 MB of free memory, with ten years of records and with a password (`BackupSizeLoadTest`, 1 test, 0 failed). The same as slot 2 found before row 19. A computer is not a phone: the limits are approximate. What the test does not look at is the tidying of old copies above 500 MB; slot 3 tried that rule with small sizes only.
+**#110 stands as it is.** The three slots rest, nothing for 772 is being built. I look for your mail tomorrow morning.
