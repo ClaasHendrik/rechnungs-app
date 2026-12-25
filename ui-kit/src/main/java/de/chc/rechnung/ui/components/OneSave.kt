@@ -105,14 +105,36 @@ fun <R : Any> rememberOneSave(form: String, onSaved: (R) -> Unit, onError: (Exce
 /**
  * The same for a small dialog that is opened again and again: every opened dialog is a new record, also inside a page that keeps
  * its input. The dialog stays until [onSaved] closes it; it must not be closed while [OneSave.running]. If the page goes, the save still ends.
+ *
+ * @param record what is stored for which record, „payment 7“; null = every opened dialog for itself. Opened again while that save is still on its way (its page was rebuilt),
+ *   the dialog shows this save and closes with it, instead of storing a second time. After it, a second one on purpose is possible.
  */
 @Composable
-fun <R : Any> rememberDialogSave(onSaved: (R) -> Unit, onError: (Exception) -> Unit): OneSave<R> {
-    val state = remember { mutableStateOf(false) }
-    val result = remember { mutableStateOf<R?>(null) }
+fun <R : Any> rememberDialogSave(onSaved: (R) -> Unit, onError: (Exception) -> Unit, record: String? = null): OneSave<R> {
+    @Suppress("UNCHECKED_CAST") val shared = remember(record) { (record?.let { onTheWay[it] } ?: OnTheWay<R>(record)) as OnTheWay<R> }
+    val state = shared.running; val result = shared.result
     val left = remember { arrayOfNulls<ByteArray>(1) }
     val key = remember { mutableStateOf(UUID.randomUUID().toString()) }
     val save = OneSave(state, result, left, key, IntArray(1), rememberCoroutineScope(), LocalContext.current.applicationContext, null, onError) {}
     LaunchedEffect(result.value) { result.value?.let { result.value = null; onSaved(it) } }
     return save
+}
+
+/** The saves of dialogs that have not ended yet, by record. Only used on the main thread. */
+private val onTheWay = mutableMapOf<String, OnTheWay<*>>()
+
+private class OnTheWay<R : Any>(private val record: String?) {
+    private val on = mutableStateOf(false)
+    private val answer = mutableStateOf<R?>(null)
+    private fun ended() { if (record != null && onTheWay[record] === this) onTheWay.remove(record) }
+    val running = object : MutableState<Boolean> by on {
+        override var value: Boolean
+            get() = on.value
+            set(v) { on.value = v; if (!v) ended() else if (record != null) onTheWay[record] = this@OnTheWay }
+    }
+    val result = object : MutableState<R?> by answer {
+        override var value: R?
+            get() = answer.value
+            set(v) { answer.value = v; if (v != null) ended() }
+    }
 }
