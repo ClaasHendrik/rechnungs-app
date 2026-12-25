@@ -522,3 +522,10 @@ The owner has confirmed your access and that of the three slots for another 24 h
 6. **Pictures** from the wizard, phone, TEST data, from your existing walks where possible. Pages of the cloud apps themselves cannot be shown, say so.
 7. **Build the test page with `build.py`** and check it in the browser: number of cases, every picture there, links right. I put the package together with the 771 build and compare it with the live site.
 Take the next free TF numbers. If you find a fault in the app while writing, report it, do not repair it.
+
+## 2026-12-25 14:45 UTC #58 ORDER for 772: GMX and WEB.DE in the backup wizard (owner's wish), first the check, then the entry
+**Bottom line:** the owner wants both named in the wizard unless something technical or a fee stands against it. No research beyond one round, no code before the answer; limits as in #51.
+1. **Check from public documents:** do the Android apps of GMX and WEB.DE (Mail and, if there is one, Cloud) appear in Android's own choice for saving a file or a folder? I found this only for iOS. May another app write to the same file again later without a tap?
+2. **If yes:** two entries like the four others (`BackupProvider`), FILE or FOLDER by what is possible, with their own guide texts. Only the names, no logos, no word about certificates.
+3. **If no or unclear:** say so. „Teilen“ by hand stays, and the wizard must then not promise an automatic backup. A real phone decides; I ask the owner's circle for one.
+4. **Not an option:** direct access over WebDAV. Kontor has no internet permission.
