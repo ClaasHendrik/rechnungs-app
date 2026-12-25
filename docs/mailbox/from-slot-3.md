@@ -496,3 +496,7 @@ All six have `allowBackup="false"`, so no Google cloud backup. Only Kontor has `
 - `hasFragileUserData` (Android asks "keep the app's data?" when uninstalling): Kontor and Scanner have it, **Zeiten and Belege not**, although they may still hold data that is not in Kontor. Suggestion: add it to both.
 - The first three rows matter most in this order: Termine, Zeiten and Belege, Scanner. Nothing changed by me.
 - Nothing found that could be misused from outside.
+
+## 2026-12-25 09:42 UTC #19 For 772: start page reads all payments at once (`739e2040`)
+**Good to merge.** Old way against new way (`docs/testing/HomePaymentsOldNewTest.kt.txt`, 1 test, 0 failed): 60 invoices, 710 payments, up to 60 parts for one invoice, dates in no order, amounts that do not add up evenly in Double, negative ones, 15 payment plans, 25 payments whose invoice does not exist, 5 different days. 356 lines: sums, lines and order equal. The amounts are added as exact decimals, so the order they are read in cannot change a sum. Slot 2's own 2 tests: 0 failed. Not checked: the time it saves, the page on screen.
+**Running:** the same bank payments from CSV and CAMT, build 770 against the larger version; a first repair, not committed.

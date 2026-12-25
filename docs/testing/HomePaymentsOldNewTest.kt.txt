@@ -1,0 +1,70 @@
+package de.chc.rechnung.safety
+
+import androidx.test.ext.junit.runners.AndroidJUnit4
+import de.chc.rechnung.data.InstallmentInterval
+import de.chc.rechnung.data.InvoiceStatus
+import de.chc.rechnung.data.Payment
+import de.chc.rechnung.domain.Amounts
+import de.chc.rechnung.domain.HomeSummary
+import de.chc.rechnung.domain.PaymentEvaluator
+import de.chc.rechnung.domain.TaxCalculator
+import de.chc.rechnung.guide.GuideSeed
+import java.math.BigDecimal
+import java.time.LocalDate
+import kotlin.random.Random
+import kotlinx.coroutines.runBlocking
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
+import org.junit.Test
+import org.junit.runner.RunWith
+
+/** The start page with payments asked once per invoice (as before) and all at once: same sums, same lines, same order. Invented data. */
+@RunWith(AndroidJUnit4::class)
+class HomePaymentsOldNewTest : HomeSummaryData() {
+    private class Old(val open: List<Pair<Long, String>>, val overdue: List<Pair<Long, String>>, val openSum: BigDecimal, val overdueSum: BigDecimal)
+
+    /** The loop as it was before the change, one question per invoice. */
+    private suspend fun before(day: LocalDate): Old {
+        val open = mutableListOf<Pair<Long, String>>(); val overdue = mutableListOf<Pair<Long, String>>(); var o = BigDecimal.ZERO; var d = BigDecimal.ZERO
+        val items = db.invoiceLineItemDao().getAll().groupBy { it.invoiceId }
+        for (inv in db.invoiceDao().getAll()) {
+            if (inv.status != InvoiceStatus.FINALIZED) continue
+            val st = PaymentEvaluator.evaluateInvoice(inv, TaxCalculator.totalsFor(inv, items[inv.id].orEmpty()).grossTotal, db.paymentDao().getForInvoice(inv.id).map { it.amount }, day)
+            if (st.isFullyPaid || st.amountDue.signum() <= 0) continue
+            val text = Amounts.euro(st.amountDue.toDouble())
+            open += inv.id to text; o += st.amountDue
+            if (st.isOverdue) { overdue += inv.id to text; d += st.amountDue }
+        }
+        return Old(open, overdue, o, d)
+    }
+
+    @Test fun sameSumsLinesAndOrder(): Unit = runBlocking {
+        val r = Random(772); val first = LocalDate.of(2026, 1, 5)
+        // Every fourth with a payment plan: what is overdue depends on the rates.
+        val ids = (0 until 60).map { i ->
+            val id = GuideSeed.draft(app, customer, listOf(1.0, 2.0, 3.33, 0.07, 12.5).random(r))
+            if (i % 4 == 0) db.invoiceDao().upsert(db.invoiceDao().getById(id)!!.copy(installmentCount = 3 + r.nextInt(4), installmentInterval = InstallmentInterval.entries.random(r)))
+            app.invoiceRepository.finalize(id, first.plusDays(i * 5L)); id
+        }
+        val sql = db.openHelper.writableDatabase
+        // Every invoice gets up to 60 parts, mixed among the invoices, dates in no order, amounts that do not add up evenly in Double.
+        val left = ids.filterIndexed { i, _ -> i % 7 != 0 }.flatMap { id -> List(listOf(1, 2, 11, 60).random(r)) { id } }.shuffled(r)
+        left.forEachIndexed { i, id -> db.paymentDao().upsert(Payment(invoiceId = id, amount = listOf(0.1, 0.2, 0.3, 1.005, 2.675, 1.1, 33.33, 0.01, -0.1, -0.7, 7.77).random(r), date = first.plusDays(r.nextLong(300)), note = "TEST $i")) }
+        // Payments whose invoice is gone: the database refuses them, so the check is switched off for them.
+        sql.execSQL("PRAGMA foreign_keys=OFF")
+        repeat(25) { sql.execSQL("INSERT INTO payments (invoiceId, amount, date, note) SELECT ${900_000 + it}, 50.55, date, 'TEST lost' FROM payments LIMIT 1") }
+        val lost = db.paymentDao().getForInvoice(900_000).size
+        var lines = 0; var differ = 0
+        for (day in listOf(first, LocalDate.of(2026, 3, 1), LocalDate.of(2026, 7, 1), today, today.plusYears(1))) {
+            val old = before(day); val new = HomeSummary.compute(app, day)
+            lines += old.open.size + old.overdue.size
+            if (old.openSum != new.openAmount || old.overdueSum != new.overdueAmount) differ++
+            assertEquals(old.openSum, new.openAmount); assertEquals(old.overdueSum, new.overdueAmount)
+            assertEquals(old.open, new.openInvoices.map { it.id to it.detail.removePrefix("offen ") })
+            assertEquals(old.overdue.map { it.first }, new.overdue.map { it.id })
+            old.overdue.zip(new.overdue).forEach { (a, b) -> assertTrue("${a.second} in ${b.detail}", "· ${a.second} ·" in b.detail) }
+        }
+        println("HOME ${ids.size} invoices, ${left.size} payments, lost ones stored $lost (25 rows), $lines lines on 5 days, ${db.invoiceDao().getAll().count { it.installmentCount > 1 }} with a payment plan, sums differ $differ")
+        assertTrue("something to compare", lines > 100); assertEquals("a payment without an invoice is there", 1, lost)
+    }
+}
