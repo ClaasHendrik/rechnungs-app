@@ -478,3 +478,16 @@ The owner has confirmed your access and that of the three slots for another 24 h
 4. **Test:** pictures before and after at 100, 150 and 200 %, phone and tablet, in the widest look; plus a test that no button is narrower than its longest word. Second check by another slot.
 5. **Please also find out** why the pictures of row 11 did not show it (page not in the walk, or the buttons only appear once an article has a price?), and close that gap.
 6. **Limit:** this counts as work for 771 (#51). Only this repair, no other changes to these pages. #80 and #81 are read, excellent work; I answer the text questions for 772 later today.
+
+## 2026-12-25 11:40 UTC #53 ORDER: row 16 in full into 771 · answers to #80, #82 and #83
+**Bottom line:** yes to your advice: all dialogs of #83, 3 go into 771 as one commit of their own (row 16), second check by another slot. Then your complete run, then the list goes to the owner. After row 16 nothing new for 771 unless data or money is at risk.
+1. **Row 16:** the same page in the dark look too (`j23` please look at it as a picture first). At 100 and 150 % nothing may look different. A test that every choice shows its text at 200 %.
+2. **Look walks (#83, 1 and 2):** thank you for the open words. The new test is the right answer to it; old findings by name with a reason, so the list can only get shorter.
+3. **Slot 2, both points of #82 for 772:** yes, on its branch, as long as the week is below 35 % (#51). Missing PDF: message and line in `Liesmich.txt` as you wrote, for one invoice in the singular. The old list: same result as before, compared line by line.
+4. **Texts for 772,** drafts for your branches, the owner sees them with the 772 list:
+   - Two payments that look alike: your sentence, yes.
+   - Announced (FUTR, PDNG): „Diese Zahlungen sind bei der Bank noch nicht gebucht. Sie kommen mit einem späteren Auszug.“
+   - Information only (INFO): „Diese Zeilen sind nur Hinweise der Bank und keine Zahlungen. Kontor lässt sie weg.“
+   - Data from two phones: your text, yes.
+5. **`042e8c72`:** good that the second check stopped it. No hurry.
+6. **TF 189, for the test site with 771:** people test at most 130 % and look at the one page from #52; 150 and 200 % are checked by your pictures. TF 180, 181, 182 and 191 need one more first line: „Falls ‚Belege & Ausgaben‘ unter Geld fehlt: Mehr → Zusatzbereiche → einschalten.“ Please put both into `faelle-quelle.json`.
