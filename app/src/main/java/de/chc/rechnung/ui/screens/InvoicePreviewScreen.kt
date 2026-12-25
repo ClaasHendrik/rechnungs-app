@@ -398,7 +398,6 @@ fun InvoicePreviewScreen(
 
     if (showAddPaymentDialog) {
         AddPaymentDialog(
-            invoiceId = invoiceId,
             openAmount = paymentStatus?.amountDue,
             invoiceDate = loadedInvoice?.invoiceDate,
             firstPayment = paymentStatus?.amountPaid?.signum() != 1,
@@ -594,15 +593,13 @@ internal fun AddPaymentDialog(
     invoiceDate: LocalDate? = null,
     /** 768 (Claas): only the first payment gets the open amount pre-filled; later ones start empty with an „Offen“ chip. */
     firstPayment: Boolean = true,
-    onSaved: () -> Unit = onDismiss,
-    /** The invoice that is paid: a dialog opened again while its payment is still being stored shows that one. */
-    invoiceId: Long? = null
+    onSaved: () -> Unit = onDismiss
 ) {
     val context = LocalContext.current
-    val saving = de.chc.rechnung.ui.components.rememberDialogSave<Unit>(record = invoiceId?.let { "payment $it" }, onSaved = { onSaved() },
+    val saving = de.chc.rechnung.ui.components.rememberDialogSave<Unit>(onSaved = { onSaved() },
         onError = { toastOnMain(context, de.chc.rechnung.ui.components.ownReason(it) ?: "Die Zahlung konnte nicht gespeichert werden. Bitte versuchen Sie es noch einmal.", long = true) })
     // The payment being stored lowers the open amount at once; the dialog keeps what it showed until it closes.
-    val before = remember { arrayOf<Any?>(openAmount, firstPayment) }
+    val before = remember { arrayOf<Any?>(null, null) }
     if (!saving.running) { before[0] = openAmount; before[1] = firstPayment }
     @Suppress("NAME_SHADOWING") val openAmount = before[0] as java.math.BigDecimal?
     @Suppress("NAME_SHADOWING") val firstPayment = before[1] as Boolean

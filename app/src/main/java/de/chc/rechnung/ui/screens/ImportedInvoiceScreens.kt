@@ -345,7 +345,6 @@ fun ImportedInvoiceScreen(invoiceId: Long, onBack: () -> Unit) {
 
     if (showAddPayment) {
         AddPaymentDialog(
-            invoiceId = invoiceId,
             openAmount = status?.amountDue,
             firstPayment = status?.amountPaid?.signum() != 1,
             onDismiss = { showAddPayment = false },

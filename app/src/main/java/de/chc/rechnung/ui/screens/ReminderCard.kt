@@ -96,7 +96,6 @@ fun ReminderCard(invoiceId: Long, invoiceNumber: String?, isOpen: Boolean, isOve
 
     if (showCreate) {
         CreateReminderDialog(
-            invoiceId = invoiceId,
             title = Reminder.levelTitle((reminders.maxOfOrNull { it.level } ?: 0) + 1),
             onDismiss = { showCreate = false },
             onCreate = { days, fee, key -> Reminders.create(app, invoiceId, LocalDate.now(), days, fee, key) },
@@ -108,9 +107,9 @@ fun ReminderCard(invoiceId: Long, invoiceNumber: String?, isOpen: Boolean, isOve
 
 @Composable
 private fun CreateReminderDialog(
-    invoiceId: Long, title: String, onDismiss: () -> Unit, onCreate: suspend (Long, Double, String) -> Reminder, onCreated: (Reminder) -> Unit, onError: (Exception) -> Unit
+    title: String, onDismiss: () -> Unit, onCreate: suspend (Long, Double, String) -> Reminder, onCreated: (Reminder) -> Unit, onError: (Exception) -> Unit
 ) {
-    val saving = de.chc.rechnung.ui.components.rememberDialogSave(record = "reminder $invoiceId", onSaved = onCreated, onError = onError)
+    val saving = de.chc.rechnung.ui.components.rememberDialogSave(onSaved = onCreated, onError = onError)
     // As soon as the letter is stored the next stage would show here; the dialog keeps its title until it closes.
     val shown = remember { arrayOf(title) }
     if (!saving.running) shown[0] = title
