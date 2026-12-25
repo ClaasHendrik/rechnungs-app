@@ -265,6 +265,108 @@ class BankColumnsRememberedTest {
         assertEquals(0 to 2, read(file(volksbank, maria, two)).let { it.added to it.skipped })
     }
 
+    // ---- the user chooses other columns than before (after a question) ----
+    private fun choose(csv: Uri, m: CsvMapping) = runBlocking { BankImport.importCsv(app, BankImport.parseCsv(File(csv.path!!).readBytes()), m)!! }
+
+    /** Another payer column chosen: what was stored with the first choice stays known, in this file and in every later one. */
+    @Test fun otherColumnsChosenBringNothingTwice() {
+        val first = file(volksbank, one, two)
+        assertEquals(2, choose(first, CsvMapping(2, 6, 5, -1, -1)).added) // purpose as payer
+        assertEquals(0 to 1, choose(file(volksbank, one), CsvMapping(2, 6, 3, 4, 5)).let { it.added to it.skipped })
+        assertEquals("not in the file above, but in the next one", 0 to 2, read(first).let { it.added to it.skipped })
+        assertEquals("a third choice", 0 to 2, choose(first, CsvMapping(2, 6, 3, -1, 5)).let { it.added to it.skipped })
+        assertEquals("and back to the first", 0 to 2, choose(first, CsvMapping(2, 6, 5, -1, -1)).let { it.added to it.skipped })
+        assertEquals(2, lines().size)
+    }
+
+    /** The same with two equal payments: one stored with the first choice, so exactly one is new. */
+    @Test fun otherColumnsChosenStillCountEqualPayments() {
+        choose(file(volksbank, one), CsvMapping(2, 6, 5, -1, -1))
+        val csv = file(volksbank, one, one)
+        assertEquals(1 to 1, choose(csv, CsvMapping(2, 6, 3, 4, 5)).let { it.added to it.skipped })
+        repeat(2) { assertEquals(0 to 2, read(csv).let { it.added to it.skipped }) }
+    }
+
+    /** Another date column (value date first, booking date now) is the same payment. */
+    @Test fun anotherDateColumnBringsNothingTwice() {
+        val csv = file("Buchungstag;Valuta;Name;Verwendungszweck;Betrag", "05.12.2026;07.12.2026;TEST Maria;RE TEST-1;11,50")
+        choose(csv, CsvMapping(1, 4, 2, -1, 3))
+        assertEquals(0 to 1, choose(csv, CsvMapping(0, 4, 2, -1, 3)).let { it.added to it.skipped })
+    }
+
+    /** A wrong amount is no reason to leave out the right one. */
+    @Test fun aLineWithTheWrongAmountDoesNotHideTheRightOne() {
+        val csv = file("Buchungsdatum;Originalbetrag;Name;Verwendungszweck;Betrag", "05.12.2026;50,00;TEST Maria;RE TEST-1;46,10")
+        choose(csv, CsvMapping(0, 1, 2, -1, 3))
+        assertEquals(1 to 0, choose(csv, CsvMapping(0, 4, 2, -1, 3)).let { it.added to it.skipped })
+        assertEquals(0 to 1, read(csv).let { it.added to it.skipped })
+    }
+
+    /** Nothing read with the new choice, then the app is closed: as if nothing had been chosen, and the next try brings nothing twice. */
+    @Test fun aChoiceThatReadsNothingLeavesEverythingAsItWas() {
+        val csv = file("Buchungsdatum;Originalbetrag;Name;Verwendungszweck;Betrag;Leer", "05.12.2026;11,50;TEST Maria;RE TEST-1;11,50;")
+        val first = CsvMapping(0, 1, 3, -1, 2)
+        choose(csv, first)
+        val parsed = BankImport.parseCsv(File(csv.path!!).readBytes())
+        assertEquals(null, runBlocking { BankImport.importCsv(app, parsed, first.copy(amount = 5)) })
+        val asked = open(csv) as Opened.NeedsMapping
+        assertEquals(first, asked.last)
+        assertEquals("only the amount is changed", first.copy(amount = 4), BankImport.repaired(parsed, first))
+        repeat(2) { assertEquals(0 to 1, choose(csv, first.copy(amount = 4)).let { it.added to it.skipped }) }
+        assertEquals(0 to 1, read(csv).let { it.added to it.skipped })
+    }
+
+    /** Four equal payments: one booked, one ignored, one added by hand, one open. All four stay as they are, a fifth one is new. */
+    @Test fun equalPaymentsKeepWhatWasDoneWithThem() {
+        val first = CsvMapping(2, 6, 5, -1, -1)
+        val csv = file(volksbank, one, one, one)
+        choose(csv, first)
+        runBlocking { BankImport.addAnyway(app, BankImport.rows(BankImport.parseCsv(File(csv.path!!).readBytes()), first).first(), "CSV") }
+        val ids = lines().filter { !it.addedByHand }.map { it.id }
+        runBlocking(kotlinx.coroutines.Dispatchers.IO) {
+            app.database.openHelper.writableDatabase.execSQL("UPDATE bank_lines SET status = 'BOOKED', invoiceId = 7 WHERE id = ${ids[0]}")
+            app.database.openHelper.writableDatabase.execSQL("UPDATE bank_lines SET status = 'IGNORED' WHERE id = ${ids[1]}")
+        }
+        val stored = lines().toSet()
+        assertEquals(4, stored.size)
+        val four = file(volksbank, one, one, one, one)
+        assertEquals(0 to 4, choose(four, CsvMapping(2, 6, 3, 4, 5)).let { it.added to it.skipped })
+        repeat(2) { assertEquals(0 to 4, read(four).let { it.added to it.skipped }) }
+        assertEquals("nothing changed", stored, lines().toSet())
+        assertEquals(1 to 4, read(file(volksbank, one, one, one, one, one)).let { it.added to it.skipped })
+        assertTrue(lines().containsAll(stored))
+    }
+
+    /** Overlapping files, equal payments and other columns in any order: every payment is stored exactly once. */
+    @Test fun whateverIsChosenEveryPaymentIsStoredOnce() {
+        val header = "Buchungstag;Valuta;Bankname Auftragskonto;IBAN Auftragskonto;Name;IBAN;Buchungstext;Verwendungszweck;Originalbetrag;Betrag"
+        for (seed in 1..150) {
+            nothingStored()
+            val rnd = kotlin.random.Random(seed)
+            fun day(d: Int) = "%02d.12.2026".format(d)
+            val rows = List(rnd.nextInt(2, 9)) { rnd.nextInt(1, 12) }.sorted().map { d ->
+                val amount = listOf("11,50", "-20,00").random(rnd)
+                d to listOf(day(d), day(d + rnd.nextInt(0, 2)), "TEST Bank", "DE00TESTEIGEN", listOf("TEST Maria", "TEST Bernd").random(rnd), "DE00TEST0" + rnd.nextInt(1, 3),
+                    "GUTSCHRIFT", "RE TEST-" + rnd.nextInt(1, 3), amount, amount).joinToString(";")
+            }
+            val stored = HashSet<Int>()
+            repeat(5) { step ->
+                // A statement holds whole days.
+                val from = rnd.nextInt(1, 12); val days = from..rnd.nextInt(from, 13)
+                val inFile = rows.indices.filter { rows[it].first in days }.ifEmpty { return@repeat }
+                val csv = file(header, *inFile.map { rows[it].second }.toTypedArray())
+                val any = CsvMapping(0, listOf(8, 9).random(rnd), listOf(2, 4, 6, -1).random(rnd), listOf(3, 5, -1).random(rnd), listOf(7, 6, -1).random(rnd))
+                val result = if (stored.isEmpty() || rnd.nextInt(3) == 0) choose(csv, any) else when (val o = open(csv)) {
+                    is Opened.Imported -> o.result
+                    is Opened.NeedsMapping -> choose(csv, BankImport.repaired(o.csv, o.last!!)!!)
+                }
+                assertEquals("seed $seed, step $step", inFile.count { it !in stored }, result.added)
+                stored += inFile
+                assertEquals("seed $seed, step $step", stored.size, lines().size)
+            }
+        }
+    }
+
     @Test fun aFileWithoutAnyLineSaysSo() {
         val e = runCatching { open(file(volksbank)) }.exceptionOrNull()
         assertTrue("$e", e is BankImport.NotReadable && "keine Buchungen" in e.message!!)

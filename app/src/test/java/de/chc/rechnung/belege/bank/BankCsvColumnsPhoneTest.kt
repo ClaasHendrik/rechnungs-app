@@ -139,6 +139,38 @@ class BankCsvColumnsPhoneTest {
         assertEquals(4, runBlocking { BankImport.rememberedMapping(app, csv) }?.amount)
     }
 
+    /** [stored] was read in with [choice], whose amount column is wrong; then [rows] come and the user only taps „Einlesen“. */
+    private fun afterTheQuestion(header: String, choice: BankImport.CsvMapping, stored: BankImport.Parsed, vararg rows: String): BankImport.Csv {
+        val file = File(app.cacheDir, "TEST-${System.nanoTime()}.csv").apply { writeText((listOf(header) + rows).joinToString("\n")) }
+        val csv = BankImport.parseCsv(file.readBytes())
+        runBlocking { BankImport.rememberMapping(app, csv, choice); BankImport.store(app, listOf(stored), "CSV") }
+        compose.setContent { RechnungTheme { Surface(Modifier.fillMaxSize()) { BankStatementImport(Uri.fromFile(file), onClose = {}) } } }
+        waitFor("die wohl nicht stimmt")
+        compose.onNodeWithText("Einlesen").performClick()
+        waitFor("eingelesen")
+        return csv
+    }
+    private fun lines(purpose: String) = runBlocking { app.database.bankLineDao().getAll() }.filter { purpose in it.reference }
+
+    /** A payment in euros had the right amount before, too: it stays known, and the columns for name and purpose chosen by hand stay chosen. */
+    @Test fun aKnownPaymentIsNotReadInAgainAfterTheQuestion() = within(seconds = 100) {
+        val bank = "TEST ${System.nanoTime()}"
+        val csv = afterTheQuestion("Buchungsdatum;Originalbetrag;Buchungsbetrag;Laden $bank;Notiz;Verwendungszweck", BankImport.CsvMapping(0, 1, 3, -1, 4),
+            BankImport.Parsed(java.time.LocalDate.of(2026, 12, 5), -20.0, "TEST Laden", "", bank),
+            "05.12.2026;-20,00;-20,00;TEST Laden;$bank;TEST andere", "06.12.2026;-50,00;-46,10;TEST Hotel;$bank;TEST andere")
+        assertEquals(listOf(-20.0 to "TEST Laden", -46.1 to "TEST Hotel"), lines(bank).sortedBy { it.bookingDate }.map { it.amount to it.counterparty })
+        assertEquals(BankImport.CsvMapping(0, 2, 3, -1, 4), runBlocking { BankImport.rememberedMapping(app, csv) })
+    }
+
+    /** The own bank as payer on top of the wrong amount: the name is corrected, the payment stays known. */
+    @Test fun aKnownPaymentWithTheOwnBankAsPayerIsNotReadInAgain() = within(seconds = 100) {
+        val bank = "TEST ${System.nanoTime()}"
+        afterTheQuestion("Buchungsdatum;Originalbetrag;Betrag;Bankname Auftragskonto;Name Zahlungsbeteiligter;$bank;Verwendungszweck", BankImport.CsvMapping(0, 1, 3, -1, 6),
+            BankImport.Parsed(java.time.LocalDate.of(2026, 12, 5), 20.0, "TEST Volksbank", "", bank),
+            "05.12.2026;20,00;20,00;TEST Volksbank;TEST Maria;;$bank", "06.12.2026;30,00;30,00;TEST Volksbank;TEST Bernd;;$bank")
+        assertEquals(listOf("TEST Volksbank", "TEST Bernd"), lines(bank).sortedBy { it.bookingDate }.map { it.counterparty })
+    }
+
     /** Today's proposal reads nothing either (no money came in this month): the user's own choice stays filled in. */
     @Test fun theUsersOwnChoiceStaysFilledIn() = within(seconds = 100) {
         val bank = System.nanoTime()

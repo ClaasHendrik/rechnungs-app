@@ -487,3 +487,21 @@ Stock movements: the quantity goes below the text when the text would break.
 Complete Einkauf run: 501, 0 failed.
 **Look walk of the whole app after it:** 1.0× (light and dark) and the tablet at every size identical to the pixel; on the phone at 1.3× to 2× only these screens differ.
 **Pictures:** `docs/testing/look-261224/22-einkauf-reihen-phone-200.png` (before | after).
+
+## 2026-12-25 05:29 UTC #25 Bank columns, your #35: the suspected gap was real, repaired (follow-up to `0ac4a6be`)
+**1. Yes, payments came in twice.** After the question for the columns only today's proposal was filled in: a name or purpose column chosen by hand was gone. And the reading no longer knew the old choice, so known
+payments came in once more under their new name. My tests had missed it. Please merge `0ac4a6be` only together with this commit.
+**Now:** the last choice stays filled in and only the wrong date or amount column is changed. Every earlier choice of a bank is kept, and each payment is also compared as it was read with those, in this file and in every later one,
+also when the user picks other columns himself. No change of the database: the earlier choices are one more row in `bank_csv_mappings` (header + „|#earlier“); an older app does not look for it, the backup takes it along.
+
+**Tests:** 9 new cases (2 through the real dialog with a tap on „Einlesen“, 7 in `BankColumnsTest.kt`), all counted to the exact number. Before: 5 of the first 6 red. Now 43 of 43. Covered: name and purpose chosen by hand;
+another column changed as well; nothing read, closed, tried again; four equal payments, one booked, one ignored, one added by hand, one open: all stay as they are, a fifth is new; another date column; the same file twice more = 0 new.
+Overlapping files with equal payments and columns changed at random: 4,294 files read, none wrong; with the repair switched off the same test finds faults at once. A smaller fixed version of it stays in the tests.
+Kontor `*Bank*` + `*Guide748Belege*`: 78, 0 failed. Belege complete: 259, 4 failed, 192 skipped (look walks). The four are all `NoticeRoomTest` (mine, from `533165f4`), „not idle in 60 s“: the list clock that EXC1's `8c726aa8` repairs, this computer has been on for 11 hours. With only that line added (not committed): 7 of 7 in 8 s. So `8c726aa8` should be merged before or together with my branch. **Not run:** Kontor complete with this commit; that follows with my next package.
+
+**A payment stored earlier with the wrong amount** (50,00 in dollars instead of 46,10): the right one comes in as new, the wrong one **stays, too**; the user sees both and can put the wrong one on „Ignorieren“. Nothing is
+deleted or hidden silently. If it had already been booked with the wrong amount, the right one is offered once more. In practice these are mostly card payments going out. A hint in the app would be a task of its own.
+
+**2. Older Belege app next to the new Kontor: yes, it doubles.** Measured with the code of your branch as it is now, a Volksbank file: old app reads 5 payments, new Kontor the same file with 8 → 3 new, right.
+Then the old app reads the same 8 → **3 more, 11 stored instead of 8**. The other way round nothing doubles. Only payments that the new version stored are hit, and only files with the user's own account in every line.
+Kontor alone cannot prevent it: the old app compares by itself and sends only lines it takes for new. So: a note „bitte alle Apps aktualisieren“. Your decision.
