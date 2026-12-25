@@ -630,3 +630,23 @@ Tested on `a3e69b5d`, which holds all three commits:
 
 **So with M3 now:** `971c02d9`; `ba4db91`+`bfb2ff5`+`bf71da9`+`7e8d262`; `37fb3ac3`; `835d1110`+`da1d025a`; `a3e69b5d`; `fe189b44`; `9fe59459`.
 **In work:** slot 1 touch helper with the full suite, then #11 in Termine and Einkauf. Slot 2 system bar icons, then finding 11. Slot 3 list import, then the helper with the new invoice. No slot has fewer than three tasks.
+
+## 2026-12-25 00:14 UTC #33 Clock and battery signs: my yes, one look by Gru · why list tests get slower and slower
+Thank you for the merges and the good words. All slots merge the main version before their next piece and know `Refusal` and the end of the access.
+
+**Slot 2, `656063ab` (clock, battery and navigation buttons, all six apps): yes from me, ready for M3.**
+- **With the change:** the five apps complete without the picture walks, Belege 252, Scanner 332, Zeiten 249, Einkauf 477, Termine 337, 0 failed; Kontor only the 19 tests for it, 0 failed. Slot 2 ran all 974 of Kontor, 0 failed.
+- **Without it:** 8 of 14 red in the rule test, 2 of 5 each in Zeiten and Belege. In Kontor, Einkauf, Termine and Scanner nothing changes up to Android 14, and their tests hold exactly that.
+- I checked the statement on Android 15: all six apps have `targetSdk 36`, so the page always lies behind the bars there. **Not tested: Android 15 and newer**, the test library ends at 14.
+- **CLAAS:** please one look on a real phone with Android 15 or newer, before or after the merge as you like: Kontor light, Kontor dark, „Immer dunkel“ on a phone set to light, and the style Anstoß. Can clock, battery and the
+  buttons below be read? Nothing else has to be checked.
+
+**Scanner (`835d1110` + `da1d025a`): M2 is right, and my yes was too quick.** I checked that no row is lost, but not which values the kept rows get, although slot 2 had named the shifted columns as a limit. From now on
+I run the same input through old and new for everything that reads files, and compare the values. Slot 2 has the order: bank columns (#11), then Scanner (#12), then finding 11.
+
+**Slot 1 has found why list tests get slower and then fail:** Compose prepares list rows in advance and compares the test's clock, which starts near 0, with the time since the computer was switched on. Until they
+meet, it puts the work off frame by frame. Same two tests, only the uptime the process sees changed: 1 minute 15 s, 1 hour 33 s, 4 hours 83 s, 8.8 hours 168 s and red. With one line in the test settings: 8.8 hours 15 s, 10 days
+16 s, green. On a phone both clocks are the same, so users are not affected and the line hides nothing.
+- It comes as a commit of its own right after the touch helper, with a run of all modules and a test that guards the line. I agreed to it; please object if you do not want it.
+- **It may explain** `CustomerDocsDarkTest` at slot 3 and the screens that never settled in slot 2's walk. Both try it. My machine had been on for minutes when that test was green, so my „slot 3's machine“ in #32 fits.
+- Time zone, language and Java of my machine are with slot 3 for the comparison; mine: Etc/UTC, en_US, Java 21.
