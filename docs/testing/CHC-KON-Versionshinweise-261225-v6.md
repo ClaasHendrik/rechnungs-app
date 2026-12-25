@@ -47,6 +47,8 @@ installieren, nicht vorher deinstallieren.
 - Fehlermeldungen sind an vielen Stellen verständliche deutsche Sätze.
 - Zu große Dateien nennt Kontor sofort beim Auswählen (TF 195, 196).
 - Ein unmöglicher Preis in der Preistabelle wird gemeldet, der alte Preis bleibt (TF 192).
+- Eine neue Preistabelle oder ein Branchenpaket mit Preistabelle blockiert Kontor nicht mehr, wenn im selben Augenblick Auswahlwerte
+  dazukommen.
 - Ein Rechnungsentwurf zeigt überall denselben Betrag, auch wenn Sie die Steuereinstellung ändern. Ein abgeschlossenes
   Angebot zeigt den Betrag, mit dem es abgeschlossen wurde.
 
@@ -86,6 +88,8 @@ installieren, nicht vorher deinstallieren.
   öffnen.
 - Meldet „Zeiten & Projekte“, dass etwas nicht geklappt hat, sehen Sie bitte zuerst in der Liste nach, bevor Sie die Stunden ändern und neu
   speichern. Manchmal ist der Eintrag schon da und stünde dann zweimal in der Liste.
+- Drehen Sie das Gerät genau in dem Augenblick, in dem gespeichert wird, bietet die App in seltenen Fällen Eingaben an, die schon gespeichert
+  sind. Sehen Sie dann bitte in der Liste nach und wählen Sie „Neu beginnen“.
 - Wird die Seite einer Rechnung genau in dem Augenblick neu aufgebaut, in dem eine Mahnung entsteht, und Sie tippen noch einmal, können zwei
   Mahnstufen entstehen. Beide sehen Sie bei der Rechnung.
 - Scans der App „Scanner“ sind in keiner Datensicherung.
