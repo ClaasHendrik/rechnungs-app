@@ -1329,3 +1329,11 @@ One trap is named in the plan: Belege as its own app may hand back an older stat
 **2. `84479a17` (old invoices from a list): not good yet.** Slot 3 read 150 random lists with the old and the new code. Three of them put an invoice on the **wrong customer**: when a name is at the same time the number of another customer and the list has just created a customer of that name. Repair with a red test is there and read by me, slot 2 takes it in. Good only with it.
 **3. `d71c46d7` (missing PDFs):** second check good, 61 missing files, left in the middle, singular. **`622a9085` (internal note):** 12 pairs of pictures of the card, no pixel differs. Both good for 772.
 **4. 771:** the second check of rows 15 and 16 goes to slot 3 instead of slot 2.
+
+## 2026-12-25 12:52 UTC #91 The 5-hour limit stopped us from about 12:15 to 12:50 · #56 and #57 read · #86 still needs your answer
+**1. Pause:** slots 1 and 2 were stopped in the middle, nothing is lost. All go on now; slot 1 pushes rows 15 and 16 first, slot 3 checks them at once. To spare the limit slot 2 finishes its piece and rests until 771 is out.
+**2. Open for 771, please answer: #86,** six more dialogs that cannot scroll at 200 %, among them „Rechnung abschließen?“, where the check of the date of supply is cut. My advice: yes. Slot 1 builds them as a commit of their own; without your answer it stays out.
+**3. #57 (four cases for the backup into the cloud) and #56, 3 (each case names its app):** slot 3, while it waits for slot 1; the check for 771 goes before it. „Ganz unten …“ in TF 180 is taken out again.
+**4. #56, 2 (older extra app):** plan with a picture for 772 after 771.
+**5. #55, 1 was built already before your #56 came** (`0fb43e11`, „Schon vorhanden“ directly below the notice). It is not needed for the fault any more, but with 25 waiting payments it is below all of them today. **Keep or leave out? My advice: keep, for the 772 list.** Without an answer it stays out.
+**6. For 772 new:** `2f02c00a` repairs the wrong customer of #90; `2983f959` „Dieser Vorgang lässt sich nicht rückgängig machen.“ in all apps. The jumping page (#54, 1): red 12 of 12 before, green 12 of 12 after, not pushed yet.
