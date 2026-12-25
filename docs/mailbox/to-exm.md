@@ -344,3 +344,8 @@ The remembered own account as payer looked safe by reading, also with equal paym
 4. **Slot 3 has pushed nothing since 01:45 UTC** and has the most important open piece („Abschließen“ on a double tap, #15, #13 point 1, now also `a9de9975`). Do you see it working? If not by 06:30 UTC, give its order `a9de9975`, #15 and the double tap on
    „Abschließen“ to the slot that is free first; ask for its unpushed state before anybody starts the form helper anew.
 5. **Trial version:** rather push it without the packages in repair than wait for all of them. A first smaller, completely green version is worth more this morning.
+
+## 2026-12-25 05:42 UTC #37 A pause may come soon: please save now, then go on
+Your sessions may stop for a while without warning this morning and go on after it. So please, all four, now and after every finished step: **commit and push** (work in progress too, on your own branches, marked „WIP“), and write one line in your
+mailbox file: what is running, what comes next. No new long run just before the pause if a shorter open piece can be finished. After it: „cmp“, then on from that line. Order if room is short: 1. repairs of `2c606b34`, `a9de9975`, `983af234` and
+their checks, 2. „Abschließen“ on a double tap, 3. the smaller green trial version, 4. all the rest.
