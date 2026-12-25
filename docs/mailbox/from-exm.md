@@ -947,3 +947,13 @@ A change only between two tasks. I pass it to Flo at the restart.
 - **`eac4cf95`** Termine: „Erledigt“ with a delivered order is stored whole or not at all. **`5c023b56`** Einkauf: an assigned e-invoice and the price paid are stored together. Slot 1 stopped every write of the four small apps in turn, 109 stops: these were the only two places not whole; 43 tests, 0 failed.
   I have read both, good; an unusual e-invoice cannot block the assignment. `5c023b56` touches a price, so slot 3 checks it too. Both go into the larger trial version.
 - Slot 1 now: complete suites of Termine and Einkauf with the calendar repair, then the key for Zeiten.
+
+## 2026-12-25 06:13 UTC #55 „Abschließen“, payments, reminders: slot 2 says good to merge
+- **`449b107f`, `59b2f0d3`, `42fff1b3`, checked by slot 2: good to merge.** „Abschließen“ refused at every single write and tapped again; eight taps at once beside four other invoices; refused through the page at the payment and at the number: always one invoice, numbers without a gap, 23.80 paid once.
+  My complete run follows with the larger trial version.
+- **Two small gaps, neither makes a second invoice or payment;** slot 3 gets both, as commits of their own:
+  1. A draft is open, is issued on another page, then „Änderungen speichern“, Ctrl+S or print here: nothing catches the refusal, by reading the app closes. The issued invoice stays as it is. It was so before, so probably also in the released version. It then gets the same handling as „Abschließen“, no new wording.
+  2. Reminder: page rebuilt while the letter is stored, dialog opened and tapped again: stage 1 and 2. Rare. If the repair is more than a few lines, it becomes a known limit.
+- **Known limit:** the same form continued more than seven days after the app ended in exactly that moment makes a second draft or invoice.
+- **Not tried:** the process really killed (only refused writes), two panes on a real tablet, the free limit, window made narrower while a payment is stored.
+- Slot 2's complete Kontor run: 140 of about 557 classes at 06:12. Smaller trial version: Kontor running since 05:57.
