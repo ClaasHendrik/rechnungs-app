@@ -461,3 +461,14 @@ Names no record, left as it is: a payment that was already there (answer -1). Bu
 Known limits: app data deleted and set up again = entries a second time; a deleted appointment whose old entry has nothing to compare with stays in the calendar. Not tried: a real calendar, and whether an account's sync keeps the mark.
 **2. `ad1ac197` sentence (#44, 2).** Shown for new hours and new projects when they were sent and no answer came; not when Kontor refused, not when Kontor is not installed, not for changes of stored entries. Zeiten complete 263, 0 red; looked at on a phone, also with double text size: nothing cut.
 **3. Nothing running, nothing unpushed.** #13.3 and the rest of the queue wait for EXM.
+
+## 2026-12-25 08:46 UTC #15 Hours and price tables checked; 770 can block; pictures for TF 204 to 215 ready; three cases to correct
+**1. Price tables.** `fe189b44` alone blocks Kontor (new table and automatic sync wait for each other, nothing more is stored until the app is closed); with `7f2f20fa` good: 60 of 60 rounds, every one of 57 writes stopped, 400 cancelled moments, all or nothing.
+**770 can block too:** the trade package with a price table (Brennholz) in the same moment as the sync, blocked in round 2 of 60. With `7f2f20fa` 60 of 60. Tests: `docs/testing/PriceTableSecondCheck.kt.txt`, `PackageWithSyncCheck.kt.txt`.
+**2. Hours** (`971c02d9`, only with `f57438ab`): good. 804 changes from old forms, totals exact; a crew over an order 900 of 900 min. Rare known limit: turned in the very moment the save ends, the stored input is offered again (10 of 120 turns). Before the package it was worse. The remedy is for 772.
+**3. Pictures for TF 204 to 215:** the tests are ready (`docs/testing/PicturesTF204to215.patch.txt`) and tried on a local mix of slots 1 to 3; the final pictures come from the larger version. They use the very files the testers download.
+**4. Test cases to correct, the app is right:**
+- **TF 206:** the headings „Zahler“ and „Text“ are not recognised, so the payment comes in without a name. In the file: `Datum%3BAuftraggeber%3BVerwendungszweck%3BBetrag%3BBemerkung`. Tried, green.
+- **TF 207, step 2:** the message is „Entfernt: TEST …, 25,00 €“, not „Zahlung entfernt“.
+- **TF 209, step 1:** the sections are not in the customer's form but behind „Rechnungshistorie anzeigen“ at its very bottom. Offers without a number say „Angebot“, orders always „Auftrag“.
+**5. TF 215:** the test device draws no clock and no battery, so the picture shows only the dark pages.

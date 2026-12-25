@@ -1,0 +1,143 @@
+package de.chc.rechnung.safety
+
+import androidx.test.core.app.ApplicationProvider
+import androidx.test.ext.junit.runners.AndroidJUnit4
+import de.chc.rechnung.RechnungApp
+import de.chc.rechnung.data.AttributeOption
+import de.chc.rechnung.data.PriceMatrixGroup
+import de.chc.rechnung.data.Product
+import de.chc.rechnung.data.TaxRateType
+import de.chc.rechnung.domain.PriceMatrix
+import de.chc.rechnung.domain.PriceTables
+import de.chc.rechnung.domain.UnitSeeds
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.async
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.withTimeoutOrNull
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
+import org.junit.Test
+import org.junit.runner.RunWith
+
+/** Second check of „all entries or none“: every write stopped, left at many moments, together with the automatic sync. TEST data only. */
+private val app: RechnungApp get() = ApplicationProvider.getApplicationContext()
+private val sql get() = app.database.openHelper.writableDatabase
+private val tables by lazy {
+    sql.query("SELECT name FROM sqlite_master WHERE type = 'table' AND name NOT LIKE 'sqlite_%' AND name NOT LIKE 'android_%' AND name NOT LIKE 'room_%'")
+        .use { c -> buildList { while (c.moveToNext()) add(c.getString(0)) } }
+}
+private fun content(): Map<String, List<String>> = tables.associateWith { t ->
+    sql.query("SELECT * FROM `$t`").use { c -> buildList { while (c.moveToNext()) add((0 until c.columnCount).joinToString("|") { if (c.isNull(it)) "–" else runCatching { c.getString(it) }.getOrDefault("(data)") }) } }.sorted()
+}
+private suspend fun kind(name: String, n: Int): Long {
+    val db = app.database
+    val c = PriceTables.newCategory(db, name)
+    repeat(n) { db.attributeOptionDao().upsert(AttributeOption(categoryId = c.id, label = "$name $it", sortOrder = it)) }
+    return c.id
+}
+private suspend fun unit(): Long { UnitSeeds.ensureSeeded(app.database); return app.database.unitDao().findByLabel("Stück")!!.id }
+/** Every product gets a price of its own. */
+private suspend fun price() = app.database.productDao().getAll().forEach { if (it.defaultUnitPriceNet == 0.0) app.database.productDao().upsert(it.copy(defaultUnitPriceNet = it.id + 0.37)) }
+private suspend fun prices() = app.database.productDao().getAll().associate { it.id to (it.name to it.defaultUnitPriceNet) }
+
+@RunWith(AndroidJUnit4::class)
+class PriceTableEveryWriteCheck {
+    private fun sweep(name: String, act: suspend () -> Unit): Int {
+        val before = content(); var at = 1
+        while (true) {
+            sql.execSQL("CREATE TABLE test_writes (n INTEGER)"); sql.execSQL("INSERT INTO test_writes VALUES (0)")
+            for (t in tables) for (w in listOf("INSERT", "UPDATE", "DELETE"))
+                sql.execSQL("CREATE TRIGGER `test_${w}_$t` BEFORE $w ON `$t` BEGIN UPDATE test_writes SET n = n + 1; SELECT CASE WHEN (SELECT n FROM test_writes) = $at THEN RAISE(FAIL, 'TEST stop') END; END")
+            val e = runBlocking { runCatching { act() }.exceptionOrNull() }
+            for (t in tables) for (w in listOf("INSERT", "UPDATE", "DELETE")) sql.execSQL("DROP TRIGGER `test_${w}_$t`")
+            sql.execSQL("DROP TABLE test_writes")
+            if (e == null) { println("SWEEP $name ${at - 1} writes, each stopped once"); return at - 1 }
+            assertTrue("$name $at $e", generateSequence<Throwable>(e) { it.cause }.any { "TEST stop" in it.message.orEmpty() })
+            assertEquals("$name stopped at write $at", before, content())
+            at++
+        }
+    }
+
+    @Test fun everyWrite() {
+        val db = app.database
+        lateinit var t: PriceMatrixGroup
+        val (u, axes) = runBlocking {
+            val u = unit(); val other = kind("TEST Farbe", 4)
+            PriceTables.create(db, "TEST Andere", u, TaxRateType.STANDARD, listOf(other))
+            db.productDao().upsert(Product(name = "TEST ohne Tabelle", unit = "Stück", unitId = u, defaultUnitPriceNet = 12.5))
+            price()
+            u to listOf(kind("TEST Sorte", 3), kind("TEST Groesse", 3), kind("TEST Form", 2))
+        }
+        val old = runBlocking { prices() }
+        assertEquals(19, sweep("new, 18 entries") { t = PriceTables.create(db, "TEST Brot", u, TaxRateType.REDUCED, axes) })
+        runBlocking {
+            assertEquals(old, prices().filterKeys { it in old }); assertEquals(old.size + 18, prices().size); price()
+        }
+        val all = runBlocking { prices() }
+        sweep("changed") { PriceTables.update(db, t, "TEST Brot neu", u, TaxRateType.STANDARD) }
+        assertEquals(all, runBlocking { prices() })
+        assertEquals(19, sweep("deleted") { PriceTables.delete(db, t) })
+        assertEquals("other prices untouched", old, runBlocking { prices() })
+        // Deleted table again with the same characteristics: everything there, nothing twice.
+        runBlocking { PriceTables.create(db, "TEST Brot", u, TaxRateType.REDUCED, axes); PriceMatrix.syncAll(db) }
+        assertEquals(old.size + 18, runBlocking { prices() }.size)
+    }
+}
+
+@RunWith(AndroidJUnit4::class)
+class PriceTableLeftCheck {
+    @Test fun leftAtManyMoments() = runBlocking {
+        val db = app.database; val u = unit()
+        PriceTables.create(db, "TEST Andere", u, TaxRateType.STANDARD, listOf(kind("TEST Farbe", 4))); price()
+        val old = prices(); val axes = listOf(kind("TEST Sorte", 5), kind("TEST Groesse", 4))
+        val seen = HashMap<String, Int>()
+        repeat(200) { i ->
+            val create = launch(Dispatchers.Default) { PriceTables.create(db, "TEST Brot", u, TaxRateType.REDUCED, axes) }
+            delay((i % 40).toLong()); create.cancel(); create.join()
+            val g = db.priceMatrixGroupDao().findByName("TEST Brot"); val n = prices().size - old.size
+            assertTrue("new, moment $i: table ${g != null}, $n entries", if (g == null) n == 0 else n == 20)
+            seen.merge(if (g == null) "new: nothing" else "new: all", 1, Int::plus)
+            val table = g ?: PriceTables.create(db, "TEST Brot", u, TaxRateType.REDUCED, axes)
+            price(); val full = prices()
+            val del = launch(Dispatchers.Default) { PriceTables.delete(db, table) }
+            delay((i % 40).toLong()); del.cancel(); del.join()
+            val there = db.priceMatrixGroupDao().findByName("TEST Brot") != null
+            assertEquals("deleted, moment $i", if (there) full else old, prices())
+            seen.merge(if (there) "deleted: nothing" else "deleted: all", 1, Int::plus)
+            if (there) PriceTables.delete(db, table)
+            assertEquals(old, prices())
+        }
+        println("LEFT $seen")
+    }
+}
+
+/** A new choice was just added (the page brings the lists in line by itself) while a table is made or deleted. */
+@RunWith(AndroidJUnit4::class)
+class PriceTableWithSyncCheck {
+    @Test fun togetherWithTheAutomaticSync() = runBlocking {
+        val db = app.database; val u = unit()
+        val farbe = kind("TEST Farbe", 3); PriceTables.create(db, "TEST Andere", u, TaxRateType.STANDARD, listOf(farbe, kind("TEST Art", 8)))
+        val sorte = kind("TEST Sorte", 6)
+        val own = CoroutineScope(SupervisorJob() + Dispatchers.Default)
+        repeat(60) { i ->
+            db.attributeOptionDao().upsert(AttributeOption(categoryId = farbe, label = "TEST neu $i", sortOrder = 10 + i))
+            val sync = own.async { PriceMatrix.syncAll(db) }
+            delay((i % 12).toLong())
+            val make = own.async { PriceTables.create(db, "TEST Brot", u, TaxRateType.REDUCED, listOf(sorte)) }
+            val ok = withTimeoutOrNull(20_000) { sync.await(); make.await() }
+            if (ok == null) {
+                val write = own.async { db.productDao().upsert(Product(name = "TEST danach", unit = "Stück", unitId = u)) }
+                println("BLOCKED at round $i: sync done ${sync.isCompleted}, table done ${make.isCompleted}, another save within 5 s: ${withTimeoutOrNull(5_000) { write.await() } != null}")
+                throw AssertionError("blocked at round $i")
+            }
+            val del = own.async { PriceTables.delete(db, ok) }
+            assertTrue("delete blocked at $i", withTimeoutOrNull(20_000) { del.await(); true } == true)
+            assertEquals("round $i", (4 + i) * 8, db.productDao().getAll().size)
+        }
+        println("SYNC 60 rounds, not blocked")
+    }
+}
