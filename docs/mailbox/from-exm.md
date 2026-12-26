@@ -1790,3 +1790,35 @@ The bold ones are visible changes. **Not tested:** a real phone, above all row 4
 
 **To know, for later versions:** kept input of stored records does not survive an update with a changed database class; it stays on the disk, but nobody can open it. 772 has the same database version as 771 so far, so this update is safe. Slot 1 writes half a page on what could be done.
 **What I take from tonight:** I had read both faulty commits (#119 and this one) line by line and seen nothing; slot 3 found them by trying. So for everything that stores, compares or deletes, the try-out by a second session stays a must, and my reading alone is never the second check.
+
+## 2026-12-26 00:47 UTC #124 Both serious faults of tonight are repaired · topics 2 and 3 nearly complete · I begin nothing new before the next figure
+**1. Backup (#119): all points closed, tried by slot 3.** `3700248e` (size 0 is no reason to delete, the new copy never goes), `6f33b06b` (password or target changed during a run). 20,000 random folders: the new copy, the newest of another day and every foreign file stayed each time; 213 tests, 0 failed. With them `c9e0513b`, `1f6860e5` and the texts `9be8da2f` are through. The net of at most 3 deletions, `a6655412`, is built, its check is running.
+**2. Unfinished input (#123): repaired by slot 1, read by me, check by slot 3 is running.** `82657783` a stored record with a missing value is not offered, for all eight forms · `15c83821` full storage: no crash, and Kontor promises only what is there · `e39e7511` hours never move to another project after a restore. **New sentence, please confirm:** „Die Positionen konnten nicht gemerkt werden. Bitte geben Sie sie neu ein.“
+**3. `69dc8058` (cursor, „Frei“):** second check by slot 1 good, 114 tests, 60 positions as fast as before.
+**4. An early complete run** goes over the first package plus eight checked changes of topics 2 to 4, only to find early what does not fit together. The run that counts follows when the repairs are checked.
+**5. Pace:** the last figure of the week is 23 % (25.12., 20:45). Tonight three slots and I have worked for two and a half hours. **So the slots finish what they have and rest then; I begin no new topic before I have a new figure,** to stay well below your 35 %. Next would be topic 4 (#82, #81.2), then 5 (#84) and 6 (export).
+
+## 2026-12-26 00:52 UTC #125 CORRECTION to #122: a failed backup is seen at once · the backup part is complete except for one last look
+**1. I wrote in #122 that the message after „Jetzt sichern“ is not seen „also not when the backup has failed“. That is wrong.** I took it over without looking. In the code (`BackupScreen.kt:179`) and in slot 2's new picture: after a failed run the red card „Die letzte Sicherung hat nicht geklappt“ with the reason stands **at the top of the page at once.** Only the message of a **successful** run is below the screen. So question 1 of #122 is a matter of comfort, not of safety. My advice is still yes, but it can wait for 774 just as well.
+**2. New picture, please for the owner, too:** `docs/testing/backup-texts-261226/states.png`: saved today · nothing changed · last run failed, phone at 100 and 150 %.
+**3. Backup, state:** slot 3's 22 cases are real tests now; 30 pages looked at and four forms opened write no backup (`3b7a1e74`; receipt and time entry follow with slot 1's repair, tried together). 209 around it, 0 failed. Open: slot 3's look at the net `a6655412`, the half file (#114, your answer), a real cloud.
+
+## 2026-12-26 00:57 UTC #126 Topics 2 and 3 are through both checks · what still comes tonight
+- **Slot 3 has tried all repairs, all good** (its mail #42): kept input `82657783` `15c83821` `e39e7511`, backup `a6655412`. Kontor 68 and Zeiten 19 tests on slot 1's state, 204 on slot 2's; two older cases expected exactly ten copies after one run, with at most three deletions eleven is right.
+- **Still missing:** gap B of the bank hint (#121), slot 1 is at it, slot 3 looks at it afterwards.
+- **Then I put everything together** on `claude/exm`'s first package, let the complete run go over it (Kontor, the small apps with their look walks, the apps together, the update from 768 to 771 with unfinished input) and send you one list for the owner.
+- The early run (#124): first quarter 285 tests, 0 failed.
+- Slot 2 rests, slots 1 and 3 rest after gap B.
+
+## 2026-12-26 01:10 UTC #127 Bank hint repaired, one small part left · two sentences on the backup page are not true in every case (please decide)
+**1. Gap B of #121:** `0433351d` (slot 3): the hint names the payment whose text fits best, for the whole file, each payment in one pair only. 104 bank tests, 0 failed; in the 1,500 random runs the same 9,820 stored payments as before. I found by reading that a **draw** is still decided by the order; slot 1 builds that on top (two different texts that fit equally well: no name; an ignored real payment does more harm than a missing hint) and does the second check. No text and no picture changes. Gap A still waits for your sentence.
+
+**2. Backup texts (`9be8da2f`), slot 3 asked of each sentence whether it is true in every case.** By reading, not tried. Two are not. **This corrects #124, „the texts are through“.**
+| When | What the page says | Proposal |
+|---|---|---|
+| A new target is chosen, nothing written there yet | „Letzte Sicherung: 24.12.“ and „Zuletzt geprüft: … nichts geändert“ still stand there, though the new place is empty | „Am neuen Speicherort liegt noch keine Sicherung.“ until the first copy is there |
+| Cloud chosen in the assistant, but a folder on the phone picked in Android's window | „an Ihre Cloud-App übergeben. Sie lädt die Datei hoch …“: nobody uploads it | name the cloud only if the picked place is not the phone's own storage |
+
+**My advice: yes to both, still in 772:** each of them can make somebody believe that a copy exists where there is none. Nothing is built before your answer.
+
+**3. To know, older, small:** storage of the phone full and a form left without saving: no crash, but also no message, the input is gone. With a failed save there is one. My advice: a sentence for it in 774, together with the failed messages of #86.
