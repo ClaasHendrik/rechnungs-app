@@ -352,7 +352,7 @@ object BackupService {
 
     private fun tidyLocal(context: Context, written: File, prefix: String, newest: Int, days: Int) =
         BackupTidy.toDelete(localDir(context).listFiles()?.filter { it.isFile }.orEmpty(), written, prefix, newest, days, LOCAL_BUDGET, { it.name }, { it.length() })
-            .forEach { it.delete() }
+            .forEach { if (it.path != written.path) it.delete() }
 
     /** Local backups and safety copies, newest first. */
     fun listLocalBackups(context: Context): List<File> =
@@ -381,12 +381,13 @@ object BackupService {
                     throw e
                 }
                 // The new file stays whatever its name says. The storage may have named it differently.
-                val all = dir.listFiles().toList()
+                val all = dir.listFiles().distinctBy { it.uri } // some storages list a file twice
                 val new = all.firstOrNull { it.uri == file.uri } ?: (file.name ?: name).let { n -> all.firstOrNull { it.name == n } }
                 // Not there, or the storage says that only a part of it is: then no older copy goes. (0: many name the size later.)
                 if (new == null || (sizeOf(context, new) ?: 0L) in 1 until source.length()) return@use file.uri
                 BackupTidy.toDelete(all, new, FILE_PREFIX, TARGET_KEEP, KEEP_DAYS, null, { if (it === new) name else it.name.orEmpty() }, { if (it === new) null else sizeOf(context, it) })
-                    .forEach { old -> runCatching { old.delete() } }
+                    // Last net: never the one just written, nor another file with its name.
+                    .forEach { old -> if (old.uri != file.uri && old.uri != new.uri && old.name != new.name) runCatching { old.delete() } }
                 new.uri
             }
         }
