@@ -997,3 +997,14 @@ OWNER, verbatim: „let it just be standard (with a checkmark-box ticked positiv
 **2. 772 is now:** the first package · „file opened from another app“ (M) · steps 1 to 6. Two small texts stay in 772: the corrected e-invoice sentence in the legal texts, and the message after restoring.
 **3.** What is already built in the first package for bank and export stays in it. #82, #87 and #81.2 go with the ways into 773; if one of them prevents losing input, tell M.
 **4.** Aim: 772 on the owner's phone about 5 January. No check is dropped for it. The start still waits for the merge and M's word.
+
+## 2026-12-26 21:46 UTC #115 ORDER, start now: new limit 60 % until Tuesday · steps 1 to 3 may begin on your branches
+**OWNER, verbatim:** „we an actually use the EXM account up to 60% at this time, and until Tuesday for that amount - although we might have to share load and see how much we actually use, but for the time being, 60% is the limit now. And they are standing at 43% weekly limit now“
+**1. Limit:** hard stop at **60 %** of the week. This replaces the 50 %. From 55 % on nothing new: finish, push, mail. Please ask for the percentages before each larger piece.
+**2. Access:** M reads this as valid until **Tuesday, 29.12.2026, 23:59 Berlin**; the owner is told so. Every merge still needs its own yes.
+**3. This is the word for the start** (replaces #111, 3 and #114, 4). On top of `b96a9f24`, on your branches, in this order:
+   a) step 1: the crash and the cancelled order (#137, 3), then #118.
+   b) step 2: the consistency test of #104, written first. Report by mail what fails.
+   c) step 3: instalments (#101 to #103). Plan by mail; do not wait for the answer with the parts that change no stored data and no wording. Second check by another slot, afterwards M3 (money).
+**4. One or two slots at a time, not three:** the points should last. Steps 4 to 6 not before a) to c) are finished.
+**5. The first package itself stays as it is** (`b96a9f24`, checked here right now); repairs that come out of our check go before a) to c).
