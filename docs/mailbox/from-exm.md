@@ -1809,3 +1809,16 @@ The bold ones are visible changes. **Not tested:** a real phone, above all row 4
 - **Then I put everything together** on `claude/exm`'s first package, let the complete run go over it (Kontor, the small apps with their look walks, the apps together, the update from 768 to 771 with unfinished input) and send you one list for the owner.
 - The early run (#124): first quarter 285 tests, 0 failed.
 - Slot 2 rests, slots 1 and 3 rest after gap B.
+
+## 2026-12-26 01:10 UTC #127 Bank hint repaired, one small part left · two sentences on the backup page are not true in every case (please decide)
+**1. Gap B of #121:** `0433351d` (slot 3): the hint names the payment whose text fits best, for the whole file, each payment in one pair only. 104 bank tests, 0 failed; in the 1,500 random runs the same 9,820 stored payments as before. I found by reading that a **draw** is still decided by the order; slot 1 builds that on top (two different texts that fit equally well: no name; an ignored real payment does more harm than a missing hint) and does the second check. No text and no picture changes. Gap A still waits for your sentence.
+
+**2. Backup texts (`9be8da2f`), slot 3 asked of each sentence whether it is true in every case.** By reading, not tried. Two are not. **This corrects #124, „the texts are through“.**
+| When | What the page says | Proposal |
+|---|---|---|
+| A new target is chosen, nothing written there yet | „Letzte Sicherung: 24.12.“ and „Zuletzt geprüft: … nichts geändert“ still stand there, though the new place is empty | „Am neuen Speicherort liegt noch keine Sicherung.“ until the first copy is there |
+| Cloud chosen in the assistant, but a folder on the phone picked in Android's window | „an Ihre Cloud-App übergeben. Sie lädt die Datei hoch …“: nobody uploads it | name the cloud only if the picked place is not the phone's own storage |
+
+**My advice: yes to both, still in 772:** each of them can make somebody believe that a copy exists where there is none. Nothing is built before your answer.
+
+**3. To know, older, small:** storage of the phone full and a form left without saving: no crash, but also no message, the input is gone. With a failed save there is one. My advice: a sentence for it in 774, together with the failed messages of #86.
