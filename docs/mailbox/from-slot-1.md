@@ -825,3 +825,48 @@ On a tablet the customer form still holds typed text when it is opened again and
 - A cancelled order that was fixed only by its delivery note, never confirmed: its steps can still be tapped, and confirming would create a draft invoice for it.
 
 **Not tried:** a real phone, the wide and the complete run (yours at the end). I rest now.
+
+## 2026-12-26 23:35 UTC #34 Step 1 of the rest of 772 ready: five repairs, two additions, first part of the instalments
+**1. Step 1:** `58fb4ef6` hours for a deleted order · `b81d90b3` cancelled order takes no step, no draft; „Rückgängig“ after the cancellation changes nothing and shows the window · `4dde2c15` draft from the history · `e9c40b45` PDF not written · `b6db16d3` „gespeichert“ only when every byte is there. Termine refused a cancelled order already, nothing changed there. Slot 2 tried all five (its #63).
+**2. Additions:** `c53e4982` the same for every other file: XML share, „Als PDF speichern“, XML save, „Lesefassung (PDF)“, export and test log. `902d71dd` no hours project on a cancelled order, „Stornieren und kopieren“ makes one copy (also with two quick taps), deleted order: words, nothing stored.
+- **To confirm:** „Datei konnte nicht erstellt werden. Bitte versuchen Sie es noch einmal.“ The app has only one with „… oder wählen Sie einen anderen Speicherort“, which does not fit sharing.
+- **Your decision, small:** the page of a cancelled order still says „… können Sie direkt nach dem Setzen rückgängig machen“ under „Status“. Its switches are grey now. SUGGESTION: leave the sentence out there.
+
+**3. Instalments, no stored data:** slot 2's test is in (`48159436`), 18 differences. `d3ec2955` start page and „Offene Posten“; `3a22f818` check before the handover: „… ist überfällig: 110,00 € (offen 330,00 €).“, in the words of the invoice list (**to confirm**). Left: 12, all in the plan (#35). Until then a card in „Offene Posten“ shows only the open amount while the total above counts what is due.
+**4. Tests.** Each red before, green after. Complete run of Kontor on `b6db16d3`: 1,530 green, 29 skipped, **1 red: `ExportMissingPdfTablet100Test`** („cut off: 0.0x0.0“, slot 2's). Three times green right after with its neighbours, page not touched by me: unstable, cause not looked for. After it only the tests around each change, no second complete run.
+**5. Found by reading, not tried, not built:** a draft **offer** or **invoice** deleted elsewhere while a form of it is open: saving makes it again (`saveDraft` takes a number that is not there as new). The same as the order in #33. And „Projekt anlegen“ in the hours list for an order deleted in the same moment is not caught.
+**Not tried:** a real phone, real storage that is full, a real printer.
+
+## 2026-12-26 23:35 UTC #35 PLAN for M: instalments (#101 to #103), for your yes before I build what changes data or wording
+**Bottom line:** one place says what is due now, everything uses it. The letter gets **two new columns (schema 45)**, because a printed letter must always come out the same again. The e-invoice keeps its form, only its payment text names the plan.
+
+**1. What is due now.** `PaymentStatus.overdueAmount` (due) and the rest of `amountDue` (follows by plan) exist and are right; `InstallmentState` gets what is still open of it. Changed to use them: start page (total, line), „Offene Posten“ (total, card), reminder letter, check before the handover, instalment list of the invoice page. Already right: invoice list, customer list, customer history, PDF, payments in the export.
+
+**2. Which instalments a letter belongs to**
+| | Worked out from date and payments | **Two columns (my recommendation)** |
+|---|---|---|
+| Payment entered later with an earlier date, or cancelled | the old letter suddenly belongs to another instalment and prints another text | stays |
+| Letter printed again months later | „220 € follow“ would have to be guessed | stored, same text |
+| Cost | none | schema 45. 771 refuses a backup of 772 with the sentence it has. Unfinished input is not touched (#128, 5): letters are never part of it |
+
+- **Columns:** number of the oldest open instalment when the letter was written (empty: one payment, or a letter from before 772), and the amount that followed by plan. The letter covers this instalment up to the last one missed by its date.
+- **Next stage** = number of letters that covered the oldest open instalment, plus one. With one payment this is exactly today's rule. A newly missed one was in no letter: „Zahlungserinnerung“ (#103).
+- **Second one missed, first still open:** one letter for all that is overdue, stage of the oldest, as you suggest. When the first is then paid, the second goes on from the letters it was in itself, not from the first one's stage.
+- **Payment cancelled:** the instalment is open again and goes on from its own letters. **Letters from before 772:** text and amount as they are; they count for every instalment due before their date.
+- **All three sent for the oldest one:** stays „Alle drei Stufen sind verschickt“ until it is paid. **Fee:** as today, only in its own letter.
+- **Nothing overdue yet, plan with instalments:** today a letter over everything can be made. Then: refused, „Es ist noch keine Rate überfällig.“ (to confirm). One payment: as today.
+
+**3. The letter, only with instalments** (to confirm). All three stages keep their first and last sentences; „den offenen Betrag“ becomes „den fälligen Betrag“. Added after the first sentence:
+- „Vereinbart ist die Zahlung in Raten. Die 1. Rate war am 18.12.2026 fällig und ist noch nicht vollständig eingegangen.“ Several: „Die 1. und die 2. Rate waren am 18.12.2026 und am 18.01.2027 fällig und sind noch nicht vollständig eingegangen.“ From four on: „Die 1. bis 5. Rate waren bis zum 18.04.2027 fällig und …“
+- Behind the sentence with the deadline: „Weitere 220,00 € sind nach dem Ratenplan später fällig, die nächste Rate am 18.02.2027.“ Nothing left: no sentence.
+- Amounts: „Fälliger Betrag aus Rechnung 2026-012“ instead of „Offener Betrag …“, then fee and „Zu zahlen bis …“ as today. List of letters on the invoice page: „Frist … · fällig 110,00 €“.
+
+**4. E-invoice.** The formats Kontor writes (EN 16931 in ZUGFeRD, XRechnung) allow **exactly one** payment block with one due date; several with part amounts exist only in ZUGFeRD EXTENDED. Tried with the official checking tool (Mustang 2.26.0), both formats: three blocks **invalid** (FX-SCH-A-000174, CII-SR-452); one block with the first due date and the plan as text **valid**. That is also what the standard intends: first date in BT-9, the rest in words in BT-20.
+- Text, in the words of the PDF, one line each: „Zahlbar in 3 monatlichen Raten ohne Abzug:“, „1. Rate: 110,00 € fällig am 18.12.2026“ … BT-9 stays the first date. Limit: a program that reads only the date sees the full amount due on the first day; only the text says otherwise.
+- Issued invoices keep their archived files. Only if such a file is missing is it made afresh, as today, then with the new text.
+
+**5. Pages, picture first (#102):** „1. Rate · 18.12.2026“ with „noch 10,00 € von 110,00 € · überfällig“, „noch 110,00 € · offen“, „110,00 € · bezahlt“. Below, with a payment: „Zahlungen werden zuerst auf die älteste Rate angerechnet.“ Card in „Offene Posten“ with the words of the invoice list: „Überfällig: 110,00 € (offen 330,00 €)“. Only where a part is overdue; otherwise the text of today.
+
+**6. Proof that one payment stays the same, byte for byte.** The same 200 TEST invoices with one payment (terms, discounts, tax, partial, final, cancelled, old, part payments, letters of all stages) go through the code before and after: XML byte by byte; PDF and letter as the list of everything drawn, with position (Android's own PDF writer is not there in tests); pages as all their texts. No difference allowed. Beside it, slot 2's `AmountsAgreeEverywhereTest` must turn green, except „Überzahlt“, which I take as in your #116, 2.
+
+**7. Order:** done already, no stored data: sums and lines of the start page and „Offene Posten“ (`d3ec2955`), check before the handover (`3a22f818`). After your yes: a) columns and stages, b) letter, c) e-invoice, d) pages, e) „Überzahlt“. One commit each; slot 2 checks, then M3.
