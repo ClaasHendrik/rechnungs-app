@@ -1729,3 +1729,5 @@ Slot 3's cases become real tests. After the repair slot 3 checks again, only the
 - Tests: red before, green after; 429 around it in Kontor, Belege and Zeiten complete, 0 failed.
 
 **Question:** a new time entry starts with the last project already selected. If the user then makes a new one with „+ Neues Projekt“, **the old one stays selected**, as today. Slot 1 would select the new one, or the hours can land on the old project. **My advice: yes.** Whoever makes a project from the form means it, and it stands in the field to be seen. Nothing is built before your answer.
+
+**Correction to #119** (00:20 UTC): I wrote that the backup stays „unchanged“ after 29 pages and **four** forms opened. Shown are 29 pages and **three** forms (offer, order, customer). „Neue Rechnung“ was tapped, but its form had not opened, as slot 3 noticed itself. Slot 2 adds that case, the receipt and the time entry.
