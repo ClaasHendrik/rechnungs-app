@@ -213,7 +213,8 @@ private fun AttachmentCard(
 fun ExpenseEditorScreen(id: Long, onDone: () -> Unit) {
     val app = rechnungApp()
     val scope = rememberCoroutineScope()
-    var loaded by retain(id = "BelegeScreens.ExpenseEditorScreen.loaded") { mutableStateOf(id == 0L) }
+    // Also a new receipt is loaded only once the settings are read: what they set is not the user's input.
+    var loaded by retain(id = "BelegeScreens.ExpenseEditorScreen.loaded") { mutableStateOf(false) }
     var existing by retain(id = "BelegeScreens.ExpenseEditorScreen.existing") { mutableStateOf<Expense?>(null) }
     var date by retain(id = "BelegeScreens.ExpenseEditorScreen.date") { mutableStateOf(LocalDate.now()) }
     var supplier by retain(id = "BelegeScreens.ExpenseEditorScreen.supplier") { mutableStateOf("") }
@@ -270,9 +271,9 @@ fun ExpenseEditorScreen(id: Long, onDone: () -> Unit) {
                     withContext(Dispatchers.IO) { BelegeHost.loadPreview(Belege.file(app, name).path) }
                 }
             }
-            loaded = true
         }
         draftLoaded[0] = true
+        loaded = true
     }
     // 744: after coming back from a stored slot the picture is not part of it – load the stored one again.
     LaunchedEffect(existing?.fileName) {

@@ -70,8 +70,8 @@ import java.time.format.DateTimeFormatter
  * In memory: [DraftScope] puts a [DraftStore] ViewModel around a full-screen editor route; [retain] replaces `remember`
  * for the editor's top-level form state and returns the same state object when the editor is shown again.
  *
- * On disk (744): a scope opened with `persistAs` writes the editor's named state ([retain] with `id`) to one file per
- * form type ([Unfinished]) – one unfinished input per type, the newest wins. It is written only once something differs
+ * On disk (744, one per record since 772): a scope opened with `persistAs` writes the editor's named state ([retain] with
+ * `id`) to one file per record ([Unfinished]); every new record has its own. It is written only once something differs
  * from what the editor loaded ([DraftBaseline]), every 2 s while open, when the app goes to the background and when
  * the editor closes. Saving/finishing/deleting calls [rememberDraftDiscard] and the file goes away. When the same form
  * (same type, same record; 0 = a new one) is opened again, [UnfinishedPrompt] offers „Weiter bearbeiten“ or
@@ -93,18 +93,21 @@ class DraftStore : ViewModel() {
     internal var savedSinceOpen = false
     internal var type: String? = null
     internal var recordId: Long = 0L
+    /** The file this editor writes to; null until something was written or continued. */
+    internal var file: String? = null
 
-    /** Snapshot of all named values as bytes (stable order), or null if a value can't be stored. */
+    /**
+     * Snapshot of all named values as bytes (stable order). Every value is written on its own, so one that can't be stored
+     * leaves only a mark ([Unfinished.NOT_KEPT]) and never costs the others of a new record. For a stored one see [Unfinished.offered].
+     */
     fun snapshot(): ByteArray? {
-        val map = java.util.TreeMap<String, Array<Any?>>()
+        val map = java.util.TreeMap<String, ByteArray>()
         for ((key, id) in named) {
             if (Unfinished.isTransient(id)) continue
             val v = values[key]
-            map[key] = Unfinished.pack(v) ?: if (Unfinished.isFormState(v)) return null else continue
+            map[key] = Unfinished.pack(v)?.let { Unfinished.bytes(it) } ?: if (Unfinished.isFormState(v)) Unfinished.NOT_KEPT else continue
         }
-        return runCatching {
-            ByteArrayOutputStream().also { bos -> ObjectOutputStream(bos).use { it.writeObject(map) } }.toByteArray()
-        }.getOrNull()
+        return Unfinished.bytes(map)
     }
 
     /** Writes the slot if the input differs from what was loaded; clears it again if the user undid every change. */
@@ -112,24 +115,30 @@ class DraftStore : ViewModel() {
         val t = type ?: return
         if (baseline == null && !fromSlot) return // editor not loaded yet
         val now = snapshot() ?: return
-        if (!fromSlot && now.contentEquals(baseline)) {
-            if (lastWritten != null) { Unfinished.clear(context, t, recordId); lastWritten = null }
-            return
-        }
-        if (now.contentEquals(lastWritten)) return
-        Unfinished.write(context, Unfinished.Slot(t, recordId, System.currentTimeMillis(), now))
+        if (!fromSlot && Unfinished.sameInput(now, baseline)) { clearOwn(context); return }
+        if (Unfinished.sameInput(now, lastWritten)) return
+        // What another visit has kept for this record is never overwritten: it was not offered here, e.g. as Kontor did not answer.
+        Unfinished.setAsideOther(context, t, recordId, file, lastWritten, now)
+        // No space left: the input is still on the screen, the next round tries again.
+        file = runCatching { Unfinished.write(context, Unfinished.Slot(t, recordId, System.currentTimeMillis(), now, file)) }.getOrNull() ?: return
         lastWritten = now
+    }
+
+    /** Removes the file if it still holds what this editor wrote; anything else is not this editor's to remove. */
+    private fun clearOwn(context: Context) {
+        val name = file; val mine = lastWritten
+        if (name != null && mine != null) Unfinished.clearFile(context, name, mine)
+        file = null; lastWritten = null
     }
 
     /** Ids of form state that can't be written to disk (should be empty; checked by tests). */
     fun unstorable(): List<String> = named.filter { (key, id) ->
-        !Unfinished.isTransient(id) && Unfinished.isFormState(values[key]) && Unfinished.pack(values[key]) == null
+        !Unfinished.isTransient(id) && Unfinished.isFormState(values[key]) && Unfinished.pack(values[key])?.let { Unfinished.bytes(it) } == null
     }.values.sorted()
 
     /** After saving/deleting: the slot goes, what is on screen now is the new "unchanged" state. */
     fun discard(context: Context) {
-        type?.let { Unfinished.clear(context, it, recordId) }
-        lastWritten = null
+        clearOwn(context)
         fromSlot = false
         baseline = snapshot()
         savedSinceOpen = true
@@ -137,7 +146,7 @@ class DraftStore : ViewModel() {
 
     fun resetMemory() {
         values.clear(); named.clear(); restored = emptyMap()
-        decided = false; fromSlot = false; baseline = null; lastWritten = null; savedSinceOpen = false
+        decided = false; fromSlot = false; baseline = null; lastWritten = null; file = null; savedSinceOpen = false
     }
 }
 
@@ -165,7 +174,11 @@ fun ForgetClosedDrafts(open: List<String>) {
  * @param persistAs form type for the on-disk slot (see [Unfinished.TYPES]); null = memory only (as before 744).
  * @param recordId the record being edited, 0 = a new one.
  * @param stillEditable checked before offering saved changes of an existing record (e.g. the invoice is still
- *   without a number); if false the slot is dropped, so changes never land on a finished document.
+ *   without a number); if false they are not offered, so changes never land on a finished document. They stay on the disk:
+ *   „false“ can also mean that Kontor did not answer.
+ * @param sameRecord for the apps whose records are in Kontor: is the stored record still the one the form had loaded (its value
+ *   „existing“)? After a restore of Kontor the number can belong to another record. If not, or if Kontor does not say, the
+ *   input is not offered and stays on the disk.
  */
 @Composable
 fun DraftScope(
@@ -175,39 +188,34 @@ fun DraftScope(
     /** Own store per opened entry where several editors share one navigation entry (tablet two-pane). */
     storeKey: String? = null,
     stillEditable: suspend (Long) -> Boolean = { true },
+    sameRecord: (suspend (Long, Any?) -> Boolean)? = null,
     content: @Composable () -> Unit
 ) {
     val store: DraftStore = viewModel(key = storeKey)
     val context = LocalContext.current.applicationContext
     if (persistAs != null) {
         var decided by remember { mutableStateOf(store.decided) }
-        var slot by remember { mutableStateOf<Unfinished.Slot?>(null) }
-        var refused by remember { mutableStateOf<Unfinished.Slot?>(null) }
+        var slots by remember { mutableStateOf(emptyList<Unfinished.Slot>()) }
+        var at by remember { mutableStateOf(0) }
         if (!decided) {
             LaunchedEffect(Unit) {
-                val s = Unfinished.read(context, persistAs)
-                val r = Unfinished.refused(context, persistAs, recordId)
-                val editable = (s?.recordId == recordId || r != null) && (recordId == 0L || stillEditable(recordId))
-                if (editable && s?.recordId == recordId) slot = s
-                else if (editable) { slot = r; refused = r } // not saved after the page was left
-                else {
-                    r?.let { Unfinished.forgetRefused(context, it) }
-                    if (s != null && s.recordId == recordId) Unfinished.clear(context, persistAs, recordId)
-                    store.decided = true; decided = true
-                }
+                val kept = Unfinished.offered(context, persistAs, recordId)
+                    .filter { recordId == 0L || sameRecord == null || sameRecord(recordId, Unfinished.loadedRecord(it)) }
+                if (kept.isNotEmpty() && (recordId == 0L || stillEditable(recordId))) slots = kept
+                else { store.decided = true; decided = true }
             }
-            val s = slot ?: return
+            val s = slots.getOrNull(at) ?: return
             UnfinishedPrompt(
                 slot = s,
                 onBack = onBack,
                 onContinue = {
-                    refused?.let { Unfinished.write(context, it); Unfinished.forgetRefused(context, it) }
-                    val values = Unfinished.unpackAll(s.payload)
-                    if (values != null) { store.restored = values; store.fromSlot = true; store.lastWritten = s.payload }
-                    else Unfinished.clear(context, persistAs, recordId)
+                    store.restored = Unfinished.unpackAll(s.payload).orEmpty(); store.fromSlot = true
+                    store.file = Unfinished.resume(context, s); store.lastWritten = s.payload
                     store.decided = true; decided = true
                 },
-                onDiscard = { refused?.let { Unfinished.forgetRefused(context, it) } ?: Unfinished.clear(context, persistAs, recordId); store.decided = true; decided = true }
+                onDiscard = { Unfinished.remove(context, s); store.decided = true; decided = true },
+                more = slots.size - 1,
+                onNext = { at = (at + 1) % slots.size }
             )
             return
         }
@@ -272,7 +280,11 @@ fun <T> retain(vararg keys: Any?, id: String? = null, init: () -> T): T {
     }
 }
 
-/** The on-disk slots: `files/unfinished/<type>.bin`, one per form type. */
+/**
+ * The on-disk slots in `files/unfinished/`: `<type>.<record>.bin` for a stored record, `<type>.new-<time>.bin` for each new one,
+ * `<type>.<record>.<time>.refused` for input that was set aside. What a file holds is said by its content, not by its name.
+ * Up to 771 there was one `<type>.bin` per form type; such a file (also from a backup) only gets its new name, see [takeOver].
+ */
 object Unfinished {
     /** Form types with a slot and their German noun for the prompt. */
     val TYPES = mapOf(
@@ -282,14 +294,25 @@ object Unfinished {
         "project" to "Projekt", "timeentry" to "Zeiteintrag"
     )
 
-    class Slot(val type: String, val recordId: Long, val savedAt: Long, val payload: ByteArray)
+    /** @param file its name on the disk, null if it has none yet. */
+    class Slot(val type: String, val recordId: Long, val savedAt: Long, val payload: ByteArray, internal val file: String? = null)
 
     private const val MAGIC = 0x4B4F4E55 // "KONU"
 
     private fun dir(context: Context) = File(context.filesDir, "unfinished").apply { mkdirs() }
-    private fun file(context: Context, type: String) = File(dir(context), "$type.bin")
 
-    fun write(context: Context, slot: Slot) = write(file(context, slot.type), slot)
+    /** A name no file has yet: [name] of [at] or of the first free moment after it. */
+    private fun free(dir: File, at: Long, name: (Long) -> String): String = generateSequence(at) { it + 1 }.map(name).first { !File(dir, it).exists() }
+    private fun newName(dir: File, type: String, at: Long) = free(dir, at) { "$type.new-$it.bin" }
+    private fun recordName(type: String, recordId: Long) = "$type.$recordId.bin"
+
+    /** Writes [slot] and returns the name of its file: its own, that of the record, or a new one for a new record. */
+    fun write(context: Context, slot: Slot): String {
+        val dir = dir(context)
+        val name = slot.file ?: if (slot.recordId != 0L) recordName(slot.type, slot.recordId) else newName(dir, slot.type, slot.savedAt)
+        write(File(dir, name), slot)
+        return name
+    }
 
     private fun write(target: File, slot: Slot) {
         val tmp = File(target.parentFile, target.name + ".tmp")
@@ -300,7 +323,32 @@ object Unfinished {
         if (!tmp.renameTo(target)) { target.delete(); tmp.renameTo(target) }
     }
 
-    fun read(context: Context, type: String): Slot? = read(file(context, type))
+    /** Everything kept for [type], the newest first; with [recordId] only that record's (0 = all new ones). */
+    fun list(context: Context, type: String, recordId: Long? = null): List<Slot> {
+        val dir = dir(context)
+        takeOver(dir, type)
+        return dir.listFiles().orEmpty().filter { it.name.startsWith("$type.") && !it.name.endsWith(".tmp") }.mapNotNull { read(it) }
+            .filter { it.type == type && (recordId == null || it.recordId == recordId) }.sortedByDescending { it.savedAt }
+    }
+
+    /** The newest one of [type], whatever record it belongs to. */
+    fun read(context: Context, type: String): Slot? = list(context, type).firstOrNull()
+
+    /** What can be offered when the form is opened. What can't be read, or not safely ([usable]), is not shown, but stays on the disk. */
+    fun offered(context: Context, type: String, recordId: Long): List<Slot> = list(context, type, recordId)
+        .filter { s -> if (nothingEntered(s)) { remove(context, s); false } else usable(s) }
+
+    /** The record as the form had loaded it (its value „existing“), null if it holds none. */
+    internal fun loadedRecord(slot: Slot): Any? = unpackAll(slot.payload)?.entries
+        ?.firstOrNull { it.key.substringBeforeLast(':').endsWith(".existing") }?.let { (it.value as? Array<*>)?.getOrNull(1) }
+
+    /** `<type>.bin` of 771 gets the name of its record. If that record has newer input already, both stay. */
+    private fun takeOver(dir: File, type: String) {
+        val old = File(dir, "$type.bin")
+        val s = read(old) ?: return
+        val name = if (s.recordId == 0L) newName(dir, type, s.savedAt) else recordName(type, s.recordId)
+        old.renameTo(File(dir, if (File(dir, name).exists()) refusedName(dir, s) else name))
+    }
 
     private fun read(f: File): Slot? = runCatching {
         if (!f.exists()) return null
@@ -308,29 +356,45 @@ object Unfinished {
             if (inp.readInt() != MAGIC) return null
             val t = inp.readUTF(); val rec = inp.readLong(); val at = inp.readLong()
             val bytes = ByteArray(inp.readInt()); inp.readFully(bytes)
-            Slot(t, rec, at, bytes)
+            Slot(t, rec, at, bytes, f.name)
         }
     }.getOrNull()
 
-    /** Removes the slot of [type] if it belongs to [recordId] (another record's input stays). */
-    fun clear(context: Context, type: String, recordId: Long) {
-        val s = read(context, type)
-        if (s == null || s.recordId == recordId) file(context, type).delete()
+    fun remove(context: Context, slot: Slot) { slot.file?.let { File(dir(context), it).delete() } }
+
+    /** Removes the file if it holds exactly [payload]. */
+    internal fun clearFile(context: Context, name: String, payload: ByteArray) {
+        val f = File(dir(context), name)
+        if (read(f)?.payload?.contentEquals(payload) == true) f.delete()
     }
 
-    /** Removes the slot of [type] if it holds exactly this input, e.g. because it has just been saved. */
-    fun clearSaved(context: Context, type: String, payload: ByteArray) {
-        if (read(context, type)?.payload?.contentEquals(payload) == true) file(context, type).delete()
+    /** Removes what holds exactly this input of this record, because it has just been saved. */
+    fun clearSaved(context: Context, type: String, recordId: Long, payload: ByteArray) =
+        list(context, type, recordId).filter { sameInput(it.payload, payload) }.forEach { remove(context, it) }
+
+    // Input that was set aside: it could not be saved after its page was left, or newer input for the same record needs the place.
+    // It has files of its own, so nothing overwrites it, and it is offered like the rest.
+    private fun refusedName(dir: File, s: Slot) = free(dir, s.savedAt) { "${s.type}.${s.recordId}.$it.refused" }
+    fun keepRefused(context: Context, slot: Slot) { val dir = dir(context); write(File(dir, refusedName(dir, slot)), slot) }
+
+    /** Before [name] (null = the record's file) is written: input in it that is neither [mine] nor the same as [now] is set aside. */
+    internal fun setAsideOther(context: Context, type: String, recordId: Long, name: String?, mine: ByteArray?, now: ByteArray?) {
+        val dir = dir(context)
+        val f = File(dir, name ?: if (recordId != 0L) recordName(type, recordId) else return)
+        val there = read(f) ?: return
+        if (mine != null && there.payload.contentEquals(mine) || now != null && sameInput(there.payload, now)) return
+        f.renameTo(File(dir, refusedName(dir, there)))
     }
 
-    // Input that could not be saved after its page was left. It has its own files: a newer form of the same type neither
-    // overwrites nor clears it, and it is offered the next time such a form is opened.
-    private fun refusedFile(context: Context, s: Slot) = File(dir(context), "${s.type}.${s.recordId}.${s.savedAt}.refused")
-    fun keepRefused(context: Context, slot: Slot) = write(refusedFile(context, slot), slot)
-    fun forgetRefused(context: Context, slot: Slot) { refusedFile(context, slot).delete() }
-    /** The oldest one, or null. */
-    fun refused(context: Context, type: String, recordId: Long): Slot? = dir(context).listFiles().orEmpty()
-        .filter { it.name.startsWith("$type.$recordId.") && it.name.endsWith(".refused") }.sortedBy { it.name }.firstNotNullOfOrNull { read(it) }
+    /** The user goes on with [slot]: its file becomes the one the editor writes to. Returns its name. */
+    internal fun resume(context: Context, slot: Slot): String {
+        val name = slot.file ?: return write(context, slot)
+        if (!name.endsWith(".refused")) return name
+        val dir = dir(context)
+        setAsideOther(context, slot.type, slot.recordId, null, null, null)
+        val target = if (slot.recordId != 0L) recordName(slot.type, slot.recordId) else newName(dir, slot.type, slot.savedAt)
+        return if (File(dir, name).renameTo(File(dir, target))) target else name
+    }
 
     fun clearAll(context: Context) { dir(context).listFiles()?.forEach { it.delete() } }
 
@@ -340,9 +404,11 @@ object Unfinished {
     /**
      * Retained values that are never written to a slot: open dialogs, progress flags, messages, and pictures/files
      * picked from the camera or the file manager (a bitmap is too big, and a picked file's permission does not
-     * survive a restart – the user picks it again).
+     * survive a restart – the user picks it again). „known…“: lists that were only loaded. They load again after a turn,
+     * also while a stored form is closing, and must not count as new input then. „suggestion…“: what was read from a picked
+     * file; the file is not kept either, and what the user took over is in the fields.
      */
-    private val TRANSIENT_PREFIXES = listOf("show", "pending", "confirm", "saving", "message", "preview", "attachment", "reasonFor")
+    private val TRANSIENT_PREFIXES = listOf("show", "pending", "confirm", "saving", "message", "preview", "attachment", "reasonFor", "known", "suggestion")
 
     /** Form state (a value the user edits); other retained objects (focus handles …) are skipped when not storable. */
     fun isFormState(v: Any?) = v is MutableState<*> || v is SnapshotStateList<*> || v is SnapshotStateMap<*, *>
@@ -373,11 +439,96 @@ object Unfinished {
         }
     }
 
-    /** Reads a payload; null if it can't be read (e.g. written by an older app version with other classes). */
-    @Suppress("UNCHECKED_CAST")
-    fun unpackAll(payload: ByteArray): Map<String, Any?>? = runCatching {
-        SafeObjectInput(ByteArrayInputStream(payload)).use { it.readObject() as Map<String, Any?> }
+    /** Stands for a value that could not be written. */
+    internal val NOT_KEPT = ByteArray(0)
+
+    internal fun bytes(v: Any): ByteArray? = runCatching {
+        ByteArrayOutputStream().also { bos -> ObjectOutputStream(bos).use { it.writeObject(v) } }.toByteArray()
     }.getOrNull()
+
+    private fun readObject(bytes: ByteArray): Any? = SafeObjectInput(ByteArrayInputStream(bytes)).use { it.readObject() }
+
+    /** What a payload holds, and the names of those values that could not be written or read. */
+    private class Values(val all: Map<String, Any?>, val missing: Set<String>) {
+        fun value(name: String) = all.entries.firstOrNull { nameOf(it.key) == name }?.let { (it.value as? Array<*>)?.getOrNull(1) }
+    }
+    private fun nameOf(key: String) = key.substringBeforeLast(':').substringAfterLast('.')
+
+    /** Null if nothing can be read. Up to 771 the values were written together; there one unreadable value still costs all. */
+    @Suppress("UNCHECKED_CAST")
+    private fun values(payload: ByteArray): Values? = runCatching {
+        val out = HashMap<String, Any?>(); val missing = HashSet<String>()
+        for ((key, v) in readObject(payload) as Map<String, Any?>) {
+            if (v !is ByteArray) out[key] = v
+            else runCatching { readObject(v) }.onSuccess { out[key] = it }.onFailure { missing += nameOf(key) }
+        }
+        Values(out, missing)
+    }.getOrNull()
+
+    /** The values of a payload that can be read; null if none can (e.g. written by an older app version with other classes). */
+    fun unpackAll(payload: ByteArray): Map<String, Any?>? = values(payload)?.all
+
+    /** Names of the values missing in [slot], because they could not be written or read; null if nothing can be read. */
+    fun missing(slot: Slot): Set<String>? = values(slot.payload)?.missing
+
+    /**
+     * Can the user go on with [slot]? With every value there, yes. One is missing after an update that changed its class: changes to
+     * a stored record are then never used, or the form would store it a second time (its loaded record is gone) or without its
+     * positions. That also counts for a record stored from a form that was opened for a new one. New input is worth offering
+     * without a value the user can see and fill in, but not without one of [NEEDED].
+     */
+    private fun usable(slot: Slot): Boolean {
+        val v = values(slot.payload) ?: return false
+        if (v.missing.isEmpty()) return true
+        val stored = slot.recordId != 0L || (v.value("savedId") as? Long ?: 0L) != 0L || v.value("existing") != null
+        return !stored && v.missing.none { it in NEEDED }
+    }
+
+    /** Which record it is, whether the form was loaded, and what a final invoice deducts: nobody would see that it is missing. */
+    private val NEEDED = setOf("savedId", "existing", "current", "loaded", "draftLoaded", "done", "deductions", "invoiceKind")
+
+    /** What the question page says about missing values, null if there are none. */
+    internal fun missingText(slot: Slot): String? {
+        val m = missing(slot).orEmpty()
+        return listOfNotNull("Die Positionen konnten nicht gemerkt werden. Bitte geben Sie sie neu ein.".takeIf { "lines" in m },
+            "Einzelne Angaben konnten nicht gemerkt werden. Bitte prüfen Sie alle Felder.".takeIf { (m - "lines").isNotEmpty() }).joinToString(" ").ifEmpty { null }
+    }
+
+    /**
+     * The same input? The bytes alone do not say so: a text that was typed and removed again is another empty text than the
+     * one the form started with, and is written differently. What can't be read counts as different, so it is kept.
+     */
+    fun sameInput(a: ByteArray?, b: ByteArray?): Boolean {
+        if (a == null || b == null) return a === b
+        if (a.contentEquals(b)) return true
+        val (x, y) = listOf(a, b).map { p -> values(p)?.takeIf { it.missing.isEmpty() }?.all ?: return false }
+        return x.keys == y.keys && x.all { (k, v) -> arrayOf(v).contentDeepEquals(arrayOf(y[k])) }
+    }
+
+    /**
+     * Up to 771 a new receipt that was only opened left a slot. It goes without a question, but only if every single value is
+     * the one an empty receipt starts with, and the date is the day it was kept; anything else, or anything unknown, is offered.
+     */
+    fun nothingEntered(slot: Slot): Boolean {
+        if (slot.type != "expense" || slot.recordId != 0L) return false
+        if (missing(slot)?.isEmpty() != true) return false
+        val values = unpackAll(slot.payload) ?: return false
+        val day = Instant.ofEpochMilli(slot.savedAt).atZone(ZoneId.systemDefault()).toLocalDate()
+        return values.isNotEmpty() && values.all { (key, packed) ->
+            val v = (packed as? Array<*>)?.getOrNull(1)
+            when (key.substringBeforeLast(':').substringAfterLast('.')) {
+                "supplier", "receiptNumber", "amountText", "note", "reason" -> v == ""
+                "existing", "suggestion" -> v == null
+                "corrections", "splitRows" -> v is List<*> && v.isEmpty()
+                "date" -> v == day
+                "rate" -> (v as? Enum<*>)?.name == "STANDARD"
+                "category" -> (v as? Enum<*>)?.name == "FUEL"
+                "paidWith" -> (v as? Enum<*>)?.name == "CASH"
+                "loaded", "draftLoaded", "kleinunternehmer" -> true // set by the app, not by the user
+                else -> false
+            }
+        }
+    }
 
     /** Only plain value classes may be read back (no gadget classes from libraries). */
     private class SafeObjectInput(input: InputStream) : ObjectInputStream(input) {
@@ -397,7 +548,7 @@ object Unfinished {
 /** Rule 3: offered when a form with unfinished input is opened again. One short decision → a page with two buttons. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun UnfinishedPrompt(slot: Unfinished.Slot, onBack: () -> Unit, onContinue: () -> Unit, onDiscard: () -> Unit) {
+fun UnfinishedPrompt(slot: Unfinished.Slot, onBack: () -> Unit, onContinue: () -> Unit, onDiscard: () -> Unit, more: Int = 0, onNext: () -> Unit = {}) {
     val noun = Unfinished.TYPES[slot.type] ?: "Eingabe"
     val isNew = slot.recordId == 0L
     var confirm by remember { mutableStateOf(false) }
@@ -419,11 +570,16 @@ fun UnfinishedPrompt(slot: Unfinished.Slot, onBack: () -> Unit, onContinue: () -
                         else "Ihre Änderungen vom ${Unfinished.savedAtText(slot.savedAt)} sind noch nicht gespeichert.",
                         style = MaterialTheme.typography.bodyLarge
                     )
+                    remember(slot) { Unfinished.missingText(slot) }?.let { Text(it, style = MaterialTheme.typography.bodyLarge) }
                     Button(onClick = onContinue, modifier = Modifier.fillMaxWidth()) { FitText("Weiter bearbeiten", fontWeight = FontWeight.Bold) }
                     OutlinedButton(
                         onClick = { confirm = true }, modifier = Modifier.fillMaxWidth(),
                         colors = ButtonDefaults.outlinedButtonColors(contentColor = MaterialTheme.colorScheme.error)
                     ) { FitText(if (isNew) "Neu beginnen" else "Änderungen verwerfen") }
+                    if (more > 0) {
+                        Text("Weitere nicht gespeicherte Eingaben: $more", style = MaterialTheme.typography.bodyLarge)
+                        OutlinedButton(onClick = onNext, modifier = Modifier.fillMaxWidth()) { FitText("Die nächste ansehen") }
+                    }
                 }
             }
         }

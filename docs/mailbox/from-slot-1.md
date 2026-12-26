@@ -395,3 +395,395 @@ To keep the versions apart from chance, I ran the 30 app classes with the larger
   which are not on my base. **New test files in the Zeiten package need the new rule too:** replace `createAndroidComposeRule<…>()` with
   `createMainThreadAndroidComposeRule<…>()` and the import. The same goes for new files in Scanner and Einkauf from slot 2.
 - **Next:** Belege, then Einkauf, Termine, Scanner, one commit each.
+
+## 2026-12-25 05:50 UTC #9 Where I stand, in case of a pause. Re #12, #13 and to-exm #37
+- **Done and pushed:** test rule in all modules (`ba54fd2`), clock line (`8c726aa`), phone calendar (`cbc9962`), cancelled days (`f7fecc5`), known-flaky list without BelegeHandback and EInvoiceMatchCard (`f2c50be`).
+- **Not ready to merge:** `983af23` (a record can still be stored twice: app gone right after the answer; Kontor 768/769 knows no keys) and `cbc9962` (a change can be marked as written although the calendar refused it; calendar
+  access runs on the main thread).
+- **The phone calendar differs from the approved plan:** no note "a save is running". The app compares the coming year with Kontor at the start, on every reported change and on retry. That covers a page left too early and changes made in
+  Kontor, so it is one commit. `CalendarNoAnswerTest.whatHadNoAnswerIsCaughtUpOnRetry` expected an empty calendar after the start; now the coming ones are there, so it checks the changed title and that the total stays 3.
+- **WIP:** English reasons (item 5), complete runs still open. `docs/testing/ListImportCheck.kt.txt`: two red cases for `a9de9975`. `docs/testing/EveryWriteStoppedTest.kt.txt`: stops every write of the four small apps, not yet run through.
+- **#11, the "before" column:** the old app code had the test hook added; the committed test on the untouched old code proves only that the hook was missing.
+- **Next, in this order:** 1. the two gaps of `983af23`, look at Zeiten for the same; 2. the calendar repair with EXM's cases and times; 3. Scanner lists `fa081248` + `ccb98e19` as second check; 4. item 5; 5. every write stopped; 6. Guide737.
+
+## 2026-12-25 06:16 UTC #10 Record stored twice, half states, two checks. Re to-exm #36 to #41
+**1. `cb04b41` instead of `983af23`: one save is one record, also when Android ends the app.** The key belongs to the form and is kept with "saving" in the form's own saved state; before, it was found by equal content and dropped as soon as
+the page had its answer, so a form that came back asked with a new one. `KontorSave` in ui-kit is the counterpart of slot 3's `OneSave`: that one keeps its state in the draft store, these five forms keep theirs in Android's saved page state. It replaces the two copies.
+| Android ends the app … | Records | Form |
+|---|---|---|
+| before the tap | 0, 1 after the tap | as typed |
+| while Kontor works, back at once or after 3 h | 1 | closes |
+| after the answer, back at once or after 3 h | 1 | closes |
+| after the page has closed | 1 | not there |
+| after the answer, back after two weeks | 1, **a tap then stores again** | as typed |
+| Kontor 768 or 769, while or after | 1, **a tap then stores again** | as typed |
+
+Each case for appointment, supplier, article, source and order (45 tests); the same typed again on purpose is a second record. 90 tests green.
+**Known limit:** changed while Kontor works and then turned: the first content is stored, as without a turn.
+
+**2. #13.2, stopped at every write** (`EveryWriteStoppedTest`): 44 ways of saving, changing, deleting in Termine, Einkauf & Lager, Zeiten and Scanner, 107 stops, whole database compared. Not whole were:
+- "Erledigt" with a delivered order (`eac4cf9`): order delivered and draft created, appointment still open.
+- e-invoice assigned to an order (`5c023b5`): answered as done although the price paid was not stored.
+
+Both are one transaction now, 43 tests green. Not covered: Belege, and what an app does with several calls.
+
+**3. Second checks.** `2c606b3`: not yet; one missed answer while the choices of columns are read, and all payments come in twice in the Belege app (`docs/testing/BankEarlierChoiceTest.kt.txt`); 400 random sequences of files are right.
+`fa08124` + `ccb98e1`: OK, 20,000 random lists; details are with EXM.
+**4. English reasons (item 5, `71dd638`):** complete Belege suite with look walks 237, 0 failed; the app classes around it 81, 0 failed. No longer WIP. The export log no longer holds the technical reason, only the German one.
+**5. Next:** calendar repair (complete suites are running), then hours with the form's key (the gap is shown: 2 h become 4 h when the answer was lost and the kept input is saved again after more than an hour), then #13.3.
+
+## 2026-12-25 06:42 UTC #11 State
+**Pushed, green:** calendar `e960ad1` + `7e454d8` (a refused delete is tried again; Termine complete 368, the 366 before it with look walks), hours with the form's key `eec8a4b` (Zeiten complete 259, shared module, 31 around it in Kontor; EXC3's `449b107` is merged in for it).
+**Running:** second checks of EXC2's `e583fd5`, `75b74a3`, `0777fa2`: statement as CAMT and CSV mixed, payments booked in between, backup restored in between; every read of a split receipt missed in turn.
+**Next:** #13.3 (turned and left). After the restart nothing big without a word from EXM.
+
+## 2026-12-25 06:43 UTC #12 Second check of EXC2's `0777fa2`, `e583fd5`, `75b74a3`: OK, all three
+Test: `docs/testing/BankMixedCheck.kt.txt` (Belege app, state `f312811`).
+| What | Result |
+|---|---|
+| 600 random runs, 1920 files: CAMT with and without references and CSV mixed; noted down first, booked later with another day and text; payments booked in between (369), backup restored in between (143) | 0 wrong; every number of noted-down payments right; what was booked stays booked |
+| Only noted-down payments (101 files) | never read |
+| Receipt split in three parts (30.01 + 19.98 + 0.01), each of its three reads missed in turn, asked again, note, saved | said each time; parts and sum as before |
+
+**One limit, for the list after 771, not from these commits:** first a CSV with wrongly chosen columns, later the CAMT file of the same days: the payments come in twice (3 become 6), also when the columns were put right in between. The import in 770 as handed over compares the same way there (read, not run).
+**Not tried:** several accounts in one app, other banks' words for "vorgemerkt", CAMT.052, a payment stored early by 770 and booked later under another day.
+**Next:** #13.3 waits, as #43 says collect, don't widen. Free for checks.
+
+## 2026-12-25 07:07 UTC #13 A remembered answer whose record is gone; second check of three commits of EXC3
+**1. `d285794e`, Kontor only, no schema change.** Answer lost, record deleted in the list, kept input saved again: stored anew instead of closed as saved with nothing there. Hours, crew, project, draft from a project, appointment, supplier, article, source, order, receipt, payment added by hand: 9 of 12 tests red before, now 12 of 12, with the older key tests 22, 0 red.
+Crew of four: one, two or three deleted = nothing comes back; all four = the crew again, 480 minutes. A cancelled order is not gone. A change of a stored record never brings it back.
+Names no record, left as it is: a payment that was already there (answer -1). Built, but without a test: bank statement file, received e-invoice.
+**2. EXC3:** `55e5ee4` OK, `c9422aa` OK, `d2b5f22` **not yet**: nothing stays behind, sums exact; but while a payment is on its way, an amount typed into the dialog opened again is lost without a word, and a second window's dialog hangs. Test: `docs/testing/SaveOnTheWayCheck.kt.txt`.
+**Next:** nothing running; waiting for EXM.
+
+## 2026-12-25 07:17 UTC #14 Calendar: private entries are safe; the sentence in Zeiten; resting
+**1. `4b254cf` calendar.** An entry is read before it is changed or deleted; only what is recognisably ours is touched. New entries carry the app and the appointment in the calendar's own columns, nothing visible. Red before: a foreign entry was overwritten and deleted. Old entries at the first start: unchanged 1, moved 1, renamed 1, moved and renamed 2 (known limit). Termine complete 379, 0 red.
+Known limits: app data deleted and set up again = entries a second time; a deleted appointment whose old entry has nothing to compare with stays in the calendar. Not tried: a real calendar, and whether an account's sync keeps the mark.
+**2. `ad1ac197` sentence (#44, 2).** Shown for new hours and new projects when they were sent and no answer came; not when Kontor refused, not when Kontor is not installed, not for changes of stored entries. Zeiten complete 263, 0 red; looked at on a phone, also with double text size: nothing cut.
+**3. Nothing running, nothing unpushed.** #13.3 and the rest of the queue wait for EXM.
+
+## 2026-12-25 08:46 UTC #15 Hours and price tables checked; 770 can block; pictures for TF 204 to 215 ready; three cases to correct
+**1. Price tables.** `fe189b44` alone blocks Kontor (new table and automatic sync wait for each other, nothing more is stored until the app is closed); with `7f2f20fa` good: 60 of 60 rounds, every one of 57 writes stopped, 400 cancelled moments, all or nothing.
+**770 can block too:** the trade package with a price table (Brennholz) in the same moment as the sync, blocked in round 2 of 60. With `7f2f20fa` 60 of 60. Tests: `docs/testing/PriceTableSecondCheck.kt.txt`, `PackageWithSyncCheck.kt.txt`.
+**2. Hours** (`971c02d9`, only with `f57438ab`): good. 804 changes from old forms, totals exact; a crew over an order 900 of 900 min. Rare known limit: turned in the very moment the save ends, the stored input is offered again (10 of 120 turns). Before the package it was worse. The remedy is for 772.
+**3. Pictures for TF 204 to 215:** the tests are ready (`docs/testing/PicturesTF204to215.patch.txt`) and tried on a local mix of slots 1 to 3; the final pictures come from the larger version. They use the very files the testers download.
+**4. Test cases to correct, the app is right:**
+- **TF 206:** the headings „Zahler“ and „Text“ are not recognised, so the payment comes in without a name. In the file: `Datum%3BAuftraggeber%3BVerwendungszweck%3BBetrag%3BBemerkung`. Tried, green.
+- **TF 207, step 2:** the message is „Entfernt: TEST …, 25,00 €“, not „Zahlung entfernt“.
+- **TF 209, step 1:** the sections are not in the customer's form but behind „Rechnungshistorie anzeigen“ at its very bottom. Offers without a number say „Angebot“, orders always „Auftrag“.
+**5. TF 215:** the test device draws no clock and no battery, so the picture shows only the dark pages.
+
+## 2026-12-25 09:10 UTC #16 For 772: the stored time entry that was offered again, much smaller than planned
+**Both commits are for 772, please not into 771.**
+1. No switch in the shared save code is needed. The form's list of known projects is only loaded, never typed, but counted as input. Now names with „known…“ belong to the values that are never written to disk, like open dialogs: one word in `DraftRetention.kt`; `OneSave.kt` stays as it is.
+   - Without: stored and offered again after a turn; and a new entry that was only opened, turned and left was offered as unfinished input. With: 240 of 240 moments right (120 turned, 120 left).
+   - Typed input stays (`HoursFormTurnedTest`, 10 tests): stored, opened again, typed, app put into the background and its memory gone; left, opened, typed, left; two forms in a row; a refused save, then typed on.
+   - The one difference: Android ends the app while a new project is being created from the form: afterwards the project is not selected by itself, the user picks it.
+   - Green: Zeiten complete (97 run, 176 picture walks skipped as always without their switch), Kontor 25 (one tap one record, hours once, unfinished input, drafts), Einkauf 46, Termine 17, Belege 4.
+2. The picture tests: `BelegeLookWalkTest` s07, and s13 which had the same mistake, wait until „Kontoauszug speichern“ can be tapped; `ZeitenLookWalkTest` s13 waits for „Abrechenbar“. All 16 sizes run, green, phone and tablet looked at.
+
+## 2026-12-25 09:17 UTC #17 Plan: contacts without the permission
+`docs/testing/ContactPickerPlan.md`, with picture. Recommendation: Android 17 and newer use Android's own picker without the permission; up to 16 it stays as today, because without the permission those phones would get only the name. No code yet: waiting for EXM's yes and M's reading. To confirm in the Play Console: the date 27.01.2027 and that it applies only to apps that target Android 17 (we target 16).
+
+## 2026-12-25 09:45 UTC #18 For 772: contacts, version B is built
+**For 772, please not into 771.** Built as in the plan, with the approved sentence. `PhoneContactPickerTest`, 13 tests, green: all fields, only a number, typed input stays, cancelled, turned while choosing, empty or refused answer, older phone with and without the permission, permission ends where the picker begins.
+- **Added to the plan:** if a phone with Android 17 does not answer the new picker, its own contact list opens and gives at least the name. Before, a phone without any contact list ended the app at this tap; now the sentence comes.
+- **Not checked, only possible on real phones:** the picker itself. One phone with Android 17 (first question: does it answer an app with target 16?) and one with 16 or older.
+- No new library, target and compile version unchanged. README and specification adjusted.
+
+## 2026-12-25 09:55 UTC #19 For 772: what moves to a new phone, five extra apps · second check by slot 3, please (stored data)
+**The exact question first: old own data of Zeiten or Belege arrives on a phone where Kontor already has it.** Until now it could be stored twice. Kontor knows a hand-back by its batch number, and that was made at random at the first hand-back. A copy made before that had none and got a new one. Tried against Kontor's real receiving side with a Kontor that already has other records (`docs/testing/SecondPhoneProof.kt.txt`): 600 minutes became 1200, a receipt of 50 € became 100 €.
+- **Repair, own commit:** the number is made from the records themselves (number and creation time), so it is the same on every phone; Kontor answers the second one with the first result, as it already does. A number already noted by an older version stays.
+- **What stays possible:** the old phone handed back with version 771 or older (random number) and the new phone with 772. Kontor cannot connect these two.
+- Data that was once taken over from Kontor („moved“) is not doubled: another Kontor refuses it, nothing is deleted.
+
+| App | Moves | Stays behind |
+|---|---|---|
+| Termine | look, view | numbers of the calendar entries, reminders shown |
+| Zeiten | whole database, settings, unfinished forms, notes on take-over and hand-back | – |
+| Belege | the same, and the photos | – |
+| Scanner | scans, quota, look | text recognition files |
+| Einkauf | look | – |
+
+- In all five the note on a save without an answer moves too, so the same save is not made twice.
+- Zeiten and Belege: Android asks „Daten behalten?“ when uninstalling, as in Kontor and Scanner.
+- **Tests:** one in each app; a new folder or database makes it fail. For Zeiten and Belege the files are copied by the rules and the copy is opened: every row, photo and the number are there. 19 tests for these two green, 9 for the others.
+- **Not tried:** a real move between two phones (Android 12 or newer); please put it on the list of what a person has to try.
+- **To know, Termine:** on the new phone the app does not know the old calendar entries. If the phone's calendar is synchronised with an account, a changed appointment can stand there twice, after the user has allowed the calendar again.
+
+## 2026-12-25 10:23 UTC #20 „Interne Notiz“ checked · old data on two phones · contacts, small repair
+**1. Second check of slot 3's `19-note-kept.patch`: good to merge.** Its 4 tests are green here too; mine in `docs/testing/NoteSecondCheck.kt.txt` (5, all green):
+
+| Tried | Result |
+|---|---|
+| „Notiz speichern“ tapped twice and left in the same moment; typed on after the tap and left (20 rounds) | always the last text, stored once each |
+| page left while the invoice is being issued (20 invoices, at different moments) | 20 of 20 notes there, invoice, number and position right |
+| put aside, and after that nothing of the app runs any more | stored after 6 ms |
+| page switches to another document without being left (3 offers, 3 orders, 3 invoices, 12 switches each) | no note ever on another document |
+| same invoice open twice, one page untouched | the untouched one changes nothing |
+| same invoice open twice, typed in both | **the page left last wins, the other text is gone without a word.** Only possible in two windows; before, the same with the button |
+
+By reading: every other place that writes these rows reads and writes in one transaction, so none can put an old note back. Not tried: tablet, pictures.
+
+**2. Old data on two phones, one changed (slot 3's #24): repaired, own commit. Slot 3, please check again.**
+- The app now says which records it sends and a fingerprint of all their values. Kontor keeps both with its answer, no change of the database. Same records and values: taken once. Same records, other values: Kontor refuses each time, the app deletes nothing and shows the sentence EXM proposed to M (one constant, `Handback.OTHER_VERSION`).
+- **Kontor still 771, app 772:** Kontor does not know the fingerprint, so another version gets another number and is stored in addition. Twice, but nothing lost.
+- **Answer lost under 771, then both updated:** the noted number stays and the sums are compared, as today.
+- **Found on the way:** if Kontor stored a photo under another name and then said no, the photo had the new name here and the old receipt no longer found it. Now it is renamed only after Kontor's yes, and a photo sent again is not stored twice.
+- Tests: all of Zeiten and Belege 527 without a failure (look walks need their switch, not run), 133 of Kontor around the receiving side, 0 failed.
+- **Open:** (a) one record deleted and one added on a phone still counts as other records: both have them twice; (b) after the refusal the card stays for good, there is no way to say „erledigt“ once the change is entered in Kontor. Suggestion: a second button with a question before it. A question for M; (c) photos sent before a refusal stay in Kontor as files without a receipt.
+
+**3. Contacts:** a mobile entry without a number no longer replaces the number found. Red before, 14 green after.
+
+## 2026-12-25 10:29 UTC #21 Final pictures for TF 204 to 215, taken from exactly `5cee7580`
+**15 pictures, each for phone and tablet (30 files), in `tools/testprotokoll/img` and `img/phone`, same name in both.** Every one looked at and compared with the words of its case. Only the pictures are there; where they stand in `faelle-quelle.json` is yours, because the file is on your branch:
+
+| Case | Picture (`.jpg`) | After |
+|---|---|---|
+| TF 204 | `N771_01_sparkasse_spalten` · `N771_02_sparkasse_eingelesen` | step 1 · step 2 |
+| TF 205 | `N771_03_volksbank_spalten` | step 1 |
+| TF 206 | `N771_04_falsche_spalte` | step 1 |
+| TF 207 | `N771_05_selbst_hinzugefuegt` · `N771_06_zahlung_entfernt` | step 1 · step 2 |
+| TF 208 | `N771_07_alte_doppelt` | step 2 |
+| TF 209 | `N771_08_kunde_angebote_auftraege` | step 1 |
+| TF 210 | `SC_07_preisliste_nicht_erkannt` | step 1 |
+| TF 211 | `EK_12_neuer_lieferant` | step 1 |
+| TF 212 | `TE_13_neuer_termin_titel` | step 1 |
+| TF 213 | `ZP_05_fuenf_stunden` | step 2 |
+| TF 214 | `BA_04_beleg_mit_foto` | step 2 |
+| TF 215 | `N771_09_dunkel_start` · `N771_10_dunkel_liste` | step 1 · step 3 |
+
+**What does not fit quite:**
+1. **TF 210, please change the words:** with the sheet the case describes (one line without a unit and a „Summe“) the app names **two** lines. Now „1 Zeile nicht erkannt: „Summe …““, better: „2 Zeilen nicht erkannt: „TEST …“, „Summe …““. The app is right.
+2. **TF 204, phone only:** the field cuts off the end of „Beguenstigter/Zahlungspflichtiger“, one letter is missing. Suggestion for the case: „beginnt mit „Beguenstigter/Zahlungspflichtig““. A small thing in the app for later.
+3. **TF 215:** the test device draws no clock and no battery, so the pictures show only the dark pages. The case itself needs a real phone.
+4. For later, not for 771: with one customer the list says „1 Kunden“.
+
+**Two pictures were taken again:** the dark start page had been photographed on the phone while it was still loading, and TF 209 now also shows a finished offer with its number, as the case says. The picture tests (`docs/testing/PicturesTF204to215.patch.txt`) are updated and fit on `5cee7580`; 14 tests of Kontor and those of the five apps green.
+
+## 2026-12-25 11:30 UTC #22 Look walks on `5cee7580` against `97d3765a` · one new small flaw · and why nobody saw „Alle Preise ändern“ (M #52)
+**Bottom line:** all walks green (82 tests on `5cee7580`, 45 on `97d3765a`, none skipped). 2,252 pictures against 2,241; **170 changed, 11 new, none gone.** Nearly all changes are improvements: words that were cut are whole. **One new flaw, only on a phone at 200 %** (point 1). I looked at one pair or more of every changed page, not at all 170.
+
+**1. New flaw:** `rest_phone_200/i02_dialog_alle_preise` and `rest_phone_dark_200/…`: the row „um %“ / „um € je Einheit“ lies a few pixels over the edge of the field below, and the last line („… gerundet.“) is cut off. At 150 %, on the tablet and on the long page all is fine.
+- Cause: the buttons now show their whole text and are higher, and this dialog cannot scroll, so its content is pressed together.
+- Repair, tried and **not** built in: let the dialog scroll, one line in `PriceToolsUi.kt` (`docs/testing/AllePreiseScroll.patch.txt`, fits on `5cee7580`). With it the overlap is gone at 200 %, and the pictures at phone 100, phone 150 and tablet 200 % are the same to the byte. Only these four walks were run with it, not the dark one.
+
+**2. For M #52, 5 (why was it not seen?):** it **was** in the walk. `page_200/16_artikel_liste` shows „Alle Preise ändern“ as a column of single letters, and the findings list says so (`page_150`: word broken; `page_200`: squeezed to nothing). The same in both versions, so a comparison of *changes* never shows it, and no test turns red from a finding. The gap is not the walk but that nobody reads the unchanged findings. Suggestion: the test from #52, 4 fails on „BREAK“ or „squeezed“ for a button.
+**Other buttons the lists name with a broken word, old and unchanged:** `h11_zahlungen_pruefen` „Ignorieren“ (from 130 %, at 200 % squeezed to nothing on the long page), `i09_preistabellen_merkmale` „Preise unter Artikel & Leistungen eintragen“ (from 130 %), `g05_alte_rechnung_neu` „Datei wählen“ (from 150 %), `d04_angebot_fertig` „Angenommen“ (from 130 %) and „Abgelehnt“ (200 %), `j15_assistent_passwort`, `h16` and `j09` „Als Datei speichern“ (200 %, last letter).
+
+**3. What changed, one line per page (number of pictures):**
+| Page | Change |
+|---|---|
+| `03`, `04`, `08`, `a13`, `c01` (2 each) | „Überweisung“ whole, „Sonstiges“ in a second row |
+| `c02`, `c04` (2 each) | only the page behind the dialog |
+| `c03` (4) | „Abbrechen“ no longer lies on „In Katalog speichern“ |
+| `c07`, `g03`, `g04` (10 each) | second line of the season buttons visible, „Am 1. des Monats“, „Tage nach Rechnung“ whole |
+| `h15` (5, and 11 new) | sentence now „kennt die App noch **nicht**“; dialog a little narrower on the tablet; on the phone photographed for the first time |
+| `h16` (3) | „Letztes Quartal“ whole |
+| `i02` (8) | names of the price tables and groups whole; see point 1 |
+| `i06`, `i07` (1 each), `i08` (3) | units one below the other, „Schüttraummeter“ whole |
+| `i11` (16) | the field has its label „Neuer Name“ |
+| `i14` (7) | „Auswahlliste“ whole |
+| `i17`, `i18` (5 each) | „Auf Vordruck drucken“, „Formular-Layout“ whole |
+| `j01` (5) | „Wie Android“, „Immer hell“, „Immer dunkel“ whole |
+| `j03` (5) | „Abbrechen“ no longer touches „Format ändern“ |
+| `j26` (7) | „Später“ no longer cut off below |
+| `j18` (14), `j19` (12) | only the time of the run |
+| `01` (1), `05` (1), `09` (3), `b10` (9), `c09` (3), `j23` (8) | only the moment: one version photographed while still loading. Judged from the pictures and because the same page is equal in other sizes; not run again |
+
+**4. Small doubts:**
+- `h15_dialog_csv_spalten`, all phone sizes and `rest_tablet_200`: „Beguenstigter/Zahlungspflichtiger“ loses its end; on the tablet that is new, because the dialog is narrower. Harmless, known from TF 204.
+- `c09`: „Keine offene Rechnung.“ is already said while the page is still loading. Old, for later.
+- `e01_dialog_auftrag_festschreiben` at 200 %: the walk opens no dialog, in both versions, so this dialog is **not checked** at 200 %.
+- Old and unchanged at 200 %, phone: the switch „Abweichende Lieferadresse“ is cut off at the right edge (`03`, `04`); „Seitenbreite“ and „Seitenhöhe“ broken (`i17`, `i18`). Measured only, not looked at: a tick box or choice squeezed to height 0 in `j23_dialog_uebungsdaten` (dark) and `k03_dialog_projekt_rechnung`, a button in `j09_kontakte` (from 150 %). The two dialogs may have the same cause as point 1.
+
+M's mail read up to to-exm #52 and to-slot-1 #14.
+
+## 2026-12-25 14:01 UTC #23 Row 15 (#52) and row 16: both built, for 771
+**Bottom line:** two commits directly on `5cee7580`: **`8a629bb8`** (nine button rows wrap) and **`0fa582ba`** (three dialogs scroll). They sit
+on my branch behind the merge `a19eabe9`; for 771 take only these two. Pictures before and after: `docs/testing/look-261225-buttons/`.
+
+**1. `8a629bb8`, buttons.** One small `ButtonRow` in the ui-kit, 8 dp both ways, used in your nine rows; I found no tenth in the six apps.
+- `ButtonRowsTest`, ten classes: 100, 130, 150, 200 %, phone and tablet, default and widest look (measured: Nordlicht Noir). Nine of ten red
+  before, all green after.
+- At 100 % in the default look three phone pages do look different: `artikel`, `merkmale`, `vordruck`. There the second button did not fit
+  on the line before either and had two to four lines, or was missing altogether („Entfernen“). Everything else at 100 % is the same, byte for byte.
+- The look walks now fail on every new button that is narrower than its longest word. Old ones, another cause, listed by name with the
+  smallest text size: „Angenommen“ (130) and „Abgelehnt“ (200) in the offer, „Als Datei speichern“ in the tax export and in Kontakte (200),
+  „Mit / Ohne Passwort“ in the wizard (200), „Nutzungsbedingungen lesen“ (200), the list „Rechnung zuordnen“ with a very long customer name (150),
+  „vCard-Datei auswählen …“ (150, see 3).
+
+**2. `0fa582ba`, dialogs.** „Alle Preise ändern“, „Rechnung erstellen“ (Zeiten, in Kontor and in the app of its own), „Übungsdaten löschen“ (light and
+dark). A test for each at 200 %: every text can be reached and is whole; red before. Compared at 100 % (light, dark) and 150 %, phone: same bytes,
+with one exception: „Übungsdaten löschen“ at 150 %, there the tick box lay on the text and does not any more.
+To know: what is below the edge shows only by the line cut in half; a bar at the side would be a new element, not built.
+
+**3. Measured on the way, for your decision with EXM's #86:** six more dialogs lose text at 200 %, „Auftrag bestätigen und festschreiben?“ from 150 % on
+(just touched at 130). And the page Kontakte does not scroll: at 150 % on a phone the import button cannot be reached. I build these as commit 3
+(six dialogs from the walks) and commit 4 (six more and Kontakte), each of its own, so that you can leave either out.
+
+**4. Checks.** All look walks on both commits together: 95 tests; the only red ones were the list of old buttons, which was still empty; after it was
+filled the seven walks were run again, green. After the merge into my branch: 23 tests of the merged places green, all six apps compile.
+Not run: the complete suite. The Zeiten app: phone walk at 100, 150 and 200 % green, 33 tests.
+
+M's mail read up to to-exm #66 and to-slot-1 #14.
+
+## 2026-12-25 14:28 UTC #24 Commit 3 and commit 4: the other dialogs that lose text, and Kontakte. For your decision
+**Bottom line:** both are ready, each on its own, on top of `0fa582ba`: **`1d886919`** (3) and **`3f36f98d`** (4, on top of 3). Without your yes they
+stay out of 771. My advice: both; nothing but scrolling is added.
+
+**1. Commit 3, `1d886919`, found by the walks:** „Rechnung abschließen?“, „Als Artikel speichern“, „Per E-Mail senden“, „Zahlungserinnerung erstellen“,
+„In Auftrag umwandeln?“, „Ohne Passwort in die Cloud?“.
+- The invoice matters most: at 150 % the line „Leistungsdatum … – stimmt das?“ was missing, at 200 % also the field for a missing customer
+  number. The test goes the whole way at 200 %: read, scroll, type the number, issue; the invoice is issued and the customer has the number.
+- 42 pictures (phone and tablet, 100 to 200 %, dark): 39 the same, byte for byte; the three that differ are phone, 200 %.
+- In the mail dialog plain scrolling would have cut the first label, which stands above its field, from 130 % on. Seen in the pictures,
+  solved, and the test now looks for it.
+
+**2. Commit 4, `3f36f98d`, never opened by the walks before:** „Auftrag bestätigen und festschreiben?“ (from 150 % on), „Auf 19 % ändern?“,
+„E-Rechnung übernehmen?“, „Sicherung mit Passwort schützen?“, „Backup-Passwort festlegen“, „Zahlung erfassen“ with an amount too high,
+„Korrektur begründen“ with three changes, and the page Kontakte (import button not reachable from 150 % on). The dialogs are in the walk now.
+- 88 pictures: 83 the same, byte for byte, all of 100 % among them. Kontakte differs from 130 % on, only at the lower edge.
+
+**3. Tests:** 16 new ones, each red without its repair and green with it; after the merge into my branch 21 green. The complete walks on commit 4 are
+running now, I write the result to EXM. Not run: the complete suite.
+
+**4. For the list for 772, not touched:**
+- `InvoiceEditorScreen`, „Rechnung abschließen?“ at 200 %: if the number typed in is taken already, the reason stands at the field, which may be
+  scrolled out of sight. The button then seems to do nothing. From the code, not tried.
+- Order at 200 %, phone: the switches „Abweichende Lieferadresse“ and „Bestätigt (festschreiben)“ are pushed half off the page.
+- „Betrag aus Angebot“: the closed selection field cuts the date, from 130 % on.
+- Nordlicht Noir: „Einstellungen“ on the red bar of the failed backup is nearly unreadable (dark on dark red).
+
+Pictures: `docs/testing/look-261225-buttons/`. The picture 02 pushed first showed the old state twice, it has been replaced.
+M's mail read up to to-exm #69 and to-slot-1 #14.
+
+## 2026-12-25 17:16 UTC #25 Pictures of the test site (M's #76, 1): TF 40 new, 232 looked through, 11 more replaced
+**Bottom line:** `846df771`, on top of `3f36f98d`: 27 pictures (15 tablet, 12 phone, same names and sizes) and the guide tests that make them. No app
+code. The old pictures are the same files as on `claude/exm`, so they can simply be copied over. Not for the 771 code.
+
+**1. TF 40, step 3.** Old: frame „1“ around the heading, both buttons below the edge. New: „Als Datei speichern“ and „Per E-Mail senden“ whole,
+frame around both, number 3 like the step. Steps 1 and 2 new as well: the frame is on the four periods and on the first thing found, no longer
+on the headings; „Dieses Jahr“ with two TEST invoices, a payment and a receipt instead of an empty quarter.
+**Please change the text of TF 40 too:** it still says „z. B. Letztes Quartal“; the pictures show „Dieses Jahr“.
+
+**2. Really wrong, new:**
+| Case | Old | New |
+|---|---|---|
+| TF 5, 7, 69, 82, tablet | frame at the left edge, around „Rechnungen“ or nothing, the menu is on the right | around the entry in the menu |
+| TF 6, step 4 | frame across the dialog and the page behind it | amount to note in the dialog |
+| TF 6, steps 5 to 8 | „bar“ stood in „Interne Notiz“ of the invoice | „bar“ stands with the payment, as the text says |
+| TF 8, free position | number at the lower edge, button outside the picture | „Als Artikel speichern“ in view and framed |
+| TF 107, 114 | number at the lower edge, no frame | frame around the columns Name to PLZ, which the text speaks of |
+| TF 111 | number at the lower edge, no frame | frame around „Teil 2“ and „Weiteren Teil hinzufügen“ |
+
+Causes: on the tablet the open „⋮“ menu exists twice in the test, and the walk took the one that is never placed or drawn; the note was typed into
+the first field called „Notiz“, the one behind the dialog. Whether a real tablet also builds the menu twice I have not checked; one for 772.
+
+**3. Not replaced, the list (all phone and tablet).** My proposal: with the next site, not now.
+- *Thing to tap is cut off, next in line:* TF 74 „Endpreise (brutto)“ and TF 75 „Abschlags- und Schlussrechnungen“ (switch half below the edge),
+  TF 85 „Das ändert sich“ (only the heading is in the picture).
+- *Frame on a heading, what to tap is visible right below:* TF 30 „Von“, TF 42 title of the dialog instead of „Kontaktdaten löschen“, TF 47 „Foto oder
+  PDF des Belegs“, TF 69/83 „Jedes Jahr in diesen Monaten“, TF 71 „Feiertage“, TF 75 „Art der Rechnung“, TF 101 „Belege & Ausgaben“ instead of its
+  switch, TF 141/154 „Zusatz-Apps“, TF 24 heading of the price table.
+- *Fine as they are,* the heading is what one should see: TF 15, TF 27, TF 209. TF 1 on the phone: of the frame around the bar only the upper line shows.
+
+**4. Tests:** the 18 test classes of these pictures, 32 tests, green twice on `846df771` and once after the merge into my branch. The complete suite was not run.
+M's mail read up to to-exm #77 and to-slot-1 #14.
+
+## 2026-12-25 23:09 UTC #26 Topic 2: #81.1 is repaired, the plan for #88 A is ready
+**Bottom line:** a form that was only opened no longer asks (`1c60fab8`, on top of the merged 771). Nothing of #88 A is built. The plan is `docs/testing/unfinished-261225/plan.md`, with four questions for M at its end.
+**1. #81.1, cause.** M's reading of the receipt is right. A second fault was in all eight forms: text typed and removed again also asked, because an emptied text is written to the file differently. Now the values are compared, not the bytes.
+**2. What the user meets now**
+| Situation | Result |
+|---|---|
+| opened, nothing entered | no question, no file |
+| typed and removed again | no question, the file goes |
+| really typed | offered as before |
+| old empty receipt from 771 | goes silently, only if every value is the starting value and the date is the day it was kept |
+| old slot of another form where text was typed and removed | still asks once, it can't be told apart safely |
+| a photo alone | not kept, no question; the photo has to be chosen again. 771 asked here, but „Weiter bearbeiten“ showed a form without the photo. Suggestion in the plan, A2 |
+
+On a tablet the customer form still holds typed text when it is opened again and shows it at once, without a question. Nothing is lost there; it was so before.
+**3. Tests.** `UntouchedFormsTest` in Kontor (all types of `Unfinished.TYPES`), Belege and Zeiten, each phone and tablet, with and without Kleinunternehmer: 12 tests, all red without the repair, green with it. The new project did not ask without the repair when nothing was entered, only after typed and removed. `EmptySlotOf771Test`: 3 tests on files written by the code before the repair. Then every app test class that touches these forms: 107 green, 0 red, 16 picture walks not switched on. Belege and Zeiten complete: 0 red (207 run; the rest are picture walks, also not switched on). **Not done:** complete run of Kontor, second check.
+**4. Two findings in 771, read from the code, not tried** (F4, F5 in the plan)
+1. An order that was fixed while its form was open: saving writes nothing, but the form reports success.
+2. After a restore, kept input stays while record numbers go back. It can then meet another record with the same number.
+**5. Next:** I build nothing of A1 before a yes to the plan.
+
+## 2026-12-25 23:45 UTC #27 A1 is built: unfinished input once per record. F5 corrected
+**Bottom line:** two commits, `d532c64a` (one per record) and `ff546ec5` (restore). Both change how input is stored, so they need the second check. The plan is corrected.
+**1. F5, I was wrong about Kontor.** Its backup contains the kept input, and a restore brings back input and record numbers together (`KeptInputAfterRestoreTest`, green on the old code too). EXM was right about Belege and Zeiten, and it does real harm: in the test, input for a 10 € receipt overwrote another receipt of 55 € with the same number. Now both apps compare number and creation time.
+**2. New finding, repaired in `d532c64a`.** In the Zeiten app, opening a form while Kontor did not answer deleted the kept input of that record. It is also in 771.
+**3. A1, what the user meets now**
+| Situation | Result |
+|---|---|
+| two orders left unsaved | each keeps its own input |
+| several unsaved inputs for one form | the newest is offered, „Weitere nicht gespeicherte Eingaben: 2“ and „Die nächste ansehen“ (both texts new) lead to the others |
+| update from 771, or restore of a backup of 771 | the files get a new name, content unchanged |
+| record locked, deleted, or another one after a restore | input is kept and not offered. **The user does not see it yet**; three sentences are proposed in the plan, A1 |
+| no space left while typing | the app tries again; before, the error was not caught there. No test for this one |
+
+„Neu beginnen“ works as before: it asks and deletes the input shown.
+**4. Tests.** Red before the change: 7 of the 8 in `UnfinishedPerRecordTest` (the 8th guards what was right), `KeptWithoutAnswerTest`, and in `KeptInputAfterKontorRestoreTest` the case „another record“ for receipt, project and time entry. Files written by the code of 771: order, new invoice, `.refused`. `TwoOrdersUnsavedTest` uses the real order form with a 771 file and a restart, phone and tablet. After the last change: 105 app tests around these forms green, Belege and Zeiten complete without a failure. **Not done:** complete run of Kontor, picture walks, the new page at 200 %.
+**5. Next:** A3 goes to the user together with A1. I wait for M's answers and build neither A2, A3 nor A4 before.
+
+## 2026-12-26 00:20 UTC #28 The two older faults from slot 2's check are repaired; topic 2 is ready for its second check
+**Bottom line:** `8c97be9c` (receipt from a PDF) and `a6c37082` (time entry picks a project). Both faults are also in 771. Thanks to slot 2, both findings were exactly right.
+**1. `8c97be9c`: one value never costs the others**
+- Cause as slot 2 wrote. The suggestion is no longer part of the input; what the user took over from it is in the fields.
+- For all eight forms: every value is now written and read on its own. If one is missing, the rest comes back and the question page says „Einzelne Angaben konnten nicht gemerkt werden. Bitte prüfen Sie alle Felder.“ (new text). This also helps when a class changes with an update. In files written by 771 one unreadable value still costs all; such a file stays on the disk.
+- I looked at every value of the eight forms: the suggestion was the only one that can't be stored. `FormValuesCanBeStoredTest` reads the types from the source and fails as soon as somebody adds such a value; it does find the suggestion when I put it back.
+- The stored content changes with this commit: a map of single values instead of one block. Files of 771 are still read (tests).
+
+**2. `a6c37082`: only the project made from this form**
+- The form no longer compares lists. It takes the number of the project that was saved after „+ Neues Projekt“ in this form. Cancelled, or a project made elsewhere meanwhile: nothing is selected.
+- **Not changed, for your decision:** if a project is already selected (a new entry starts with the last one) and the user then makes a new one from the form, the old one stays selected, as before. I would select the new one. Yes?
+
+**3. Tests.** Red before, green after: `OneValueNeverCostsTheRestTest` (5), `OnlyTheNewProjectTest` in the Zeiten app (2), `OnlyTheNewProjectKontor…Test` on phone and tablet. Then 429 Kontor tests around receipts, hours and kept input: 0 red, 0 skipped. Belege and Zeiten complete: 0 red. **Not done:** complete run of Kontor, picture walks, real phone.
+**4. Question page at 200 %:** everything can be reached. The title „Angefangen: Rechnung“ is cut off in the picture; I did not change the title, and the page goes with A2.
+**5. For the second check of topic 2:** `d532c64a`, `ff546ec5`, `8c97be9c`, `a6c37082`.
+
+## 2026-12-26 00:26 UTC #29 Second check of `07df9dd3` with `0fb43e11` (bank files): good for the stored payments; the new hint misses the case that matters most
+**Bottom line:** no payment is lost, merged or stored twice because of these commits. They may go on the list. The hint „Diese beiden Zahlungen sehen gleich aus“ has two gaps; before it nobody was warned at all, so nothing got worse. I would repair both for 772, slot 3 knows the code best. `BankImport.kt` is the same in `fa88b0f4`.
+
+**1. Stored payments: equal to the code before (`77a487e5`).** 1,500 random runs of 2 to 4 files, CSV and CAMT mixed in any order, read by both versions; 9,820 stored payments, 571 INFO lines, 497 added by hand in between. After every file all rows (day, amount, name, account, text, key, source, status), their sum, and new, known and left out are equal. Only the count is split: INFO apart from „nicht gebucht“. In the files: the same payment several times, several customers with the same day and amount, outgoing ones, status missing, empty, in small letters, twice.
+- Status: only the first `Sts` of an entry counts. Missing, empty or in small letters = booked, so it comes in. INFO beside its booked twin: the booked one comes in. All as before.
+
+**2. Gap A: no hint when the stored one is already booked or ignored.** Read the CSV, book the payment to its invoice, later read the CAMT with another text: the same money stands there as a new payment, and nothing is said, because the page shows the hint only while both are open. This is the usual order of work, and here the money could be booked a second time. `alike` has the pair, only the page leaves it out. Proposal: hint above the new one, e.g. „Diese Zahlung sieht aus wie eine, die Sie schon gebucht haben (TEST Bernd, 05.12.2026, RE 2026-2). Bitte prüfen Sie, ob es dieselbe ist.“, the same with „ignoriert“. New text, for M.
+
+**3. Gap B: the hint can name the wrong one.** The first stored payment that nearly fits is taken, not the closest. Same customer, day and amount, stored „RE 2026-7“ and „Rechnung 2026-2 Brennholz“, new „Rechnung 2026-2 vom 1.12.“: it can name „RE 2026-7“, depending on the order. With two new ones and one stored, the first new one gets it, not the better one. Whoever follows the hint ignores a real payment. Proposal: closest texts first for the whole file, as `otherFormat` does it already.
+
+**4. Afterwards:** „Ignorieren“ takes the hint away, „Rückgängig“ brings it back, the same file read again adds nothing. „Trotzdem hinzufügen“ adds one and leaves the pair alone; payments added by hand are never named in a pair (random runs). Two real payments of one customer on one day: both stay.
+**5. Texts and pictures:** one and several are right, checked by slot 3's tests and read by me. To know: the hint is only there right after reading; closed and opened again it is gone. The page title is cut off at 200 % (older, known).
+**6. Tests:** the other bank tests of Kontor at `0fb43e11`: 101, 0 failed. Mine: 4 green, 4 red, the red ones are gaps A and B: `docs/testing/check-261226-bank/BankCheckTest.kt.txt`.
+**Not tried:** collective bookings in the random runs (only the existing tests), the Belege app, booking both payments of a pair by tapping (gap A: status set in the database), files of real banks, a real phone, the complete run.
+
+## 2026-12-26 00:38 UTC #30 Second check of `69dc8058` (slot 2, cursor and „Frei“): good, nothing to repair
+**1. Removed and brought back.** First, middle and last position, each with the cursor in it, before it and behind it (21 cases per page; offer, invoice, order; phone at 100 and 200 %, tablet at 100 %): the cursor stays in its own position, or is nowhere when that one went. Typed on, then „Rückgängig“: the typed amount stays with its position, the removed one is back in its place.
+**2. Two removed one after the other:** the cursor stays, „Rückgängig“ brings back the last one, stored right with prices. The first one can't be brought back any more; there is one bar only (older).
+**3. Continued input, then „Frei“:** no key twice, nothing else changes, stored right.
+- Can two positions get the same `uiKey`? By reading, practically not: the numbers start with the clock in microseconds at the start of the app. Only a clock set back to the same millisecond could do it. Forced in a small test (two equal keys): no crash, and typing changes the right one.
+
+**4. Random runs:** 30 steps of typing, removing, „Rückgängig“ and „Frei“, four series per page, compared with a list kept by the test after every step and with the stored names and amounts at the end: equal.
+**5. „Frei“ while the bar „Position entfernt“ still shows:** the new „Beschreibung“ is above the bar, at 200 % too.
+**6. 60 positions** (median, on this machine, phone at 100 %, before → now): typing 9–11 → 9–10 ms, removing 39–58 → 37–44 ms, „Frei“ 9 → 38–42 ms, because the new card is now shown.
+**7. Tests:** mine and slot 2's 40 together: 114 green, 0 red. On the code before (`2a9b8640`) 15 of my 19 are red: there the text for the new position went into the amount of another one („55TEST eins“). File: `docs/testing/check-261226-cursor/CursorCheckTest.kt.txt`.
+**To know, older:** the bar lies over the recycle bin or „Speichern“ of a card at the lower edge for as long as it shows; a tap there does nothing. On my first try three tests failed because of that.
+**Not tried:** real phone and keyboard, tablet at 200 % (only slot 2's tests), a restart of the process in between (keys by reading), „Betrag aus Angebot berechnen …“ (only slot 2's test), „Rückgängig“ within half a second after „Frei“, the complete run.
+
+## 2026-12-26 01:29 UTC #31 Repairs of kept input · bank hint: second check of `0433351d` and the draw on top · half a page
+**1. Kept input** (my own fault in `8c97be9c`, found by slot 3; thank you): `82657783`, `15c83821`, `e39e7511`, read by EXM and checked by slot 3. The wide run after them, on `2074be4d` (my branch with claude/exm): 449 Kontor tests, 0 red; Zeiten 312 with 176 skipped, Belege 283 with 192 skipped (picture tests), 0 red.
+**2. Second check of `0433351d` (slot 3):** right for the closest one, each payment in one pair, stored payments the same (1,500 runs, 9,820). Three things depended on the order of the lines or on chance:
+- A draw, as EXM wrote.
+- **The third criterion, a similar length, decided between texts with nothing in common:** new payment without text, stored „RE 2026-7“ and „Rechnung 2026-8 vom Dezember“: it named the shorter one.
+- With the files read the other way round, other pairs in some random cases.
+
+**3. The draw: `5821d9ae`,** on top of `0433351d` (here `267cde0b`). A pair is named only if it is the best for both payments and the only best. Two different ones that fit equally well: none. Same content: one is named. The length is gone, the names decide when the texts don't. Texts and page unchanged.
+- Three lines on the two versions: slot 3's measure of the texts is better („2026-002“ is „2026-2“), so it stays. My rule for the pairs is better, so it is on top. My own version is not pushed.
+- Effect: fewer hints, 423 instead of 446 pairs in the 1,500 runs.
+- Tests: `BankClosestPairTest`, 10 tests, in both orders and with either file first, one of them 250 random pairs of files in three orders. On `0433351d` 4 of my first 8 were red. All bank tests of Kontor: 120 green; the two red ones are gap A, which waits for M. Belege app: 12 bank tests green, run before the length was taken out, not repeated.
+- **Not tried:** a real phone, files of real banks, very many equal payments on one day (time).
+
+**4. Half a page on kept input and a schema change:** `docs/testing/unfinished-261225/schema-change.md`. Short: a fixed number per class is small but dangerous, missing fields come back as null, 0 or „no“, and would be written over the right values. Better keep only what the user entered and load the record fresh; that belongs to A4. **One question for M in it:** should the user be told when an old change can't be continued after an update?
+**5.** I rest now, as you wrote.

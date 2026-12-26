@@ -3,6 +3,7 @@ package de.chc.rechnung.exm
 import androidx.test.core.app.ApplicationProvider
 import de.chc.rechnung.RechnungApp
 import de.chc.rechnung.domain.backup.BackupService
+import de.chc.rechnung.ui.components.Unfinished
 import kotlinx.coroutines.runBlocking
 import org.json.JSONObject
 import org.junit.Assert.assertEquals
@@ -50,16 +51,24 @@ abstract class ExmUpgrade(private val v: String) {
         }
         val oldFiles = File(old, "files.txt").readText().split("\n").filter { it.isNotBlank() }.associate { it.substringBeforeLast(' ') to it.substringAfterLast(' ') }
         val now = files(app.filesDir)
-        oldFiles.filter { now[it.key] != it.value }.keys.let { if (it.isNotEmpty()) problems += "files not the same: $it" }
+        oldFiles.filter { !it.key.startsWith(KEPT) && now[it.key] != it.value }.keys.let { if (it.isNotEmpty()) problems += "files not the same: $it" }
+        // Unfinished input gets a file name of its own per record since 772: the same content must be there, and the form must offer it.
+        fun kept(m: Map<String, String>) = m.filterKeys { it.startsWith(KEPT) }.values.sorted()
+        val offered = Unfinished.TYPES.keys.associateWith { t -> Unfinished.list(app, t).map { it.recordId }.distinct().sumOf { Unfinished.offered(app, t, it).size } }.filterValues { it > 0 }
+        if (kept(oldFiles) != kept(files(app.filesDir))) problems += "unfinished input not the same: ${oldFiles.keys.filter { it.startsWith(KEPT) }} -> ${files(app.filesDir).keys.filter { it.startsWith(KEPT) }}"
+        val wanted = oldFiles.keys.filter { it.startsWith(KEPT) }.map { it.removePrefix(KEPT).substringBefore('.') }.associateWith { 1 }
+        if (offered != wanted) problems += "unfinished input offered: $offered instead of $wanted"
         val s0 = JSONObject(File(old, "settings.json").readText()); val s1 = app.settingsRepository.exportRaw()
         s0.keys().asSequence().filter { !it.contains("restored", true) }.filter { s0.get(it).toString() != s1.opt(it)?.toString() }.toList().let { if (it.isNotEmpty()) problems += "settings changed: " + it.joinToString { k -> "$k ${s0.get(k)} -> ${s1.opt(k)}" }.take(600) }
         val ok = db.query("PRAGMA integrity_check").use { it.moveToFirst(); it.getString(0) }
-        println("EXM $v $how: schema ${db.version}, $tables tables, $n rows, $fl lines of figures, ${oldFiles.size} files, integrity $ok; ${figs["home"]}")
+        println("EXM $v $how: schema ${db.version}, $tables tables, $n rows, $fl lines of figures, ${oldFiles.size} files, unfinished offered ${offered.keys}, integrity $ok; ${figs["home"]}")
         problems.forEach { println("EXM $v $how DIFFERENT $it") }
         assertEquals("ok", ok); assertTrue(n > 5000); assertTrue(fl > 5000)
         assertEquals("", problems.joinToString("\n"))
     }
 }
+
+private const val KEPT = "unfinished/"
 
 /** Only the moment the overview was made may differ. */
 private fun lines(s: String) = s.split("\n").filterNot { it.startsWith("Erstellt am;") }
@@ -79,15 +88,19 @@ private const val X = "exm.old"
 @RunWith(Runner768::class) @Config(application = ExmUpdatedApp::class, sdk = [34]) class ExmUpdate768Test : ExmUpdateOver("768")
 @RunWith(Runner769::class) @Config(application = ExmUpdatedApp::class, sdk = [34]) class ExmUpdate769Test : ExmUpdateOver("769")
 @RunWith(Runner770::class) @Config(application = ExmUpdatedApp::class, sdk = [34]) class ExmUpdate770Test : ExmUpdateOver("770")
+@RunWith(Runner771::class) @Config(application = ExmUpdatedApp::class, sdk = [34]) class ExmUpdate771Test : ExmUpdateOver("771")
 class Runner768(c: Class<*>) : RobolectricTestRunner(c) { init { System.setProperty(X, "768") } }
 class Runner769(c: Class<*>) : RobolectricTestRunner(c) { init { System.setProperty(X, "769") } }
 class Runner770(c: Class<*>) : RobolectricTestRunner(c) { init { System.setProperty(X, "770") } }
+class Runner771(c: Class<*>) : RobolectricTestRunner(c) { init { System.setProperty(X, "771") } }
 @RunWith(RobolectricTestRunner::class) class ExmBackup768Test : ExmFromBackup("768", "backup.zip", null)
 @RunWith(RobolectricTestRunner::class) class ExmBackup769Test : ExmFromBackup("769", "backup.zip", null)
 @RunWith(RobolectricTestRunner::class) class ExmBackup770Test : ExmFromBackup("770", "backup.zip", null)
+@RunWith(RobolectricTestRunner::class) class ExmBackup771Test : ExmFromBackup("771", "backup.zip", null)
 @RunWith(RobolectricTestRunner::class) class ExmBackupLocked768Test : ExmFromBackup("768", "backup.rabk", "TEST-passwort-123")
 @RunWith(RobolectricTestRunner::class) class ExmBackupLocked769Test : ExmFromBackup("769", "backup.rabk", "TEST-passwort-123")
 @RunWith(RobolectricTestRunner::class) class ExmBackupLocked770Test : ExmFromBackup("770", "backup.rabk", "TEST-passwort-123")
+@RunWith(RobolectricTestRunner::class) class ExmBackupLocked771Test : ExmFromBackup("771", "backup.rabk", "TEST-passwort-123")
 
 /** The comparison must find one cent in one row and one cent in one line of the sums: 770x is 770 with exactly these two changed. */
 @RunWith(RobolectricTestRunner::class) class ExmBackupControlTest : ExmUpgrade("770x") {

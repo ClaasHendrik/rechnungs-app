@@ -1,0 +1,343 @@
+diff --git a/app/src/test/java/de/chc/rechnung/guide/Guide771Test.kt b/app/src/test/java/de/chc/rechnung/guide/Guide771Test.kt
+new file mode 100644
+index 00000000..82691673
+--- /dev/null
++++ b/app/src/test/java/de/chc/rechnung/guide/Guide771Test.kt
+@@ -0,0 +1,212 @@
++package de.chc.rechnung.guide
++
++import android.net.Uri
++import androidx.compose.foundation.layout.fillMaxSize
++import androidx.compose.material3.Surface
++import androidx.compose.runtime.key
++import androidx.compose.runtime.mutableIntStateOf
++import androidx.compose.ui.Modifier
++import androidx.compose.ui.test.hasText
++import androidx.test.ext.junit.runners.AndroidJUnit4
++import de.chc.rechnung.belege.bank.BankImport
++import de.chc.rechnung.belege.bank.BankImportCard
++import de.chc.rechnung.belege.bank.BankStatementImport
++import de.chc.rechnung.data.Offer
++import de.chc.rechnung.data.OfferLineItem
++import de.chc.rechnung.data.Order
++import de.chc.rechnung.data.OrderLineItem
++import de.chc.rechnung.data.TaxRateType
++import de.chc.rechnung.ui.theme.RechnungTheme
++import de.chc.rechnung.umstieg.ui.TabellenImportTestHook
++import kotlinx.coroutines.flow.first
++import kotlinx.coroutines.runBlocking
++import org.json.JSONObject
++import org.junit.Assert.assertEquals
++import org.junit.Test
++import org.junit.runner.RunWith
++import org.robolectric.annotation.Config
++import org.robolectric.annotation.GraphicsMode
++import java.io.File
++import java.net.URLDecoder
++
++/**
++ * Build 771: screenshots for the protocol cases TF 204 to 209 and 215. The files are the ones the testers download from the
++ * case itself, so the cases are tried out as well. TEST data only. Shots: N771_NN_* (phone: phone__N771_NN_*).
++ */
++abstract class Guide771Base : GuideHarness() {
++    protected abstract val phone: Boolean
++    protected fun n(name: String) = if (phone) "phone__$name" else name
++    private val visit = mutableIntStateOf(0)
++    private var file: File? = null
++
++    /** The usual base, without the sample customers that do not start with TEST. */
++    protected fun seedTest() {
++        seedBase()
++        runBlocking { app.database.customerDao().getAll().filter { !it.name.startsWith("TEST") }.forEach { app.database.customerDao().delete(it) }
++            app.settingsRepository.save(app.settingsRepository.settingsFlow.first().copy(businessName = "TEST Brennholz Mustermann")) }
++    }
++
++    /** The file behind the download link of case [id]. */
++    protected fun caseFile(id: String): Pair<String, ByteArray> {
++        val cases = JSONObject(File("../tools/testprotokoll/faelle-quelle.json").readText()).getJSONArray("cases")
++        val html = (0 until cases.length()).map { cases.getJSONObject(it) }.single { it.getString("id") == id }.getString("html")
++        val (name, data) = Regex("download=\"([^\"]+)\" href=\"data:text/csv;charset=utf-8,([^\"]+)\"").find(html)!!.destructured
++        return name to URLDecoder.decode(data.replace("+", "%2B"), "UTF-8").toByteArray()
++    }
++    protected fun readBankFile(id: String) {
++        val (name, bytes) = caseFile(id)
++        val first = file == null
++        file = File(app.cacheDir, name).apply { writeBytes(bytes) }
++        if (first) compose.setContent { RechnungTheme { Surface(Modifier.fillMaxSize()) { key(visit.intValue) { BankStatementImport(Uri.fromFile(file!!), onClose = {}) } } } }
++        else { compose.runOnUiThread { visit.intValue++ }; compose.waitForIdle() }
++    }
++    protected fun lines() = runBlocking { app.database.bankLineDao().getAll() }
++}
++
++abstract class Guide771SparkasseWalk : Guide771Base() {
++    @Test fun tf204() {
++        seedTest(); readBankFile("tf204")
++        waitForText("Spalten der CSV-Datei"); waitForText("Beguenstigter/Zahlungspflichtiger")
++        shot(n("N771_01_sparkasse_spalten"), 2, text("Einlesen"))
++        tap(text("Einlesen")); waitForText("1 neue Buchung eingelesen.", substring = true)
++        shot(n("N771_02_sparkasse_eingelesen"))
++        assertEquals(listOf("TEST Frau Sparbuch" to 48.5), lines().map { it.counterparty to it.amount })
++        readBankFile("tf204"); waitForText("Zahlungseingänge prüfen")
++        assertEquals("a second time brings nothing", 1, lines().size)
++    }
++}
++
++abstract class Guide771VolksbankWalk : Guide771Base() {
++    @Test fun tf205() {
++        seedTest(); readBankFile("tf205")
++        waitForText("Spalten der CSV-Datei"); waitForText("Name Zahlungsbeteiligter")
++        shot(n("N771_03_volksbank_spalten"), 2, text("Einlesen"))
++        tap(text("Einlesen")); waitForText("TEST Herr Volkmann", substring = true)
++        assertEquals(listOf("TEST Herr Volkmann" to 61.0), lines().map { it.counterparty to it.amount })
++    }
++}
++
++abstract class Guide771WrongColumnWalk : Guide771Base() {
++    @Test fun tf206() {
++        seedTest(); readBankFile("tf206")
++        waitForText("Spalten der CSV-Datei")
++        fun amountColumn(to: String) {
++            tap(compose.onAllNodes(hasText("Betrag") and androidx.compose.ui.test.hasClickAction())[0]); waitForText(to)
++            compose.onAllNodes(hasText(to) and androidx.compose.ui.test.hasClickAction()).let { tap(it[it.fetchSemanticsNodes().size - 1]) }
++        }
++        amountColumn("Bemerkung"); tap(text("Einlesen"))
++        waitForText("Mit dieser Auswahl konnte die App keine Buchung lesen.", substring = true)
++        shot(n("N771_04_falsche_spalte"), 1, text("Mit dieser Auswahl konnte die App keine Buchung lesen.", substring = true))
++        assertEquals(0, lines().size)
++        amountColumn("Betrag"); tap(text("Einlesen")); waitForText("1 neue Buchung eingelesen.", substring = true)
++        assertEquals(listOf("TEST Familie Neumann" to 73.2), lines().map { it.counterparty to it.amount })
++    }
++}
++
++abstract class Guide771AddedWalk : Guide771Base() {
++    @Test fun tf207() {
++        seedTest()
++        val p = BankImport.Parsed(java.time.LocalDate.of(2026, 12, 22), 25.0, "TEST Frau Doppel", "", "TEST-RE 180")
++        runBlocking { BankImport.store(app, listOf(p, p.copy(copy = 1)), "CSV"); BankImport.addAnyway(app, p, "CSV") }
++        compose.setContent { RechnungTheme { Surface(Modifier.fillMaxSize()) { BankImportCard() } } }
++        waitForText("Selbst hinzugefügte Zahlungen (1)"); tap(text("Selbst hinzugefügte Zahlungen (1)"))
++        waitForText("TEST Frau Doppel", substring = true)
++        shot(n("N771_05_selbst_hinzugefuegt"), 2, text("Entfernen"))
++        tap(text("Entfernen")); waitForText("Rückgängig")
++        shot(n("N771_06_zahlung_entfernt"), 3, text("Rückgängig"))
++        assertEquals(2, lines().size); tap(text("Rückgängig")); compose.waitUntil(UI_TIMEOUT_MS) { lines().size == 3 }
++    }
++}
++
++abstract class Guide771OldInvoicesWalk : Guide771Base() {
++    private fun preview() {
++        goTo("Umstieg auf Kontor"); waitForText("Aus Excel oder CSV übernehmen")
++        text("Offene Rechnungen aus Liste übernehmen").let { scrollTo(it); tap(it) }
++        waitForText("Datei wählen")
++        TabellenImportTestHook.nextFile = caseFile("tf208")
++        tap(text("Datei wählen")); waitForText("Welche Spalte enthält was?")
++        text("Weiter zur Vorschau").let { scrollTo(it); tap(it) }
++        waitForText("Vorschau")
++    }
++    private fun old() = runBlocking { app.database.invoiceDao().observeAll().first().filter { it.isImported } }
++    @Test fun tf208() {
++        seedTest(); startApp(); preview()
++        text("3 übernehmen").let { scrollTo(it); tap(it) }; waitForText("Übernommen")
++        assertEquals(3, old().size)
++        preview()
++        waitForText("Doppelt:", substring = true)
++        shot(n("N771_07_alte_doppelt"))
++        assertEquals(3, old().size)
++    }
++}
++
++abstract class Guide771CustomerWalk : Guide771Base() {
++    @Test fun tf209() {
++        seedTest()
++        runBlocking {
++            val c = GuideSeed.addCustomer(app, GuideSeed.TEST_MARIA)
++            listOf(140.0, 260.0).forEachIndexed { i, x -> app.offerRepository.saveDraft(Offer(customerId = c, offerDate = java.time.LocalDate.of(2026, 12, 14 + i)),
++                listOf(OfferLineItem(offerId = 0, position = 0, description = "TEST Angebotsposten", unitPriceNet = x, taxRateType = TaxRateType.STANDARD))).also { id -> if (i == 1) app.offerRepository.finalize(id) } }
++            app.orderRepository.save(Order(customerId = c), listOf(OrderLineItem(orderId = 0, position = 0, description = "TEST Auftragsposten", unitPriceNet = 260.0, taxRateType = TaxRateType.STANDARD)))
++        }
++        startApp(); goTo("Kunden")
++        scrollToNode(hasText(GuideSeed.TEST_MARIA.name)); tap(text(GuideSeed.TEST_MARIA.name))
++        waitForText("Rechnungshistorie anzeigen"); text("Rechnungshistorie anzeigen").let { scrollTo(it); tap(it) }
++        waitForText("Übersicht")
++        scrollToNode(hasText("Aufträge")); waitForText("Angebote")
++        shot(n("N771_08_kunde_angebote_auftraege"), 1, text("Angebote"))
++    }
++}
++
++/** TF 215: Kontor in the dark look (test device set to night). The pictures end below the status bar: the test device draws no clock. */
++abstract class Guide771DarkWalk : Guide771Base() {
++    @Test fun tf215() {
++        seedTest()
++        runBlocking { app.settingsRepository.save(app.settingsRepository.settingsFlow.first().copy(landingPage = "HOME")); app.invoiceRepository.finalize(GuideSeed.draft(app, GuideSeed.addCustomer(app, GuideSeed.TEST_MARIA))) }
++        startApp(); waitForText("To Do"); shot(n("N771_09_dunkel_start"))
++        goTo("Kunden"); waitForText(GuideSeed.TEST_MARIA.name); shot(n("N771_10_dunkel_liste"))
++    }
++}
++
++@RunWith(AndroidJUnit4::class) @GraphicsMode(GraphicsMode.Mode.NATIVE) @Config(qualifiers = "w1333dp-h800dp-land-hdpi")
++class Guide771SparkasseTabletTest : Guide771SparkasseWalk() { override val phone = false }
++
++@RunWith(AndroidJUnit4::class) @GraphicsMode(GraphicsMode.Mode.NATIVE) @Config(qualifiers = "w360dp-h740dp-xhdpi")
++class Guide771SparkassePhoneTest : Guide771SparkasseWalk() { override val phone = true }
++
++@RunWith(AndroidJUnit4::class) @GraphicsMode(GraphicsMode.Mode.NATIVE) @Config(qualifiers = "w1333dp-h800dp-land-hdpi")
++class Guide771VolksbankTabletTest : Guide771VolksbankWalk() { override val phone = false }
++
++@RunWith(AndroidJUnit4::class) @GraphicsMode(GraphicsMode.Mode.NATIVE) @Config(qualifiers = "w360dp-h740dp-xhdpi")
++class Guide771VolksbankPhoneTest : Guide771VolksbankWalk() { override val phone = true }
++
++@RunWith(AndroidJUnit4::class) @GraphicsMode(GraphicsMode.Mode.NATIVE) @Config(qualifiers = "w1333dp-h800dp-land-hdpi")
++class Guide771WrongColumnTabletTest : Guide771WrongColumnWalk() { override val phone = false }
++
++@RunWith(AndroidJUnit4::class) @GraphicsMode(GraphicsMode.Mode.NATIVE) @Config(qualifiers = "w360dp-h740dp-xhdpi")
++class Guide771WrongColumnPhoneTest : Guide771WrongColumnWalk() { override val phone = true }
++
++@RunWith(AndroidJUnit4::class) @GraphicsMode(GraphicsMode.Mode.NATIVE) @Config(qualifiers = "w1333dp-h800dp-land-hdpi")
++class Guide771AddedTabletTest : Guide771AddedWalk() { override val phone = false }
++
++@RunWith(AndroidJUnit4::class) @GraphicsMode(GraphicsMode.Mode.NATIVE) @Config(qualifiers = "w360dp-h740dp-xhdpi")
++class Guide771AddedPhoneTest : Guide771AddedWalk() { override val phone = true }
++
++@RunWith(AndroidJUnit4::class) @GraphicsMode(GraphicsMode.Mode.NATIVE) @Config(qualifiers = "w1333dp-h800dp-land-hdpi")
++class Guide771OldInvoicesTabletTest : Guide771OldInvoicesWalk() { override val phone = false }
++
++@RunWith(AndroidJUnit4::class) @GraphicsMode(GraphicsMode.Mode.NATIVE) @Config(qualifiers = "w360dp-h740dp-xhdpi")
++class Guide771OldInvoicesPhoneTest : Guide771OldInvoicesWalk() { override val phone = true }
++
++@RunWith(AndroidJUnit4::class) @GraphicsMode(GraphicsMode.Mode.NATIVE) @Config(qualifiers = "w1333dp-h800dp-land-hdpi")
++class Guide771CustomerTabletTest : Guide771CustomerWalk() { override val phone = false }
++
++@RunWith(AndroidJUnit4::class) @GraphicsMode(GraphicsMode.Mode.NATIVE) @Config(qualifiers = "w360dp-h740dp-xhdpi")
++class Guide771CustomerPhoneTest : Guide771CustomerWalk() { override val phone = true }
++
++@RunWith(AndroidJUnit4::class) @GraphicsMode(GraphicsMode.Mode.NATIVE) @Config(qualifiers = "w1333dp-h800dp-land-night-hdpi")
++class Guide771DarkTabletTest : Guide771DarkWalk() { override val phone = false }
++
++@RunWith(AndroidJUnit4::class) @GraphicsMode(GraphicsMode.Mode.NATIVE) @Config(qualifiers = "w360dp-h740dp-night-xhdpi")
++class Guide771DarkPhoneTest : Guide771DarkWalk() { override val phone = true }
++
+diff --git a/belege/src/test/java/de/chc/belege/ProtocolShotsTest.kt b/belege/src/test/java/de/chc/belege/ProtocolShotsTest.kt
+index 5984f2f0..575b26ec 100644
+--- a/belege/src/test/java/de/chc/belege/ProtocolShotsTest.kt
++++ b/belege/src/test/java/de/chc/belege/ProtocolShotsTest.kt
+@@ -56,6 +56,22 @@ abstract class BelegeShotsBase(private val device: String) {
+         shot("BA_02_beleg_erfassen")
+     }
+ 
++    /** TF 214: a receipt with its photo. */
++    @Test fun withPhoto() {
++        val app = compose.activity.application as RechnungApp
++        val paper = android.graphics.Bitmap.createBitmap(600, 800, android.graphics.Bitmap.Config.ARGB_8888).also { b ->
++            val c = android.graphics.Canvas(b); c.drawColor(android.graphics.Color.WHITE)
++            val p = android.graphics.Paint().apply { color = android.graphics.Color.BLACK; textSize = 48f }
++            listOf("TEST Foto 1", "Quittung", "Summe 10,00 EUR").forEachIndexed { i, t -> c.drawText(t, 60f, 140f + i * 90f, p) }
++        }
++        runBlocking { de.chc.rechnung.belege.Belege.saveExpense(app, Expense(date = LocalDate.of(2026, 12, 22), supplier = "TEST Foto 1", gross = 10.0), de.chc.rechnung.belege.Belege.Attachment.Image(paper)) }
++        compose.activityRule.scenario.recreate()
++        waitForText("TEST Foto 1")
++        compose.onAllNodesWithText("TEST Foto 1", useUnmergedTree = true).onLast().performClick()
++        waitForText("Lieferant"); Thread.sleep(300)
++        shot("BA_04_beleg_mit_foto")
++    }
++
+     /** Separate test: the Kontor state is kept across a recreate, so „without Kontor“ needs a fresh start. */
+     @Test fun withoutKontor() {
+         KontorStatus.probe = { de.chc.verbund.KontorConnection.State.MISSING }
+diff --git a/einkauf/src/test/java/de/chc/einkauf/ProtocolShotsTest.kt b/einkauf/src/test/java/de/chc/einkauf/ProtocolShotsTest.kt
+index 952d69a7..f3411fe6 100644
+--- a/einkauf/src/test/java/de/chc/einkauf/ProtocolShotsTest.kt
++++ b/einkauf/src/test/java/de/chc/einkauf/ProtocolShotsTest.kt
+@@ -6,6 +6,7 @@ import androidx.compose.ui.test.onFirst
+ import androidx.compose.ui.test.onNodeWithText
+ import androidx.compose.ui.test.performScrollTo
+ import androidx.compose.ui.test.performClick
++import androidx.compose.ui.test.performTextInput
+ import androidx.test.core.app.ApplicationProvider
+ import de.chc.rechnung.createMainThreadAndroidComposeRule
+ import de.chc.rechnung.ui.theme.RechnungTheme
+@@ -59,6 +60,15 @@ abstract class EinkaufShotsBase(private val device: String) {
+         tap("TEST Rundholz Buche"); shot("EK_10_bestand")
+     }
+ 
++    /** TF 211: the new supplier, ready to save. */
++    @Test fun newSupplier() {
++        rule.setContent { RechnungTheme { EinkaufRoot(onExit = {}) } }
++        rule.waitForIdle()
++        tap("Neuer Lieferant")
++        rule.onNode(androidx.compose.ui.test.hasText("Name *") and androidx.compose.ui.test.hasSetTextAction()).performTextInput("TEST Drehen 1")
++        shot("EK_12_neuer_lieferant")
++    }
++
+     /** TF 166 (C4.3): Kontor's order suggestion on a supplier invoice, before „Übernehmen“. */
+     @Test fun orderSuggestion() {
+         val i = fake.invoices.indexOfFirst { it.id == 61L }
+diff --git a/scanner/src/test/java/de/chc/scanner/ProtocolShotsTest.kt b/scanner/src/test/java/de/chc/scanner/ProtocolShotsTest.kt
+index c14ce856..2ca0e612 100644
+--- a/scanner/src/test/java/de/chc/scanner/ProtocolShotsTest.kt
++++ b/scanner/src/test/java/de/chc/scanner/ProtocolShotsTest.kt
+@@ -61,6 +61,15 @@ abstract class ScannerShotsBase(private val device: String) {
+         val text = "Name      Straße        PLZ Ort           Telefon\nTEST Anna   TEST-Weg 3   12345 TEST-Dorf   0123 456789\nTEST Bernd   TEST-Allee 10b   23456 TEST-Stadt   0170 1234567"
+         shot("SC_04_kundenliste") { de.chc.scanner.ui.FieldsScreen(text, 1, false, null, ScannerHandover.Art.KUNDEN, null, true, {}, {}) }
+     }
++
++    /** TF 210: a price list; the row without a unit and the total are named, not taken over. */
++    @Test fun priceListUnreadRows() {
++        val text = "Bezeichnung   Einheit   Preis\nTEST Buche   Ster   95,00\nTEST Eiche   Ster   105,00\nTEST Birke   Ster   89,00\nTEST Anzünder   Stück   4,50\nTEST Ohne Einheit   12,00\nSumme   305,50"
++        rule.setContent { RechnungTheme { de.chc.scanner.ui.FieldsScreen(text, 1, false, null, ScannerHandover.Art.ARTIKEL, null, true, {}, {}) } }
++        rule.waitForIdle()
++        rule.onNodeWithText("nicht erkannt", substring = true).performScrollTo(); rule.waitForIdle()
++        rule.onRoot().captureRoboImage("build/protocol-shots/$device/SC_07_preisliste_nicht_erkannt.png")
++    }
+ }
+ 
+ /** TF 169: the match card – suggestion, then confirmed with the differences to take over (Kontor stand-in). */
+diff --git a/termine/src/test/java/de/chc/termine/ProtocolShotsTest.kt b/termine/src/test/java/de/chc/termine/ProtocolShotsTest.kt
+index f998052d..f9a67a28 100644
+--- a/termine/src/test/java/de/chc/termine/ProtocolShotsTest.kt
++++ b/termine/src/test/java/de/chc/termine/ProtocolShotsTest.kt
+@@ -5,6 +5,7 @@ import androidx.compose.ui.test.onAllNodesWithText
+ import androidx.compose.ui.test.onFirst
+ import androidx.compose.ui.test.onNodeWithText
+ import androidx.compose.ui.test.performClick
++import androidx.compose.ui.test.performTextInput
+ import androidx.compose.ui.test.performScrollTo
+ import androidx.test.core.app.ApplicationProvider
+ import com.github.takahirom.roborazzi.captureScreenRoboImage
+@@ -118,6 +119,13 @@ abstract class TermineShotsBase(private val device: String) {
+         shot("TE_12_aus_kontor_vorausgefuellt")
+     }
+ 
++    /** TF 212: the new appointment, ready to save. */
++    @Test fun newAppointment() {
++        start(); click("Neuer Termin")
++        rule.onAllNodes(androidx.compose.ui.test.hasSetTextAction()).onFirst().performTextInput("TEST Drehen 1")
++        shot("TE_13_neuer_termin_titel")
++    }
++
+     /** Separate test: without Kontor only the calm notice. */
+     @Test fun withoutKontor() {
+         app.kontor = { KontorState.MISSING }
+diff --git a/zeiten/src/test/java/de/chc/zeiten/ProtocolShotsTest.kt b/zeiten/src/test/java/de/chc/zeiten/ProtocolShotsTest.kt
+index f5b9c943..ace682d4 100644
+--- a/zeiten/src/test/java/de/chc/zeiten/ProtocolShotsTest.kt
++++ b/zeiten/src/test/java/de/chc/zeiten/ProtocolShotsTest.kt
+@@ -84,6 +84,19 @@ abstract class ZeitenShotsBase(private val device: String) {
+         shot("ZP_04_speichern_hinweis")
+     }
+ 
++    /** TF 213: five entries of one hour, the project says 5 hours. */
++    @Test fun fiveHours() = runBlocking {
++        waitForText("Zeiten")
++        val app = ApplicationProvider.getApplicationContext<RechnungApp>()
++        val pid = Zeiten.saveProject(app, de.chc.rechnung.zeiten.Project(name = "TEST Drehen", customerId = 5))
++        repeat(5) { app.database.timeEntryDao().upsert(TimeEntry(projectId = pid, date = LocalDate.of(2026, 12, 21), minutes = 60, productId = 9, activity = "TEST Arbeitszeit", hourlyRateNet = 45.0)) }
++        compose.activityRule.scenario.recreate()
++        waitForText("TEST Drehen")
++        compose.onAllNodesWithText("TEST Drehen", substring = true, useUnmergedTree = true).onFirst().performClick()
++        waitForText("TEST Arbeitszeit")
++        shot("ZP_05_fuenf_stunden")
++    }
++
+     /** Separate test: the Kontor state is kept across a recreate, so „without Kontor“ needs a fresh start. */
+     @Test fun withoutKontor() {
+         KontorStatus.probe = { de.chc.verbund.KontorConnection.State.MISSING }

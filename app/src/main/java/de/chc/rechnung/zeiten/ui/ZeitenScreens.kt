@@ -488,7 +488,7 @@ fun ProjectEditorScreen(id: Long, onDone: (Long?) -> Unit, onNewCustomer: () -> 
     val customers by app.database.customerDao().observeAll().collectAsState(initial = emptyList())
     val offers by app.database.offerDao().observeAll().collectAsState(initial = emptyList())
     val orders by app.database.orderDao().observeAll().collectAsState(initial = emptyList())
-    var loaded by retain(id = "ZeitenScreens.ProjectEditorScreen.loaded") { mutableStateOf(id == 0L) }
+    var loaded by retain(id = "ZeitenScreens.ProjectEditorScreen.loaded") { mutableStateOf(false) }
     var existing by retain(id = "ZeitenScreens.ProjectEditorScreen.existing") { mutableStateOf<Project?>(null) }
     var name by retain(id = "ZeitenScreens.ProjectEditorScreen.name") { mutableStateOf("") }
     var customerId by retain(id = "ZeitenScreens.ProjectEditorScreen.customerId") { mutableStateOf<Long?>(null) }
@@ -503,7 +503,7 @@ fun ProjectEditorScreen(id: Long, onDone: (Long?) -> Unit, onNewCustomer: () -> 
     var message by retain(id = "ZeitenScreens.ProjectEditorScreen.message") { mutableStateOf<String?>(null) }
     val done = retain(id = "ZeitenScreens.ProjectEditorScreen.done") { booleanArrayOf(false) }
     // Rule 3 (744): unfinished input is kept; after saving it is no longer needed.
-    val formSave = de.chc.rechnung.ui.components.rememberOneSave<Long>("ZeitenScreens.ProjectEditorScreen", onSaved = { onDone(it) }, onError = { message = refusal(it) }, onBack = { onDone(null) })
+    val formSave = de.chc.rechnung.ui.components.rememberOneSave<Long>("ZeitenScreens.ProjectEditorScreen", onSaved = { if (id == 0L) projectJustMade = it; onDone(it) }, onError = { message = refusal(it) }, onBack = { onDone(null) })
     // 770: an existing record that can't be read must not open as an empty form – saving would create a second one.
     var missing by remember { mutableStateOf(false) }
     val retries by de.chc.verbund.KontorConnection.retries.collectAsState()
@@ -711,6 +711,9 @@ private fun BesideOrBelow(modifier: Modifier, space: Dp, fits: androidx.compose.
 private fun androidx.compose.ui.unit.Density.narrowestField(texts: Array<out String>, measurer: androidx.compose.ui.text.TextMeasurer, style: androidx.compose.ui.text.TextStyle): Int =
     texts.flatMap { it.split(' ') }.maxOf { measurer.measure(it, style, softWrap = false, density = this).size.width } + 32.dp.roundToPx()
 
+/** The project that was made last, for the time entry form that asked for it („+ Neues Projekt“). */
+private var projectJustMade: Long? = null
+
 /**
  * Record ([id] 0) or edit one block of time. A new entry starts with what was used last (project, person, activity,
  * rate), so a typical day is: check the date, type the times, save. Several people at once = one entry each.
@@ -724,6 +727,8 @@ fun TimeEntryEditorScreen(id: Long, projectId: Long, onDone: () -> Unit, onNewPr
     var loaded by retain(id = "ZeitenScreens.TimeEntryEditorScreen.loaded") { mutableStateOf(false) }
     var existing by retain(id = "ZeitenScreens.TimeEntryEditorScreen.existing") { mutableStateOf<TimeEntry?>(null) }
     var project by retain(id = "ZeitenScreens.TimeEntryEditorScreen.project") { mutableStateOf<Long?>(projectId.takeIf { it != 0L }) }
+    // When [project] was made: after a restore of Kontor its number can belong to another project.
+    var projectCreated by retain(id = "ZeitenScreens.TimeEntryEditorScreen.projectCreated") { mutableStateOf<Long?>(null) }
     var date by retain(id = "ZeitenScreens.TimeEntryEditorScreen.date") { mutableStateOf(LocalDate.now()) }
     var byDuration by retain(id = "ZeitenScreens.TimeEntryEditorScreen.byDuration") { mutableStateOf(false) }
     var fromText by retain(id = "ZeitenScreens.TimeEntryEditorScreen.fromText") { mutableStateOf("") }
@@ -762,7 +767,13 @@ fun TimeEntryEditorScreen(id: Long, projectId: Long, onDone: () -> Unit, onNewPr
         products = Zeiten.rateProducts(app)
         recent = app.database.timeEntryDao().recentWorkers()
         // Restored unfinished input (rule 3) already holds what the user typed: do not load over it.
-        if (done[0]) return@LaunchedEffect
+        if (done[0]) {
+            // Only that the hours of a new entry never land on another project than the one that was chosen. No answer: asked again later.
+            val chosen = project; val created = projectCreated
+            if (id == 0L && chosen != null && created != null) runCatching { kotlinx.coroutines.withContext(de.chc.verbund.StrictReads) { app.database.projectDao().getById(chosen)?.createdAt } }
+                .onSuccess { if (it != created && project == chosen) { project = null; projectCreated = null } }
+            return@LaunchedEffect
+        }
         val e = if (id != 0L) app.database.timeEntryDao().getById(id) else null
         missing = id != 0L && e == null
         if (missing) return@LaunchedEffect
@@ -782,19 +793,22 @@ fun TimeEntryEditorScreen(id: Long, projectId: Long, onDone: () -> Unit, onNewPr
             activity = t.activity; rateText = if (t.hourlyRateNet > 0) "%.2f".format(Locale.GERMANY, t.hourlyRateNet) else ""
             taxRate = t.taxRateType; billable = e?.billable ?: true
         }
+        projectCreated = project?.let { app.database.projectDao().getById(it)?.createdAt }
         loaded = true; done[0] = true
     }
     de.chc.rechnung.ui.components.DraftBaseline(loaded)
 
-    // A project created with "+ Neues Projekt" is selected on return, so it is not picked a second time.
-    val knownProjects = retain(id = "ZeitenScreens.TimeEntryEditorScreen.knownProjects") { mutableSetOf<Long>() }
-    LaunchedEffect(projects, loaded) {
-        if (!loaded) return@LaunchedEffect
-        val ids = projects.map { it.id }.toSet()
-        if (knownProjects.isNotEmpty() && project == null) (ids - knownProjects).maxOrNull()?.let { project = it }
-        knownProjects.clear(); knownProjects.addAll(ids.ifEmpty { setOf(-1L) })
+    // A project made with "+ Neues Projekt" from this form is selected on return, so it is not picked a second time. No other one:
+    // not a project that only shows up in the list, or the hours could be billed to the wrong customer.
+    var pendingProject by retain(id = "ZeitenScreens.TimeEntryEditorScreen.pendingProject") { mutableStateOf(false) }
+    LaunchedEffect(loaded) {
+        if (!loaded || !pendingProject) return@LaunchedEffect
+        pendingProject = false
+        if (project == null) projectJustMade?.let { project = it; projectCreated = app.database.projectDao().getById(it)?.createdAt }
+        projectJustMade = null
     }
-    var editableCovered by retain(id = "ZeitenScreens.TimeEntryEditorScreen.editableCovered") { mutableStateOf(false) }
+    // Read from the order, not entered: kept in memory only, or looking at such an entry would count as a change.
+    var editableCovered by retain { mutableStateOf(false) }
     LaunchedEffect(existing) { editableCovered = existing?.let { Zeiten.coveredByOrderDraft(app, it) } ?: false }
     val locked = existing?.isBilled == true && !editableCovered
     val start = Zeiten.parseClock(fromText)
@@ -826,9 +840,9 @@ fun TimeEntryEditorScreen(id: Long, projectId: Long, onDone: () -> Unit, onNewPr
                 options = selectable,
                 selected = projects.firstOrNull { it.id == project },
                 optionLabel = { it.name },
-                onSelect = { project = it.id },
+                onSelect = { project = it.id; projectCreated = it.createdAt },
                 enabled = !locked,
-                action = SelectAction("+ Neues Projekt", onNewProject),
+                action = SelectAction("+ Neues Projekt") { projectJustMade = null; pendingProject = true; onNewProject() },
                 emptyText = "Noch kein Projekt angelegt",
                 placeholder = "Projekt auswählen",
                 modifier = Modifier.fillMaxWidth()

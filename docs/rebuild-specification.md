@@ -38,7 +38,7 @@ A native Android app for a one-person/micro business (first real user: a firewoo
 
 Full dependency list: `app/build.gradle.kts`.
 
-**Permissions** (all optional/contextual, never requested at launch): `READ_CONTACTS` (importing a customer from the phone's contacts), `WRITE_EXTERNAL_STORAGE` (API ≤28 only, saving a PDF to Downloads; API 29+ uses scoped-storage MediaStore and needs nothing). No `CAMERA` — photo capture (Vordruck calibration, Beleg-Import) hands off to the system camera app via an implicit intent, which needs no permission from the calling app. No `INTERNET`. These are Kontor's; the Termine app additionally declares `READ_CALENDAR`, `WRITE_CALENDAR`, `POST_NOTIFICATIONS` and `RECEIVE_BOOT_COMPLETED` (§12.5). Kontor also exports the signature-protected Verbund provider and activities (§12.2).
+**Permissions** (all optional/contextual, never requested at launch): `READ_CONTACTS` (importing a customer from the phone's contacts, only up to Android 16; from Android 17 on the system's contact picker, no permission), `WRITE_EXTERNAL_STORAGE` (API ≤28 only, saving a PDF to Downloads; API 29+ uses scoped-storage MediaStore and needs nothing). No `CAMERA` — photo capture (Vordruck calibration, Beleg-Import) hands off to the system camera app via an implicit intent, which needs no permission from the calling app. No `INTERNET`. These are Kontor's; the Termine app additionally declares `READ_CALENDAR`, `WRITE_CALENDAR`, `POST_NOTIFICATIONS` and `RECEIVE_BOOT_COMPLETED` (§12.5). Kontor also exports the signature-protected Verbund provider and activities (§12.2).
 
 ## 3. Project structure
 
@@ -211,7 +211,9 @@ Belege and Zeiten compile some Kontor sources by copying them at build time (`sy
 Belege and Zeiten used to keep their own database. They now use remote DAOs (`belege.dao`, `zeiten.dao`) that run on
 Kontor's tables. Data still in an old database goes to Kontor with „Daten an Kontor zurückgeben“: one call with a batch
 id, one transaction, the id stored in `handback_batches`, so a retry cannot import twice. The app empties its old
-database only after comparing Kontor's result with its own. If data had been taken over from Kontor earlier
+database only after comparing Kontor's result with its own. The request also says which records these are and a
+fingerprint of all their values (`verbund/HandbackContent`); Kontor keeps both with its answer. So the same data from a second
+phone are not imported again, and another version of them is refused: the app then deletes nothing and says why. If data had been taken over from Kontor earlier
 (`BelegeMoved`/`ZeitenMoved`), Kontor refreshes its copy from the app once and makes the area normal again.
 
 ### 12.4 Contacts, Einkauf and Lager

@@ -25,6 +25,8 @@ class FakeKontor(private val app: RechnungApp) {
     /** Answer for [C.HANDBACK] (tests set it); null = Kontor does not answer. */
     @Volatile var handback: (JSONObject) -> JSONObject? = { null }
     val requests = mutableListOf<String>()
+    /** The name Kontor stores a file under. */
+    @Volatile var storedAs: (String) -> String = { it }
     /** False = a Kontor from before the receipt was saved in one step. */
     @Volatile var knowsSave = true
 
@@ -45,12 +47,12 @@ class FakeKontor(private val app: RechnungApp) {
                 }.also { bus.tryEmit(Unit) }
                 C.ADD_FILE -> {
                     val pfd = extras!!.getParcelable<ParcelFileDescriptor>(C.KEY_FILE)!!
-                    pfd.use { ParcelFileDescriptor.AutoCloseInputStream(it).use { s -> File(files, arg!!).writeBytes(s.readBytes()) } }
-                    json(JSONObject().put("ok", arg))
+                    pfd.use { ParcelFileDescriptor.AutoCloseInputStream(it).use { s -> File(files, storedAs(arg!!)).writeBytes(s.readBytes()) } }
+                    json(JSONObject().put("ok", storedAs(arg!!)))
                 }
                 C.FILE -> File(files, arg!!).takeIf { it.isFile }?.let { Bundle().apply { putParcelable(C.KEY_FILE, ParcelFileDescriptor.open(it, ParcelFileDescriptor.MODE_READ_ONLY)) } }
                     ?: json(JSONObject().put("error", "fehlt"))
-                C.HANDBACK -> handback(JSONObject(arg!!))?.let { json(JSONObject().put("ok", it)) }
+                C.HANDBACK -> handback(JSONObject(arg!!))?.let { json(if (it.has("error")) it else JSONObject().put("ok", it)) }
                 else -> null
             }
         }

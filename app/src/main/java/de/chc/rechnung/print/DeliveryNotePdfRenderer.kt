@@ -80,14 +80,8 @@ object DeliveryNotePdfRenderer {
         )
     }
 
-    fun render(data: DeliveryNoteData): PdfDocument {
-        val doc = PdfDocument()
-        planPages(data).forEachIndexed { i, slice ->
-            val page = doc.startPage(PdfDocument.PageInfo.Builder(mmToPt(W).toInt(), mmToPt(297f).toInt(), i + 1).create())
-            drawSlice(page.canvas, data, slice)
-            doc.finishPage(page)
-        }
-        return doc
+    fun render(data: DeliveryNoteData): PdfDocument = newPdf { doc ->
+        planPages(data).forEachIndexed { i, slice -> doc.page(mmToPt(W).toInt(), mmToPt(297f).toInt(), i + 1) { drawSlice(it, data, slice) } }
     }
 
     fun pageCount(data: DeliveryNoteData): Int = planPages(data).size

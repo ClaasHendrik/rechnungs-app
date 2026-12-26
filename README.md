@@ -1321,9 +1321,10 @@ E-Mail) — keine Rechnungen, Beträge, Steuerstatus oder Notizen.
   Kundendatenbank steht (gleicher Name, E-Mail oder Telefonnummer), ist
   markiert und nicht angehakt.
 - **Einzelner Kontakt vom Handy:** beim Anlegen/Bearbeiten eines Kunden (und
-  im Schnell-Dialog „+ Neuer Kunde“) „Aus Telefonkontakten übernehmen“. Die
-  Kontakte-Berechtigung wird erst dabei abgefragt; ohne sie wird nur der Name
-  übernommen. Es wird nur der gewählte Kontakt gelesen, nichts im Hintergrund.
+  im Schnell-Dialog „+ Neuer Kunde“) „Aus Telefonkontakten übernehmen“. Ab
+  Android 17 wählen Sie den Kontakt direkt in Android aus, ohne Berechtigung.
+  Bis Android 16 wird die Kontakte-Berechtigung erst dabei abgefragt; ohne sie
+  wird nur der Name übernommen. Es wird nur der gewählte Kontakt gelesen, nichts im Hintergrund.
 
 ## Export für den Steuerberater (seit 0.5.0)
 

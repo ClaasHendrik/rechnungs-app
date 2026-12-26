@@ -6,6 +6,7 @@ import de.chc.rechnung.data.KontorRefused
 import de.chc.rechnung.zeiten.ZeitenJson as J
 import de.chc.rechnung.zeiten.ZeitenTransfer
 import de.chc.verbund.KontorZeitenContract as C
+import de.chc.verbund.HandbackContent
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.runBlocking
 import org.json.JSONObject
@@ -28,6 +29,7 @@ object KontorHandback {
 
     private const val PREFS = "kontor_handback"
     private const val KEY_BATCH = "batchId"
+    private val RECORDS = listOf("SELECT id, createdAt FROM projects ORDER BY id", "SELECT id, createdAt FROM time_entries ORDER BY id")
 
     /** What is still here, or null if the old database is empty. */
     fun pending(context: Context): ZeitenTransfer.Summary? {
@@ -35,9 +37,19 @@ object KontorHandback {
         return ZeitenTransfer.summary(app.localDatabase.openHelper.readableDatabase).takeUnless { it.isEmpty }
     }
 
-    private fun batchId(context: Context): String {
+    /**
+     * 772: number, records and values of this hand-back, see [HandbackContent]. Made from the data themselves: the old data may lie on
+     * two phones after a move; whichever hands them back second, Kontor knows them. An older Kontor looks only at the number, so
+     * another version gets another number: better there twice than lost. Once noted they stay (up to 771: a random number).
+     */
+    private fun JSONObject.withContent(context: Context): JSONObject {
         val p = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
-        return p.getString(KEY_BATCH, null) ?: UUID.randomUUID().toString().also { p.edit().putString(KEY_BATCH, it).apply() }
+        val db = (context.applicationContext as RechnungApp).localDatabase.openHelper.readableDatabase
+        val values = p.getString(HandbackContent.FINGERPRINT, null) ?: HandbackContent.fingerprint(ZeitenTransfer.TABLES) { db.query(it) }
+        val records = HandbackContent.records("zeiten", RECORDS) { db.query(it) }
+        val batch = p.getString(KEY_BATCH, null) ?: UUID.nameUUIDFromBytes("$records $values".toByteArray()).toString()
+        p.edit().putString(KEY_BATCH, batch).putString(HandbackContent.FINGERPRINT, values).commit()
+        return put(KEY_BATCH, batch).put(HandbackContent.RECORDS, records).put(HandbackContent.FINGERPRINT, values)
     }
 
     /** Hands everything over; throws [Mismatch] or [KontorRefused] (then nothing here is deleted). Returns the projects handed back. */
@@ -45,7 +57,7 @@ object KontorHandback {
         val app = context.applicationContext as RechnungApp
         val local = pending(context) ?: return@runBlocking 0
         val tookOverAt = ZeitenHandover.tookOverAt(context)
-        val req = JSONObject().put("batchId", batchId(context))
+        val req = JSONObject().withContent(context)
         if (tookOverAt > 0L) {
             req.put("mode", "moved").put("tookOverAt", tookOverAt)
         } else {

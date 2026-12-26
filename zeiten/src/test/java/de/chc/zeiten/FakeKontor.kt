@@ -41,7 +41,7 @@ class FakeKontor(private val app: RechnungApp, private val others: (String, Stri
                         // In one transaction, as in Kontor (KontorZeitenHandlers.dao): nothing gets in between the look and the write.
                         ?: json(db.withTransaction { ZeitenDaoCalls.run(db.projectDao(), db.timeEntryDao(), request) })
                 }.also { bus.tryEmit(Unit) }
-                C.HANDBACK -> handback(JSONObject(arg!!))?.let { json(JSONObject().put("ok", it)) }
+                C.HANDBACK -> handback(JSONObject(arg!!))?.let { json(if (it.has("error")) it else JSONObject().put("ok", it)) }
                 else -> others(method, arg)
             }
         }

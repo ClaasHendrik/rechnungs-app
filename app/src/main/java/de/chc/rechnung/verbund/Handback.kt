@@ -10,6 +10,8 @@ import androidx.room.migration.Migration
 import androidx.room.withTransaction
 import androidx.sqlite.db.SupportSQLiteDatabase
 import de.chc.rechnung.data.AppDatabase
+import de.chc.verbund.HandbackContent
+import org.json.JSONObject
 
 /**
  * „Daten an Kontor zurückgeben“ (Claas 19.12.: all app data in Kontor's DB). A module app that still holds data in
@@ -39,19 +41,44 @@ object Handback {
         "Kontor konnte nicht alles übernehmen. Es wurde nichts geändert, Ihre Daten bleiben in der Zusatz-App."
     }
 
-    /**
-     * Runs [import] once per [batchId]: inside one transaction, stores its result JSON and returns it. The same
-     * batch id again returns the stored result without calling [import].
-     */
-    suspend fun once(db: AppDatabase, module: String, batchId: String, import: suspend () -> String): String {
-        require(batchId.isNotBlank()) { "batchId fehlt" }
-        db.handbackDao().get(batchId)?.let { return it.resultJson }
-        return db.withTransaction {
-            db.handbackDao().get(batchId)?.resultJson ?: import().also {
-                db.handbackDao().insert(HandbackBatch(batchId, module, it, System.currentTimeMillis()))
-            }
-        }
+    /** 772: the same records were handed back before, with other values. The app that asks deletes nothing. */
+    const val OTHER_VERSION = "Diese Daten sind schon von einem anderen Gerät in Kontor, hier wurde danach etwas geändert. Es ist nichts gelöscht. " +
+        "Bitte vergleichen Sie beides und tragen Sie die Änderung in Kontor nach."
+
+    /** What the app says about its data, see [HandbackContent]; empty from an app before 772. */
+    class Sent(val batchId: String, val records: String = "", val fingerprint: String = "") {
+        constructor(batchId: String, r: JSONObject) : this(batchId, r.optString(HandbackContent.RECORDS), r.optString(HandbackContent.FINGERPRINT))
     }
+
+    /**
+     * The answer given before to this batch or, from another phone, to the same records; null if there was none. Refuses when the
+     * values were different then. An answer stored before 772 has no fingerprint: the app compares the sums, as before.
+     */
+    suspend fun known(db: AppDatabase, sent: Sent): String? {
+        val before = db.handbackDao().get(sent.batchId) ?: sent.records.takeIf { it.isNotEmpty() }?.let { db.handbackDao().get(it) } ?: return null
+        val then = JSONObject(before.resultJson).optString(HandbackContent.FINGERPRINT)
+        require(then.isEmpty() || sent.fingerprint.isEmpty() || then == sent.fingerprint) { OTHER_VERSION }
+        return before.resultJson
+    }
+
+    /** Remembers [result] for the batch and for its records, and returns it as stored. */
+    suspend fun keep(db: AppDatabase, module: String, sent: Sent, result: String): String {
+        val json = if (sent.fingerprint.isEmpty()) result else JSONObject(result).put(HandbackContent.FINGERPRINT, sent.fingerprint).toString()
+        for (id in setOf(sent.batchId, sent.records)) if (id.isNotEmpty()) db.handbackDao().insert(HandbackBatch(id, module, json, System.currentTimeMillis()))
+        return json
+    }
+
+    /**
+     * Runs [import] once per batch: inside one transaction, stores its result JSON and returns it. The same batch again, or the
+     * same records from another phone, returns the stored result without calling [import].
+     */
+    suspend fun once(db: AppDatabase, module: String, sent: Sent, import: suspend () -> String): String {
+        require(sent.batchId.isNotBlank()) { "batchId fehlt" }
+        known(db, sent)?.let { return it }
+        return db.withTransaction { known(db, sent) ?: keep(db, module, sent, import()) }
+    }
+
+    suspend fun once(db: AppDatabase, module: String, batchId: String, import: suspend () -> String) = once(db, module, Sent(batchId), import)
 }
 
 /** Schema 40 (Z, 19.12.): the hand-back batch table. */
