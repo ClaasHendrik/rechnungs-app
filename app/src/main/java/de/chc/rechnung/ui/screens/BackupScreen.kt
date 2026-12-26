@@ -82,7 +82,7 @@ fun BackupScreen(onBack: () -> Unit, onOpenLog: () -> Unit = {}, onSetUp: () -> 
         scope.launch {
             busy = true
             message = when (val r = BackupService.run(app, force = true, manual = true)) {
-                is BackupService.RunResult.Done -> if (r.target != null) "Gesichert: ${r.fileName} → ${r.target}" else "Gesichert auf diesem Gerät: ${r.fileName}"
+                is BackupService.RunResult.Done -> if (r.target != null) savedAtTarget(config, r) else "Gesichert auf diesem Gerät: ${r.fileName}"
                 is BackupService.RunResult.Failed -> r.message
                 BackupService.RunResult.Unchanged -> "Keine Änderungen seit der letzten Sicherung."
             }
@@ -113,6 +113,7 @@ fun BackupScreen(onBack: () -> Unit, onOpenLog: () -> Unit = {}, onSetUp: () -> 
                 context.contentResolver.takePersistableUriPermission(uri, Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_GRANT_WRITE_URI_PERMISSION)
             }
             config.setTarget(BackupConfig.TargetKind.FOLDER, uri, BackupService.describeTarget(context, BackupConfig.TargetKind.FOLDER, uri))
+            config.provider = null // which cloud this is, is not known here; the assistant knows it
             refresh++
             // M1/M2 (pre-launch audit): encryption is the default once a target is picked -
             // ask for a password right away instead of requiring a separate step to turn it on.
@@ -126,6 +127,7 @@ fun BackupScreen(onBack: () -> Unit, onOpenLog: () -> Unit = {}, onSetUp: () -> 
                 context.contentResolver.takePersistableUriPermission(uri, Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_GRANT_WRITE_URI_PERMISSION)
             }
             config.setTarget(BackupConfig.TargetKind.FILE, uri, BackupService.describeTarget(context, BackupConfig.TargetKind.FILE, uri))
+            config.provider = null // which cloud this is, is not known here; the assistant knows it
             refresh++
             if (config.password == null) showPasswordChoice = true
             else message = "Datei gespeichert. Tipp: einmal „Jetzt sichern“ tippen, um es zu testen."
@@ -194,7 +196,7 @@ fun BackupScreen(onBack: () -> Unit, onOpenLog: () -> Unit = {}, onSetUp: () -> 
                     Text(
                         if (de.chc.rechnung.ui.components.LocalScreenshotMode.current) "Kunden, Rechnungen, Zahlungen, Preise und Einstellungen." else
                         "Gesichert wird immer alles: Kunden, Rechnungen, Zahlungen, Preise, Vordrucke, Einstellungen und die Scans " +
-                            "alter Rechnungen – aber nur, wenn sich seit der letzten Sicherung etwas geändert hat.",
+                            "alter Rechnungen – aber nur, wenn sich seit der letzten Sicherung etwas geändert hat, spätestens alle 30 Tage.",
                         style = MaterialTheme.typography.bodySmall
                     )
                     val last = config.lastSuccessAt
@@ -202,6 +204,11 @@ fun BackupScreen(onBack: () -> Unit, onOpenLog: () -> Unit = {}, onSetUp: () -> 
                         if (last > 0) "Letzte Sicherung: ${millisText(last)}" else "Noch keine Sicherung erstellt.",
                         style = MaterialTheme.typography.bodyMedium
                     )
+                    if (last > 0 && config.lastOkAt > last && config.lastError == null) Text(
+                        "Zuletzt geprüft: ${millisText(config.lastOkAt)}. Bis dahin hatte sich nichts geändert.",
+                        style = MaterialTheme.typography.bodySmall
+                    )
+                    if (last > 0 && isKnownCloud(config)) Text("Ob die Datei schon hochgeladen ist, zeigt Ihre Cloud-App.", style = MaterialTheme.typography.bodySmall)
                     // The warning above already offers it.
                     if (!overdue && config.lastError == null) Button(onClick = { backupNow() }, enabled = !busy, modifier = Modifier.actionButton()) { de.chc.rechnung.ui.components.FitText("Jetzt sichern") }
                     HorizontalDivider(Modifier.padding(vertical = 4.dp))
@@ -238,7 +245,7 @@ fun BackupScreen(onBack: () -> Unit, onOpenLog: () -> Unit = {}, onSetUp: () -> 
                 Column(Modifier.padding(horizontal = de.chc.rechnung.ui.components.Gap.cardBleed, vertical = 12.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                     Text("Wohin? (Backup-Ziel)", fontWeight = FontWeight.Bold)
                     when (config.targetKind) {
-                        BackupConfig.TargetKind.FOLDER -> Text("Ordner: ${config.targetLabel} – die letzten ${BackupService.TARGET_KEEP} Sicherungen bleiben dort.")
+                        BackupConfig.TargetKind.FOLDER -> Text("Ordner: ${config.targetLabel} – mindestens die letzten ${BackupService.TARGET_KEEP} Sicherungen bleiben dort.")
                         BackupConfig.TargetKind.FILE -> Text("Datei: ${config.targetLabel} – wird bei jeder Sicherung überschrieben.")
                         null -> Text(
                             "Kein Ziel gewählt. Sicherungen liegen nur auf diesem Gerät und helfen nicht, wenn es verloren geht oder kaputt ist.",
@@ -257,7 +264,7 @@ fun BackupScreen(onBack: () -> Unit, onOpenLog: () -> Unit = {}, onSetUp: () -> 
                     ) { de.chc.rechnung.ui.components.FitText("Als Datei speichern (auch Cloud) …") }
                     OutlinedButton(onClick = { pickFolder.launch(null) }, modifier = Modifier.actionButton()) { de.chc.rechnung.ui.components.FitText("In einem Ordner speichern …") }
                     if (!de.chc.rechnung.ui.components.LocalScreenshotMode.current) Text(
-                        "Ordner: z. B. Gerätespeicher, SD-Karte, Nextcloud oder OneDrive – dort bleiben die letzten ${BackupService.TARGET_KEEP} " +
+                        "Ordner: z. B. Gerätespeicher, SD-Karte, Nextcloud oder OneDrive – dort bleiben mindestens die letzten ${BackupService.TARGET_KEEP} " +
                             "Sicherungen. Google Drive und Dropbox bieten meist keine Ordnerauswahl an. Erscheint Ihre Cloud-App " +
                             "nirgends, nutzen Sie unten „Einmalig sichern über Teilen“.",
                         style = MaterialTheme.typography.bodySmall
@@ -480,12 +487,17 @@ fun BackupScreen(onBack: () -> Unit, onOpenLog: () -> Unit = {}, onSetUp: () -> 
     }
 }
 
+/** After a backup by hand. Kontor hands the file to the cloud app and does not see when it is uploaded. */
+private fun savedAtTarget(config: BackupConfig, r: BackupService.RunResult.Done) =
+    if (isKnownCloud(config)) "Gesichert und an Ihre Cloud-App übergeben. Sie lädt die Datei hoch, sobald Internet da ist, oft nur im WLAN."
+    else "Gesichert: ${r.fileName} → ${r.target}"
+
 @Composable
 private fun LocalBackupRow(file: File, enabled: Boolean, onRestore: () -> Unit) {
     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
         Column(Modifier.weight(1f)) {
             Text(BackupService.label(file.name), style = MaterialTheme.typography.bodyMedium)
-            Text("${millisText(file.lastModified())} · ${"%.1f".format(file.length() / 1024.0 / 1024.0)} MB", style = MaterialTheme.typography.bodySmall)
+            Text("${millisText(file.lastModified())} · ${BackupService.sizeText(file.length())}", style = MaterialTheme.typography.bodySmall)
         }
         TextButton(onClick = onRestore, enabled = enabled) { Text("Wiederherstellen") }
     }
@@ -595,7 +607,7 @@ fun BackupAlert(onOpenBackup: () -> Unit, showNotSetUp: Boolean, modifier: Modif
                     scope.launch {
                         busy = true
                         result = when (val r = BackupService.run(app, force = true, manual = true)) {
-                            is BackupService.RunResult.Done -> "Gesichert: ${r.fileName}" + (r.target?.let { " → $it" } ?: " (nur auf diesem Gerät)")
+                            is BackupService.RunResult.Done -> if (r.target != null) savedAtTarget(config, r) else "Gesichert: ${r.fileName} (nur auf diesem Gerät)"
                             is BackupService.RunResult.Failed -> r.message
                             BackupService.RunResult.Unchanged -> "Keine Änderungen seit der letzten Sicherung."
                         }
