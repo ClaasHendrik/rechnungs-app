@@ -3484,3 +3484,8 @@ back to that list, as before. Changes the behaviour of 721 (`TabNavigation.openI
 - **772:** the invoice form no longer offers a date picker for „Rechnungsdatum“, because finalizing always sets the current
   day (number and date stay in order). It shows the day as a fixed line. The date of supply stays free. Importing old
   invoices keeps its own date.
+
+### 26.12.2026 · Instalments: letter, overdue total and e-invoice (question by Claas)
+- The plan itself (amounts, dates, oldest first) is right and now has its own test (`round772/InstallmentPlanTest`).
+- **772:** a reminder asks only for the instalments that are past their date, not for the whole rest; „überfällig“ on the start
+  page and in „Offene Posten“ counts the same amount; the e-invoice carries the same plan as the PDF.

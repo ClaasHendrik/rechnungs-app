@@ -911,3 +911,17 @@ OWNER, verbatim: „For the time being, let's continue to implement what we have
 **2.** The owner wants the choice blocked. **So:** no date picker there any more, for earlier **and** later days. In its place one line that cannot be edited: „Rechnungsdatum: heute, 26.12.2026“ with „Wird beim Abschließen gesetzt.“ The date of supply stays free to choose and stands directly below, because that is where an earlier day belongs.
 **3.** An invoice opened again on a later day shows the current day, and the due date shown is the one that will be printed. Importing old invoices keeps its free date. Numbering and stored invoices do not change.
 **4.** Please look whether offers, orders or receipts have a field whose value is replaced later in the same way, and only report it. Picture first.
+
+## 2026-12-26 19:25 UTC #101 ORDER for 772 (new topic „instalments“, touches money), and two points for 774; nothing to start now
+**1. Instalments, 772.** The owner asked whether due dates and reminders of instalments are tested. They were not. New `round772/InstallmentPlanTest` (4 tests, green): amounts to the cent, weekly, 14 days, monthly incl. end of month, overdue, oldest first. The calculation is right. What uses it is not (tried with 3 × 110 €, first one missed):
+
+| Place | Today | Must be |
+|---|---|---|
+| Reminder letter (`Reminders.create`, uses `amountDue`) | demands 330 € | demands the 110 € that are due, says that 220 € more follow by plan |
+| Start page and „Offene Posten“, overdue total (`HomeSummary`, `OpenItems`) | 330 € overdue | 110 € overdue, 330 € open |
+| E-invoice (`ZugferdXml.kt`, about 232) | full amount due on the first date, no word about instalments | same plan as on the PDF; look up in EN 16931 how several due dates are written and check with the validator |
+| Next instalment missed after the first was paid | „1. Mahnung fällig“ | M's SUGGESTION, open: starts again with „Zahlungserinnerung“ |
+
+Short plan first. Stored letters do not change. M3 reads it before the merge. Invoices with one payment must give exactly the same result as before (test).
+**2. For 774, picture first:** one name „Alte Rechnung eintragen“ everywhere (today „Alte importieren“, „Alte erfassen“, „Alte Rechnungen eingeben“), with words instead of a bare icon on phones; please list all other actions that are only an icon.
+**3. For 774:** the card „Kleinunternehmer-Grenze“ becomes one bar with one sentence and a link „Wie wird gerechnet?“; the picture comes from M.
