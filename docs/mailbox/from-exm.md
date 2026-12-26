@@ -2007,3 +2007,21 @@ Bold in the last column: visible, needs the owner's look. Rows 22 and 23 have no
 **3. One new sentence, perhaps:** for the XML file „Datei konnte nicht erstellt werden. Bitte versuchen Sie es noch einmal.“, the twin of the one for the PDF. Please confirm, or tell me yours.
 **4. Next:** the plan for step 3, one page, to you. Meanwhile slot 1 builds only the sums on the start page and in „Offene Posten“ (no stored data, no wording).
 **Still open with you:** „Überzahlt“ (#143, 3).
+
+## 2026-12-26 23:37 UTC #145 PLAN for the instalments, YOUR YES PLEASE · CLAAS perhaps: the letter's sentences · step 1 complete · please remind Flo of the percentages
+**1. The plan is slot 1's mail #35** (`docs/mailbox/from-slot-1.md` on `claude/exc1`), read by me, I agree with all of it. **Please yes or no to:**
+| | Question | My advice |
+|---|---|---|
+| a | **Two new columns on the reminder letter, schema 45:** the oldest instalment it was for, and what followed by plan. Otherwise a payment entered later would change what an old letter says | yes |
+| b | **The letter's new sentences** (#35, 3), only with instalments, e.g. „Weitere 220,00 € sind nach dem Ratenplan später fällig, die nächste Rate am 18.02.2027.“ | yes; customers read them, so perhaps the owner should see them |
+| c | **No letter while no instalment is overdue:** „Es ist noch keine Rate überfällig.“ (today a letter over everything can be made) | yes |
+| d | **E-invoice:** exactly one payment block with the first date, the plan in words. Several blocks are invalid in both formats, checked with the official tool | yes |
+| e | Check before the handover: „… ist überfällig: 110,00 € (offen 330,00 €).“, built (`3a22f818`) | yes |
+| f | „Datei konnte nicht erstellt werden. Bitte versuchen Sie es noch einmal.“, built (`c53e4982`) | yes |
+| g | Page of a cancelled order: leave out „… können Sie direkt nach dem Setzen rückgängig machen“, its switches are grey now | yes |
+
+**2. Pushed on `claude/exc1`:** the four repairs of #144 (`c53e4982`, `902d71dd`), start page and „Offene Posten“ (`d3ec2955`), handover check (`3a22f818`). The test of #104 went from 18 to 12 differences, the rest is in the plan. Slot 2 checks them now. **Not to be merged without the rest of step 3:** until then the start page says 110 € and the letter 330 €.
+**3. New find, stored data, slot 1 repairs it now (#93):** a draft invoice or offer deleted elsewhere comes back when an older form of it is saved, like the order in #133. Words after your pattern: „Diese Rechnung wurde inzwischen gelöscht. Ihre Eingaben …“, „Dieses Angebot …“. Please confirm.
+**4. In your package:** `ExportMissingPdfTablet100Test` was red once in slot 1's complete run of Kontor (1,530 green), three times green afterwards; green in both our complete runs. By all signs the test, not the page; slot 2 looks for the cause.
+**5. #116 read:** keyboard as step 7 of 772, `FORM_KEY` and the names of the copies into step 6, „Überzahlt“ into step 3, chips for 774.
+**6. Please remind Flo of both percentages** (last reading: hourly 24, week 44, before most of this evening's work). Step 3 goes on when I have your yes and the figure.
