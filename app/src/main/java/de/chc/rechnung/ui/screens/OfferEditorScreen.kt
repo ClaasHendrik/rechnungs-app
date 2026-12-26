@@ -442,24 +442,28 @@ fun OfferEditorScreen(offerId: Long, onDone: () -> Unit, onOpenInvoice: (Long) -
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     OutlinedButton(onClick = {
                         scope.launch {
-                            val data = offerData() ?: return@launch
-                            InvoicePrinting.print(context, data.fileBaseName, InvoiceTemplate(name = "Angebot", mode = TemplateMode.FORM_LAYOUT)) {
-                                OfferPdfRenderer.render(data)
+                            de.chc.rechnung.ui.pdfOrSay({ toast(it) }) {
+                                val data = offerData() ?: return@launch
+                                InvoicePrinting.print(context, data.fileBaseName, InvoiceTemplate(name = "Angebot", mode = TemplateMode.FORM_LAYOUT)) {
+                                    OfferPdfRenderer.render(data)
+                                }
                             }
                         }
                     }, modifier = Modifier.weight(1f), contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 8.dp)) { de.chc.rechnung.ui.components.FitText("Drucken") }
                     OutlinedButton(onClick = {
                         scope.launch {
-                            val (data, document) = renderOffer() ?: return@launch
-                            val uri = InvoicePrinting.exportToUri(context, data.fileBaseName, document)
-                            val intent = android.content.Intent(android.content.Intent.ACTION_SEND).apply {
-                                type = "application/pdf"
-                                putExtra(android.content.Intent.EXTRA_STREAM, uri)
-                                putExtra(android.content.Intent.EXTRA_SUBJECT, "${data.title} ${data.offerNumberOrDraftLabel}".trim())
-                                data.customer.email.takeIf { it.isNotBlank() }?.let { putExtra(android.content.Intent.EXTRA_EMAIL, arrayOf(it)) }
-                                addFlags(android.content.Intent.FLAG_GRANT_READ_URI_PERMISSION)
+                            de.chc.rechnung.ui.pdfOrSay({ toast(it) }) {
+                                val (data, document) = renderOffer() ?: return@launch
+                                val uri = InvoicePrinting.exportToUri(context, data.fileBaseName, document)
+                                val intent = android.content.Intent(android.content.Intent.ACTION_SEND).apply {
+                                    type = "application/pdf"
+                                    putExtra(android.content.Intent.EXTRA_STREAM, uri)
+                                    putExtra(android.content.Intent.EXTRA_SUBJECT, "${data.title} ${data.offerNumberOrDraftLabel}".trim())
+                                    data.customer.email.takeIf { it.isNotBlank() }?.let { putExtra(android.content.Intent.EXTRA_EMAIL, arrayOf(it)) }
+                                    addFlags(android.content.Intent.FLAG_GRANT_READ_URI_PERMISSION)
+                                }
+                                context.startActivity(android.content.Intent.createChooser(intent, "Angebot teilen"))
                             }
-                            context.startActivity(android.content.Intent.createChooser(intent, "Angebot teilen"))
                         }
                     }, modifier = Modifier.weight(1f), contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 8.dp)) { de.chc.rechnung.ui.components.FitText("Teilen") }
                     OutlinedButton(onClick = {

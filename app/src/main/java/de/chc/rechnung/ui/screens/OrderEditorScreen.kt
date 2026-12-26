@@ -277,20 +277,22 @@ fun OrderEditorScreen(orderId: Long, onDone: () -> Unit, onOpenInvoice: (Long) -
                     if (customerId != null && lines.isNotEmpty()) {
                         de.chc.rechnung.ui.components.TopBarAction(androidx.compose.material.icons.Icons.Filled.Description, "Lieferschein", {
                             scope.launch {
-                                val id = persistOrSay() ?: return@launch
-                                val data = de.chc.rechnung.print.DeliveryNotePdfRenderer.load(app, id) ?: return@launch
-                                if (deliveryNoteNumber == null) {
-                                    deliveryNoteNumber = data.number
-                                    discardUnfinished()
-                                    android.widget.Toast.makeText(context, "Lieferschein ${data.number} erstellt – der Auftrag ist jetzt festgeschrieben.", android.widget.Toast.LENGTH_LONG).show()
+                                de.chc.rechnung.ui.pdfOrSay({ android.widget.Toast.makeText(context, it, android.widget.Toast.LENGTH_LONG).show() }) {
+                                    val id = persistOrSay() ?: return@launch
+                                    val data = de.chc.rechnung.print.DeliveryNotePdfRenderer.load(app, id) ?: return@launch
+                                    if (deliveryNoteNumber == null) {
+                                        deliveryNoteNumber = data.number
+                                        discardUnfinished()
+                                        android.widget.Toast.makeText(context, "Lieferschein ${data.number} erstellt – der Auftrag ist jetzt festgeschrieben.", android.widget.Toast.LENGTH_LONG).show()
+                                    }
+                                    val uri = de.chc.rechnung.print.InvoicePrinting.exportToUri(context, data.fileBaseName, de.chc.rechnung.print.DeliveryNotePdfRenderer.render(data))
+                                    val intent = android.content.Intent(android.content.Intent.ACTION_SEND).apply {
+                                        type = "application/pdf"
+                                        putExtra(android.content.Intent.EXTRA_STREAM, uri)
+                                        addFlags(android.content.Intent.FLAG_GRANT_READ_URI_PERMISSION)
+                                    }
+                                    context.startActivity(android.content.Intent.createChooser(intent, "Lieferschein drucken oder teilen"))
                                 }
-                                val uri = de.chc.rechnung.print.InvoicePrinting.exportToUri(context, data.fileBaseName, de.chc.rechnung.print.DeliveryNotePdfRenderer.render(data))
-                                val intent = android.content.Intent(android.content.Intent.ACTION_SEND).apply {
-                                    type = "application/pdf"
-                                    putExtra(android.content.Intent.EXTRA_STREAM, uri)
-                                    addFlags(android.content.Intent.FLAG_GRANT_READ_URI_PERMISSION)
-                                }
-                                context.startActivity(android.content.Intent.createChooser(intent, "Lieferschein drucken oder teilen"))
                             }
                         })
                     }
