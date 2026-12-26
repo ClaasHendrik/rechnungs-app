@@ -36,6 +36,8 @@ object ZeitenDaoCalls {
         val now = t.getById(row.getLong("id")) ?: return true
         return now.minutes != seen.getInt("minutes") || now.invoiceId != (if (seen.isNull("invoiceId")) null else seen.getLong("invoiceId"))
     }
+    /** Changed by an app, but deleted meanwhile: stored now it would be there again. A new entry has no id yet. */
+    private suspend fun gone(t: TimeEntryDao, row: JSONObject) = row.getLong("id").let { it != 0L && t.getById(it) == null }
     private fun changed() = error(C.NOT_SAVED).put(C.CHANGED, true)
 
     /** [status]: the invoice's status name in Kontor, null when there is no such invoice. */
@@ -50,7 +52,8 @@ object ZeitenDaoCalls {
         C.PROJECT_FOR_ORDER -> ok(p.forOrder(r.getLong("orderId"))?.let(J::project))
         C.PROJECTS_FOR_CUSTOMER -> ok(J.array(p.forCustomer(r.getLong("customerId")), J::project))
         C.PROJECTS_COUNT_FOR_CUSTOMER -> ok(p.countForCustomer(r.getLong("customerId")))
-        C.PROJECT_UPSERT -> r.getJSONObject("row").let { row -> ok(upserted(p.upsert(J.project(row)), row)) }
+        // Changed by an app of any version, but deleted meanwhile: see [gone].
+        C.PROJECT_UPSERT -> r.getJSONObject("row").let { row -> if (row.getLong("id").let { it != 0L && p.getById(it) == null }) error(Zeiten.PROJECT_DELETED) else ok(upserted(p.upsert(J.project(row)), row)) }
         C.PROJECT_DELETE -> if (t.forProject(r.getLong("id")).any { fixed(it) }) error(ISSUED) else { p.delete(r.getLong("id")); ok(true) }
         C.ENTRIES_ALL -> ok(J.array(t.getAll(), J::entry))
         C.ENTRIES_FOR_PROJECT -> ok(J.array(t.forProject(r.getLong("projectId")), J::entry))
@@ -62,12 +65,13 @@ object ZeitenDaoCalls {
         C.RECENT_WORKERS -> ok(JSONArray(t.recentWorkers()))
         C.ENTRY_UPSERT -> r.getJSONObject("row").let { row ->
             val entry = J.entry(row)
-            if (outdated(t, row)) changed() else if (changesFixed(entry)) error(ISSUED) else ok(upserted(t.upsert(entry), row))
+            if (outdated(t, row)) changed() else if (gone(t, row)) error(Zeiten.DELETED) else if (changesFixed(entry)) error(ISSUED) else ok(upserted(t.upsert(entry), row))
         }
         C.ENTRIES_UPSERT_ALL -> r.getJSONArray("rows").let { rows ->
             val list = (0 until rows.length()).map { rows.getJSONObject(it) }
             val entries = list.map(J::entry)
-            if (list.any { outdated(t, it) }) changed() else if (entries.any { changesFixed(it) }) error(ISSUED) else {
+            // Hours the app shares out itself, no form: it reads them again.
+            if (list.any { outdated(t, it) || gone(t, it) }) changed() else if (entries.any { changesFixed(it) }) error(ISSUED) else {
                 val ids = t.upsertAll(entries)
                 ok(JSONArray(list.indices.map { upserted(ids[it], list[it]) }))
             }

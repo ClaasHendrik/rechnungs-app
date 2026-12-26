@@ -37,9 +37,9 @@ class BelegePracticeTest {
         runBlocking {
             val dao = app.database.expenseDao()
             dao.getAll().forEach { dao.delete(it.id) }
-            dao.upsert(Expense(id = 1, date = LocalDate.of(2026, 12, 2), supplier = "TEST Tankstelle", gross = 50.0))
-            dao.upsert(Expense(id = 2, date = LocalDate.of(2026, 12, 3), supplier = "TEST Baumarkt", gross = 20.0))
-            dao.upsert(Expense(id = 3, date = LocalDate.of(2026, 12, 4), supplier = "Bürobedarf Muster", gross = 10.0))
+            dao.upsert(Expense(date = LocalDate.of(2026, 12, 2), supplier = "TEST Tankstelle", gross = 50.0))
+            dao.upsert(Expense(date = LocalDate.of(2026, 12, 3), supplier = "TEST Baumarkt", gross = 20.0))
+            dao.upsert(Expense(date = LocalDate.of(2026, 12, 4), supplier = "Bürobedarf Muster", gross = 10.0))
         }
         KontorStatus.probe = { de.chc.verbund.KontorConnection.State.MISSING }
         compose.activityRule.scenario.recreate()

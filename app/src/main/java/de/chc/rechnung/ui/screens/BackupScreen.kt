@@ -199,9 +199,10 @@ fun BackupScreen(onBack: () -> Unit, onOpenLog: () -> Unit = {}, onSetUp: () -> 
                             "alter Rechnungen – aber nur, wenn sich seit der letzten Sicherung etwas geändert hat, spätestens alle 30 Tage.",
                         style = MaterialTheme.typography.bodySmall
                     )
-                    val last = config.lastSuccessAt
+                    // 0 also while nothing lies at the target: a date would make believe that there is a copy.
+                    val last = if (config.nothingAtTarget) 0L else config.lastSuccessAt
                     Text(
-                        if (last > 0) "Letzte Sicherung: ${millisText(last)}" else "Noch keine Sicherung erstellt.",
+                        if (config.nothingAtTarget) "Am neuen Speicherort liegt noch keine Sicherung." else if (last > 0) "Letzte Sicherung: ${millisText(last)}" else "Noch keine Sicherung erstellt.",
                         style = MaterialTheme.typography.bodyMedium
                     )
                     if (last > 0 && config.lastOkAt > last && config.lastError == null) Text(

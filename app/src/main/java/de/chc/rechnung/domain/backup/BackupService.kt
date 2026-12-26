@@ -305,7 +305,7 @@ object BackupService {
                     return@withLock RunResult.Failed(msg)
                 }
             }
-            config.recordSuccess(hash, now, name, saved.length(), placed, startedWith = setup)
+            config.recordSuccess(hash, now, name, saved.length(), placed, savedTo = target.takeIf { kind != null }, startedWith = setup)
             de.chc.rechnung.domain.ExportLog.record(app, LOG_DONE, name + (if (target != null) " → " + config.targetLabel else " (nur auf diesem Gerät)"), saved)
             RunResult.Done(name, if (target != null) config.targetLabel else null)
         } catch (e: Exception) {

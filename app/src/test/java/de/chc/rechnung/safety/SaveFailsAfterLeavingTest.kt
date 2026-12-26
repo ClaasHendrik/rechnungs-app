@@ -65,7 +65,7 @@ class SaveFailsAfterLeavingTest {
     }
     private fun type(t: String) { compose.onNode(hasSetTextAction()).performTextReplacement(t); compose.waitForIdle() }
     private fun tap(t: String) { compose.onNodeWithText(t).performClick(); compose.waitForIdle() }
-    private fun fails() { saving.completeExceptionally(IllegalStateException("TEST")); repeat(10) { Thread.sleep(30); compose.waitForIdle() } }
+    private fun fails(e: Exception = IllegalStateException("TEST")) { saving.completeExceptionally(e); repeat(10) { Thread.sleep(30); compose.waitForIdle() } }
     /** No file can be written, as with a full storage. */
     private fun full() { dir.deleteRecursively(); dir.writeText("TEST") }
 
@@ -85,6 +85,12 @@ class SaveFailsAfterLeavingTest {
     @Test fun keptAfterAnotherTab() {
         open(); type("TEST getippt"); tap("Speichern"); visit = null; compose.waitForIdle(); fails()
         assertEquals(still, ShadowToast.getTextOfLatestToast()); assertEquals(1, Unfinished.offered(app, "expense", 5).size)
+    }
+    /** The record is deleted or finished meanwhile: the form does not come back with this input, so nobody says so. */
+    @Test fun nothingPromisedForARecordThatIsGone() {
+        class Gone : IllegalStateException("TEST"), de.chc.rechnung.ui.components.NotOfferedAgain
+        open(); type("TEST getippt"); tap("Speichern"); tap("Zurück"); fails(Gone())
+        assertEquals(refused, ShadowToast.getTextOfLatestToast())
     }
     /** What was typed later is the newer input, although the save before it fails after that. */
     @Test fun theNewerInputComesFirst() {

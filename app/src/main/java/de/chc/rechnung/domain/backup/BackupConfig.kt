@@ -43,13 +43,29 @@ class BackupConfig(context: Context) {
     }
 
     fun setTarget(kind: TargetKind, uri: Uri, label: String) = changeSetup {
+        noteWhereSaved()
         putString("targetKind", kind.name).putString("targetUri", uri.toString())
             .putString("targetLabel", label).remove("lastHash").remove("lastError")
     }
 
     fun clearTarget() = changeSetup {
+        noteWhereSaved()
         remove("targetKind").remove("targetUri").remove("targetLabel").remove("lastError")
     }
+
+    /** Up to 771 nobody noted where the last copy went: it was the target of that time. Must happen before the target changes. */
+    private fun SharedPreferences.Editor.noteWhereSaved() {
+        if (lastSuccessAt > 0 && !prefs.contains("savedTo")) putString("savedTo", prefs.getString("targetUri", "").orEmpty())
+    }
+
+    /** There is a target, but the last copy went somewhere else or the first one there has failed. Then the page must not name its date. */
+    val nothingAtTarget: Boolean get() {
+        val target = prefs.getString("targetUri", null) ?: return false
+        return if (prefs.contains("savedTo")) prefs.getString("savedTo", "") != target else false
+    }
+
+    /** The target is a place Android itself offers: the storage of the device, a memory card, a stick. No app uploads it from there. */
+    val onThisDevice: Boolean get() = targetUri?.let { it.scheme != "content" || it.authority.orEmpty().startsWith("com.android.") } ?: false
 
     /**
      * Null = backups are written unencrypted (plain ZIP). M2 (pre-launch audit): stored
@@ -103,9 +119,9 @@ class BackupConfig(context: Context) {
     /** Last run that ended without an error – a new backup or "nothing changed" (721: missed-backup warning). */
     val lastOkAt: Long get() = prefs.getLong("lastOkAt", 0L).takeIf { it > 0 } ?: lastSuccessAt
 
-    /** [startedWith]: [setupVersion] when the run began. */
-    fun recordSuccess(hash: String?, at: Long, fileName: String, size: Long = -1L, targetFile: Uri? = null, startedWith: Int = setupVersion) = synchronized(SETUP) {
-        prefs.edit().putString("lastHash", hash.takeIf { startedWith == setupVersion }).putLong("lastSize", size).putString("lastTargetFile", targetFile?.toString()).putLong("lastSuccessAt", at).putLong("lastAttemptAt", at)
+    /** [savedTo]: the target this copy was written to, null = only on the device. [startedWith]: [setupVersion] when the run began. */
+    fun recordSuccess(hash: String?, at: Long, fileName: String, size: Long = -1L, targetFile: Uri? = null, savedTo: Uri? = targetUri, startedWith: Int = setupVersion) = synchronized(SETUP) {
+        prefs.edit().putString("lastHash", hash.takeIf { startedWith == setupVersion }).putLong("lastSize", size).putString("savedTo", savedTo?.toString().orEmpty()).putString("lastTargetFile", targetFile?.toString()).putLong("lastSuccessAt", at).putLong("lastAttemptAt", at)
             .putLong("lastOkAt", at).putString("lastFileName", fileName).remove("lastError").apply()
     }
 
