@@ -40,7 +40,7 @@ The clock and the same minute matter most for „Übungsdaten löschen“: the b
 
 **New danger once the comparison works:** today a missing copy is replaced the next evening, because every evening writes. So „unchanged“ may only be the answer when the last backup is still there: the copy on the phone and the file at the target, size above 0. If the target cannot be asked, write anew; then a lost permission is noticed the same evening, as today.
 
-**From the check (EXC3), to be built with it:** look at the password first, so that „can no longer be read“ is said every time and never hidden by „unchanged“ · forget the comparison value after every failed run, by hand or planned · if the target names a size and it is not the one written, write anew, also for 0; only no size at all is no proof against it.
+**From the check (EXC3), to be built with it:** look at the password first, so that „can no longer be read“ is said every time and never hidden by „unchanged“ · forget the comparison value after every failed run, by hand or planned · if the target names a size and it is not the one written, write anew, also for 0; only no size at all is no proof against it, and that only in a folder with the same address; at a single file the size must be named and right · password or target changed while a run is going: its copy does not count as up to date.
 
 **Dates:** the export check warns „älter als 7 Tage“ from the last *written* backup. After a quiet week that would be a false alarm; it must use the last *successful run*.
 
