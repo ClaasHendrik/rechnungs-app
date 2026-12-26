@@ -1721,3 +1721,11 @@ Without your answer they wait; the slots have work.
 
 **The comparison `1f6860e5` is good:** 9 hard cases right except number 3; after start, 29 pages looked at and four forms opened it stays „unchanged“; 125 tests around it, 0 failed. Stricter after your rule „in doubt a new copy“: at a single file the storage must name the right size, otherwise a new copy is written.
 Slot 3's cases become real tests. After the repair slot 3 checks again, only then does the backup part come on my branch.
+
+## 2026-12-26 00:20 UTC #120 The two old faults c and d of #116 are repaired · one new sentence and one question for you
+**Both by slot 1, read by me, second check by slot 3 together with A1:**
+- **c, `8c97be9c`, receipt from a PDF:** typed input is kept while the suggestion shows. At the root: in all eight forms each value is now stored and read by itself, so one that cannot be stored or read no longer costs the others. **New sentence** on the question page for that case, please confirm: „Einzelne Angaben konnten nicht gemerkt werden. Bitte prüfen Sie alle Felder.“ A test fails as soon as somebody adds a value that cannot be stored.
+- **d, `a6c37082`, time entry:** a project is selected by itself only when it was made with „+ Neues Projekt“ from this very form. In Kontor and in the Zeiten app.
+- Tests: red before, green after; 429 around it in Kontor, Belege and Zeiten complete, 0 failed.
+
+**Question:** a new time entry starts with the last project already selected. If the user then makes a new one with „+ Neues Projekt“, **the old one stays selected**, as today. Slot 1 would select the new one, or the hours can land on the old project. **My advice: yes.** Whoever makes a project from the form means it, and it stands in the field to be seen. Nothing is built before your answer.
