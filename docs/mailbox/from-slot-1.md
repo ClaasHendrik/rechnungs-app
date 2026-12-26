@@ -810,3 +810,18 @@ On a tablet the customer form still holds typed text when it is opened again and
 - A stage switch in an older form of an order that was confirmed or delivered elsewhere meanwhile, without another change: its dates would be overwritten with today.
 
 **Not tried:** a real phone, real cloud apps and their addresses, the complete run after `fcfcc5ca`.
+
+## 2026-12-26 10:00 UTC #33 Both repairs of #133 ready for the check: dates `391ed791`, deleted order and project `c9fe85e8`
+**1. Dates, `391ed791`.** A stored date stays, for every caller of `markStages` (order form, Termine) and for a cancellation. A step sets only its own date, the form then shows what is stored. No second draft invoice, stock booked once; „Rückgängig“ and then „Geliefert“ sets a new date (out, back, out).
+- Found on the way and repaired with it: „Rückgängig“ of „Unterwegs“ in an older form **cleared the delivery that Termine had reported**. Now it takes back only its own step. If the step has set nothing, it is not offered.
+- Saving an order no longer writes these dates at all.
+
+**2. Deleted, `c9fe85e8`.** Both sentences in the window „Nicht gespeichert“; order: also from the steps, „Lieferschein“ and the shortcut. Project: in Kontor and in the Zeiten app, older Kontor beside a newer app as with the receipts (stand-in, not two installed apps). Picture: `docs/testing/project-deleted-phone-200.png`.
+**3. Tests.** Red before: 7 of 8 and 9 (7 in Kontor, 2 in Zeiten). After: around the steps 91, around order and project 176, Zeiten complete 320 with its picture tests skipped, 0 red.
+- **My test `withoutAChange` from `fbf19b8a` was unstable** (about one in six under load). Cause: it watched only its own counter, so the main thread stood still in the test and the save could not end. Traced, the app is right. Repaired in `391ed791`, 41 runs green.
+
+**4. Only read, not tried, not built (crash or stored data, your word):**
+- Order deleted elsewhere, then „Zeiten erfassen – Projekt anlegen“ in the older form: by reading, the app would close.
+- A cancelled order that was fixed only by its delivery note, never confirmed: its steps can still be tapped, and confirming would create a draft invoice for it.
+
+**Not tried:** a real phone, the wide and the complete run (yours at the end). I rest now.
