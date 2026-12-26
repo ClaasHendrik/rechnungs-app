@@ -14,8 +14,8 @@ Run on 25.12.2026 for `fa88b0f4` (first package for 772): twelve cases, now also
 By reading: the tables of the small apps' own databases (Zeiten, Belege) are the same in 768, 769, 770 and the trial version.
 
 From 771 on: `EXM_UNFINISHED=<folder>` puts files with unfinished input (written by the app of 771, on `claude/exc1` in `app/src/test/resources/unfinished771/`)
-into the old data as `expense.bin`, `invoice.bin`, `order.bin`. Today they must come through byte for byte. **Once each record has its own file (`d532c64a`), they get a new name:
-then compare the content, not the name.**
+into the old data as `expense.bin`, `invoice.bin`, `order.bin`. Since each record has its own file (`d532c64a`) they get a new name: the test compares their
+content, not the name, and each of them must still be offered by its form.
 
 Control: `770x` is a copy of the folder `770` in which one row of `rows/payments.txt` and one line of `figures/2024-summary.txt` were changed by one cent
 (the bits after `#` too). `ExmBackupControlTest` is green only if exactly these two are found. Left out of the comparison: the time in „Erstellt am“, and after a
