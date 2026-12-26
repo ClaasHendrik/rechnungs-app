@@ -73,6 +73,34 @@ abstract class BankLookAlike(private val device: String) {
 @Config(qualifiers = "w411dp-h891dp-mdpi") class BankLookAlikePhoneTest : BankLookAlike("phone") {
     @Test fun thePage() = page()
 
+    /** Several could be meant: the one whose text fits best is named, whatever comes first in the file. New | stored, the right one first. */
+    @Test fun theClosestOne() {
+        val cases = listOf(
+            "Rechnung 2026-2 vom 1.12." to listOf("Rechnung 2026-2 Brennholz", "RE 2026-7"),
+            "RE 2026-2" to listOf("Rechnung 2026-2 Brennholz Danke", "RE 2026-7"),
+            "Rechnung 2026-12 vom 1.11." to listOf("RE 2026-12 Holz", "RE 2026-1 Holz"),
+            "Rechnung 2026-002 Danke" to listOf("RE 2026-2 Holz", "RE 2026-7 Holz"),
+            "Brennholz Lieferung Dezember" to listOf("Brennholz Dezember", "Danke", ""))
+        val wrong = mutableListOf<String>()
+        for ((new, stored) in cases) for (turned in listOf(false, true)) for (csvFirst in listOf(true, false)) {
+            nothingStored(); val old = (if (turned) stored.reversed() else stored).mapIndexed { i, t -> P("TEST Bernd", a, t, "R$i") }.toTypedArray(); val one = P("TEST Bernd", a, new, "R9")
+            read(if (csvFirst) csv(*old) else camt(*old)); val got = named(read(if (csvFirst) camt(one) else csv(one))); if (got != listOf(new to stored[0])) wrong += "turned $turned, CSV first $csvFirst: $got"
+            // The other way round: several new ones, one stored.
+            nothingStored(); read(if (csvFirst) csv(one) else camt(one)); val back = named(read(if (csvFirst) camt(*old) else csv(*old))); if (back != listOf(stored[0] to new)) wrong += "several new, turned $turned, CSV first $csvFirst: $back"
+        }
+        assertEquals("", wrong.joinToString("\n"))
+    }
+    /** Two new and two stored ones: each gets its own. */
+    @Test fun eachItsOwn() {
+        for (turned in listOf(false, true)) {
+            nothingStored(); val numbers = listOf(7, 2)
+            read(csv(*(if (turned) numbers.reversed() else numbers).map { P("TEST Bernd", a, "RE 2026-$it") }.toTypedArray()))
+            assertEquals("turned $turned", numbers.map { "Rechnung 2026-$it Holz" to "RE 2026-$it" }.toSet(),
+                named(read(camt(*numbers.map { P("TEST Bernd", a, "Rechnung 2026-$it Holz", "R$it") }.toTypedArray()))).toSet())
+        }
+    }
+    private fun named(r: BankImport.Result) = runBlocking(Dispatchers.IO) { app.database.bankLineDao().getAll() }.associate { it.id to it.reference }.let { t -> r.alike.map { (new, old) -> t.getValue(new) to t.getValue(old) } }
+
     /** Which ones are pointed out: only in the CSV | only in the CAMT file | expected. Always both stored. */
     @Test fun whichOnes() {
         val cases = listOf(

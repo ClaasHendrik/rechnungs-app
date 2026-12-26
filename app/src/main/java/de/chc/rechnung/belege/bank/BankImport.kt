@@ -411,17 +411,19 @@ object BankImport {
         otherFormat(open, there)
         open.forEachIndexed { i, p -> if (!there[i]) there[i] = partsInCamt(p) }
         var added = 0
-        val alike = mutableListOf<Pair<Long, Long>>()
+        val new = mutableListOf<Pair<BankLine, Parsed>>()
         open.forEachIndexed { i, p ->
             val line = if (there[i]) null else insert(dao, p, source, keys)
-            if (line == null) known += p else {
-                added++
-                // What is left now has no counterpart in this file. Without that, two real payments of one customer would look alike, too.
-                left[p.date to cents(p.amount)]?.let { list ->
-                    list.firstOrNull { it.dedupeKey.startsWith("CSV:") != (source == "CSV") && !it.addedByHand && nearly(it, p) }?.let { list.remove(it); alike += line.id to it.id }
-                }
-            }
+            if (line == null) known += p else { added++; new += line to p }
         }
+        // What is left now has no counterpart in this file. Without that, two real payments of one customer would look alike, too.
+        // The closest texts first, for the whole file: who follows the hint must not leave out another payment.
+        val alike = mutableListOf<Pair<Long, Long>>()
+        new.flatMap { (line, p) ->
+            left[p.date to cents(p.amount)].orEmpty()
+                .filter { it.dedupeKey.startsWith("CSV:") != (source == "CSV") && !it.addedByHand && nearly(it, p) }.map { Triple(line.id, it.id, closeness(it, p)) }
+        }.sortedWith(compareByDescending<Triple<Long, Long, List<Int>>> { it.third[0] }.thenByDescending { it.third[1] }.thenByDescending { it.third[2] })
+            .forEach { (n, o, _) -> if (alike.none { it.first == n || it.second == o }) alike += n to o }
         Result(added, known.size, source).also { it.known = known; it.alike = alike }
     }
 
@@ -447,6 +449,20 @@ object BankImport {
         if (n.isNotEmpty() && m.isNotEmpty()) return n.containsAll(m) || m.containsAll(n) || n.joinToString("") == m.joinToString("")
         val x = words(l.reference); val y = words(p.reference)
         return x.isEmpty() || y.isEmpty() || sameText(l.reference, p.reference) || x.any { it.length >= 4 && it in y }
+    }
+
+    /** How well the texts fit, the most important first: the longest run of words in both, all words in both, a similar length. Numbers count double. */
+    private fun closeness(l: BankLine, p: Parsed): List<Int> {
+        fun parts(s: String) = words(s).map { w -> if (w.all(Char::isDigit)) w.trimStart('0') else w } // „2026-002“ is „2026-2“
+        val x = parts(l.reference); val y = parts(p.reference)
+        fun weight(w: String) = if (w.any(Char::isDigit)) 2 else 1
+        var run = 0
+        for (i in x.indices) for (j in y.indices) {
+            var sum = 0; var k = 0
+            while (i + k < x.size && j + k < y.size && x[i + k] == y[j + k]) sum += weight(x[i + k++])
+            run = maxOf(run, sum)
+        }
+        return listOf(run, x.toSet().intersect(y.toSet()).sumOf(::weight), -kotlin.math.abs(x.size - y.size))
     }
 
     /** Equal but for spaces, or one is a part of the other in whole words: „2026-1“ is no part of „2026-12“. */
