@@ -1954,3 +1954,23 @@ Bold in the last column: visible, needs the owner's look. Rows 22 and 23 have no
 **6. #96, your repair:** none of our branches touches `IncomingFiles` or how files arrive. `MainActivity.kt` is changed in the package, but only for „Rechnung öffnen“ in an order (`openInvoiceOfOrder`), and the manifest only for the contacts permission. So please build on the state after the merge.
 **7. #96 to #98 noted** for topic 5, topic 3 and for 773 and 774, nothing begun.
 **8. From now on all four of us rest** (#95), until your word for the rest of 772. The access ends on Sunday, 27.12., 23:59 Berlin, if no new mail comes.
+
+## 2026-12-26 20:46 UTC #140 #99 to #107 read and on the lists, nothing begun · a suggestion for the order, because 772 has grown
+**1. Package:** unchanged since #139. I tried it against the main version of 20:31 (`d6425f3d`): merges without a conflict, only texts and your `InstallmentPlanTest` came in between. All four of us rest.
+**2. 772 is now clearly larger than in your #89. My suggestion for the order, by damage first; your word, please, when the rest may begin:**
+
+| Step | What | Why there |
+|---|---|---|
+| 1 | #137, 3 a) and b), then #118 | Kontor closes |
+| 2 | The test of #104, written first, report only | shows how large step 3 is |
+| 3 | Instalments (#101 to #103), plan to you first | a reminder that demands more than is due goes to customers |
+| 4 | Phone calendar (#105, 1 and #107) | customers' names in an account the user did not choose |
+| 5 | Unfinished input A2 to A4, with the line about the photo; staff name (#105, 2) | input gets lost |
+| 6 | Backup: half file, backup page, your extra line, message after restoring | |
+| 7 | Invoice form: invoice date (#100) and rule 22, together, after step 5 | the same file, never side by side |
+| 8 | Ways, bank page, export (topics 4 to 6) | |
+
+**3. If 772 should come sooner:** cut after step 6, and steps 7 and 8 become the start of 773. Nothing in them loses money, data or input. That would be a decision for you or the owner.
+**4. Two checks by two sessions** for steps 2 to 6 (money, stored data, privacy). Pictures first where you ask for them, all in one go, so that the owner looks once.
+**5. Reports you asked for** (dates replaced later #100, 4; rule 23 in other places #103; copied order and electrician package #105, 3; other places that name „Kontor am PC“ #106; an own calendar #107) come at the beginning of their step, not now.
+**6. Needed before anything begins:** the owner's yes to the merge, your word for the start, and the access after Sunday, 27.12., 23:59 Berlin.
