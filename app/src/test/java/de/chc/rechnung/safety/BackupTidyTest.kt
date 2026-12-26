@@ -103,6 +103,9 @@ class BackupTidyTest {
         // The eighth is newer than what stays: it takes no place, but is left. The third is older than all that stay.
         check(listOf(4, 5, 6, 7, 8, 9).map { all[it] }, all, all.last(), size = size)
         check(all.takeLast(5), all, all.last()) { null }
+        check(all.takeLast(5), all, all.last()) { 0 }
+        check(all.takeLast(5), all, all.last(), budget = 1) { 0 }
+        assertEquals("mixed: the full ones and what would stay anyway", listOf(0, 1, 2, 5, 6, 7, 8, 9), left(all, all.last()) { if (it in all.subList(3, 9)) 0 else 100 }.map { all.indexOf(it) })
         assertEquals("the new one counts, whatever size is named", all.takeLast(5), left(all, all.last()) { if (it == all.last()) 0 else null })
     }
 

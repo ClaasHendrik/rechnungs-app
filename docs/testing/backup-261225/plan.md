@@ -17,7 +17,7 @@ Read in `fb6ce78`. „Measured“ = run with the real code in a throwaway test, 
 | A week's gap | 11., 12., 15., 16., then the 25. | all five | all five: only days with a backup count |
 | Clock was ahead, now right | five copies „January“, new one of 25.12. | **the new one is deleted at once, Kontor says „Gesichert“** (measured) | new one stays, „January“ goes first |
 | Clock set back too far | good copies of December, new one „2020“ | the new one is deleted | new one stays, the good ones only go as in the normal rule |
-| Empty copy (0 bytes; a storage that names no size is not meant) | one of the five | takes a good one's place | takes no place; deleted only when older than all that stay |
+| Empty copy (0 bytes; a storage that names no size is not meant) | one of the five | takes a good one's place | takes no place from the others; goes only when it would also go as a normal copy (some storages always say 0) |
 | Storage full | | error, nothing deleted | same |
 | Two by hand in the same minute | same file name | **the second replaces the first** (same name measured) | the second gets `_2` |
 
