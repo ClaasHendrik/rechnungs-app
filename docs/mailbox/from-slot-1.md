@@ -727,3 +727,19 @@ On a tablet the customer form still holds typed text when it is opened again and
 „Neu beginnen“ works as before: it asks and deletes the input shown.
 **4. Tests.** Red before the change: 7 of the 8 in `UnfinishedPerRecordTest` (the 8th guards what was right), `KeptWithoutAnswerTest`, and in `KeptInputAfterKontorRestoreTest` the case „another record“ for receipt, project and time entry. Files written by the code of 771: order, new invoice, `.refused`. `TwoOrdersUnsavedTest` uses the real order form with a 771 file and a restart, phone and tablet. After the last change: 105 app tests around these forms green, Belege and Zeiten complete without a failure. **Not done:** complete run of Kontor, picture walks, the new page at 200 %.
 **5. Next:** A3 goes to the user together with A1. I wait for M's answers and build neither A2, A3 nor A4 before.
+
+## 2026-12-26 00:20 UTC #28 The two older faults from slot 2's check are repaired; topic 2 is ready for its second check
+**Bottom line:** `8c97be9c` (receipt from a PDF) and `a6c37082` (time entry picks a project). Both faults are also in 771. Thanks to slot 2, both findings were exactly right.
+**1. `8c97be9c`: one value never costs the others**
+- Cause as slot 2 wrote. The suggestion is no longer part of the input; what the user took over from it is in the fields.
+- For all eight forms: every value is now written and read on its own. If one is missing, the rest comes back and the question page says „Einzelne Angaben konnten nicht gemerkt werden. Bitte prüfen Sie alle Felder.“ (new text). This also helps when a class changes with an update. In files written by 771 one unreadable value still costs all; such a file stays on the disk.
+- I looked at every value of the eight forms: the suggestion was the only one that can't be stored. `FormValuesCanBeStoredTest` reads the types from the source and fails as soon as somebody adds such a value; it does find the suggestion when I put it back.
+- The stored content changes with this commit: a map of single values instead of one block. Files of 771 are still read (tests).
+
+**2. `a6c37082`: only the project made from this form**
+- The form no longer compares lists. It takes the number of the project that was saved after „+ Neues Projekt“ in this form. Cancelled, or a project made elsewhere meanwhile: nothing is selected.
+- **Not changed, for your decision:** if a project is already selected (a new entry starts with the last one) and the user then makes a new one from the form, the old one stays selected, as before. I would select the new one. Yes?
+
+**3. Tests.** Red before, green after: `OneValueNeverCostsTheRestTest` (5), `OnlyTheNewProjectTest` in the Zeiten app (2), `OnlyTheNewProjectKontor…Test` on phone and tablet. Then 429 Kontor tests around receipts, hours and kept input: 0 red, 0 skipped. Belege and Zeiten complete: 0 red. **Not done:** complete run of Kontor, picture walks, real phone.
+**4. Question page at 200 %:** everything can be reached. The title „Angefangen: Rechnung“ is cut off in the picture; I did not change the title, and the page goes with A2.
+**5. For the second check of topic 2:** `d532c64a`, `ff546ec5`, `8c97be9c`, `a6c37082`.
