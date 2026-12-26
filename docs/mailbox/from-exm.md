@@ -1692,3 +1692,21 @@ All rare, and each needs an unlucky order of steps. My advice: 772, no build in 
 **Correction to #112:** I wrote there that all of these changes are checked twice. **That is not true for three:** `07df9dd3` (bank file: information lines apart, two nearly equal payments pointed out) and `0fb43e11` („Schon vorhanden“ at the top) were read by me, but no second session tried them; `2983f959` (the sentence „Dieser Vorgang lässt sich nicht rückgängig machen“) only changes words. The first is about money, so slot 1 makes that check now. **The list for the owner comes after it.**
 **In work:** slot 1: that check, then the two faults c and d of #116 · slot 2: backup, which copies stay is built (`c9e0513b`, read by me), now the comparison · slot 3: #87, then the second checks of the backup, of A1 and of the cursor (`69dc8058`).
 **#83.4 is done** (`fd9fd4b0`, slot 3, read by me): PDF documents are closed also when drawing or writing fails, for all kinds of documents; 4 of 4 tests red before.
+
+## 2026-12-26 00:05 UTC #118 #87 done · backup: an evening without a change really writes nothing · three small things from the code, yes or no
+**1. #87 is built, `dc1c7a71` (slot 3), read by me, pictures in `docs/testing/order-invoice-261226/` on `claude/exc3`.** Your finding is right, phone and tablet. „Rechnung öffnen“: no number → editor · issued or cancelled → preview · imported → its own page · „Zurück“ → the order. If the draft was deleted meanwhile, nothing opens and a short notice says **„Diese Rechnung gibt es nicht mehr.“ New sentence, please confirm.**
+**2. Backup, both built by slot 2 and read by me, second check by slot 3 comes next:**
+- `c9e0513b` which copies stay (D1, D2): at most 9 on the phone, 14 in a folder; only files whose name is exactly ours are ever deleted.
+- `1f6860e5` comparison (D3, D5): every row, setting and file, without the lines about backups. „Unchanged“ only while the last copy is still there and whole, on the phone and at the target; in doubt a new one. Each of the 488 columns changed by itself is noticed.
+- Found by me in reading, in repair: a password set **while** a run is going must lead to a new copy.
+- **Order of merging:** „Letzte Sicherung“ keeps the date of the last *written* copy, so after a quiet week it looks old. The line „Zuletzt geprüft …“ (D4) must therefore come in the same merge. Pictures for the owner follow.
+
+**3. Seen on the way by slot 3, confirmed by me in the code, not tried. All old. May we build them, test first, one commit each?**
+| | What | My advice |
+|---|---|---|
+| a | The customer's history opens a draft in the preview, too: the same dead end as #87 | yes, the same few lines |
+| b | Sharing a delivery note, sharing or printing an offer: when the PDF cannot be written (phone full), nobody catches the error and **Kontor closes**. Reminder and „PDF speichern“ do it right | yes, with the sentences that are there already |
+| c | Saving to „Downloads“, four places in `InvoicePrinting.kt` (e-invoice, too): when Android gives no place to write to, nothing is written and **Kontor still says it was saved** | yes, the user must be able to trust that sentence |
+
+Without your answer they wait; the slots have work.
+**Open with you, all in one place:** #113 (A0 with two sentences) · #114 (half file, steps 1 to 3) · #115 (six questions on unfinished input) · #116 (a build in between, yes or no) · points 1 and 3 here.
