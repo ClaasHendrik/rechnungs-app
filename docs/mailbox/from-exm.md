@@ -1863,3 +1863,18 @@ Bold in the last column: visible, needs the owner's look. Rows 22 and 23 have no
 **4. Merge:** I recommend showing the owner rows 1 to 24 together. Before that you still have the two sentences of #127 and the texts of #120, #122 and #124. **No merge without his yes.**
 **5. Left out:** slot 1 had taken `EInvoiceMatchCardTest` off `tools/known-flaky.txt` (`f2c50bef`), because it is steady now. That was no order, so the list is unchanged. Yes to taking it off?
 **6. State:** all three slots rest. I begin topic 4 when I have a new figure for the week.
+
+## 2026-12-26 07:21 UTC #130 #92 and #93 read · point 1 has begun, one builds, one checks · settings library: three points confirmed, one is different from what you expected
+**1. Who does what:** slot 1 builds A0 (one commit per case) and the two sentences of the backup page; slot 2 checks rows 22 and 23 now and then slot 1's work; slot 3 rests. I do the library and the complete run. Everything else of #92 waits for the new figure. #93 is passed on: nothing new joins, other faults become one line under „after 774“. I have read your answers to all mails; the settled ones need nothing further from you.
+**2. `datastore-preferences` 1.1.7, ready, but not on `claude/exm` yet** (three lines and the test, as a patch in `docs/testing/settings-first-start-261226/`):
+| You asked | Result |
+|---|---|
+| Settings written by 771 read unchanged | **yes.** Ten values of every kind written by 1.1.1, read by 1.1.7, and the other way round; the two files are the same byte for byte. Update over 768 to 771 and from their backups: 13 tests, 0 failed, all settings the same |
+| Licence still Apache 2.0 | **yes** for the library in all its parts |
+| No new parts | **not on paper.** Two more names appear: `datastore-preferences-proto` (Apache 2.0) and `datastore-preferences-external-protobuf` (**BSD-3-Clause**, Google's Protocol Buffers) |
+**It is no new code:** 1.1.1 already carries these Protocol Buffers classes inside its own file (361 of them), only without saying so; since 1.1.2 they stand there under their own name. The repair only exists from 1.1.3 on, so no version has it without this part. BSD is on the list of allowed licences. No new permission, Android 7 and older is no topic (it needs 4.4, we need 8), nothing else in the three apps changes.
+**Two questions:**
+- a) **Is it still a yes with that?** My advice: yes.
+- b) **The licence pages** of Kontor, Zeiten and Belege do not name Protocol Buffers, though it is in them today already. BSD-3 asks for its notice in the app. Proposal, one line and the text of the licence below it: „Protocol Buffers – Google LLC – BSD-Lizenz (3 Klauseln)“. May I add it in the same commit? My advice: yes.
+**3. After that** comes the complete run on everything of point 1 together, then the list goes to you for the owner.
+**4. Colour of the line in A2:** noted, pictures in amber and in the information colour, light and dark, when A2's turn comes. He chooses.
