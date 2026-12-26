@@ -795,6 +795,7 @@ Test case 10 („springt direkt zu diesem Entwurf“) stays true; none of its pi
 **Seen on the way, not touched** (only read)
 1. **Sharing a delivery note or an offer has no safety net:** when making or writing the PDF fails (phone full), the error is not caught and Kontor closes. Reminder and „PDF speichern“ do it right. Small; I would do it next. (`OrderEditorScreen.kt:275`, `OfferEditorScreen.kt` „Teilen“ and „Drucken“)
 2. **Saving to „Downloads“:** if Android gives no place to write to, nothing is written and the app still says it was saved (`InvoicePrinting.kt`, three times `openOutputStream(uri)?.use`); after a failure an empty file can stay there. The log line is also written before the file.
-3. The tax export's hints open the preview for an invoice without a number, too, if a hint can name one; not checked.
+3. **The customer's history has the same fault:** it lists invoices without a number („Entwurf — noch nicht abgeschlossen“) and opens the preview (`MainActivity.kt`, phone and tablet). The same few lines would do. Yes or no?
+4. The tax export's hints open the preview for an invoice without a number, too, if a hint can name one; not checked.
 
 **Not tested:** a real phone, a full phone, a complete run, the look walk.
