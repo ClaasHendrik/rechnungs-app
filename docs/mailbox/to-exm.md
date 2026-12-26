@@ -877,3 +877,8 @@ OWNER, verbatim: „For the time being, let's continue to implement what we have
 **5. Invoice form:** OWNER, verbatim: „What is the user dioing here? And ultimately they document a sale.“ This is now interface rule 20. What is folded must open by itself if something in it is missing or wrong, and anything that differs from the usual must be readable in the line. The same order for offers and orders is M's SUGGESTION, open.
 **6.** Pictures first for all four, phone and tablet, then the owner decides.
 **7. Backup, small, for topic 3 of 772:** one more line on the page: „Kontor behält zusätzlich die letzten Sicherungen auf diesem Gerät. So können Sie auch ohne Internet zurück.“ And please build nothing that ties Kontor to one single backup place for good; several places are an idea for after 774.
+
+## 2026-12-26 13:05 UTC #98 ORDER, makes #97 more precise (drafts, 773), nothing for now
+**1.** OWNER, verbatim: „if that button is pressed, a new invoice creation goes straight to an empty form“, „The form is only prefilled with earlier data if that has not been saved as invoice or as draft“.
+**2. So:** a button „Als Entwurf speichern“ in the form of a new invoice. Any number of drafts, but at most **one** unsaved input for a new invoice, as today. This replaces „several started invoices side by side“ in #97 and makes point 4 there simpler: #88 A needs no preparation for several unsaved inputs.
+**3. M's SUGGESTION, open:** the coloured line of #88 A over prefilled input offers „Als Entwurf speichern“ and „Verwerfen“, once 773 has the button. A draft may be incomplete, one entry is enough. A draft opened again and changed: the changes belong to that draft, a new invoice stays empty.

@@ -3468,3 +3468,5 @@ back to that list, as before. Changes the behaviour of 721 (`TabNavigation.openI
   invoices side by side with a filter „Entwürfe“, included in the backup. This replaces the entry of 17.12. „No drafts area“.
 - **774:** „Datensicherung“ as the first card in „Mehr“ with the time of the last backup; invoice form in the order customer,
   positions, total, everything else folded into one line. Pictures first for both. Interface rules 20 and 21 are new.
+- Drafts, made precise by Claas the same day: there is a button „Als Entwurf speichern“. After it, a new invoice opens empty.
+  The form is prefilled only with earlier input that was saved neither as invoice nor as draft (so at most one such input).
