@@ -957,3 +957,8 @@ OWNER, verbatim: „many people will not pick up on this and that to me is the b
 ## 2026-12-26 20:31 UTC #107 addition to #105, point 1 (phone calendar, 772)
 The owner wants a fixed standard calendar the user chooses, for example one used for the business. **So:** the setting „Handy-Kalender“ has its own line „Kalender: Geschäft (name@…)“ with „Ändern“, always visible while „immer“ is on. The list shows name, account and colour of every calendar that can be written to. After a change, ask whether our own entries move to the new calendar. If the chosen one is gone: say so and ask again, never change silently to another.
 Please look into it and only report: a choice „Neuen Kalender ‚Kontor‘ anlegen“ (a local calendar on the phone, not in any account) and how it shows up in the Samsung and Google calendar apps.
+
+## 2026-12-26 20:59 UTC #108 ORDER for 773 (final invoice, from TF 75, passed by the owner); picture first, nothing to start now
+**1.** The button „Abschläge abziehen“ stands far above the line items; one fills in the whole job first and then has to go back up. The owner wants it below the line items (or there as well). **So:** the deductions have their place directly below the line items, above the total: whole job, each Abschlag with number, date and amount, „Noch zu zahlen“.
+**2.** M's SUGGESTION, open: they come by themselves once the Vorhaben is chosen, and follow when something changes; the button is then not needed. Finalizing checks them already (`AdvanceInvoices`).
+**3.** The owner did not know what „Vorhaben“ means and thought of a confirmed order. A line under the field: „Der gemeinsame Name für alle Abschläge, z. B. die Baustelle.“ Please look into offering the customer's open orders there, as projects are today.
