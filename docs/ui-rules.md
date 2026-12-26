@@ -31,7 +31,7 @@ Discussion page with mock-ups: https://claude.ai/artifact/1sWyHHaFdTGWe8LVcwLN11
 | 20 | **Ask first: what is the user doing here?** What they came for stands at the top; what we need besides (dates, terms, tax) follows, already filled in, folded into one line that shows its values. First use: invoice form, 774. | agreed (Claas, 26.12.2026) |
 | 21 | **A selection list with ten entries or more has a search field** (customer, supplier, article …). Belongs to rule 19. | agreed (Claas, 26.12.2026) |
 | 22 | **A grey button says why.** It stays tappable, a line next to it names everything that is still missing, and a tap goes to the first gap. (from TF 17) | agreed (Claas, 26.12.2026) |
-| 23 | **A total and its parts always match.** Where one screen shows a total and the lines behind it, the lines add up to it, also after part payments; a line that is partly paid says how much is left. (from the test of instalments) | proposed (M, 26.12.2026), check in 772 |
+| 23 | **A total and its parts always match.** Where one screen shows a total and the lines behind it, the lines add up to it, also after part payments; a line that is partly paid says how much is left. Mandatory, no exceptions: many users trust the numbers and do not check them. (from the test of instalments) | agreed (Claas, 26.12.2026), check in 772 |
 
 ## Navigation structure (menu option B, decided 17.12.2026, build in 743)
 
