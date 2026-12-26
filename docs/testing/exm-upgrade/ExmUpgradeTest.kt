@@ -79,15 +79,19 @@ private const val X = "exm.old"
 @RunWith(Runner768::class) @Config(application = ExmUpdatedApp::class, sdk = [34]) class ExmUpdate768Test : ExmUpdateOver("768")
 @RunWith(Runner769::class) @Config(application = ExmUpdatedApp::class, sdk = [34]) class ExmUpdate769Test : ExmUpdateOver("769")
 @RunWith(Runner770::class) @Config(application = ExmUpdatedApp::class, sdk = [34]) class ExmUpdate770Test : ExmUpdateOver("770")
+@RunWith(Runner771::class) @Config(application = ExmUpdatedApp::class, sdk = [34]) class ExmUpdate771Test : ExmUpdateOver("771")
 class Runner768(c: Class<*>) : RobolectricTestRunner(c) { init { System.setProperty(X, "768") } }
 class Runner769(c: Class<*>) : RobolectricTestRunner(c) { init { System.setProperty(X, "769") } }
 class Runner770(c: Class<*>) : RobolectricTestRunner(c) { init { System.setProperty(X, "770") } }
+class Runner771(c: Class<*>) : RobolectricTestRunner(c) { init { System.setProperty(X, "771") } }
 @RunWith(RobolectricTestRunner::class) class ExmBackup768Test : ExmFromBackup("768", "backup.zip", null)
 @RunWith(RobolectricTestRunner::class) class ExmBackup769Test : ExmFromBackup("769", "backup.zip", null)
 @RunWith(RobolectricTestRunner::class) class ExmBackup770Test : ExmFromBackup("770", "backup.zip", null)
+@RunWith(RobolectricTestRunner::class) class ExmBackup771Test : ExmFromBackup("771", "backup.zip", null)
 @RunWith(RobolectricTestRunner::class) class ExmBackupLocked768Test : ExmFromBackup("768", "backup.rabk", "TEST-passwort-123")
 @RunWith(RobolectricTestRunner::class) class ExmBackupLocked769Test : ExmFromBackup("769", "backup.rabk", "TEST-passwort-123")
 @RunWith(RobolectricTestRunner::class) class ExmBackupLocked770Test : ExmFromBackup("770", "backup.rabk", "TEST-passwort-123")
+@RunWith(RobolectricTestRunner::class) class ExmBackupLocked771Test : ExmFromBackup("771", "backup.rabk", "TEST-passwort-123")
 
 /** The comparison must find one cent in one row and one cent in one line of the sums: 770x is 770 with exactly these two changed. */
 @RunWith(RobolectricTestRunner::class) class ExmBackupControlTest : ExmUpgrade("770x") {

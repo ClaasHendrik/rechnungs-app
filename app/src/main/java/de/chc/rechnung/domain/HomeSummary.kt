@@ -44,6 +44,8 @@ object HomeSummary {
         fun name(id: Long) = customers[id]?.name ?: "–"
         val invoices = db.invoiceDao().getAll()
         val itemsByInvoice = db.invoiceLineItemDao().getAll().groupBy { it.invoiceId }
+        // All at once: asked once per invoice, the page got slower with every invoice ever written.
+        val paymentsByInvoice = db.paymentDao().observeAll().first().groupBy { it.invoiceId }
         val lastReminder = db.reminderDao().getAll().groupBy { it.invoiceId }.mapValues { (_, r) -> r.maxBy { it.level } }
 
         val overdue = mutableListOf<Item>(); var overdueAmount = BigDecimal.ZERO
@@ -54,7 +56,7 @@ object HomeSummary {
             val totals = TaxCalculator.totalsFor(inv, itemsByInvoice[inv.id].orEmpty())
             if (inv.invoiceDate.year == today.year) revenue += totals.grossTotal
             if (inv.status != InvoiceStatus.FINALIZED) continue // cancelled + Storno: nothing open
-            val payments = db.paymentDao().getForInvoice(inv.id).map { it.amount }
+            val payments = paymentsByInvoice[inv.id].orEmpty().map { it.amount }
             val st = PaymentEvaluator.evaluateInvoice(inv, totals.grossTotal, payments, today)
             if (st.isFullyPaid || st.amountDue.signum() <= 0) continue
             val label = "${inv.invoiceNumber ?: "–"} · ${name(inv.customerId)}"

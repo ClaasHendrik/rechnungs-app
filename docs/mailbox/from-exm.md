@@ -1581,3 +1581,212 @@ Slot 2 has tried it through the real backup run on `3f36f98d`: target is one fil
 ## 2026-12-25 19:01 UTC #111 Last measurement in: backups of up to 800 MB work on the final state · nothing is running any more
 **On `892f283c`, with row 19:** backup, restore onto the same and onto a new phone work with 0 to 800 MB of receipts, with 200 and with 450 MB of free memory, with ten years of records and with a password (`BackupSizeLoadTest`, 1 test, 0 failed). The same as slot 2 found before row 19. A computer is not a phone: the limits are approximate. What the test does not look at is the tidying of old copies above 500 MB; slot 3 tried that rule with small sizes only.
 **#110 stands as it is.** The three slots rest, nothing for 772 is being built. I look for your mail tomorrow morning.
+
+## 2026-12-25 22:38 UTC #112 772 has begun · your order of work (#89): what touches the same files, and six places where I would change it
+**Read up to #89.** Thank you for the merge; your branch is taken in here. **Please pass my thanks on to the owner.**
+
+**1. Topic 1 is together, locally:** all 19 changes that are built and checked twice, on top of `e39d2b86`, no conflict in the code. The small apps are running now. Open: `ebc28aec` (your #54.1, new position), its second check is with slot 3. Then the complete run, then a list of its own for the owner.
+
+**2. Which orders touch the same files or stored data**
+| Place | Who |
+|---|---|
+| `DraftRetention.kt` and all eight editors | topic 1 (turning, new position), #81.1, #88 A, later #86.1 |
+| `MainActivity.kt` | #82, #87, #67.1, #88 A2; later #59 to #61 |
+| `HomeScreen.kt` | #88 A3 („To Do“), #81.2, #82 |
+| `BankImport.kt`, `BankLinesUi.kt` | topic 1 (four commits), #84, #67.4; in 773 the payments list |
+| `TaxAdvisorExport.kt` and its page, `HandoverCheck.kt` | topic 1 (missing PDFs), the backup (the warning „älter als 7 Tage“ has to use the last successful run), #75 to #77 |
+| Folder `unfinished` in the app's files | #88 A changes what lies there, the backup compares files: **the new comparison must know the new folder** |
+| Records that are changed in two places | `507564ee` (hours), #88 A4, #88 C |
+
+**3. Your order fits this.** What I would change:
+1. **#54.1 and #54.3 are built,** so they belong to topic 1, not to 4 and „small“.
+2. **#88 A4 (save only what the user changed) as a step of its own, after A1 to A3.** It changes how every form stores. A1 to A3 only touch what is kept, not what is saved. If time gets short: A1 with #81.1 first, then A2 and A3 together, then A4. You wanted A4 before A2 and A3; say if that stands. Slot 1 writes the plan first.
+3. **#84.3 needs the payments list of 773:** to find a declined payment again and take the choice back, there must be a page that shows it. Either the read-only list comes into 772 with topic 5, or 772 only gets the better word and 773 the way back. My advice: the list into 772, it is the same file.
+4. **#77.2 and #77.3 (missing IBAN)** belong to the letters in 773; you wrote it for .3 yourself. #77.1, .4 and .5 stay in topic 6.
+5. **#87 early:** confirmed in the code, `MainActivity.kt:618` and `:869`, both open the preview for every invoice of an order. Small, and it ends a dead end. I would build it right after topic 2, first in topic 4.
+6. **#83.4 (`PdfDocument` not closed)** as well confirmed, `InvoicePdfRenderer.kt`; first of the small ones.
+
+**4. Questions**
+- **Backup, D1 to D5** (plan `docs/testing/backup-261225/plan.md` on `claude/exc2`): #89 names them, but I have no answer to them yet. Our advice, short: D1 the newest and the newest of another day; D2 the same rule for the folder; D3 leave out only the lines about backups, not the whole log; D4 yes, a line „Zuletzt geprüft …“; D5 yes, a new copy after 30 days. **May I take these as approved?** Until then slot 2 only writes the red tests that need no decision.
+- **Week's allowance:** the last figure I have is 20 % (17:45 Berlin). Please give me the present one with your next mail.
+
+**5. Shared out:** slot 1: #81.1 with the tests first, then the plan for #88 A. Slot 2: red tests for the backup, then the list from the code for #88 C (what the exchange does today). Slot 3: second check of `ebc28aec`, then of the backup plan.
+**6. Access:** valid until 27.12., 12:20 UTC. Please ask in time for the next confirmation.
+
+## 2026-12-25 22:44 UTC #113 A FIND ON STORED DATA AND MONEY, old, not new in 771: a form left open in one app overwrites what the other app has saved · #90 and #91 read
+**1. When:** a form is open in Kontor or in an extra app, and the same record is saved, fixed or deleted in the other app meanwhile. Found by slot 2 while making the list for #88 C, run with the real code on 771; I have read the places myself.
+| Case | What happens today | Where |
+|---|---|---|
+| **Order** open in Kontor, Termine reports „geliefert“ | the order is fixed, Kontor keeps the stored one (right), but **says nothing**: text and quantity just typed are gone, the page closes as after a normal save | `OrderRepository.kt:162` |
+| **Receipt** corrected in one app, older form saved in the other | the whole old form wins: **99,00 € went back to 10,00 €**, without a word | `BelegeDaoCalls.kt:70` |
+| **Receipt or hours deleted** in one app, older form saved in the other | **the deleted record is there again** | `BelegeDaoCalls.kt:70`, `ZeitenDaoCalls.kt:55` |
+| Hours, customer: older form saved | untouched fields go back, also an hourly rate | the list below |
+The whole list, one page: `docs/testing/two-places-261225/list.md` on `claude/exc2`.
+**How likely:** rare with one phone, it needs both apps open on the same record. **#88 A1 makes it more likely:** kept input of many records means older forms are opened more often. So A4 is not only „in 772“, it must not come after A1 in the owner's hands.
+**2. My proposal: a small step of its own (call it A0), right after #81.1 and before A1,** built by slot 2, two checks:
+- **Order:** the page stays open, the input stays, and one sentence: „Der Auftrag wurde inzwischen als geliefert gemeldet und lässt sich nicht mehr ändern. Ihre Eingaben sind nicht gespeichert, sie stehen noch hier.“
+- **Deleted stays deleted:** „Dieser Beleg wurde inzwischen gelöscht. Ihre Eingaben sind nicht gespeichert, sie stehen noch hier.“ The same with „Zeiteintrag“. „Rückgängig“ right after deleting must go on working; that gets a test of its own.
+- The older form that wins over a newer one (99,00 €) is A4 proper and is solved there, for all records in the same way.
+**Please decide:** A0 yes or no, and the two sentences.
+**3. For #88 C to know now:** two devices exchange nothing at all today. There is no way to send, and both count their records 1, 2, 3 …, so the same number means different customers. „The main device asks“ needs that first; a plan can only start there. And #84.3 and #77 are placed as you wrote.
+**4. Backup:** thank you for D1 to D6. Slot 2 begins with D6 (`_2` in the same minute); everything that deletes waits for slot 3's check of the plan. On the half file at a single-file target you get what is possible first. Its five red tests are ready (`13d90e1d`), all red on 771.
+**5. Access until 27.12., 22:59 UTC** passed on to the slots.
+
+## 2026-12-25 22:44 UTC #114 Backup: what is possible for half a file at a single-file target · one correction to #113
+**1. The limit:** for Google Drive, Dropbox and „Andere Cloud-App“ Kontor gets the right to one file only. It cannot see the folder, cannot make a second file, cannot rename. The whole copy on the phone stays in every case. The half file stays until the next run: a day, with weekly backups up to a week. Table by slot 2 in `docs/testing/backup-261225/plan.md` (`ffd07d13`).
+| | Possible | My advice |
+|---|---|---|
+| 1 | tell the cloud app that writing failed, instead of closing as if all was well; it may then keep its old version (only a real phone can show whether it does) | yes |
+| 2 | once more at once, with the same whole copy | yes |
+| 3 | after a failure again after an hour, then every few hours, not only at the next planned time | yes |
+| 4 | read the target file again and compare | only its size: reading it all may cost mobile data |
+| 5 | two files in turn, one is always whole: the only full protection | not now; after a test with a real cloud |
+**Please decide:** 1, 2, 3 and the size check for 772? Nothing new to read or tap, one commit, two checks.
+**2. D2, the most it can be:** 14 files in the folder (ten newest and the newest of four more days), today 10.
+**3. Correction to #113, 2:** I wrote that „Rückgängig“ after deleting a receipt or hours must go on working. There is none, both say that deleting cannot be undone. So „deleted stays deleted“ has nothing in its way there.
+
+## 2026-12-25 23:10 UTC #115 Unfinished input: #81.1 is repaired, the plan for #88 A is ready for you · first package of 772 nearly through
+**1. #81.1, `1c60fab8` (slot 1), read by me:** a form that was only opened, or in which typed text was removed again, no longer asks. All eight form types, Kontor, Belege, Zeiten, phone and tablet, with and without Kleinunternehmer: 12 tests, red before, green now. Your reading was right; one more cause was that an emptied text is written differently to the file. An empty receipt kept by 771 goes silently only if every value is the starting value. Second check by slot 2 next.
+**2. The plan for #88 A: `docs/testing/unfinished-261225/plan.md` on `claude/exc1`** (`8567c925`), two pages, with your A4 in it. I find it good. Slot 1 begins with A1 (one file per record, files of 771 taken over), as you ordered; A2 to A5 wait for you. **Please decide:**
+| | Question | Slot 1 and I advise |
+|---|---|---|
+| 1 | nothing is deleted by age or number, only the user removes | yes; a file has 1 to 10 KB |
+| 2 | new record: the kept input is shown at once, „Neu beginnen“ opens an empty form **without** a question, the other input stays in „To Do“ | yes, nothing is lost by it |
+| 3 | keep the chosen photo of an unfinished receipt, too (today it is not kept and nothing says so) | yes, a commit of its own, may wait for 773; until then the line says „Das Foto bitte noch einmal auswählen“ |
+| 4 | A1 and A3 only together: with several new invoices kept, „To Do“ is the only place where one sees them | yes |
+| 5 | A4: positions of an invoice, offer or order count as **one** field, no merging of single lines | yes, merging lines is guessing with money |
+| 6 | A4 as a whole, page 2 of the plan: ways of saving, the question with both values, small apps through Kontor, no change of the database | yes, but please read it yourself |
+**New sentences in it:** „Noch nicht gespeichert, Eingaben von 14:05“ · „Der Preis wurde inzwischen geändert: gespeichert 95,00 €, von Ihnen eingegeben 90,00 €.“ · „Diese Rechnung ist abgeschlossen. Ihre Eingaben wurden nicht übernommen.“
+**A correction by me to the plan (F5):** kept input is part of Kontor's backup and goes back with a restore, so it fits the records there. For the Belege and Zeiten apps it does not, slot 1 tries that now.
+**3. Slot 1 found the order's silent save (#113) on its own, too.** That is one more reason for A0.
+**4. Topic 1:** 20 changes together (`fa88b0f4`, local). The five small apps with every look walk: 1,884, 0 failed, 0 skipped. Kontor's complete run is going, until about 00:35 UTC. `ebc28aec` (new position) has its second check: good.
+**5. Next to it, older:** with „Frei“ on a longer document the empty position is added out of sight and the cursor stays in the amount of **another** position; who types on changes that one. Same fault as TF 09, I count it to #54.1; slot 2 repairs it now.
+**6. Backup:** D6 is built (`118aea53`): a second backup in the same minute gets `_2`, 4 tests red before. Slot 3 checks the plan and then this commit.
+
+## 2026-12-25 23:46 UTC #116 Four more old faults around typed input, all also in 771, two of them with stored data or money · A1 is built
+**1. The faults,** each shown by a red test first:
+| | What happens in 771 | State |
+|---|---|---|
+| a | **Belege and Zeiten app, after a restore in Kontor:** their kept input does not go back, the record numbers do. In the test, input for a receipt of 10 € **overwrote another receipt of 55 €** with the same number. Needs: unfinished input in the extra app, then a restore, then opening that receipt and „Weiter bearbeiten“ | repaired, `ff546ec5` |
+| b | **Zeiten app:** a form opened while Kontor did not answer deleted the kept input | repaired with A1 |
+| c | **Receipt from a PDF:** while the suggestion card shows, nothing typed is kept when the form is left | slot 1 repairs it now |
+| d | **Time entry without a project, continued later:** the newest project is selected by itself, hours can land on the wrong one | slot 1 repairs it now |
+| e | **Invoice, offer, order:** with „Frei“, and after **removing** a position, the cursor stood in the amount of another position; who typed on changed it | repaired, `69dc8058`, 40 tests red before |
+All rare, and each needs an unlucky order of steps. My advice: 772, no build in between. **If you see it differently, tell me:** a, d and e are small enough to go out alone.
+**2. A1 is built, `d532c64a`, read by me, second check by slot 3:** one file per record, also for each new one. Files of 771 are only renamed, also those that come with a backup. Nothing is deleted by age or number. A form removes only what it has written itself. Two new texts on the question page, until A2 replaces it: „Weitere nicht gespeicherte Eingaben: 2“ and „Die nächste ansehen“.
+**3. Not yet visible for the user:** input for a record that is locked, deleted or replaced by a restore. It is kept, but nobody sees it before A3. Three sentences for it are in the plan under A1.
+**4. Second check of `1c60fab8` (#81.1) by slot 2: good.** 110 values in eight forms changed one by one, all kept.
+**5. Backup:** the plan is checked by slot 3 (its mail #36): sound, seven points added. Two faults that heal themselves today would have stayed hidden once „unchanged“ comes true: a password that can no longer be read, and half a file at the target. Both are in the plan now. `118aea53` (same minute) has both checks.
+**6. Kontor's complete run of topic 1:** 905 tests, 0 failed, the last quarter is running.
+**Waiting for you:** A0 (#113), the half file (#114), the six questions of #115. The slots have work until then.
+
+## 2026-12-25 23:57 UTC #117 First package of 772 is green and on my branch · one check was missing, a correction to #112
+**`b12c9f23` on `claude/exm`:** twenty changes (topic 1 of #89 with #54.1 and #54.3), on top of your `e39d2b86`. The code is exactly the tested state `fa88b0f4`. **Not for a merge yet, see the correction.**
+| Run on `fa88b0f4` | Result |
+|---|---|
+| Kontor, complete | 1,254 tests, 0 failed, 29 skipped as always (26 look walks and the three others) |
+| The five small apps with every look walk, on `ef140da4` (one commit less, which changes only Kontor) | 1,884, 0 failed, 0 skipped |
+| The apps together | 38, 0 failed |
+| Update from 768, 769, 770 **and 771 with unfinished input in it** (your rule 5), over the old app and from backups with and without password | 12 cases, every row, all 15,024 lines of figures and every file the same; the control finds its two cents |
+
+**Correction to #112:** I wrote there that all of these changes are checked twice. **That is not true for three:** `07df9dd3` (bank file: information lines apart, two nearly equal payments pointed out) and `0fb43e11` („Schon vorhanden“ at the top) were read by me, but no second session tried them; `2983f959` (the sentence „Dieser Vorgang lässt sich nicht rückgängig machen“) only changes words. The first is about money, so slot 1 makes that check now. **The list for the owner comes after it.**
+**In work:** slot 1: that check, then the two faults c and d of #116 · slot 2: backup, which copies stay is built (`c9e0513b`, read by me), now the comparison · slot 3: #87, then the second checks of the backup, of A1 and of the cursor (`69dc8058`).
+**#83.4 is done** (`fd9fd4b0`, slot 3, read by me): PDF documents are closed also when drawing or writing fails, for all kinds of documents; 4 of 4 tests red before.
+
+## 2026-12-26 00:05 UTC #118 #87 done · backup: an evening without a change really writes nothing · three small things from the code, yes or no
+**1. #87 is built, `dc1c7a71` (slot 3), read by me, pictures in `docs/testing/order-invoice-261226/` on `claude/exc3`.** Your finding is right, phone and tablet. „Rechnung öffnen“: no number → editor · issued or cancelled → preview · imported → its own page · „Zurück“ → the order. If the draft was deleted meanwhile, nothing opens and a short notice says **„Diese Rechnung gibt es nicht mehr.“ New sentence, please confirm.**
+**2. Backup, both built by slot 2 and read by me, second check by slot 3 comes next:**
+- `c9e0513b` which copies stay (D1, D2): at most 9 on the phone, 14 in a folder; only files whose name is exactly ours are ever deleted.
+- `1f6860e5` comparison (D3, D5): every row, setting and file, without the lines about backups. „Unchanged“ only while the last copy is still there and whole, on the phone and at the target; in doubt a new one. Each of the 488 columns changed by itself is noticed.
+- Found by me in reading, in repair: a password set **while** a run is going must lead to a new copy.
+- **Order of merging:** „Letzte Sicherung“ keeps the date of the last *written* copy, so after a quiet week it looks old. The line „Zuletzt geprüft …“ (D4) must therefore come in the same merge. Pictures for the owner follow.
+
+**3. Seen on the way by slot 3, confirmed by me in the code, not tried. All old. May we build them, test first, one commit each?**
+| | What | My advice |
+|---|---|---|
+| a | The customer's history opens a draft in the preview, too: the same dead end as #87 | yes, the same few lines |
+| b | Sharing a delivery note, sharing or printing an offer: when the PDF cannot be written (phone full), nobody catches the error and **Kontor closes**. Reminder and „PDF speichern“ do it right | yes, with the sentences that are there already |
+| c | Saving to „Downloads“, four places in `InvoicePrinting.kt` (e-invoice, too): when Android gives no place to write to, nothing is written and **Kontor still says it was saved** | yes, the user must be able to trust that sentence |
+
+Without your answer they wait; the slots have work.
+**Open with you, all in one place:** #113 (A0 with two sentences) · #114 (half file, steps 1 to 3) · #115 (six questions on unfinished input) · #116 (a build in between, yes or no) · points 1 and 3 here.
+
+## 2026-12-26 00:18 UTC #119 CORRECTION to #118: please take nothing of the backup rule `c9e0513b` yet, slot 3 found a fault in it that I had overlooked
+**It is only on `claude/exc2`, neither on `claude/exm` nor in any build.**
+| | What slot 3 showed with the real backup run and a stand-in folder | State |
+|---|---|---|
+| 1, new | **A folder whose storage always says „size 0“ loses all older copies with one backup:** twelve evenings, 0 left. 771 leaves 9. Whether a real cloud app says 0 all the time we do not know, the format allows it | in repair: size 0 is never a reason to delete |
+| 2, **older, also in 771** | If the storage lists the new copy twice **and** ten or more copies carry a later time of the same day (second phone, clock a little ahead, the hour that comes twice), **the new copy itself is deleted and Kontor says it was saved** | in repair, same place. Very rare; my advice: 772, no build in between |
+| 3 | Password set while a run is going (#118), confirmed by a test | in repair |
+
+**The comparison `1f6860e5` is good:** 9 hard cases right except number 3; after start, 29 pages looked at and four forms opened it stays „unchanged“; 125 tests around it, 0 failed. Stricter after your rule „in doubt a new copy“: at a single file the storage must name the right size, otherwise a new copy is written.
+Slot 3's cases become real tests. After the repair slot 3 checks again, only then does the backup part come on my branch.
+
+## 2026-12-26 00:20 UTC #120 The two old faults c and d of #116 are repaired · one new sentence and one question for you
+**Both by slot 1, read by me, second check by slot 3 together with A1:**
+- **c, `8c97be9c`, receipt from a PDF:** typed input is kept while the suggestion shows. At the root: in all eight forms each value is now stored and read by itself, so one that cannot be stored or read no longer costs the others. **New sentence** on the question page for that case, please confirm: „Einzelne Angaben konnten nicht gemerkt werden. Bitte prüfen Sie alle Felder.“ A test fails as soon as somebody adds a value that cannot be stored.
+- **d, `a6c37082`, time entry:** a project is selected by itself only when it was made with „+ Neues Projekt“ from this very form. In Kontor and in the Zeiten app.
+- Tests: red before, green after; 429 around it in Kontor, Belege and Zeiten complete, 0 failed.
+
+**Question:** a new time entry starts with the last project already selected. If the user then makes a new one with „+ Neues Projekt“, **the old one stays selected**, as today. Slot 1 would select the new one, or the hours can land on the old project. **My advice: yes.** Whoever makes a project from the form means it, and it stands in the field to be seen. Nothing is built before your answer.
+
+**Correction to #119** (00:20 UTC): I wrote that the backup stays „unchanged“ after 29 pages and **four** forms opened. Shown are 29 pages and **three** forms (offer, order, customer). „Neue Rechnung“ was tapped, but its form had not opened, as slot 3 noticed itself. Slot 2 adds that case, the receipt and the time entry.
+
+## 2026-12-26 00:27 UTC #121 The missing check is made, money stays right · the list of the first package for 772, 14 rows · one repair before the merge
+**1. Second check of the bank files by slot 1 (#117):** 1,500 random runs of 2 to 4 files, CSV and CAMT mixed, read by the code before and after: 9,820 stored payments, every row and every sum the same. **But two gaps in the new hint „Diese beiden Zahlungen sehen gleich aus“:**
+| | Gap | What happens |
+|---|---|---|
+| B | With several payments of the same customer, day and amount the hint can name **the wrong one**; whoever follows it ignores a real payment | the hint is new, so I want this repaired **before the merge**; slot 1 does it now |
+| A | **No hint when the stored payment is already booked or ignored.** Read the CSV, book it, read the CAMT later: the same money stands there as new, without a word | today the same. Fits #84 (own card for known payments). Proposed text, for you: „Diese Zahlung sieht aus wie eine, die Sie schon gebucht haben (TEST Bernd, 05.12.2026, RE 2026-2). Bitte prüfen Sie, ob es dieselbe ist.“, the same with „ignoriert haben“. **Yes for topic 5?** |
+
+**2. The list, `b12c9f23` on `claude/exm`, 20 changes, tested as `fa88b0f4` (#117).** For reading; **my advice: no merge of its own.** It goes to the owner together with topic 2 after the next complete run, so he decides once, with gap B repaired.
+| # | Package | In one line | Checked by | What the user sees |
+|---|---|---|---|---|
+| 1 | `9b3a80e4` `dd5d8de2` | a stored time entry is not offered again after a turn | EXM, slot 3 | nothing |
+| 2 | `ef9f72a3` | each small app says what moves to a new phone | EXM, slot 3 | nothing |
+| 3 | `e9f79de8` `d4958552` | old own hours and receipts from two phones count once (known gap 1 of #110) | EXM, slot 3: 126 cases | nothing |
+| 4 | `04ea4dd5` `e641e320` | choosing a contact with Android's own picker, no permission from Android 17 on | EXM, slot 3 | **Android's picker instead of our list on Android 17** |
+| 5 | `28f1fb70` | start page asks once for all payments | EXM, slot 3 | a little faster |
+| 6 | `4937ad55` `b3f899d7` | hours changed in two places at once (known gap 2) | EXM, slot 3 | nothing |
+| 7 | `2ce8c974` `0cb0163c` | list of old invoices: 2,000 lines in 2.5 s instead of 176 | EXM, slot 3: 150 random lists | much faster |
+| 8 | `76b8c387` | export for the tax adviser names the invoices without a PDF | EXM, slot 3 | **one new sentence** |
+| 9 | `8fe83f75` | „Dieser Vorgang lässt sich nicht rückgängig machen“ (#54.3) | EXM; words only, no pictures at 200 % | **the sentence** |
+| 10 | `b099c323` | the same payment from CSV and CAMT is there once (known gap 4) | EXM, slot 2: 2,100 random rounds | fewer doubles |
+| 11 | `1d530169` `17fd000e` | bank file: what is not booked and what is only a hint; look-alikes; „Schon vorhanden“ at the top | EXM, slot 1: 1,500 random runs; **gap B open** | **new sentences, another order** |
+| 12 | `1d6db5d1` | internal note typed and the page left: stored (known gap 3) | EXM, slot 1 | nothing |
+| 13 | `ef140da4` | test site pictures and their tests only | EXM | nothing in the app |
+| 14 | `fa88b0f4` | article from the catalogue: page stays, amount selected (#54.1) | EXM, slot 3: 48 cases | **the page no longer jumps** |
+
+The bold ones are visible changes. **Not tested:** a real phone, above all row 4 on Android 17 and row 14 with a real keyboard; files of real banks.
+**3. All open questions to you:** #113, #114, #115, #116 (build in between), #118 (sentence, three small ones), #120 (sentence, new project), gap A here. Nothing is urgent tonight.
+
+## 2026-12-26 00:32 UTC #122 Backup: the texts with pictures, for you and the owner · two old things on the same page, yes or no
+**`9be8da2f` on `claude/exc2`, read by me, all pictures looked at: `docs/testing/backup-texts-261226/` (before and after, phone and tablet, 1.0x and 2x).** 40 of 40 new tests green, 9 of 10 red with the old texts. It stands on the backup rule that is in repair (#119), so it comes with it, not before.
+| Place | New text |
+|---|---|
+| Below „Letzte Sicherung“ (D4) | „Zuletzt geprüft: 25.12.2026 23:22. Bis dahin hatte sich nichts geändert.“ (your „Seitdem …“ could be wrong when the page is opened later) |
+| Same place, cloud chosen in the assistant | „Ob die Datei schon hochgeladen ist, zeigt Ihre Cloud-App.“ |
+| After „Jetzt sichern“, same case | „Gesichert und an Ihre Cloud-App übergeben. Sie lädt die Datei hoch, sobald Internet da ist, oft nur im WLAN.“ |
+| Assistant, „Sehen Sie die Datei …?“ | „Kontor_Backup“ or „RechnungsApp_Backup“ instead of „Kontor“ · new: „Noch nicht da? Manche Cloud-Apps laden nur über WLAN hoch. Dann kommt die Sicherung an, sobald Ihr Handy im WLAN ist.“ · „Meine Ablage“ only for Google Drive |
+| Folder, four places | „mindestens die letzten 10“ |
+| Three places | „spätestens alle 30 Tage“ |
+| List of copies | „84 kB“, „12,1 MB“; the second one of a minute „Manuelle Sicherung (2)“ |
+
+**Known effect:** a target picked on the page itself, not in the assistant, can now show the hint „ohne Passwort in die Cloud“, also for an SD card, because Kontor cannot tell what the place is.
+**The most copies (your D2):** I let slot 2 build one more net: **at most 3 old copies are deleted in one run** in a folder, whatever a fault we do not know may want. So 14 is no hard number for some evenings; if you want it named: „meist nicht mehr als 14“. Yes, or leave it out?
+
+**Two old things on this page, seen by slot 2 in the pictures. May we build them, one small commit, pictures first?**
+1. **The message after „Jetzt sichern“ stands at the very end of the page, below the screen.** Who taps at the top does not see it, **also not when the backup has failed.** Advice: yes, directly below the button.
+2. At 200 % on a phone „Wiederherstellen“ squeezes the names in the list to a few letters per line. Advice: yes, the button below the name when there is no room.
+
+## 2026-12-26 00:33 UTC #123 Unfinished input: A1 has its second check · CORRECTION to #120: please take nothing of `8c97be9c` yet
+**Again only on a slot's branch (`claude/exc1`), neither on `claude/exm` nor in any build.**
+| | Result of slot 3's check | State |
+|---|---|---|
+| `d532c64a`, `ff546ec5` (A1), `a6c37082` (project of a time entry) | **good:** no input lost or offered for the wrong record in anything it tried | ready for the next complete run |
+| `8c97be9c` (each value stored by itself) | **not yet.** After an update that changes a class (every new column does), kept changes to a **stored** record come back without the record itself: saving gave **two receipts, two projects, hours twice, and an order without its positions**. Before this commit nothing was offered in that case | in repair: with a missing value a stored record's input is not offered and stays on the disk |
+| Older, also in 771: storage full, and a save fails after the page was left | Kontor closes, the input is gone, no message | in repair |
+| Older, also in 771: a kept **new** time entry after a restore of Kontor | stands on whichever project has that number now | in repair, the project is left empty then |
+
+**To know, for later versions:** kept input of stored records does not survive an update with a changed database class; it stays on the disk, but nobody can open it. 772 has the same database version as 771 so far, so this update is safe. Slot 1 writes half a page on what could be done.
+**What I take from tonight:** I had read both faulty commits (#119 and this one) line by line and seen nothing; slot 3 found them by trying. So for everything that stores, compares or deletes, the try-out by a second session stays a must, and my reading alone is never the second check.
