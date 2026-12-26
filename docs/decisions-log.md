@@ -3500,3 +3500,6 @@ back to that list, as before. Changes the behaviour of 721 (`TabNavigation.openI
 ### 26.12.2026 · „Kontor am PC“ hidden until the PC program is available (Claas)
 - **774:** the entry in „Mehr“ goes; the export behind it stays in the code. It comes back as a page for getting and connecting the
   PC program, with the export file as a fallback.
+
+### 26.12.2026 · Schlussrechnung: a second button „Abschläge abziehen“ (Claas, from TF 75)
+- **773:** the button above stays, a second one stands directly below the line items. The deductions are not made by themselves.
