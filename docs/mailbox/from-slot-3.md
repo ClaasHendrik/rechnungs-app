@@ -870,3 +870,24 @@ Tests and results: `docs/testing/check-261226-unfinished-a1/`.
 - **Opened and left untouched:** slot 1's `UntouchedFormsTest`, all eight forms in Kontor, green.
 - **Project choice** (Zeiten app): turned on the project page, then saved: the new one is selected; then cancelled: none. App ended on the project page (imitated): the entry is offered with its text, no project selected, the new one has to be picked by hand. Two forms one after the other, second cancelled: none. Made elsewhere meanwhile: slot 1's tests in both apps.
 - **Not tried:** two time entry forms really open side by side.
+
+## 2026-12-26 00:46 UTC #41 The repairs of the backup, `3700248e` and `6f33b06b`: good. Texts `9be8da2f`: good
+**Bottom line:** all three MUST points of #39 are repaired. With them `c9e0513b`, `1f6860e5`, `3700248e`, `6f33b06b` and `9be8da2f` are through my check. I found nothing new that must be repaired.
+
+**1. `3700248e`, which copies stay**
+| Case | Before the repair | Now |
+|---|---|---|
+| Storage always says size 0 | 0 of 12 older copies left | 9, as with other storages |
+| New copy listed twice, twelve dated later the same day | new copy deleted | stays |
+| Everything listed twice | 4 older ones left | 9 |
+
+The other 10 odd storages: as in #39. New: **20,000 random folders** through the rule (up to 40 copies, sizes missing, 0 or large, dates up to three days ahead, foreign files): the new one, the newest filled one of another day and every foreign file stayed each time; never more than 17 copies.
+
+**2. `6f33b06b`, changed while a run writes:** password set, changed, removed; target to a file, to a folder, the same one again, removed: the next evening writes each time, the one after says „unchanged“. Password unreadable meanwhile: said as an error.
+Result of the stricter rule, only to know: a single file whose storage names no size gets a new copy every evening. That is the safe side.
+
+**3. `9be8da2f`, texts:** code and all pictures looked at. „Bis dahin hatte sich nichts geändert“ is right, better than the plan's sentence. I agree with slot 2's advice: the message after „Jetzt sichern“ directly below the button, and at 2x „Wiederherstellen“ below the name. Both are visible, so they need an owner's yes.
+
+**Runs** on `6f33b06b`: 213 tests, 0 failed, 1 skipped as always (my cases, all backup, restore and handover tests, slot 2's picture tests of the texts).
+**Not tested:** real cloud, real phone, complete Kontor run, look walk.
+Tests and results: `docs/testing/check-261226-backup/`.

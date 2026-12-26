@@ -136,4 +136,15 @@ class OddStorageTest {
         val y = Odd.all.last(); y.f.writeBytes(ByteArray(10)); Odd.size = { null }; u("half a copy, no size", auto(), "Unchanged"); Odd.size = { 0L }; u("size 0", auto(), "Done") }
     @Test fun same_practice() { runBlocking { de.chc.rechnung.guide.GuideSeed.base(app); auto(); SampleData.load(app); u("practice data on", auto(), "Done"); u("quiet", auto(), "Unchanged")
         PracticeData.delete(app); u("practice data deleted", auto(), "Done"); u("quiet", auto(), "Unchanged") } }
+    // ---- changed while a run is going (each at the moment the target is opened)
+    private fun during(what: String, f: () -> Unit, want: String = "Done") { customer("TEST $what"); Odd.onOpen = { Odd.onOpen = {}; f() }; val first = auto(); val err = config.lastError; u("$what, next evening (first: ${first.javaClass.simpleName}, error $err)", auto(), want); u("$what, the one after", auto(), "Unchanged") }
+    @Test fun gap_passwordSet() = during("password set", { config.password = "TEST-Passwort-1234" })
+    @Test fun gap_passwordChanged() { config.password = "TEST-Passwort-1234"; during("password changed", { config.password = "TEST-Passwort-5678" }) }
+    @Test fun gap_passwordRemoved() { config.password = "TEST-Passwort-1234"; during("password removed", { config.password = null }) }
+    @Test fun gap_targetToFile() = during("target to a file", { file() })
+    @Test fun gap_sameTargetAgain() = during("same target chosen again", { folder() })
+    @Test fun gap_targetRemoved() = during("target removed", { config.clearTarget() }, "Done or Unchanged")
+    @Test fun gap_fileToFolder() { file(); during("file to folder", { folder() }) }
+    @Test fun gap_unreadableMeanwhile() { config.password = "TEST-Passwort-1234"; customer("TEST z"); Odd.onOpen = { Odd.onOpen = {}; app.getSharedPreferences(BackupConfig.PREFS_NAME, 0).edit().putString("password_enc", "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA").commit() }; auto(); u("password became unreadable meanwhile", auto(), "Failed") }
+    @Test fun gap_goneOutside() { auto(); u("before", auto(), "Unchanged"); config.clearTarget(); u("target taken away between two evenings", auto(), "Unchanged or Done"); folder(); u("folder chosen again", auto(), "Done") }
 }

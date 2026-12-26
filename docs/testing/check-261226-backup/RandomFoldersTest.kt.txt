@@ -1,0 +1,30 @@
+package de.chc.rechnung.safety
+
+import de.chc.rechnung.domain.backup.*
+import org.junit.Test
+import java.time.LocalDateTime
+import java.time.format.DateTimeFormatter
+import kotlin.random.Random
+
+class RandomFoldersTest {
+    private class C(val name: String, val at: LocalDateTime?, val size: Long?)
+    @Test fun random() {
+        val r = Random(772); val fmt = DateTimeFormatter.ofPattern("yyyy-MM-dd_HHmm"); var newGone = 0; var otherGone = 0; var foreignGone = 0; var most = 0; var emptiedDays = 0; var onPhone = 0; var tooBig = 0
+        repeat(20_000) {
+            val now = LocalDateTime.of(2026, 12, 26, 21, 0); val always0 = r.nextInt(5) == 0; val phone = r.nextBoolean()
+            val old = List(r.nextInt(40)) { val at = now.minusMinutes(r.nextLong(-3 * 1440L, 30 * 1440L)); val s = when { always0 -> 0L; r.nextInt(4) == 0 -> 0L; !phone && r.nextInt(4) == 0 -> null; else -> r.nextLong(1, 200_000_000) }
+                C(BackupService.FILE_PREFIX + at.format(fmt) + listOf("", "_manuell", "_auto").random(r) + listOf("", "_2", " (1)").random(r) + listOf(".zip", ".rabk").random(r), at, s) }
+            val foreign = List(r.nextInt(4)) { C(listOf("Urlaub.zip", BackupService.FILE_PREFIX + "2020-01-01_2100 wichtig.zip", BackupService.FILE_PREFIX + "2026-13-01_2100.zip", "Steuer.pdf").random(r), null, 0L) }
+            val new = C(BackupService.FILE_PREFIX + now.format(fmt) + "_auto.zip", now, if (phone) r.nextLong(1, 600_000_000) else null)
+            val budget = if (phone) 500_000_000L else null
+            val gone = BackupTidy.toDelete((old + foreign + new).shuffled(r), new, BackupService.FILE_PREFIX, if (phone) 5 else 10, 5, budget, { it.name }, { it.size }).toSet()
+            val left = old.filter { it !in gone }
+            if (new in gone) newGone++; if (foreign.any { it in gone }) foreignGone++
+            val must = old.filter { it.size != 0L && it.at!!.toLocalDate() != now.toLocalDate() && it.at <= now.plusDays(1) }.maxByOrNull { it.at!! }
+            if (must != null && left.none { it.size != 0L && it.at!!.toLocalDate() == must.at!!.toLocalDate() }) otherGone++
+            if (always0 && old.size >= 9 && left.size < (if (phone) 4 else 9)) { emptiedDays++; if (phone) onPhone++; if (phone && (new.size ?: 0) > budget!!) tooBig++ }
+            most = maxOf(most, left.size + 1)
+        }
+        java.io.File(System.getenv("ZOUT")!!).appendText("random 20000: new gone $newGone, newest of another day gone $otherGone, foreign gone $foreignGone, always-0 folders with too few left $emptiedDays (phone $onPhone, of these new one alone over 500 MB $tooBig), most kept $most\n")
+    }
+}
