@@ -36,6 +36,7 @@ import org.junit.runner.RunWith
 import org.robolectric.Shadows
 import org.robolectric.annotation.Config
 import org.robolectric.shadows.ShadowToast
+import java.io.File
 import java.time.LocalDate
 
 /**
@@ -61,16 +62,34 @@ class PdfNotWrittenTest {
     private fun idle() = Shadows.shadowOf(android.os.Looper.getMainLooper()).idle()
     private fun until(c: () -> Boolean) = compose.waitUntil(30_000) { idle(); c() }
     private fun there(t: String) = compose.onAllNodes(hasText(t)).fetchSemanticsNodes().isNotEmpty()
-    private fun said() = ShadowToast.getTextOfLatestToast() == sentence || there(sentence)
+    private fun said(t: String) = ShadowToast.getTextOfLatestToast() == t || there(t)
     private fun handedOn() = Shadows.shadowOf(compose.activity).nextStartedActivity
     private fun tap(t: String) { until { there(t) }; compose.onNodeWithText(t).let { runCatching { it.performScrollTo() }; it.performClick() }; compose.waitForIdle() }
     private fun icon(t: String) { until { compose.onAllNodes(hasContentDescription(t)).fetchSemanticsNodes().isNotEmpty() }; compose.onNode(hasContentDescription(t)).performClick(); compose.waitForIdle() }
     /** [stays]: something of the page. [act] fails first, then works. */
-    private fun check(stays: String, page: @Composable () -> Unit, worked: () -> Boolean = { handedOn() != null }, act: () -> Unit) {
+    private fun check(stays: String, page: @Composable () -> Unit, worked: () -> Boolean = { handedOn() != null }, says: String = sentence, act: () -> Unit) {
         compose.setContent { RechnungTheme { page() } }; until { there(stays) }
-        CountedPdf.writingFails = true; act(); until { said() }
+        full(true); act(); until { said(says) }
         assertNull("nothing is handed on", handedOn()); assertEquals("the page stays", true, there(stays)); assertEquals("closed", 0, CountedPdf.open.size)
-        CountedPdf.writingFails = false; act(); until(worked)
+        full(false); act(); until(worked)
+    }
+    private fun full(yes: Boolean) {
+        CountedPdf.writingFails = yes
+        for (d in listOf("invoices", "exports")) File(app.cacheDir, d).let { it.deleteRecursively(); if (yes) it.writeText("TEST in the way") }
+    }
+    private fun issued() = runBlocking { app.invoiceRepository.finalize(draft()) }
+    private val file = "Datei konnte nicht erstellt werden. Bitte versuchen Sie es noch einmal."
+
+    @Test fun eInvoiceShared() { val inv = issued(); check("Rechnung ${inv.invoiceNumber}", { InvoicePreviewScreen(inv.id, {}) }, says = file) { icon("Weitere Aktionen"); tap("E-Rechnung (XML) teilen") } }
+    /** Drawing fails before there is anything to save. */
+    @Test fun saved() {
+        val notSaved = "Nicht gespeichert. Bitte versuchen Sie es noch einmal oder wählen Sie einen anderen Speicherort."
+        val id = draft(); check("Entwurf – Vorschau", { InvoicePreviewScreen(id, {}) }, { true }, notSaved) { icon("Weitere Aktionen"); tap("Als PDF speichern") }
+    }
+    @Test fun exportLog() { de.chc.rechnung.domain.ExportLog.record(app, "TEST", "TEST"); check("Export-Protokoll", { de.chc.rechnung.ui.screens.ExportLogScreen {} }, says = file) { icon("Protokoll teilen") } }
+    @Test fun receivedInvoiceToRead() {
+        val id = runBlocking { de.chc.rechnung.domain.ReceivedInvoices.add(app, javaClass.classLoader!!.getResourceAsStream("einvoice/ubl-xrechnung-sample.xml")!!.readBytes(), "TEST.xml"); app.database.receivedInvoiceDao().getAll().last().id }
+        check("Habe ich bezahlt (nur als Merkhilfe für Sie)", { de.chc.rechnung.ui.screens.ReceivedInvoiceScreen(id) {} }) { icon("Lesefassung (PDF)") }
     }
 
     @Test fun offerShared() {

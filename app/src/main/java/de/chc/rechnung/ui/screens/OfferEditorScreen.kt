@@ -468,10 +468,13 @@ fun OfferEditorScreen(offerId: Long, onDone: () -> Unit, onOpenInvoice: (Long) -
                     }, modifier = Modifier.weight(1f), contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 8.dp)) { de.chc.rechnung.ui.components.FitText("Teilen") }
                     OutlinedButton(onClick = {
                         scope.launch {
-                            val (data, document) = renderOffer() ?: return@launch
-                            runCatching { InvoicePrinting.saveToDownloads(context, data.fileBaseName, document) }
-                                .onSuccess { toast("Als PDF im Downloads-Ordner gespeichert: ${data.fileBaseName}.pdf") }
-                                .onFailure { toast(de.chc.rechnung.ui.components.failureText(it, "Speichern fehlgeschlagen", "Nicht gespeichert. Bitte versuchen Sie es noch einmal.")) }
+                            runCatching {
+                                val (data, document) = renderOffer() ?: return@launch
+                                InvoicePrinting.saveToDownloads(context, data.fileBaseName, document)
+                                data.fileBaseName
+                            }
+                                .onSuccess { toast("Als PDF im Downloads-Ordner gespeichert: $it.pdf") }
+                                .onFailure { if (it is kotlin.coroutines.cancellation.CancellationException) throw it; toast(de.chc.rechnung.ui.components.failureText(it, "Speichern fehlgeschlagen", "Nicht gespeichert. Bitte versuchen Sie es noch einmal.")) }
                         }
                     }, modifier = Modifier.weight(1f), contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 8.dp)) { de.chc.rechnung.ui.components.FitText("PDF speichern") }
                 }

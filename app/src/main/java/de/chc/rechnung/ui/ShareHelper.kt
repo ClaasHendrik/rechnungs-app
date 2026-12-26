@@ -7,12 +7,12 @@ import androidx.core.content.FileProvider
 import java.io.File
 
 /**
- * Makes a PDF and hands it on. When that fails (storage full, no app for it), [say] gets one sentence, the page stays and
- * Kontor goes on. „Teilen“, „Drucken“, „Per E-Mail“ and the delivery note all go through here.
+ * Makes a PDF ([what]: or another file) and hands it on. When that fails (storage full, no app for it), [say] gets one sentence,
+ * the page stays and Kontor goes on. „Teilen“, „Drucken“, „Per E-Mail“ and the delivery note all go through here.
  */
-internal inline fun pdfOrSay(say: (String) -> Unit, make: () -> Unit) {
+internal inline fun pdfOrSay(say: (String) -> Unit, what: String = "PDF", make: () -> Unit) {
     try { make() } catch (e: kotlin.coroutines.cancellation.CancellationException) { throw e } catch (e: Throwable) {
-        say(de.chc.rechnung.ui.components.failureText(e, "PDF konnte nicht erstellt werden", "PDF konnte nicht erstellt werden. Bitte versuchen Sie es noch einmal."))
+        say(de.chc.rechnung.ui.components.failureText(e, "$what konnte nicht erstellt werden", "$what konnte nicht erstellt werden. Bitte versuchen Sie es noch einmal."))
     }
 }
 

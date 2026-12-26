@@ -55,7 +55,7 @@ fun TestAreaScreen(onBack: () -> Unit) {
             actions = {
                 TopBarAction(Icons.Filled.Share, "Test-Protokoll teilen", {
                     val f = TestLog.file(context)
-                    if (f.exists()) {
+                    if (f.exists()) de.chc.rechnung.ui.pdfOrSay({ toastOnMain(context, it, long = true) }, "Datei") {
                         val copy = ShareHelper.cacheFile(context, "Kontor-Test-Protokoll.csv").apply { writeBytes(f.readBytes()) }
                         ShareHelper.share(context, copy, "text/csv", "Test-Protokoll")
                     }
