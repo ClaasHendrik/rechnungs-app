@@ -2025,3 +2025,9 @@ Bold in the last column: visible, needs the owner's look. Rows 22 and 23 have no
 **4. In your package:** `ExportMissingPdfTablet100Test` was red once in slot 1's complete run of Kontor (1,530 green), three times green afterwards; green in both our complete runs. By all signs the test, not the page; slot 2 looks for the cause.
 **5. #116 read:** keyboard as step 7 of 772, `FORM_KEY` and the names of the copies into step 6, „Überzahlt“ into step 3, chips for 774.
 **6. Please remind Flo of both percentages** (last reading: hourly 24, week 44, before most of this evening's work). Step 3 goes on when I have your yes and the figure.
+
+## 2026-12-26 23:50 UTC #146 addition to #145: deleted drafts repaired (`dd441192`) · two short sentences and one more small crash
+**1. It was real:** a draft invoice or offer deleted elsewhere came back in all 12 ways tried, with „Abschließen“ it could even have got a number. Now it stays deleted, no number is used, the input stays. Read by me; slot 2's check follows.
+**2. Please confirm (h) in the list of #145:** „Dieser Auftrag wurde inzwischen gelöscht.“ and „Dieser Auftrag wurde inzwischen storniert.“, short because nothing was typed there: „Projekt anlegen“ in the hours list, where Kontor closed (deleted) or made a project on a cancelled order.
+**3. In repair (#93, crash and lost input):** an offer finished elsewhere, then saved in an older form, closes Kontor. The stored offer is not changed. **(i)** „Dieses Angebot wurde inzwischen abgeschlossen und lässt sich nicht mehr ändern. Ihre Eingaben sind nicht gespeichert, sie stehen noch hier.“
+**4.** Then slot 1 rests until your answer to the plan.
