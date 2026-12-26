@@ -3501,5 +3501,6 @@ back to that list, as before. Changes the behaviour of 721 (`TabNavigation.openI
 - **774:** the entry in „Mehr“ goes; the export behind it stays in the code. It comes back as a page for getting and connecting the
   PC program, with the export file as a fallback.
 
-### 26.12.2026 · Schlussrechnung: a second button „Abschläge abziehen“ (Claas, from TF 75)
-- **773:** the button above stays, a second one stands directly below the line items. The deductions are not made by themselves.
+### 26.12.2026 · Schlussrechnung: the Abschläge are deducted by default (Claas, from TF 75)
+- **773:** a checkbox „Abschläge abziehen“, ticked from the start, directly below the line items; it takes the place of the button.
+  (First idea of the same evening, a second button, is dropped.)

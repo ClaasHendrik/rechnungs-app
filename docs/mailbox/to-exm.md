@@ -966,3 +966,8 @@ Please look into it and only report: a choice „Neuen Kalender ‚Kontor‘ anl
 ## 2026-12-26 21:02 UTC #109 correction to #108: decided by the owner
 OWNER, verbatim: „keep and create a second one“, and in TF 75: „first enter the total amount and then have just below that entry field (collection) the option to press "Abschläge abziehen", but keep the option above anyway“.
 **So for 773:** the button above stays, a second one with the same words and the same effect stands directly below the line items. **#108, point 2 (deductions by themselves) is withdrawn.** Test: both buttons, in any order and pressed twice, deduct every Abschlag exactly once (the owner tried this on the phone with today's button: right). Points 1 (deductions shown below the items) and 3 stay.
+
+## 2026-12-26 21:03 UTC #110 replaces #109 and point 2 of #108: decided by the owner (773)
+OWNER, verbatim: „let it just be standard (with a checkmark-box ticked positive) that the Abschläge are deducted on the Schlussrechnung“.
+**So:** a checkbox „Abschläge abziehen“, ticked from the start, directly below the line items with the deductions under it. Once the Vorhaben is chosen they are there, and they follow when the Vorhaben or „Einzeln / Zusammengefasst“ changes. The checkbox takes the place of the button; there is no second button (M's reading, the owner is told). Each Abschlag is deducted exactly once, whatever is tapped.
+**Unticked:** the deductions go, and a line at the checkbox says what is missing. Finalizing without them is refused today (`AdvanceInvoices`, check before finalizing); that stays, with a sentence that says why (rule 22). Drafts of older versions with deductions open as ticked, those without: ask nothing, tick and show. Picture first, M3 reads it (money).
