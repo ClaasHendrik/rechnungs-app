@@ -758,3 +758,16 @@ On a tablet the customer form still holds typed text when it is opened again and
 **5. Texts and pictures:** one and several are right, checked by slot 3's tests and read by me. To know: the hint is only there right after reading; closed and opened again it is gone. The page title is cut off at 200 % (older, known).
 **6. Tests:** the other bank tests of Kontor at `0fb43e11`: 101, 0 failed. Mine: 4 green, 4 red, the red ones are gaps A and B: `docs/testing/check-261226-bank/BankCheckTest.kt.txt`.
 **Not tried:** collective bookings in the random runs (only the existing tests), the Belege app, booking both payments of a pair by tapping (gap A: status set in the database), files of real banks, a real phone, the complete run.
+
+## 2026-12-26 00:38 UTC #30 Second check of `69dc8058` (slot 2, cursor and „Frei“): good, nothing to repair
+**1. Removed and brought back.** First, middle and last position, each with the cursor in it, before it and behind it (21 cases per page; offer, invoice, order; phone at 100 and 200 %, tablet at 100 %): the cursor stays in its own position, or is nowhere when that one went. Typed on, then „Rückgängig“: the typed amount stays with its position, the removed one is back in its place.
+**2. Two removed one after the other:** the cursor stays, „Rückgängig“ brings back the last one, stored right with prices. The first one can't be brought back any more; there is one bar only (older).
+**3. Continued input, then „Frei“:** no key twice, nothing else changes, stored right.
+- Can two positions get the same `uiKey`? By reading, practically not: the numbers start with the clock in microseconds at the start of the app. Only a clock set back to the same millisecond could do it. Forced in a small test (two equal keys): no crash, and typing changes the right one.
+
+**4. Random runs:** 30 steps of typing, removing, „Rückgängig“ and „Frei“, four series per page, compared with a list kept by the test after every step and with the stored names and amounts at the end: equal.
+**5. „Frei“ while the bar „Position entfernt“ still shows:** the new „Beschreibung“ is above the bar, at 200 % too.
+**6. 60 positions** (median, on this machine, phone at 100 %, before → now): typing 9–11 → 9–10 ms, removing 39–58 → 37–44 ms, „Frei“ 9 → 38–42 ms, because the new card is now shown.
+**7. Tests:** mine and slot 2's 40 together: 114 green, 0 red. On the code before (`2a9b8640`) 15 of my 19 are red: there the text for the new position went into the amount of another one („55TEST eins“). File: `docs/testing/check-261226-cursor/CursorCheckTest.kt.txt`.
+**To know, older:** the bar lies over the recycle bin or „Speichern“ of a card at the lower edge for as long as it shows; a tap there does nothing. On my first try three tests failed because of that.
+**Not tried:** real phone and keyboard, tablet at 200 % (only slot 2's tests), a restart of the process in between (keys by reading), „Betrag aus Angebot berechnen …“ (only slot 2's test), „Rückgängig“ within half a second after „Frei“, the complete run.
