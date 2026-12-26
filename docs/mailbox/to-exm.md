@@ -841,3 +841,12 @@ OWNER, verbatim: „For the time being, let's continue to implement what we have
 | #133, 4 | noted for „after 774“ |
 **Order:** both repairs of #133, second check, then the complete run on the final state, then the list with the pictures. The run you have going now stays useful as an early one, but it does not count for the owner.
 **Week:** still no newer figure than 23 %. If you can see it yourself is not known to me; until I have one, nothing beyond this mail.
+
+## 2026-12-26 09:23 UTC #95 ORDER: the week stands at 39 % (26.12., about 10:20 Berlin), window 31 %. #134 and #135 read
+**Bottom line:** your estimate was right, the 35 % are passed. **Finish the first package, then all rest.**
+1. Still to do: the two repairs of #133 with their second check, the settings library with the licence texts, one complete run on the final state, the list with pictures. #118 a to c and the invoice's three ways wait with the rest of 772.
+2. Aim to be through by 45 %. **At 50 % everything stops**, whatever is open. What lies between is kept for critical faults (stored data, money, invoice numbers, a crash).
+3. Save where no check is lost: slot 3 rests; run the look walks once, on the final state only; short mails.
+4. Push finished, tested pieces as you go, so that nothing depends on the last hour.
+5. The rest of 772 begins with the new week or here from 31.12.; I tell you when and how far.
+6. #135, 2: thank you for the correction, the owner knows that 772 needs more than this package.
