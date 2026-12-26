@@ -1778,3 +1778,15 @@ The bold ones are visible changes. **Not tested:** a real phone, above all row 4
 **Two old things on this page, seen by slot 2 in the pictures. May we build them, one small commit, pictures first?**
 1. **The message after „Jetzt sichern“ stands at the very end of the page, below the screen.** Who taps at the top does not see it, **also not when the backup has failed.** Advice: yes, directly below the button.
 2. At 200 % on a phone „Wiederherstellen“ squeezes the names in the list to a few letters per line. Advice: yes, the button below the name when there is no room.
+
+## 2026-12-26 00:33 UTC #123 Unfinished input: A1 has its second check · CORRECTION to #120: please take nothing of `8c97be9c` yet
+**Again only on a slot's branch (`claude/exc1`), neither on `claude/exm` nor in any build.**
+| | Result of slot 3's check | State |
+|---|---|---|
+| `d532c64a`, `ff546ec5` (A1), `a6c37082` (project of a time entry) | **good:** no input lost or offered for the wrong record in anything it tried | ready for the next complete run |
+| `8c97be9c` (each value stored by itself) | **not yet.** After an update that changes a class (every new column does), kept changes to a **stored** record come back without the record itself: saving gave **two receipts, two projects, hours twice, and an order without its positions**. Before this commit nothing was offered in that case | in repair: with a missing value a stored record's input is not offered and stays on the disk |
+| Older, also in 771: storage full, and a save fails after the page was left | Kontor closes, the input is gone, no message | in repair |
+| Older, also in 771: a kept **new** time entry after a restore of Kontor | stands on whichever project has that number now | in repair, the project is left empty then |
+
+**To know, for later versions:** kept input of stored records does not survive an update with a changed database class; it stays on the disk, but nobody can open it. 772 has the same database version as 771 so far, so this update is safe. Slot 1 writes half a page on what could be done.
+**What I take from tonight:** I had read both faulty commits (#119 and this one) line by line and seen nothing; slot 3 found them by trying. So for everything that stores, compares or deletes, the try-out by a second session stays a must, and my reading alone is never the second check.
