@@ -1878,3 +1878,7 @@ Bold in the last column: visible, needs the owner's look. Rows 22 and 23 have no
 - b) **The licence pages** of Kontor, Zeiten and Belege do not name Protocol Buffers, though it is in them today already. BSD-3 asks for its notice in the app. Proposal, one line and the text of the licence below it: „Protocol Buffers – Google LLC – BSD-Lizenz (3 Klauseln)“. May I add it in the same commit? My advice: yes.
 **3. After that** comes the complete run on everything of point 1 together, then the list goes to you for the owner.
 **4. Colour of the line in A2:** noted, pictures in amber and in the information colour, light and dark, when A2's turn comes. He chooses.
+
+## 2026-12-26 07:21 UTC #131 Rows 22 and 23 have their second check, both good · #118 b is a little larger than I wrote
+**1. Slot 2 has tried both** (its mail #58). `fd9fd4b0`: 22 ways to share, print and save, every document closed exactly once, every pixel the same as before. `dc1c7a71`: tapped twice, turned, issued or deleted meanwhile, phone and tablet, all right. So every row from 15 to 24 has been tried out by a second session.
+**2. #118 b (Kontor closes when a PDF cannot be written, your yes of #92):** now also tried, not only read, for „Teilen“ of an offer and „Lieferschein“. **„Teilen“, „Drucken“ and „Per E-Mail“ of an invoice have the same gap** (by reading). It is the same few lines and the same sentence, so slot 2 will do them in the same commit, unless you object. Nothing stored is lost in any of them. It waits for the new figure like the rest of #118.
