@@ -62,7 +62,8 @@ open class OrderUiTest : GuideHarness() {
         shot("ORDER_03_bestaetigt", null, text("Rechnung öffnen"))
         tap(text("Rechnung öffnen"))
 
-        waitForText("Entwurf – Vorschau")
+        // 772: without a number it opens in the editor, where it can be finished (before: the preview, where it cannot).
+        waitForText("Rechnung abschließen", substring = true)
         shot("ORDER_04_rechnung")
     }
 }
