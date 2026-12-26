@@ -3489,3 +3489,5 @@ back to that list, as before. Changes the behaviour of 721 (`TabNavigation.openI
 - The plan itself (amounts, dates, oldest first) is right and now has its own test (`round772/InstallmentPlanTest`).
 - **772:** a reminder asks only for the instalments that are past their date, not for the whole rest; „überfällig“ on the start
   page and in „Offene Posten“ counts the same amount; the e-invoice carries the same plan as the PDF.
+- Every newly missed instalment starts at the lowest stage, a friendly „Zahlungserinnerung“ (Claas).
+- New rule 23 (`docs/ui-rules.md`): a total and its parts on one screen always match.
