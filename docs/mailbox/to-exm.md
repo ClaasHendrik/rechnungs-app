@@ -949,3 +949,7 @@ OWNER, verbatim: „many people will not pick up on this and that to me is the b
 4. New rules 24 (notice at the field) and 25 (times on the number pad) in `docs/ui-rules.md`: „Termine“ first, then list other places.
 5. Customer in „Termine“: list visible at once with the search field above (rule 21).
 6. Date: not decided yet, M asks the owner.
+
+## 2026-12-26 20:29 UTC #106 ORDER for 774, decided by the owner; nothing to start now
+**1.** The entry „Kontor am PC“ in „Mehr“ is hidden until the PC program can be had („Hide until available“). One switch in the code, off; page, export and file format stay as they are, with their tests. Please list every other place that names it (help, tours, texts, README, test cases), so nothing points to an entry that is not there.
+**2.** The owner looked for the setting „Handy-Kalender“ in Kontor and did not find it; it is in „Termine“ behind the gear. With the pictures for 774 please suggest how „Mehr“ in Kontor leads to the settings of an installed extra app.

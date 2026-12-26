@@ -3496,3 +3496,7 @@ back to that list, as before. Changes the behaviour of 721 (`TabNavigation.openI
 - Rules 24 and 25 (`docs/ui-rules.md`): notices stand at the field; times are typed on the number pad and completed.
 - **772:** „immer“ in the phone calendar asks which calendar and whether existing appointments go in; a refused one stays out. A typed
   staff name is never lost.
+
+### 26.12.2026 · „Kontor am PC“ hidden until the PC program is available (Claas)
+- **774:** the entry in „Mehr“ goes; the export behind it stays in the code. It comes back as a page for getting and connecting the
+  PC program, with the export file as a fallback.
