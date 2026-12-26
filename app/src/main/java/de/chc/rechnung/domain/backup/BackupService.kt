@@ -38,7 +38,7 @@ object BackupService {
     const val DB_NAME = "rechnungen.db"
     const val LOCAL_DIR = "backups"
     const val LOCAL_KEEP = 5
-    /** The newest copy of each of the last days stays as well: at most 9 copies on the device and 14 in a folder. */
+    /** The newest copy of each of the last days stays as well: at most 9 copies on the device and usually 14 in a folder. */
     private const val KEEP_DAYS = 5
     private const val SAFETY_KEEP = 3
     /** Without any change a new backup is written after this time at the latest. */
@@ -391,8 +391,10 @@ object BackupService {
                 val new = all.firstOrNull { it.uri == file.uri } ?: (file.name ?: name).let { n -> all.firstOrNull { it.name == n } }
                 // Not there, or the storage says that only a part of it is: then no older copy goes. (0: many name the size later.)
                 if (new == null || (sizeOf(context, new) ?: 0L) in 1 until source.length()) return@use file.uri
-                BackupTidy.toDelete(all, new, FILE_PREFIX, TARGET_KEEP, KEEP_DAYS, null, { if (it === new) name else it.name.orEmpty() }, { if (it === new) null else sizeOf(context, it) })
-                    // Last net: never the one just written, nor another file with its name.
+                val nameOf = { f: DocumentFile -> if (f === new) name else f.name.orEmpty() }
+                val wanted = BackupTidy.toDelete(all, new, FILE_PREFIX, TARGET_KEEP, KEEP_DAYS, null, nameOf) { if (it === new) null else sizeOf(context, it) }
+                BackupTidy.net(wanted, all, new, FILE_PREFIX, TARGET_KEEP, name = nameOf)
+                    // Never the one just written, nor another file with its name.
                     .forEach { old -> if (old.uri != file.uri && old.uri != new.uri && old.name != new.name) runCatching { old.delete() } }
                 new.uri
             }

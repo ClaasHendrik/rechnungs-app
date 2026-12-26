@@ -54,4 +54,16 @@ internal object BackupTidy {
         }
         return order.filter { it !in stay }.map { it.item }
     }
+
+    /**
+     * The net under the rule in a folder, in case the rule ever has a fault: of [wanted] (from [toDelete], lowest last) go at
+     * most [limit] in one run, and only while [newest] of [all] are left; never the one just written nor the newest before
+     * it. Each run adds one copy, so normally one goes. After the update a few too many can lie there for some evenings.
+     */
+    fun <T> net(wanted: List<T>, all: List<T>, written: T, prefix: String, newest: Int, limit: Int = 3, name: (T) -> String): List<T> {
+        val ours = all.filter { it != written && name(it).startsWith(prefix) }
+        val before = ours.filter { name(it) < name(written) }.maxByOrNull(name)
+        val mayGo = minOf(limit, ours.size + 1 - newest).coerceAtLeast(0)
+        return wanted.filter { it in ours && it != before }.takeLast(mayGo)
+    }
 }

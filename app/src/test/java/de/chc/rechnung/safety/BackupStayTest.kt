@@ -56,7 +56,7 @@ class BackupStayTest {
     @Test fun byHandLeavesTheEveningsInTheFolderAlone() {
         val now = LocalDateTime.now().withHour(12)
         val evenings = put(place, evenings(2..5))
-        val byHand = put(place, (1..12).map { BackupService.fileName(false, now.minusDays(1).minusMinutes(it.toLong()), manual = true) })
+        val byHand = put(place, (1..11).map { BackupService.fileName(false, now.minusDays(1).minusMinutes(it.toLong()), manual = true) })
         val new = done(run(force = true))
         // Ten newest, and with today and yesterday the evenings of three more days.
         assertEquals((evenings.take(3) + byHand.take(9) + new).sorted(), names(place))
@@ -87,7 +87,7 @@ class BackupStayTest {
 
     @Test fun filesOfTheUserStay() {
         val mine = put(place, listOf("Urlaub.zip", BackupService.FILE_PREFIX + "2020-01-01_2100 wichtig.zip", BackupService.FILE_PREFIX + "alt.zip"))
-        val old = put(place, evenings(1..12)); val again = put(place, listOf(old.last().replace(".zip", " (1).zip")))
+        val old = put(place, evenings(1..11)); val again = put(place, listOf(old.last().replace(".zip", " (1).zip")))
         assertEquals("a copy the storage gave a number is ours", 1, again.size)
         assertEquals((mine + old.take(9) + done(run(force = true))).sorted(), names(place))
     }

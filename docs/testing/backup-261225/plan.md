@@ -90,7 +90,7 @@ kB does not show every change: a few letters more can give the same size. The wi
 | | Decision |
 |---|---|
 | D1 | over 500 MB: the newest and the newest of another day stay |
-| D2 | same rule for the folder; texts say „mindestens zehn“. **Most it can be: 14 files** (ten newest + the newest of four more days), today 10 |
+| D2 | same rule for the folder; texts say „mindestens zehn“. **Usually not more than 14 files** (ten newest + the newest of four more days), today 10; in one run at most three go |
 | D3 | leave out only the log lines about backups |
 | D4 | line „Zuletzt geprüft …“, picture for the owner first |
 | D5 | a new backup after 30 days, „spätestens alle 30 Tage“ in the text |

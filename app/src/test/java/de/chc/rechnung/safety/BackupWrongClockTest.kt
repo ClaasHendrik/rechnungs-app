@@ -151,7 +151,7 @@ class BackupWrongClockTest {
 
     /** The storage gave the new file another name: it is still the one that stays. */
     @Test fun folderNameWasTaken() {
-        toFolder(); inYears(10, TestDocuments.root)
+        toFolder(); inYears(9, TestDocuments.root) // in one run at most three go
         val now = LocalDateTime.now()
         val taken = (0L..2L).map { File(TestDocuments.root, name(now.plusMinutes(it))).apply { writeText("TEST alt") }.name }
         val new = done(backup())
