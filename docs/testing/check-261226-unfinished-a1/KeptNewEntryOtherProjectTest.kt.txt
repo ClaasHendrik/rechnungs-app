@@ -66,12 +66,13 @@ class KeptNewEntryOtherProjectTest {
         tap("TEST Keller"); tap("Zeit erfassen"); formOrQuestion("Was wurde gemacht?"); say("Kontor restored, project 7 is another one: offered ${there("Weiter bearbeiten")}")
         if (there("Weiter bearbeiten")) { tap("Weiter bearbeiten"); compose.waitUntil(30_000) { there("Was wurde gemacht?") }; Thread.sleep(300); compose.waitForIdle(); say("   form now shows ${texts()}") }
     }
-    @Test fun turnedAndSilentKontor() {
-        openEntry("TEST Dach", "TEST Latten"); type("Was wurde gemacht? (optional)", "TEST Latten und Folie"); compose.activityRule.scenario.recreate(); compose.waitForIdle()
-        compose.waitUntil(30_000) { there("Weiter bearbeiten") || there("Was wurde gemacht?") }; say("turned: asked ${there("Weiter bearbeiten")}, ${texts()}")
-        back(); val answers = app.database.call; compose.waitUntil(30_000) { there("TEST Latten") }
-        app.database.call = { _, _, _ -> null }; runCatching { tap("TEST Latten") }; compose.waitForIdle(); Thread.sleep(500); compose.waitForIdle(); say("Kontor silent: asked ${there("Weiter bearbeiten")}, kept ${Unfinished.list(app, "timeentry", 8).size}")
-        app.database.call = answers; back(); compose.waitForIdle(); compose.waitUntil(30_000) { there("TEST Latten") }; openEntry2(); say("answers again: asked ${there("Weiter bearbeiten")}, kept ${Unfinished.list(app, "timeentry", 8).size}")
-    }
+    private fun chosen() = listOf("Projekt auswählen", "TEST Dach", "TEST Keller").filter { there(it) }
+    private fun keep() { tap("TEST Dach"); tap("Zeit erfassen"); formOrQuestion("Was wurde gemacht?"); type("Was wurde gemacht? (optional)", "TEST Arbeit"); back(); back() }
+    private fun settle() = repeat(15) { Thread.sleep(50); compose.waitForIdle() }
+    @Test fun sameProjectStays() { keep(); tap("TEST Dach"); tap("Zeit erfassen"); tap("Weiter bearbeiten"); settle(); say("same project, continued: ${chosen()}"); compose.activityRule.scenario.recreate(); settle(); say("   turned: ${chosen()}") }
+    @Test fun silentWhileContinued() { keep(); tap("TEST Dach"); tap("Zeit erfassen"); compose.waitUntil(30_000) { there("Weiter bearbeiten") }; val answers = app.database.call
+        for (how in listOf("silent", "error")) { app.database.call = { _, _, _ -> if (how == "silent") null else throw IllegalStateException("TEST") }
+            if (there("Weiter bearbeiten")) tap("Weiter bearbeiten") else compose.activityRule.scenario.recreate(); settle(); say("Kontor $how, continued: ${chosen()}"); app.database.call = answers; KontorConnection.retry(); settle(); say("   answers again: ${chosen()}, text ${texts()}") } }
+    @Test fun projectDeletedMeanwhile() { keep(); tap("TEST Dach"); tap("Zeit erfassen"); compose.waitUntil(30_000) { there("Weiter bearbeiten") }; runBlocking { kontor.db.openHelper.writableDatabase.execSQL("DELETE FROM time_entries"); kontor.db.openHelper.writableDatabase.execSQL("DELETE FROM projects") }; tap("Weiter bearbeiten"); settle(); say("project deleted: ${chosen()}") }
     private fun openEntry2() { tap("TEST Latten"); formOrQuestion("Was wurde gemacht?") }
 }

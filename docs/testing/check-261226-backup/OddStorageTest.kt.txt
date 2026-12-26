@@ -147,4 +147,7 @@ class OddStorageTest {
     @Test fun gap_fileToFolder() { file(); during("file to folder", { folder() }) }
     @Test fun gap_unreadableMeanwhile() { config.password = "TEST-Passwort-1234"; customer("TEST z"); Odd.onOpen = { Odd.onOpen = {}; app.getSharedPreferences(BackupConfig.PREFS_NAME, 0).edit().putString("password_enc", "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA").commit() }; auto(); u("password became unreadable meanwhile", auto(), "Failed") }
     @Test fun gap_goneOutside() { auto(); u("before", auto(), "Unchanged"); config.clearTarget(); u("target taken away between two evenings", auto(), "Unchanged or Done"); folder(); u("folder chosen again", auto(), "Done") }
+    @Test fun net_overfull() { for (zero in listOf(false, true)) { Odd.reset(); evenings(1..40); put("foreignA", "Urlaub.zip"); put("foreignC", P + "alt.zip"); if (zero) Odd.size = { 0L }; val n = mutableListOf<Int>()
+        repeat(16) { customer("TEST n$it"); val r = auto(); assertTrue("$r", r is BackupService.RunResult.Done); n += Odd.all.count { x -> !x.id.startsWith("foreign") }; assertTrue("yesterday", Odd.all.any { it.id == "old1" } || it > 8); assertEquals(2, Odd.all.count { x -> x.id.startsWith("foreign") }) }
+        say("40 in the folder, size always 0 $zero, copies after each run: $n, newest old one there ${Odd.all.any { it.id == "old1" }}") } }
 }

@@ -1,0 +1,73 @@
+new entry, before: [TEST Dach, TEST Arbeit am Dach]
+kept: 1
+Kontor restored, project 7 is another one: offered true
+   form now shows [TEST Arbeit am Dach]
+same project, continued: [TEST Dach]
+   turned: [TEST Dach]
+Kontor silent, continued: [Projekt auswählen]
+   answers again: [TEST Dach], text [TEST Dach, TEST Arbeit]
+Kontor error, continued: [Projekt auswählen]
+   answers again: [TEST Dach], text [TEST Dach, TEST Arbeit]
+turned on the project page, saved: [TEST Carport]
+project deleted: [Projekt auswählen]
+first form: [TEST Carport]
+second form at the start: [Projekt auswählen]
+second form, cancelled: [Projekt auswählen]
+turned on the project page, cancelled: [Projekt auswählen]
+ended: project page there true
+   back: asked true
+   form: [Projekt auswählen], text there true
+open a form, nothing kept 11 µs; 100 other records kept 2805 µs
+unknown class TaxRateType (1): offered true, hint true, text there true
+   100 new ones kept 25055 µs; payload 2782 bytes
+unknown class ExpenseCategory (1): offered true, hint true, text there true
+project-new of ff546ec5: offered true, hint false, text there true, files after leaving again 1
+twice, typed in turns 5 times: 10 files
+both saved: asked true, still kept 8
+   offered: [TEST b4]
+project-stored of ff546ec5: offered true, hint false, text there true, files after leaving again 1
+before the restore [order.3.bin, order.902.bin]
+after it [invoice.0.1798240477841.refused, order.bin]
+   as listed: orders [902], invoices 1; [invoice.0.1798240477841.refused, order.902.bin]
+project before: [1 TEST Dach]
+project: values made older: 1
+project offered: false, hint: false
+project „Speichern“ can be tapped: true
+   saved: [[1, TEST von früher]], files 0
+timeentry-new of ff546ec5: offered true, hint false, text there true, files after leaving again 1
+timeentry-stored of ff546ec5: offered true, hint false, text there true, files after leaving again 1
+project after saving: [1 TEST Dach]
+full, save fails after leaving: no crash; message Nicht gespeichert: Auftrag.
+   saved: [[1, 1, 20788, 60, TEST von früher, TEST Anna, 45]], files 0
+timeentry before: [1 60 min TEST Latten]
+timeentry: values made older: 1
+timeentry offered: false, hint: false
+timeentry „Speichern“ can be tapped: true
+expense-new of ff546ec5: offered true, hint false, text there true, files after leaving again 1
+expense-stored of ff546ec5: offered true, hint false, text there true, files after leaving again 1
+   saved: [[1, TEST von früher, 55]], files 0
+order-new of ff546ec5: offered true, hint false, text there true, files after leaving again 1
+order-stored of ff546ec5: offered true, hint false, text there true, files after leaving again 1
+timeentry after saving: [1 60 min TEST Latten]
+order before: notes „“, positions [TEST Buche]
+order: values made older: 1
+order offered: false, hint: false
+order „Speichern“ can be tapped: true
+   saved: [[1, TEST von früher, TEST Buche, 2, 80, REDUCED]], files 0
+damaged, 3430 bytes: {cut off: not offered=342, one byte wrong: not offered=184, one byte wrong: offered, a value differs, no hint=120, one byte wrong: offered, all right=39}
+order after saving: notes „“, positions [TEST Buche]
+round: [17.11.2023, 16.11.2023, 15.11.2023, 14.11.2023, 17.11.2023, 16.11.2023, 15.11.2023, 14.11.2023, 17.11.2023], more 3 true
+started anew at 16.11.2023: left [order.0.1700000000000.refused, order.0.1700086400000.refused, order.0.1700259200000.refused, order.0.9.refused], field []
+while the save runs: asked false
+refused, then newer: more true, offered first [TEST neuer] (wanted: TEST neuer)
+saved 5: [order.0.1798246326022.refused, order.6.bin, order.new-1798246331022.bin]
+clock put back, same input went on: [TEST nach dem Zurückstellen], files [order.5.bin]
+same moment three times: [order.7.1000.refused, order.7.1001.refused, order.7.1002.refused]
+half files beside a good one: before [order.5.bin], offered true, text [TEST eins]
+cut off file: asked false
+typed over the cut off one: [TEST neu sechs], files [order.5.bin, order.5.bin.tmp, order.6.bin, order.7.bin]
+expense before: [1 TEST Tankstelle 55.0]
+expense: values made older: 1
+expense offered: false, hint: false
+expense „Beleg speichern“ can be tapped: true
+expense after saving: [1 TEST Tankstelle 55.0]

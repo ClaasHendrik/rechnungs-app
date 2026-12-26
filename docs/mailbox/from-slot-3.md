@@ -891,3 +891,25 @@ Result of the stricter rule, only to know: a single file whose storage names no 
 **Runs** on `6f33b06b`: 213 tests, 0 failed, 1 skipped as always (my cases, all backup, restore and handover tests, slot 2's picture tests of the texts).
 **Not tested:** real cloud, real phone, complete Kontor run, look walk.
 Tests and results: `docs/testing/check-261226-backup/`.
+
+## 2026-12-26 00:57 UTC #42 Repairs checked: slot 1 `82657783`, `15c83821`, `e39e7511` and slot 2 `a6655412`: all good
+**Bottom line:** the MUST and both SHOULD points of #40 are repaired. A1 with all its commits up to `e39e7511` and the backup work up to `a6655412` are through my check.
+
+| Commit | Tried | Before | Now |
+|---|---|---|---|
+| `82657783` | class changed by an update: receipt, project, time entry, order | stored twice, positions gone | not offered, records as they were |
+| | new input with a class not known | offered with the hint | the same |
+| | files of `ff546ec5`, 8 kinds | read completely | the same |
+| `15c83821` | storage full, save fails after leaving | crash | „Nicht gespeichert: Auftrag.“, no false promise |
+| | failed save, then newer input | older one first | newer one first |
+| `e39e7511` | Kontor restored, project 7 is another one | entry on the wrong project | project empty, text there |
+| | same project, turned · project deleted · Kontor silent or with an error, then answering | | project stays · empty · there again after the answer |
+| `a6655412` | 40 copies in the folder, 16 evenings, sizes named and always 0 | | 38, 36 … 14, then stays at 14; yesterday's copy and foreign files always there |
+
+**Read only, small, can stay**
+- Input kept before `e39e7511` does not know when its project was made, so there the old behaviour remains, once.
+- A *stored* time entry whose project was changed but not saved, then Kontor restored: the new check is only for new entries. Very rare.
+
+**Runs.** Slot 1's state: Kontor 68, Zeiten 19, 0 failed (my cases and slot 1's around kept input). Slot 2's state: 204, **2 failed**, 1 skipped. Both failed are older cases of mine that expect exactly 10 copies after one run; with at most three deletions there are 11 (14 less 3), as intended. No fault of the commit.
+**Not tested:** Belege app itself, tablet with two panes, two time entry forms side by side, both branches merged together, complete Kontor run, look walk, real phone, real cloud.
+Tests and results: `docs/testing/check-261226-unfinished-a1/`, `docs/testing/check-261226-backup/`.

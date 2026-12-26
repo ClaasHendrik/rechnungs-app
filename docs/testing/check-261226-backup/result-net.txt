@@ -1,0 +1,85 @@
+gone: Backup-Ziel nicht erreichbar. Für den Ordner fehlt die Schreibberechtigung. Bitte wählen Sie das Sicherungsziel neu aus. Lokale Kopie wurde gespeichert.
+readonly: Backup-Ziel nicht erreichbar. Für den Ordner fehlt die Schreibberechtigung. Bitte wählen Sie das Sicherungsziel neu aus. Lokale Kopie wurde gespeichert.
+nocreate: Backup-Ziel nicht erreichbar. In dem Ordner lässt sich keine Datei anlegen. Bitte wählen Sie das Sicherungsziel neu aus. Lokale Kopie wurde gespeichert.
+broken: Backup-Ziel nicht erreichbar. Bitte prüfen Sie den Speicherort oder wählen Sie das Sicherungsziel neu aus. Lokale Kopie wurde gespeichert.
+file gone: Backup-Ziel nicht erreichbar. Bitte prüfen Sie den Speicherort oder wählen Sie das Sicherungsziel neu aus. Lokale Kopie wurde gespeichert.
+ok    practice data on: Done(fileName=2026-12-26_0055_auto_2.zip, target=TEST Ordner)
+file broken: Backup-Ziel nicht erreichbar. Bitte prüfen Sie den Speicherort oder wählen Sie das Sicherungsziel neu aus. Lokale Kopie wurde gespeichert.
+ok    quiet: Unchanged
+day 1: phone [2026-12-26_0055_manuell.zip, 2099-01-02_2100_auto.zip, 2099-01-03_2100_auto.zip, 2099-01-04_2100_auto.zip, 2099-01-05_2100_auto.zip] folder new 1 of 10
+day 2: phone [2026-12-25_0055_manuell.zip, 2026-12-26_0055_manuell.zip, 2099-01-03_2100_auto.zip, 2099-01-04_2100_auto.zip, 2099-01-05_2100_auto.zip] folder new 2 of 10
+ok    practice data deleted: Done(fileName=2026-12-26_0055_auto_3.zip, target=TEST Ordner)
+day 3: phone [2026-12-24_0055_manuell.zip, 2026-12-26_0055_manuell.zip, 2099-01-03_2100_auto.zip, 2099-01-04_2100_auto.zip, 2099-01-05_2100_auto.zip] folder new 3 of 10
+ok    quiet: Unchanged
+day 4: phone [2026-12-23_0055_manuell.zip, 2026-12-25_0055_manuell.zip, 2026-12-26_0055_manuell.zip, 2099-01-04_2100_auto.zip, 2099-01-05_2100_auto.zip] folder new 4 of 10
+day 5: phone [2026-12-22_0055_manuell.zip, 2026-12-24_0055_manuell.zip, 2026-12-26_0055_manuell.zip, 2099-01-04_2100_auto.zip, 2099-01-05_2100_auto.zip] folder new 5 of 10
+ok    before: Unchanged
+after both: [TEST Neueste Daten, TEST Nur hier] wanted [TEST Neueste Daten, TEST Nur hier]
+ok    ours gone, the other phone's has our name, no sizes: Done(fileName=2026-12-26_0055_auto_2.zip, target=TEST Ordner)
+ok    before: Unchanged
+WRONG target taken away between two evenings: Unchanged
+ok    folder chosen again: Done(fileName=2026-12-26_0055_auto_2.zip, target=TEST Ordner)
+quiet phone's only copy, 20 days old: Done, new there true, yesterday there true, foreign 0, older copies 9 ([old1, old2, old3, old4, old5, old6, old7, old8, old9])
+ok    same target chosen again, next evening (first: Done, error null): Done(fileName=2026-12-26_0055_auto_2.zip, target=TEST Ordner)
+ok    same target chosen again, the one after: Unchanged
+ok    clock was a year ahead: Done(fileName=2026-12-26_0055_auto_2.zip, target=TEST Ordner)
+ok    next evening: Unchanged
+ok    clock a year back: Done(fileName=2026-12-26_0055_auto_3.zip, target=TEST Ordner)
+ok    right again: Done(fileName=2026-12-26_0055_auto_4.zip, target=TEST Ordner)
+ok    next: Unchanged
+ok    other file, same size and time: Done(fileName=2026-12-26_0055_auto_2.zip, target=TEST Ordner)
+random 20000: new gone 0, newest of another day gone 0, foreign gone 0, always-0 folders with too few left 263 (phone 263, of these new one alone over 500 MB 263), most kept 17
+ok    photo added: Done(fileName=2026-12-26_0055_auto_3.zip, target=TEST Ordner)
+ok    photo removed: Done(fileName=2026-12-26_0055_auto_4.zip, target=TEST Ordner)
+ok    nothing: Unchanged
+ok    name and content shifted: Done(fileName=2026-12-26_0055_auto_6.zip, target=TEST Ordner)
+ok    only the time of a file: Unchanged
+ok    database packed anew: Unchanged
+WRONG changed and changed back: Done(fileName=2026-12-26_0055_auto_2.zip, target=TEST Ordner)
+ok    two customers' names swapped: Done(fileName=2026-12-26_0055_auto_3.zip, target=TEST Ordner)
+WRONG before: Done(fileName=2026-12-26_0055_auto_2.zip, target=TEST Datei)
+ok    one file, written by another phone, no size: Done(fileName=2026-12-26_0055_auto_3.zip, target=TEST Datei)
+WRONG the same, size named: Unchanged
+ok    password became unreadable meanwhile: Failed(message=Das Backup-Passwort kann auf diesem Gerät nicht mehr gelesen werden. Auf das Sicherungsziel wurde deshalb nichts geschrieben (keine unverschlüsselte Kopie außerhalb des Geräts). Lokale Kopie wurde gespeichert. Bitte unter Datensicherung das Passwort neu festlegen.)
+WRONG target removed, next evening (first: Done, error null): Done(fileName=2026-12-26_0055_auto_2.zip, target=null)
+ok    target removed, the one after: Unchanged
+40 in the folder, size always 0 false, copies after each run: [38, 36, 34, 32, 30, 28, 26, 24, 22, 20, 18, 16, 14, 14, 14, 14], newest old one there true
+40 in the folder, size always 0 true, copies after each run: [38, 36, 34, 32, 30, 28, 26, 24, 22, 20, 18, 16, 14, 14, 14, 14], newest old one there true
+size always 0, 1st: Done, new there true, yesterday there true, foreign 2, older copies 9 ([old1, old2, old3, old4, old5, old6, old7, old8, old9])
+size always 0, 2nd: Done, new there true, yesterday there true, foreign 2, older copies 8 ([old1, old2, old3, old4, old5, old6, old7, old8])
+plain: Done, new there true, yesterday there true, foreign 2, older copies 9 ([old1, old2, old3, old4, old5, old6, old7, old8, old9])
+all listed twice: Done, new there true, yesterday there true, foreign 2, older copies 9 ([old1, old2, old3, old4, old5, old6, old7, old8, old9])
+deleting fails: Done, new there true, yesterday there true, foreign 2, older copies 12 ([old1, old2, old3, old4, old5, old6, old7, old8, old9, old10, old11, old12])
+ok    before: Unchanged
+ok    evening after restoring an older one: Done(fileName=2026-12-26_0055_auto_3.zip, target=TEST Ordner)
+ok    one later: Unchanged
+ok    target to a file, next evening (first: Done, error null): Done(fileName=2026-12-26_0055_auto_2.zip, target=TEST Datei)
+ok    target to a file, the one after: Unchanged
+ok    password changed, next evening (first: Done, error null): Done(fileName=2026-12-26_0055_auto_2.rabk, target=TEST Ordner)
+ok    password changed, the one after: Unchanged
+ok    password removed, next evening (first: Done, error null): Done(fileName=2026-12-26_0055_auto_2.zip, target=TEST Ordner)
+ok    password removed, the one after: Unchanged
+new one not listed: Done, new there true, yesterday there true, foreign 2, older copies 12 ([old1, old2, old3, old4, old5, old6, old7, old8, old9, old10, old11, old12])
+ok    half a copy, size named: Done(fileName=2026-12-26_0055_auto_2.zip, target=TEST Ordner)
+ok    half a copy, no size: Unchanged
+ok    size 0: Done(fileName=2026-12-26_0055_auto_3.zip, target=TEST Ordner)
+size of the last three and the new one 0: Done, new there true, yesterday there true, foreign 2, older copies 12 ([old1, old2, old3, old4, old5, old6, old7, old8, old9, old10, old11, old12])
+only a part of the new one, by hand: Done, new there true, yesterday there true, foreign 2, older copies 12 ([old1, old2, old3, old4, old5, old6, old7, old8, old9, old10, old11, old12])
+   shown error: null
+renames and moves, run 1: Done, new there true, yesterday there true, foreign 2, older copies 12 ([old1, old2, old3, old4, old5, old6, old7, old8, old9, old10, old11, old12])
+renames and moves, run 2: Done, new there true, yesterday there true, foreign 2, older copies 12 ([old1, old2, old3, old4, old5, old6, old7, old8, old9, old10, old11, old12])
+renames and moves, run 3: Done, new there true, yesterday there true, foreign 2, older copies 12 ([old1, old2, old3, old4, old5, old6, old7, old8, old9, old10, old11, old12])
+ok    password set, next evening (first: Done, error null): Done(fileName=2026-12-26_0055_auto_2.rabk, target=TEST Ordner)
+ok    password set, the one after: Unchanged
+listed twice, twelve dated some hours later: Done, new there true, yesterday there false, foreign 0, older copies 9 ([later4, later5, later6, later7, later8, later9, later10, later11, later12])
+ok    file to folder, next evening (first: Done, error null): Done(fileName=2026-12-26_0055_auto_2.zip, target=TEST Ordner)
+ok    file to folder, the one after: Unchanged
+other phone's clock -49 h: Done, new there true, yesterday there true, foreign 0, older copies 9 ([old1, old2, old3, old4, old5, other0, other1, other2, other3])
+other phone's clock -5 h: Done, new there true, yesterday there true, foreign 0, older copies 9 ([old1, old2, old3, old4, other0, other1, other2, other3, other4])
+other phone's clock 5 h: Done, new there true, yesterday there true, foreign 0, older copies 9 ([old1, old2, old3, old4, other0, other1, other2, other3, other4])
+other phone's clock 49 h: Done, new there true, yesterday there true, foreign 0, older copies 9 ([old1, old2, old3, old4, old5, other2, other3, other4, other5])
+storage renames: Done, new there true, yesterday there true, foreign 2, older copies 9 ([old1, old2, old3, old4, old5, old6, old7, old8, old9])
+ok    password set while a run writes: Done(fileName=2026-12-26_0055_auto_2.rabk, target=TEST Ordner)
+ok    target changed while a run writes: Done(fileName=2026-12-26_0055_auto_4.zip, target=TEST Datei)
+ok    customer added while a run writes: Done(fileName=2026-12-26_0055_auto_6.zip, target=TEST Datei)
+new one listed twice: Done, new there true, yesterday there true, foreign 2, older copies 9 ([old1, old2, old3, old4, old5, old6, old7, old8, old9])
