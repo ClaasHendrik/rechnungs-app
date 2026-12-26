@@ -49,10 +49,11 @@ abstract class BackupTexts(private val name: String, override val systemFontScal
     }
     private fun picture(what: String) { System.getenv("SHOTS")?.let { captureScreenRoboImage("$it/" + name + "_" + what + ".png") } }
     /** The system's window for choosing a place answers at once. */
+    private var inPicker: Uri? = null
     private val picker = object : ActivityResultRegistryOwner {
         override val activityResultRegistry = object : ActivityResultRegistry() {
             override fun <I, O> onLaunch(requestCode: Int, contract: ActivityResultContract<I, O>, input: I, options: ActivityOptionsCompat?) {
-                dispatchResult(requestCode, if (contract is androidx.activity.result.contract.ActivityResultContracts.OpenDocumentTree) folder else oneFile)
+                dispatchResult(requestCode, inPicker ?: if (contract is androidx.activity.result.contract.ActivityResultContracts.OpenDocumentTree) folder else oneFile)
             }
         }
     }
@@ -91,6 +92,75 @@ abstract class BackupTexts(private val name: String, override val systemFontScal
         cloud(); config.password = "TEST-Passwort-1234"; page(); press(button("In einem Ordner speichern …"))
         waitDb { config.targetKind == BackupConfig.TargetKind.FOLDER }; assertEquals(null, config.provider)
         press(button("Jetzt sichern")); says("Gesichert: RechnungsApp_Backup"); says(uploading, 0); says(uploaded, 0)
+    }
+
+    // ---- a new target: nothing lies there until the first copy is written ----
+    private val none = "Am neuen Speicherort liegt noch keine Sicherung."
+    /** Another place than the first, at the same fake storage. */
+    private fun second() = DocumentsContract.buildDocumentUri(TestDocuments.AUTHORITY, "Zweite.zip").also { File(TestDocuments.root, "Zweite.zip").writeText("") }
+
+    @Test fun newTargetWithoutACopy() {
+        cloud(BackupProvider.DEVICE); config.password = "TEST-Passwort-1234"; val now = System.currentTimeMillis()
+        run(now - 25 * hour); assertEquals(BackupService.RunResult.Unchanged, run(now - hour))
+        page(); says("Letzte Sicherung: "); says("Zuletzt geprüft: "); says(none, 0)
+        press(button("Als Datei speichern (auch Cloud) …")); waitDb { config.targetKind == BackupConfig.TargetKind.FILE }
+        says(none); says("Letzte Sicherung: ", 0); says("Zuletzt geprüft: ", 0); says("Noch keine Sicherung erstellt.", 0)
+        scrollTo(compose.onAllNodes(hasText(none, substring = true))[0]); picture("neuer_ort")
+        press(button("Jetzt sichern")); says("Letzte Sicherung: "); says(none, 0)
+    }
+    /** What decides is where the last copy really went. */
+    @Test fun whereTheLastCopyWent() {
+        fun empty() = config.nothingAtTarget
+        run(1); assertEquals("only on the device, no target", false, empty())
+        config.setTarget(BackupConfig.TargetKind.FILE, oneFile, "TEST eins"); assertEquals(true, empty())
+        config.setTarget(BackupConfig.TargetKind.FILE, DocumentsContract.buildDocumentUri(TestDocuments.AUTHORITY, "fehlt/x.zip"), "TEST weg")
+        assertEquals(true, run(2, force = true) is BackupService.RunResult.Failed); assertEquals("failed", true, empty())
+        config.setTarget(BackupConfig.TargetKind.FILE, oneFile, "TEST eins"); assertEquals(true, run(3, force = true) is BackupService.RunResult.Done); assertEquals(false, empty())
+        config.password = "TEST-Passwort-1234"; assertEquals("another password is no other place", false, empty())
+        config.setTarget(BackupConfig.TargetKind.FILE, oneFile, "TEST eins"); assertEquals("the same place chosen again", false, empty())
+        val two = second(); config.setTarget(BackupConfig.TargetKind.FILE, two, "TEST zwei"); assertEquals(true, empty())
+        config.setTarget(BackupConfig.TargetKind.FILE, oneFile, "TEST eins"); assertEquals("back again, nothing written in between", false, empty())
+        config.clearTarget(); assertEquals(false, empty()); config.setTarget(BackupConfig.TargetKind.FILE, two, "TEST zwei"); assertEquals("removed, then a new one", true, empty())
+    }
+    /** The target is changed while a backup runs: that copy lies in the old place. */
+    @Test fun changedDuringARun() {
+        config.setTarget(BackupConfig.TargetKind.FILE, oneFile, "TEST eins"); val began = config.setupVersion
+        config.setTarget(BackupConfig.TargetKind.FILE, second(), "TEST zwei")
+        config.recordSuccess("x", 5, "TEST.zip", savedTo = oneFile, startedWith = began); assertEquals(true, config.nothingAtTarget)
+    }
+    /** Up to 771 nobody noted where the copy went: no alarm after the update, but a new target counts from then on. */
+    @Test fun afterTheUpdate() {
+        fun old() = app.getSharedPreferences(BackupConfig.PREFS_NAME, 0).edit().clear().putString("targetKind", "FILE").putString("targetUri", "$oneFile").putString("targetLabel", "TEST").putLong("lastSuccessAt", 5).commit()
+        old(); assertEquals(false, config.nothingAtTarget)
+        config.setTarget(BackupConfig.TargetKind.FILE, oneFile, "TEST"); assertEquals("the same one", false, config.nothingAtTarget)
+        config.setTarget(BackupConfig.TargetKind.FILE, second(), "TEST"); assertEquals(true, config.nothingAtTarget)
+        old(); config.clearTarget(); config.setTarget(BackupConfig.TargetKind.FILE, second(), "TEST"); assertEquals(true, config.nothingAtTarget)
+        old(); config.clearTarget(); config.setTarget(BackupConfig.TargetKind.FILE, oneFile, "TEST"); assertEquals(false, config.nothingAtTarget)
+    }
+
+    // ---- a cloud chosen in the assistant, but a place on the device picked in Android's window ----
+    private fun onTheDevice(p: BackupProvider = BackupProvider.GOOGLE_DRIVE): Uri {
+        val own = "com.android.externalstorage.documents"; Robolectric.buildContentProvider(TestDocuments::class.java).create(own)
+        val u = if (p.kind == BackupConfig.TargetKind.FILE) DocumentsContract.buildDocumentUri(own, "Kontor_Backup.zip") else DocumentsContract.buildTreeDocumentUri(own, TestDocuments.ROOT)
+        config.setTarget(p.kind, u, "TEST Ort"); config.provider = p.name; return u
+    }
+    private val inCloud = "Ihre Sicherung geht ohne Passwort in die Cloud."
+    @Test fun aFileOnTheDevice() {
+        onTheDevice(); page(); says(inCloud, 0); press(button("Jetzt sichern")); says("→ TEST Ort"); says("Letzte Sicherung: ")
+        for (t in listOf(uploading, uploaded, inCloud)) says(t, 0); picture("auf_dem_geraet")
+    }
+    @Test fun aFolderOnTheDevice() { onTheDevice(BackupProvider.ONEDRIVE); page(); press(button("Jetzt sichern")); says("→ TEST Ort"); for (t in listOf(uploading, uploaded, inCloud)) says(t, 0) }
+    @Test fun whatIsTheDevicesOwn() {
+        fun cloudNamed(uri: String) = config.run { setTarget(BackupConfig.TargetKind.FILE, Uri.parse(uri), "TEST"); provider = "GOOGLE_DRIVE"; de.chc.rechnung.ui.screens.isKnownCloud(this) }
+        for (own in listOf("com.android.externalstorage.documents/document/primary%3AKontor.zip", "com.android.externalstorage.documents/tree/1A2B-3C4D%3A", "com.android.providers.downloads.documents/document/5",
+            "com.android.providers.media.documents/document/5")) assertEquals(own, false, cloudNamed("content://$own"))
+        assertEquals(false, cloudNamed("file:///sdcard/Kontor.zip"))
+        for (app in listOf("com.google.android.apps.docs.storage/document/5", "org.nextcloud.documents/document/5", "com.microsoft.skydrive.content/document/5")) assertEquals(app, true, cloudNamed("content://$app"))
+    }
+    @Test fun assistantWithAPlaceOnTheDevice() {
+        inPicker = onTheDevice()
+        assistant(BackupProvider.GOOGLE_DRIVE); press(button("Auswahlfenster öffnen")); press(button("Test-Sicherung starten")); press(button("Weiter"))
+        says(notYet, 0); says("Sehen Sie die Datei auf dem Datenträger?"); press(button("Nein")); says("Stimmt der Ordner?"); says("Cloud", 0); picture("assistent_auf_dem_geraet")
     }
 
     @Test fun listOfCopies() {
