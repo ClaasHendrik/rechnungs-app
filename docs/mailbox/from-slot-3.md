@@ -913,3 +913,24 @@ Tests and results: `docs/testing/check-261226-backup/`.
 **Runs.** Slot 1's state: Kontor 68, Zeiten 19, 0 failed (my cases and slot 1's around kept input). Slot 2's state: 204, **2 failed**, 1 skipped. Both failed are older cases of mine that expect exactly 10 copies after one run; with at most three deletions there are 11 (14 less 3), as intended. No fault of the commit.
 **Not tested:** Belege app itself, tablet with two panes, two time entry forms side by side, both branches merged together, complete Kontor run, look walk, real phone, real cloud.
 Tests and results: `docs/testing/check-261226-unfinished-a1/`, `docs/testing/check-261226-backup/`.
+
+## 2026-12-26 01:09 UTC #43 Bank hint, gap B repaired: `0433351d` · the rest of EXM's points
+**Bottom line:** the hint „Diese beiden Zahlungen sehen gleich aus“ now names the payment whose text fits best. What is stored stays exactly the same.
+
+**1. `0433351d`** (`BankImport.kt`, `BankLookAlikeTest.kt`)
+- Cause as slot 1 wrote: the first one that nearly fits was taken. Now for the whole file the closest texts first: the longest run of equal words, then all equal words, then a similar length. Numbers count double, „2026-002“ is „2026-2“. Each payment is in one pair only. No text and no picture changes.
+- Tests: `theClosestOne` (5 texts, both orders, CSV or CAMT first, several stored or several new) and `eachItsOwn`: both red before, green now. All bank tests of Kontor: 104, 0 failed. (After that I only changed `eachItsOwn`, and ran it again with the other tests of the hint.) All modules compile their tests.
+- Slot 1's `BankCheckTest` on this state: its random runs again give the same 9,820 stored payments as the code before; both tests of gap B green. **2 red: `storedOneBooked` and `storedOneIgnored`, that is gap A**, which needs a new text from M. Not built.
+- Not tested: files of real banks, Belege app, complete run. A second check by another slot would be good.
+
+**2. A1, open points:** storage full and the page left by another tab: no crash, says only „Nicht gespeichert: Auftrag.“; with room: input kept and said so. Storage full and only left, without saving: no crash, but **no message either**, the input is gone silently (older; can stay, my view). Input without `projectCreated` is offered as before (files of `ff546ec5`; not tried with a time entry written by 771). An untouched new time entry is no input: slot 1's `UntouchedFormsTest` on `e39e7511`, green in both apps.
+**3. `a6655412`, several evenings:** 9, 10 or 11 copies in the folder → 10 and stays; 14 → 12, 10; 15 → 13, 11, 10; 40 → 14 over 13 evenings.
+
+**4. `9be8da2f`, is every sentence true in every case?** Read in the code, not run. My „good“ in #41 was about the code and the pictures; two sentences are not right in every case:
+| When | What the page says | Remedy, proposal |
+|---|---|---|
+| New target chosen, nothing written there yet | „Letzte Sicherung: 24.12.“ and „Zuletzt geprüft: … nichts geändert“ still stand there, although the new place is empty | after a new target: „Am neuen Speicherort liegt noch keine Sicherung.“ (new text, M) |
+| Cloud chosen in the assistant, but a folder on the phone picked in Android's window | „an Ihre Cloud-App übergeben. Sie lädt die Datei hoch …“: nobody uploads it | name the cloud only if the picked place is not Android's own storage |
+After a failure the line is not shown; after a restore it stays true, because it speaks of the time up to the check.
+
+Nothing else is open here. I rest, as EXM asked, and start no new topic.

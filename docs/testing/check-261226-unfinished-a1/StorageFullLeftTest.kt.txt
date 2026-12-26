@@ -1,0 +1,76 @@
+package de.chc.rechnung.safety
+
+import androidx.compose.foundation.layout.*
+import androidx.compose.material3.*
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.runtime.*
+import androidx.compose.ui.test.*
+import androidx.test.core.app.ApplicationProvider
+import androidx.test.ext.junit.runners.AndroidJUnit4
+import de.chc.rechnung.RechnungApp
+import de.chc.rechnung.belege.Expense
+import de.chc.rechnung.belege.ui.ExpenseEditorScreen
+import de.chc.rechnung.createMainThreadAndroidComposeRule
+import de.chc.rechnung.data.*
+import de.chc.rechnung.domain.backup.BackupService
+import de.chc.rechnung.ui.components.*
+import de.chc.rechnung.ui.screens.OrderEditorScreen
+import de.chc.rechnung.ui.theme.RechnungTheme
+import de.chc.rechnung.zeiten.*
+import de.chc.rechnung.zeiten.ui.*
+import kotlinx.coroutines.*
+import org.junit.*
+import org.junit.Assert.*
+import org.junit.runner.RunWith
+import org.robolectric.annotation.Config
+import java.io.File
+import java.io.ByteArrayInputStream
+import java.io.ByteArrayOutputStream
+import java.io.ObjectInputStream
+import java.io.ObjectOutputStream
+import java.time.LocalDate
+
+@RunWith(AndroidJUnit4::class)
+@Config(sdk = [34], qualifiers = "w411dp-h891dp-xxhdpi")
+class StorageFullLeftTest {
+    @get:Rule val compose = createMainThreadAndroidComposeRule<androidx.activity.ComponentActivity>()
+    private val app: RechnungApp get() = ApplicationProvider.getApplicationContext()
+    private val dir get() = File(app.filesDir, "unfinished")
+    private fun say(s: String) = File(System.getenv("ZOUT")!!).appendText(s + "\n")
+    @Before @After fun clear() { if (dir.isFile) dir.delete(); Unfinished.clearAll(app) }
+
+    private var pages: List<Triple<String, Long, String>> by mutableStateOf(emptyList())
+    private var content: @Composable (String, Long, String) -> Unit = { _, _, k -> Form(k) }
+    private var started = false; private var visits = 0
+    private var saves = HashMap<String, CompletableDeferred<Long>>()
+    @Composable private fun Form(tag: String) {
+        var loaded by retain(id = "TEST.Form.loaded") { mutableStateOf(false) }
+        var text by retain(id = "TEST.Form.text") { mutableStateOf("") }
+        val save = rememberOneSave<Long>("TEST.Form", onSaved = {}, onError = {}, onBack = { pages = pages.filter { it.third != tag } })
+        LaunchedEffect(Unit) { loaded = true }
+        DraftBaseline(loaded)
+        Column { OutlinedTextField(text, { text = it }, label = { Text("Feld $tag") }); TextButton({ save.start { saves.getOrPut(tag) { CompletableDeferred() }.await() } }) { Text("Speichern $tag") }
+            TextButton({ save.leave(); pages = pages.filter { it.third != tag } }) { Text("Weg $tag") } }
+    }
+    private fun show(vararg p: Triple<String, Long, String>) {
+        pages = p.toList()
+        if (!started) { started = true; compose.setContent { RechnungTheme { Column { pages.forEach { (t, id, k) -> key(k) { Box(Modifier2.half) { DraftScope(persistAs = t, recordId = id, storeKey = k) { content(t, id, k) } } } } } } } }
+        compose.waitForIdle()
+    }
+    private object Modifier2 { val half = androidx.compose.ui.Modifier.fillMaxWidth().height(androidx.compose.ui.unit.Dp(400f)) }
+    private fun open(id: Long, type: String = "order"): String { val k = "v${++visits}"; show(Triple(type, id, k)); compose.waitUntil(30_000) { asked() || compose.onAllNodes(hasSetTextAction()).fetchSemanticsNodes().isNotEmpty() }; return k }
+    private fun leave() { show() }
+    private fun there(t: String, part: Boolean = false) = compose.onAllNodes(hasText(t, substring = part)).fetchSemanticsNodes().isNotEmpty()
+    private fun asked() = there("Weiter bearbeiten")
+    private fun type(tag: String, t: String) { compose.onNode(hasSetTextAction() and hasText("Feld $tag")).performTextReplacement(t); compose.waitForIdle() }
+    private fun tap(t: String) { compose.onAllNodes(hasText(t))[0].let { runCatching { it.performScrollTo() }; it.performClick() }; compose.waitForIdle() }
+    private fun shown() = compose.onAllNodes(hasSetTextAction()).fetchSemanticsNodes().map { it.config[androidx.compose.ui.semantics.SemanticsProperties.EditableText].text }
+    private fun files() = dir.listFiles().orEmpty().map { it.name }.sorted()
+
+    @Test fun fullLeftByAnotherTab() { val k = open(5); type(k, "TEST getippt"); tap("Speichern $k"); Unfinished.clearAll(app); dir.deleteRecursively(); dir.writeText("no place")
+        val r = runCatching { leave(); saves.getValue(k).completeExceptionally(IllegalStateException("TEST")); compose.waitForIdle(); Thread.sleep(300); compose.waitForIdle() }; say("full, left by another tab, save fails: ${r.exceptionOrNull() ?: "no crash"}; ${org.robolectric.shadows.ShadowToast.getTextOfLatestToast()}") }
+    @Test fun fullOnlyLeft() { val k = open(5); type(k, "TEST getippt"); Unfinished.clearAll(app); dir.deleteRecursively(); dir.writeText("no place"); val r = runCatching { leave() }; say("full, left without saving: ${r.exceptionOrNull() ?: "no crash"}, message ${org.robolectric.shadows.ShadowToast.getTextOfLatestToast()}") }
+    @Test fun roomLeftByAnotherTab() { val k = open(5); type(k, "TEST getippt"); tap("Speichern $k"); leave(); saves.getValue(k).completeExceptionally(IllegalStateException("TEST")); compose.waitForIdle(); Thread.sleep(300); compose.waitForIdle(); say("room, left by another tab, save fails: ${org.robolectric.shadows.ShadowToast.getTextOfLatestToast()}; kept ${Unfinished.list(app, "order", 5).size}") }
+}
