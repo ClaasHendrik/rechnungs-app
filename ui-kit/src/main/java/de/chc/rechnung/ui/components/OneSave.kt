@@ -48,7 +48,7 @@ class OneSave<R : Any> internal constructor(
         val input = store?.snapshot()
         val since = System.currentTimeMillis()
         val saved = try { withContext(de.chc.verbund.FormKey(key)) { save() } } catch (e: Exception) {
-            withContext(Dispatchers.Main) { notSaved(input, since); onError(e) }
+            withContext(Dispatchers.Main) { notSaved(input, since, again = e !is NotOfferedAgain); onError(e) }
             return
         }
         withContext(Dispatchers.Main) {
@@ -64,7 +64,7 @@ class OneSave<R : Any> internal constructor(
     /** For a page that stays open after a save and saves the same record again. */
     fun ready() { state.value = false }
 
-    private fun notSaved(input: ByteArray?, since: Long) {
+    private fun notSaved(input: ByteArray?, since: Long, again: Boolean = true) {
         state.value = false
         // The page is gone and nobody reads its message: say it wherever the user is, and offer the input again when the form is opened.
         val type = store?.type ?: return
@@ -74,7 +74,7 @@ class OneSave<R : Any> internal constructor(
         // With a full storage it can't be kept either.
         if (away != null) runCatching { Unfinished.keepRefused(context, away) }
         // Left in another way than „Zurück“, the page has put it aside itself. Only what is really there is promised.
-        val kept = Unfinished.list(context, type, store.recordId).any { Unfinished.sameInput(it.payload, away?.payload ?: input) || away == null && it.savedAt >= since }
+        val kept = again && Unfinished.list(context, type, store.recordId).any { Unfinished.sameInput(it.payload, away?.payload ?: input) || away == null && it.savedAt >= since }
         Toast.makeText(context, "Nicht gespeichert: ${Unfinished.TYPES[type] ?: "Eingabe"}." +
             if (kept) " Ihre Eingaben sind noch da, wenn Sie das Formular wieder öffnen." else "", Toast.LENGTH_LONG).show()
     }

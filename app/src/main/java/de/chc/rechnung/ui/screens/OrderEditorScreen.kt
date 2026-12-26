@@ -193,9 +193,11 @@ fun OrderEditorScreen(orderId: Long, onDone: () -> Unit, onOpenInvoice: (Long) -
         TaxCalculator.calculateInvoiceTotals(lines.map { it.toInvoiceLineItemShape() }, businessSettings.isKleinunternehmer, 0)
     }
 
+    // Why nothing was saved, when the order can't be changed any more.
+    var messageFixed by retain(id = "OrderEditorScreen.OrderEditorScreen.messageFixed") { mutableStateOf<String?>(null) }
     var saves by remember { mutableStateOf(0) }
     val saving = de.chc.rechnung.ui.components.rememberOneSave<Long>("OrderEditorScreen.OrderEditorScreen", onSaved = { saves++; onDone() },
-        onError = { toastOnMain(context, de.chc.rechnung.ui.components.ownReason(it) ?: "Der Auftrag konnte nicht gespeichert werden. Bitte versuchen Sie es noch einmal.", long = true) }, onBack = onDone)
+        onError = { if (it is de.chc.rechnung.domain.OrderRepository.FixedMeanwhile) messageFixed = it.message else toastOnMain(context, de.chc.rechnung.ui.components.ownReason(it) ?: "Der Auftrag konnte nicht gespeichert werden. Bitte versuchen Sie es noch einmal.", long = true) }, onBack = onDone)
 
     // Still here a moment after a save: the same order can be saved again. While the page goes, nothing can be tapped.
     val lifecycle = androidx.lifecycle.compose.LocalLifecycleOwner.current.lifecycle
@@ -218,8 +220,11 @@ fun OrderEditorScreen(orderId: Long, onDone: () -> Unit, onOpenInvoice: (Long) -
             bestaetigtAt = bestaetigtAt, unterwegsAt = unterwegsAt, geliefertAt = geliefertAt,
             invoiceId = invoiceId
         )
-        return app.orderRepository.save(order, lines.mapIndexed { i, l -> l.toOrderLineItem(0, i) }, saving.key).also { savedId = it; discardUnfinished() }
+        return app.orderRepository.save(order, lines.mapIndexed { i, l -> l.toOrderLineItem(0, i) }, saving.key, editing = !fixed).also { savedId = it; discardUnfinished() }
     }
+
+    /** For the actions that save first. */
+    suspend fun persistOrSay(): Long? = try { persist() } catch (e: de.chc.rechnung.domain.OrderRepository.FixedMeanwhile) { messageFixed = e.message; null }
 
     val snackbar = remember { androidx.compose.material3.SnackbarHostState() }
 
@@ -229,7 +234,7 @@ fun OrderEditorScreen(orderId: Long, onDone: () -> Unit, onOpenInvoice: (Long) -
             // 724: a refusal (e.g. no default Vordruck) shows a message instead of closing the app.
             val before = Triple(bestaetigtAt, unterwegsAt, geliefertAt)
             val id = runCatching {
-                val id = persist() ?: return@launch
+                val id = persistOrSay() ?: return@launch
                 val today = LocalDate.now()
                 set(today)
                 val updated = app.orderRepository.markStages(
@@ -257,7 +262,7 @@ fun OrderEditorScreen(orderId: Long, onDone: () -> Unit, onOpenInvoice: (Long) -
 
     de.chc.rechnung.ui.input.OnShortcut(de.chc.rechnung.ui.input.Shortcut.SAVE, enabled = loaded) {
         scope.launch {
-            if (persist() != null) toastOnMain(context, "Auftrag gespeichert")
+            if (persistOrSay() != null) toastOnMain(context, "Auftrag gespeichert")
             else if (customerId == null) toastOnMain(context, "Bitte zuerst einen Kunden wählen")
         }
     }
@@ -278,7 +283,7 @@ fun OrderEditorScreen(orderId: Long, onDone: () -> Unit, onOpenInvoice: (Long) -
                     if (customerId != null && lines.isNotEmpty()) {
                         de.chc.rechnung.ui.components.TopBarAction(androidx.compose.material.icons.Icons.Filled.Description, "Lieferschein", {
                             scope.launch {
-                                val id = persist() ?: return@launch
+                                val id = persistOrSay() ?: return@launch
                                 val data = de.chc.rechnung.print.DeliveryNotePdfRenderer.load(app, id) ?: return@launch
                                 if (deliveryNoteNumber == null) {
                                     deliveryNoteNumber = data.number
@@ -428,6 +433,8 @@ fun OrderEditorScreen(orderId: Long, onDone: () -> Unit, onOpenInvoice: (Long) -
             de.chc.rechnung.ui.components.UndoSpace(snackbar)
         }
     }
+
+    messageFixed?.let { de.chc.rechnung.ui.components.NotSavedDialog(it) { messageFixed = null } }
 
     if (showFixDialog) {
         AlertDialog(
