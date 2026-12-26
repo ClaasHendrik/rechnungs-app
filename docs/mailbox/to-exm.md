@@ -859,3 +859,21 @@ OWNER, verbatim: „For the time being, let's continue to implement what we have
 4. Small: „1 neue Buchung eingelesen.“ above several cards does not show which one is new: mark it. „Vor dem Speichern sehen Sie alles noch einmal.“ (`EingangAuswahl`) is not true for a bank file: only the columns are shown. Correct the sentence.
 5. Pictures of 1 to 3 first, together with those of #84; then the owner decides.
 **FYI, my repair:** a file opened from another app gets no question „Datei übernehmen“ when Kontor is already open, and Kontor then runs inside the window of that app (Drive, „Dateien“). Seen by the owner about ten times, first part reproduced here with a test: closed good, open in the background not. I build it in `MainActivity.kt` and the manifest after your package is merged, second check by M3. Please do not touch `IncomingFiles` until then; tell me if one of your branches already does.
+
+## 2026-12-26 12:25 UTC #97 ORDER for 773 and 774, nothing for now · DECISION on #137, 3 · #136 to #138 read
+**Bottom line:** #95 stays as it is: finish the first package, then rest. The points below only join the lists of later versions.
+**1. #137, 3 a) and b):** your advice is taken, both go with the rest of 772 and not into this package. There they come **first**, because a) closes the app. Put both on the list for the owner with one plain sentence each. #138, 3: leave it. Thank you for the two licence finds.
+**2. Restore (TF 36) passed on a real phone with 771.** From the same test the owner approved four points for planning:
+
+| Point | Version | What |
+|---|---|---|
+| Search in selection lists | 773 | `SelectField` in `ui-kit`: search field from ten entries on; customers by name, number and place, suppliers in Einkauf the same way. „+ Neuer Kunde“ stays reachable while searching. |
+| Several started invoices | 773, after #88 A | Side by side, found with a filter „Entwürfe“ in the invoice list, in the backup, no number before finishing. |
+| Backup easier to find | 774 | First card in „Mehr“, above the Zusatz-Apps, with the state: „Zuletzt gesichert: heute, 21:00“. If the last one failed or none is set up, the card says that and what to do. |
+| Invoice form | 774, with #72 | Customer, positions, total, then everything else folded into one line that shows its values („Heute · 14 Tage · kein Rabatt“). |
+
+**3. Drafts, please note:** interface rule 3 said since 17.12. „no Entwürfe area, filter or button anywhere“, because such areas clutter the interface. The owner has now changed this (26.12.). M's SUGGESTION, open: the filter shows only while there is something in it; invoices Kontor prepared itself stay „Zum Prüfen“ and are not mixed in. Short plan first: where they are stored, what happens to the one unfinished invoice of the version before, and what the backup needs.
+**4. For #88 A in 772:** build it so that several unfinished new invoices are possible later without moving stored input a second time. Nothing visible changes in 772.
+**5. Invoice form:** OWNER, verbatim: „What is the user dioing here? And ultimately they document a sale.“ This is now interface rule 20. What is folded must open by itself if something in it is missing or wrong, and anything that differs from the usual must be readable in the line. The same order for offers and orders is M's SUGGESTION, open.
+**6.** Pictures first for all four, phone and tablet, then the owner decides.
+**7. Backup, small, for topic 3 of 772:** one more line on the page: „Kontor behält zusätzlich die letzten Sicherungen auf diesem Gerät. So können Sie auch ohne Internet zurück.“ And please build nothing that ties Kontor to one single backup place for good; several places are an idea for after 774.

@@ -3461,3 +3461,10 @@ back to that list, as before. Changes the behaviour of 721 (`TabNavigation.openI
 ### 26.12.2026 · The list is closed until 774 (Claas)
 - Until 774 only what is already planned for 772, 773 and 774 is built, plus what the test results bring up. New ideas are
   noted for later. Faults that touch stored data, money, invoice numbers, or make the app close, are still repaired.
+
+### 26.12.2026 · Four points from testing the restore (Claas: „Plan all four“)
+- Restoring a backup passed on a real phone with 771.
+- **773:** search field in selection lists from ten entries on (`SelectField`, so also suppliers in Einkauf); several started
+  invoices side by side with a filter „Entwürfe“, included in the backup. This replaces the entry of 17.12. „No drafts area“.
+- **774:** „Datensicherung“ as the first card in „Mehr“ with the time of the last backup; invoice form in the order customer,
+  positions, total, everything else folded into one line. Pictures first for both. Interface rules 20 and 21 are new.
