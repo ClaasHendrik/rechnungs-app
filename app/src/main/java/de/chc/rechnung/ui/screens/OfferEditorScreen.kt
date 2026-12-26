@@ -190,6 +190,10 @@ fun OfferEditorScreen(offerId: Long, onDone: () -> Unit, onOpenInvoice: (Long) -
         return app.offerRepository.saveDraft(offer, lines.mapIndexed { i, l -> l.toOfferLineItem(i) }).also { savedId = it; discardUnfinished() }
     }
 
+    // Why nothing was saved, when the offer is gone.
+    var messageGone by retain(id = "OfferEditorScreen.OfferEditorScreen.messageGone") { mutableStateOf<String?>(null) }
+    suspend fun persistOrSay(): Long? = try { persist() } catch (e: de.chc.rechnung.domain.OfferRepository.DeletedMeanwhile) { messageGone = e.message; null }
+
     var actionProblem by remember { mutableStateOf<String?>(null) }
 
     /**
@@ -235,7 +239,7 @@ fun OfferEditorScreen(offerId: Long, onDone: () -> Unit, onOpenInvoice: (Long) -
 
     /** The stored offer; a draft is saved first so the PDF shows what is on screen. */
     suspend fun offerData(): OfferRenderData? {
-        if (!locked) persist() ?: return null
+        if (!locked) persistOrSay() ?: return null
         return OfferRenderDataLoader.load(app, savedId)
     }
 
@@ -244,7 +248,7 @@ fun OfferEditorScreen(offerId: Long, onDone: () -> Unit, onOpenInvoice: (Long) -
 
     de.chc.rechnung.ui.input.OnShortcut(de.chc.rechnung.ui.input.Shortcut.SAVE, enabled = loaded && !locked && savedId != 0L) {
         scope.launch {
-            if (persist() != null) toast("Änderungen gespeichert")
+            if (persistOrSay() != null) toast("Änderungen gespeichert")
             else if (customerId == null) toast("Bitte zuerst einen Kunden wählen")
         }
     }
@@ -341,7 +345,7 @@ fun OfferEditorScreen(offerId: Long, onDone: () -> Unit, onOpenInvoice: (Long) -
                     "Ihre Eingaben werden automatisch gemerkt – auch wenn Sie die Seite verlassen. Eine Nummer bekommt das Angebot erst beim Abschließen.",
                     style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant
                 ) else OutlinedButton(
-                    onClick = { scope.launch { if (persist() != null) onDone() } },
+                    onClick = { scope.launch { if (persistOrSay() != null) onDone() } },
                     enabled = customerId != null,
                     modifier = Modifier.actionButton()
                 ) { de.chc.rechnung.ui.components.FitText("Änderungen speichern (noch keine Nummer)", fontWeight = FontWeight.Bold) }
@@ -525,7 +529,7 @@ fun OfferEditorScreen(offerId: Long, onDone: () -> Unit, onOpenInvoice: (Long) -
                 TextButton(onClick = {
                     showFinalizeDialog = false
                     scope.launch {
-                        val id = persist() ?: return@launch
+                        val id = persistOrSay() ?: return@launch
                         val problem = runCatching { app.offerRepository.finalize(id) }.exceptionOrNull()?.let { de.chc.rechnung.ui.components.ownReason(it) ?: "Das Angebot konnte nicht abgeschlossen werden. Bitte versuchen Sie es noch einmal." }
                         if (problem != null) android.widget.Toast.makeText(context, problem, android.widget.Toast.LENGTH_LONG).show()
                         reload(id)
@@ -546,6 +550,8 @@ fun OfferEditorScreen(offerId: Long, onDone: () -> Unit, onOpenInvoice: (Long) -
             dismissButton = { TextButton(onClick = { confirm = null }) { Text("Abbrechen") } }
         )
     }
+
+    messageGone?.let { de.chc.rechnung.ui.components.NotSavedDialog(it) { messageGone = null } }
 
     if (showDeleteDialog) {
         de.chc.rechnung.ui.components.LoudConfirmDialog(

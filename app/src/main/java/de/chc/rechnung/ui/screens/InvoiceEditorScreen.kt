@@ -309,9 +309,14 @@ fun InvoiceEditorScreen(invoiceId: Long, onDone: () -> Unit, onPreview: (Long) -
         return true
     }
 
+    // Why nothing was saved, when the invoice is gone.
+    var messageGone by retain(id = "InvoiceEditorScreen.InvoiceEditorScreen.messageGone") { mutableStateOf<String?>(null) }
     // One „Abschließen“ at a time. It ends even if the phone is turned meanwhile; then the page that is there shows the invoice.
     val issue = de.chc.rechnung.ui.components.rememberOneSave<Long>("InvoiceEditorScreen.InvoiceEditorScreen",
-        onSaved = { showFinalizeDialog = false; onPreview(it) }, onError = { toastOnMain(context, "Das hat nicht geklappt. Bitte versuchen Sie es noch einmal.") })
+        onSaved = { showFinalizeDialog = false; onPreview(it) }, onError = {
+            if (it is de.chc.rechnung.domain.InvoiceRepository.DeletedMeanwhile) { showFinalizeDialog = false; messageGone = it.message }
+            else toastOnMain(context, "Das hat nicht geklappt. Bitte versuchen Sie es noch einmal.")
+        })
 
     suspend fun persistDraft(): Long? {
         val cust = customerId ?: return null
@@ -361,7 +366,8 @@ fun InvoiceEditorScreen(invoiceId: Long, onDone: () -> Unit, onPreview: (Long) -
     suspend fun saveChanges(): Long? {
         if (openedAsIssued(savedId)) return null
         val id = try { persistDraft() } catch (e: kotlinx.coroutines.CancellationException) { throw e } catch (e: Exception) {
-            if (!openedAsIssued(savedId)) toastOnMain(context, "Das hat nicht geklappt. Bitte versuchen Sie es noch einmal.")
+            if (e is de.chc.rechnung.domain.InvoiceRepository.DeletedMeanwhile) messageGone = e.message
+            else if (!openedAsIssued(savedId)) toastOnMain(context, "Das hat nicht geklappt. Bitte versuchen Sie es noch einmal.")
             return null
         } ?: return null
         return id.takeIf { !openedAsIssued(it) }
@@ -651,6 +657,8 @@ fun InvoiceEditorScreen(invoiceId: Long, onDone: () -> Unit, onPreview: (Long) -
             de.chc.rechnung.ui.components.UndoSpace(snackbar)
         }
     }
+
+    messageGone?.let { de.chc.rechnung.ui.components.NotSavedDialog(it) { messageGone = null } }
 
     if (showDeleteDialog) {
         de.chc.rechnung.ui.components.LoudConfirmDialog(

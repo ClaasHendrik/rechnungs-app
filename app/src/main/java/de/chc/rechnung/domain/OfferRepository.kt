@@ -113,12 +113,19 @@ class OfferRepository(
         )
     }
 
-    /** Creates or updates a draft and replaces its line items in one transaction. A finalized offer is locked. */
+    /** The draft was deleted meanwhile. Stored now it would be there again. */
+    class DeletedMeanwhile : de.chc.rechnung.ui.components.Refusal("Dieses Angebot wurde inzwischen gelöscht. Ihre Eingaben sind nicht gespeichert, sie stehen noch hier."),
+        de.chc.rechnung.ui.components.NotOfferedAgain
+
+    /**
+     * Creates or updates a draft and replaces its line items in one transaction. A finalized offer is locked. One with an id that is
+     * not there any more: [DeletedMeanwhile]. A new one has none.
+     */
     suspend fun saveDraft(offer: Offer, lineItems: List<OfferLineItem>): Long = db.withTransaction {
-        if (offer.id != 0L) check(db.offerDao().getById(offer.id)?.isDraft != false) { "Only a draft offer can be edited" }
+        val stored = if (offer.id == 0L) null else db.offerDao().getById(offer.id) ?: throw DeletedMeanwhile()
+        check(stored?.isDraft != false) { "Only a draft offer can be edited" }
         check(offer.isDraft) { "Only a draft offer can be edited" }
         // Level B: the internal note is changed only through setInternalNote, never by a (possibly stale) editor copy.
-        val stored = if (offer.id != 0L) db.offerDao().getById(offer.id) else null
         val returned = db.offerDao().upsert(offer.copy(internalNote = stored?.internalNote ?: ""))
         val id = if (offer.id != 0L) offer.id else returned
         db.offerLineItemDao().deleteForOffer(id)
