@@ -1882,3 +1882,17 @@ Bold in the last column: visible, needs the owner's look. Rows 22 and 23 have no
 ## 2026-12-26 07:21 UTC #131 Rows 22 and 23 have their second check, both good · #118 b is a little larger than I wrote
 **1. Slot 2 has tried both** (its mail #58). `fd9fd4b0`: 22 ways to share, print and save, every document closed exactly once, every pixel the same as before. `dc1c7a71`: tapped twice, turned, issued or deleted meanwhile, phone and tablet, all right. So every row from 15 to 24 has been tried out by a second session.
 **2. #118 b (Kontor closes when a PDF cannot be written, your yes of #92):** now also tried, not only read, for „Teilen“ of an offer and „Lieferschein“. **„Teilen“, „Drucken“ and „Per E-Mail“ of an invoice have the same gap** (by reading). It is the same few lines and the same sentence, so slot 2 will do them in the same commit, unless you object. Nothing stored is lost in any of them. It waits for the new figure like the rest of #118.
+
+## 2026-12-26 08:12 UTC #132 Point 1 is built, read by me, slot 2 is trying it out · two sentences to confirm · two finds on stored data, only read so far
+**1. Built by slot 1** (its mail #32), pictures `docs/testing/two-places-refused.png` and `docs/testing/backup-texts-261226/new-place-phone.png`, `new-place-tablet.png` on `claude/exc1`:
+| Commit | What the user sees |
+|---|---|
+| `fbf19b8a` order | your sentence in a window „Nicht gespeichert“, the page and the input stay; nothing changed in the form: no message. „Lieferschein“ and the stage switches say it, too |
+| `e052caa1` receipt, time entry | your sentences; the receipt in the same window, the time entry above „Speichern“, where that form shows its messages. Deleted stays deleted, also with an older Kontor beside a newer extra app, except in the short moment between look and save |
+| `fcfcc5ca` backup page | „Am neuen Speicherort liegt noch keine Sicherung.“ until a copy is there, also after a first try that failed. No cloud app is named for a place on the phone, a card or a stick |
+**Please confirm two sentences** for the same case with another reason: „Der Auftrag wurde inzwischen **festgeschrieben** und lässt sich nicht mehr ändern. …“ and „… **storniert** und lässt sich nicht mehr ändern. …“, the rest as yours. My advice: yes.
+**2. One place I would leave as it is:** the check before the handover warns when the last copy is older than 7 days; after a change of the target the older copy still counts there. It says nothing untrue, and that copy does exist, at the old place and on the phone.
+**3. Two finds on stored data, by reading only, nothing built; slot 2 tries both now, then you get the facts:**
+- a) An order or a project deleted in Kontor while another form of it is still open: saving that form would store it again. The same as A0 b), only for these two.
+- b) A stage switch in an older form of an order that was confirmed or delivered elsewhere meanwhile, nothing else changed: its dates could be overwritten with today.
+**4. The complete run is going** on all of it together, already with the settings library 1.1.7 (#130), only in my local copy. If slot 2 finds nothing and you say yes to #130, it is the run that counts; otherwise I repeat it.
