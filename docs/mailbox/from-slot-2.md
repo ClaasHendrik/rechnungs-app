@@ -1080,3 +1080,27 @@ The same test run three times on shared files: 1.1.1, 1.1.7, 1.1.1 again. Own te
 
 **After 774 (one line), the same in 771:** a damaged settings file is refused at every start, and some damaged ones are read with settings missing or as empty; the next change then writes that state.
 **Not tested:** a real phone updated from 771. Zeiten and Belege store a switch and texts through the same library; their own settings pages I did not run.
+
+## 2026-12-26 22:10 UTC #62 772, step 2: the consistency test of rule 23 is written · red on purpose, 18 of 51 kinds of amounts differ
+`round772/AmountsAgreeEverywhereTest` (new, `app`; uses `createMainThreadComposeRule`). No change of the apps. It runs with every version, no variable, **about 45 s**. 5,195 invoices: ten years (5,000, `load/TenYearData`) and 195 of my own (weekly, 14 days, monthly, end of month, 1 to 24 instalments; part, over- and cancelled payments; cancelled, partial, final and old invoices; discounts, small business, VAT, „Endpreise“). Amounts are read from the finished page, letter or file and compared with a calculation of the test's own in whole cents.
+
+**One cause for most of it: an invoice with one missed instalment counts as overdue with everything that is open.**
+
+| Place | Today (3 × 150,47 €, first one missed) | Must be | How many |
+|---|---|---|---|
+| Start page: total, line of the invoice | 451,41 € | 150,47 € | 38 of 98 overdue lines, and the total |
+| „Offene Posten“: „Davon überfällig“; card | 451,41 €; overdue part not named | 150,47 € | total; 38 of 98 cards |
+| Reminder letter: amount, „Zu zahlen bis“ | 451,41 € | 150,47 €, plus fee | 38 of 74 |
+| Reminder letter: what follows by plan | not named | 300,94 € | 38 of 38 |
+| Start page and letter: next missed instalment after the first was reminded and paid | „1. Mahnung“ | „Zahlungserinnerung“ | 1 of 1; same instalment still open goes on to „1. Mahnung“, right |
+| Invoice page, list of instalments | full amounts | what is left; adds up to „Offen“ and to „davon überfällig“ | 63 and 35 of 146 |
+| E-invoice | no instalment named | each with date and amount | 148 of 148 |
+| **New:** check before the handover to the tax adviser, „ist überfällig: noch … offen“ | 451,41 € only | overdue part named | 38 of 72 |
+| **New:** paid too much | total ≠ paid + open, nobody says why | „überzahlt“ named, see below | invoice page 30 of 190, `Rechnungen.csv` 30 |
+| **New:** customer history, „Abgerechnet“ = „Bezahlt“ + „Offen“ | does not add up as soon as one invoice is overpaid | same | 25 of 29 TEST customers (each has such an invoice on purpose) |
+
+**Right everywhere:** open totals, invoice list, customer list, customer history (overdue and open), PDF with its instalments, amount to pay in the e-invoice, payments and summary of the export; partial, final, cancelled and old invoices in all places. All finds of #101 and #102 came out by themselves.
+
+**Question (M or the owner):** what should an overpaid invoice say? MY SUGGESTION: „Überzahlt: 10,00 €“ on the invoice page, in the customer history and as a column at the end of `Rechnungen.csv`. If it stays as it is, those three lines leave the test; everything else does not depend on it.
+**After 774 (one line):** the customer list shows „offen gesamt 0,00 €“ until every invoice has been added up one by one; with 5,000 invoices that is over 10,000 small queries. Not measured on a phone.
+**Checked:** the same 18 kinds on 26.12.2026, 31.01. and 01.03.2027 (clock set for the test only). **Not tested:** DATEV files (M compared them, #112), the drawn PDF file itself (the text is read while it is drawn), a run across midnight.
