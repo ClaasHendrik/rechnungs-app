@@ -417,13 +417,10 @@ object BankImport {
             if (line == null) known += p else { added++; new += line to p }
         }
         // What is left now has no counterpart in this file. Without that, two real payments of one customer would look alike, too.
-        // The closest texts first, for the whole file: who follows the hint must not leave out another payment.
-        val alike = mutableListOf<Pair<Long, Long>>()
-        new.flatMap { (line, p) ->
+        val alike = onlyBest(new.flatMap { (line, p) ->
             left[p.date to cents(p.amount)].orEmpty()
-                .filter { it.dedupeKey.startsWith("CSV:") != (source == "CSV") && !it.addedByHand && nearly(it, p) }.map { Triple(line.id, it.id, closeness(it, p)) }
-        }.sortedWith(compareByDescending<Triple<Long, Long, List<Int>>> { it.third[0] }.thenByDescending { it.third[1] }.thenByDescending { it.third[2] })
-            .forEach { (n, o, _) -> if (alike.none { it.first == n || it.second == o }) alike += n to o }
+                .filter { it.dedupeKey.startsWith("CSV:") != (source == "CSV") && !it.addedByHand && nearly(it, p) }.map { Triple(line, it, closeness(it, p)) }
+        })
         Result(added, known.size, source).also { it.known = known; it.alike = alike }
     }
 
@@ -451,7 +448,29 @@ object BankImport {
         return x.isEmpty() || y.isEmpty() || sameText(l.reference, p.reference) || x.any { it.length >= 4 && it in y }
     }
 
-    /** How well the texts fit, the most important first: the longest run of words in both, all words in both, a similar length. Numbers count double. */
+    /**
+     * The pairs to point out, as ids of the new and the stored payment; each payment in one pair at most, and the same pairs in
+     * whatever order the payments come. A pair must be the best for both of its sides, and the only best: who follows a wrong
+     * hint leaves out a real payment, so where two different ones fit equally well none is named. Payments with the same content
+     * are one here, it makes no difference which of them is shown.
+     */
+    private fun onlyBest(all: List<Triple<BankLine, BankLine, List<Int>>>): List<Pair<Long, Long>> {
+        class Edge(val new: Any, val stored: Any, val fit: List<Int>, val ids: List<Pair<Long, Long>>)
+        fun same(l: BankLine) = l.content to plain(l.iban)
+        var edges = all.groupBy { (n, o, _) -> same(n) to same(o) }.map { (k, g) ->
+            Edge(k.first, k.second, g[0].third, g.map { it.first.id }.distinct().sorted().zip(g.map { it.second.id }.distinct().sorted()))
+        }
+        val better = Comparator<List<Int>> { a, b -> a.indices.map { a[it].compareTo(b[it]) }.firstOrNull { it != 0 } ?: 0 }
+        val pairs = mutableListOf<Pair<Long, Long>>()
+        while (true) {
+            val best = edges.filter { e -> edges.none { it !== e && (it.new == e.new || it.stored == e.stored) && better.compare(it.fit, e.fit) >= 0 } }
+            if (best.isEmpty()) return pairs.sortedBy { it.first }
+            best.forEach { pairs += it.ids }
+            edges = edges.filter { e -> best.none { it.new == e.new || it.stored == e.stored } }
+        }
+    }
+
+    /** How well two fit, the most important first: the longest run of words in both texts, all words in both (numbers count double), then the names. A similar length says nothing. */
     private fun closeness(l: BankLine, p: Parsed): List<Int> {
         fun parts(s: String) = words(s).map { w -> if (w.all(Char::isDigit)) w.trimStart('0') else w } // „2026-002“ is „2026-2“
         val x = parts(l.reference); val y = parts(p.reference)
@@ -462,7 +481,8 @@ object BankImport {
             while (i + k < x.size && j + k < y.size && x[i + k] == y[j + k]) sum += weight(x[i + k++])
             run = maxOf(run, sum)
         }
-        return listOf(run, x.toSet().intersect(y.toSet()).sumOf(::weight), -kotlin.math.abs(x.size - y.size))
+        return listOf(run, x.toSet().intersect(y.toSet()).sumOf(::weight),
+            words(l.counterparty).toSet().let { n -> val m = words(p.counterparty).toSet(); 2 * n.intersect(m).size - n.union(m).size })
     }
 
     /** Equal but for spaces, or one is a part of the other in whole words: „2026-1“ is no part of „2026-12“. */
