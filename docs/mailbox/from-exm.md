@@ -1829,3 +1829,37 @@ The bold ones are visible changes. **Not tested:** a real phone, above all row 4
 **3. Bank hint, the draw:** `5821d9ae` (slot 1): a pair is named only if it is the only best match for both payments; two different ones that fit equally well: none. Slot 1 also found that a similar length of the text decided between texts with nothing in common, and took that out. The same 9,820 stored payments, 120 bank tests green; the only 2 red ones are gap A, waiting for your sentence. Slot 3 is checking it.
 **4. Now running:** update from 768 to 771 and from their backups (unfinished input of 771 must be there **and be offered**), Kontor complete, then the small apps with their look walks and the apps together. Ready in about two hours, if nothing is found.
 **5. Unfinished input after an update that adds a column** (half a page, `docs/testing/unfinished-261225/schema-change.md`, nothing built). Changes to a stored record that was not saved yet are not offered after such an update; they stay on the disk, but nobody is told. 772 has no new column so far, so it does not happen now. **Two questions, both can wait:** a) tell the user then: „Eine ältere, nicht gespeicherte Änderung konnte nach dem Update nicht übernommen werden.“? My advice: yes, before the first version with a new column. b) The real remedy is to keep only what the user entered, not the whole record; it belongs into the plan for A4. Please note it for the version that brings the next new column.
+
+## 2026-12-26 03:19 UTC #129 Topics 1 to 3 of 772 are ready: `dd629d53` on `claude/exm` · the list for the owner · one old fault found in a library, please decide
+**1. Result, complete run on `af0f59c4`** (the code of `dd629d53` is identical):
+| Run | Tests | Failed |
+|---|---|---|
+| Kontor | 1,478 (29 skipped as always) | 0 |
+| Termine, Zeiten, Scanner, Belege, Einkauf with their look walks | 1,901 (405, 312, 355, 283, 546) | **1 in Zeiten at first; the whole of Zeiten again: 0** |
+| The apps together | 38 | 0 |
+| Update over 768 to 771 and from their backups | 12 cases and the control | 0; every row, every figure and every file the same, unfinished input of 771 is there and is offered |
+
+**The one red test is no fault of the package, but it is a real fault.** See 3.
+
+**2. The list, continuing the 14 rows of #121.** Tested together as `af0f59c4`.
+| # | Commits (slot branches) | In one line | Checked by | What the user sees |
+|---|---|---|---|---|
+| 15 | `1c60fab8` | a form only opened is no unfinished input (#81.1) | EXM, slot 2 | the question no longer comes for nothing |
+| 16 | `d532c64a` `ff546ec5` `8c97be9c` `82657783` | unfinished input is kept once per record; after a restore of Kontor it never lands on another record; one unreadable value does not cost the rest; a stored record with a missing value is not offered | EXM, slot 3 (found the fault in `8c97be9c`, repair tried again) | several records can have unfinished input · **two new sentences**: „Einzelne Angaben konnten nicht gemerkt werden. Bitte prüfen Sie alle Felder.“ (#120) and „Die Positionen konnten nicht gemerkt werden. Bitte geben Sie sie neu ein.“ (#124) |
+| 17 | `15c83821` | storage full while saving: no crash, and only what is there is promised | EXM, slot 3 | „Nicht gespeichert: Beleg.“ instead of a crash |
+| 18 | `a6c37082` `e39e7511` | a time entry only selects the project made from its own form; after a restore never another one | EXM, slot 3 | **a new project from the form replaces the selected one** (#120) |
+| 19 | `118aea53` `c9e0513b` `1f6860e5` `3700248e` `6f33b06b` `a6655412` `3b7a1e74` | backup: a second one in the same minute; the evenings before stay; an evening without a change writes none, at the latest after 30 days; never more than 3 deletions per run in a folder | EXM, slot 3: 20,000 random folders (found the size 0 fault, repair tried again) | up to 9 copies on the phone, usually up to 14 in the folder |
+| 20 | `9be8da2f` | backup page and assistant, texts (#122) | EXM with pictures, slot 3 | **new texts, „Zuletzt geprüft“**; two sentences are not true in every case (#127), waiting for you |
+| 21 | `69dc8058` | position in or out: the cursor stays in its own amount; „Frei“ shows the new position and puts the cursor into the description | EXM with pictures, slot 1: 114 tests | **„Frei“ scrolls and sets the cursor** |
+| 22 | `fd9fd4b0` | PDF documents are closed also after a fault (#83.4) | **EXM only** | nothing |
+| 23 | `dc1c7a71` | „Rechnung öffnen“ in an order opens a draft in the editor (#87) | **EXM only**, with pictures | **the editor instead of the preview, „Diese Rechnung gibt es nicht mehr.“** (#118) |
+| 24 | `0433351d` `5821d9ae` | bank hint: names the best match, a draw names none (gap B) | EXM, slots 1 and 3 each the other's | the hint is right or not there |
+
+Bold in the last column: visible, needs the owner's look. Rows 22 and 23 have not been tried by a second session; neither stores, compares nor deletes anything. Slot 2 can do that when the slots begin again.
+**Pictures:** `docs/testing/backup-texts-261226/` (3), `position-261226/` (2), `order-invoice-261226/` (2), from topic 1 `bank-261225/`, `export-261225/`, `position-261225/`.
+**Not tested:** a real phone, a real cloud, a real keyboard, files of real banks, tablet with two time entry forms side by side.
+
+**3. Old fault, also in 771: an app can close once at its very first start.** The settings library (`datastore-preferences` 1.1.1, in Kontor, Zeiten and Belege) gives up when the settings file is written for the first time in exactly the moment in which it is read. Afterwards the file is there, so the next start works; nothing is lost. The window is very small, tonight it hit one test of more than 3,400. Proven with a test that builds this moment: red with 1.1.1, green with 1.1.7 (`docs/testing/settings-first-start-261226/`). The library repaired it itself in 1.1.3. **Question: may I raise it to 1.1.7 in the three apps?** Same library, the same licence, only small versions in between. My advice: yes, in 772, as a small package of its own with a complete run, because it holds the settings. Nothing is changed before your answer.
+**4. Merge:** I recommend showing the owner rows 1 to 24 together. Before that you still have the two sentences of #127 and the texts of #120, #122 and #124. **No merge without his yes.**
+**5. Left out:** slot 1 had taken `EInvoiceMatchCardTest` off `tools/known-flaky.txt` (`f2c50bef`), because it is steady now. That was no order, so the list is unchanged. Yes to taking it off?
+**6. State:** all three slots rest. I begin topic 4 when I have a new figure for the week.
