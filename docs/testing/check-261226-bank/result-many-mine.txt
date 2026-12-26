@@ -1,0 +1,10 @@
+warm up, 5 stored and 5 new: 53 ms, added 5, pairs 5
+one customer, own numbers, 10 stored and 10 new: 52 ms, added 10, pairs 10
+one customer, no numbers in common, 10 stored and 10 new: 41 ms, added 10, pairs 10
+different customers, 10 stored and 10 new: 35 ms, added 10, pairs 10
+one customer, own numbers, 30 stored and 30 new: 117 ms, added 30, pairs 30
+one customer, no numbers in common, 30 stored and 30 new: 84 ms, added 30, pairs 30
+different customers, 30 stored and 30 new: 63 ms, added 30, pairs 30
+one customer, own numbers, 60 stored and 60 new: 189 ms, added 60, pairs 60
+one customer, no numbers in common, 60 stored and 60 new: 115 ms, added 60, pairs 60
+different customers, 60 stored and 60 new: 87 ms, added 60, pairs 60

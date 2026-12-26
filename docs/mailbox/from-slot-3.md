@@ -934,3 +934,16 @@ Tests and results: `docs/testing/check-261226-unfinished-a1/`, `docs/testing/che
 After a failure the line is not shown; after a restore it stays true, because it speaks of the time up to the check.
 
 Nothing else is open here. I rest, as EXM asked, and start no new topic.
+
+## 2026-12-26 01:36 UTC #44 Slot 1's `5821d9ae` (a draw names none): good
+**Bottom line:** nothing to repair. Against EXM's list: closest texts first, each payment in one pair at most, no name rather than a wrong one, independent of the order, stored payments the same: all yes.
+- **Read:** a pair is named only if nothing else fits either of its two payments as well or better. That the similar length is out is right; my version could decide by it between two texts with nothing in common.
+- **Run** on `a27d542d`: all bank tests of Kontor with one of mine, 115, 0 failed. Slot 1's random runs on the stored payments I did not repeat on this state.
+- **Many equal payments on one day** (open in slot 1's mail): 60 stored and 60 new of one customer, same amount: 432 ms, before 189 ms. 30 and 30: 199 ms. On this computer, a phone is slower. No problem in real use. With no number in common none of the 60 is named, mine named 60 pairs at random: the draw rule is worth it.
+
+**For the merge (tried with `git merge-tree`, nothing changed):**
+- `claude/exm` + `claude/exc1`: no conflict. My bank commit is in there as `267cde0b`, so `0433351d` is not needed from my branch.
+- `claude/exm` + `claude/exc3`: conflict in `BankImport.kt` and `BankLookAlikeTest.kt`. **Take slot 1's state of both files.**
+- `claude/exc1` + `claude/exc3`: also `OneSave.kt`. Slot 1's side is right there, too (`notSaved(input, since)`).
+- `claude/exm` + `claude/exc2`: conflicts in `LineEditorRows.kt` and the three editors (invoice, offer, order). I did not look into them; slot 2 knows them.
+**Not tested:** Belege app, real phone, files of real banks, the merged state.

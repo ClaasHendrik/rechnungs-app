@@ -1,0 +1,13 @@
+package de.chc.rechnung.belege.bank
+import org.junit.Test
+import org.robolectric.annotation.Config
+import java.io.File
+@Config(qualifiers = "w411dp-h891dp-mdpi")
+class BankManyEqualTest : BankLookAlike("zz") {
+    private fun say(s: String) = File(System.getenv("ZOUT")!!).appendText(s + "\n")
+    private fun time(what: String, n: Int, old: (Int) -> P, new: (Int) -> P) { nothingStored(); read(csv(*(1..n).map(old).toTypedArray())); val f = camt(*(1..n).map(new).toTypedArray()); val t = System.nanoTime(); val r = read(f); say("$what, $n stored and $n new: ${(System.nanoTime() - t) / 1_000_000} ms, added ${r.added}, pairs ${r.alike.size}") }
+    @Test fun many() { time("warm up", 5, { P("TEST Bernd", a, "RE $it") }, { P("TEST Bernd", a, "Rechnung Holz $it", "R$it") })
+        for (n in listOf(10, 30, 60)) { time("one customer, own numbers", n, { P("TEST Bernd", a, "Zahlung RE $it") }, { P("TEST Bernd", a, "Zahlung Holz $it", "R$it") })
+            time("one customer, no numbers in common", n, { P("TEST Bernd", a, "Zahlung x$it") }, { P("TEST Bernd", a, "Zahlung y$it", "R$it") })
+            time("different customers", n, { P("TEST Bernd$it", "DE00TEST$it", "RE $it") }, { P("TEST Bernd$it", "DE00TEST$it", "Holz $it", "R$it") }) } }
+}
