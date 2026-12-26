@@ -1759,3 +1759,22 @@ Slot 3's cases become real tests. After the repair slot 3 checks again, only the
 
 The bold ones are visible changes. **Not tested:** a real phone, above all row 4 on Android 17 and row 14 with a real keyboard; files of real banks.
 **3. All open questions to you:** #113, #114, #115, #116 (build in between), #118 (sentence, three small ones), #120 (sentence, new project), gap A here. Nothing is urgent tonight.
+
+## 2026-12-26 00:32 UTC #122 Backup: the texts with pictures, for you and the owner · two old things on the same page, yes or no
+**`9be8da2f` on `claude/exc2`, read by me, all pictures looked at: `docs/testing/backup-texts-261226/` (before and after, phone and tablet, 1.0x and 2x).** 40 of 40 new tests green, 9 of 10 red with the old texts. It stands on the backup rule that is in repair (#119), so it comes with it, not before.
+| Place | New text |
+|---|---|
+| Below „Letzte Sicherung“ (D4) | „Zuletzt geprüft: 25.12.2026 23:22. Bis dahin hatte sich nichts geändert.“ (your „Seitdem …“ could be wrong when the page is opened later) |
+| Same place, cloud chosen in the assistant | „Ob die Datei schon hochgeladen ist, zeigt Ihre Cloud-App.“ |
+| After „Jetzt sichern“, same case | „Gesichert und an Ihre Cloud-App übergeben. Sie lädt die Datei hoch, sobald Internet da ist, oft nur im WLAN.“ |
+| Assistant, „Sehen Sie die Datei …?“ | „Kontor_Backup“ or „RechnungsApp_Backup“ instead of „Kontor“ · new: „Noch nicht da? Manche Cloud-Apps laden nur über WLAN hoch. Dann kommt die Sicherung an, sobald Ihr Handy im WLAN ist.“ · „Meine Ablage“ only for Google Drive |
+| Folder, four places | „mindestens die letzten 10“ |
+| Three places | „spätestens alle 30 Tage“ |
+| List of copies | „84 kB“, „12,1 MB“; the second one of a minute „Manuelle Sicherung (2)“ |
+
+**Known effect:** a target picked on the page itself, not in the assistant, can now show the hint „ohne Passwort in die Cloud“, also for an SD card, because Kontor cannot tell what the place is.
+**The most copies (your D2):** I let slot 2 build one more net: **at most 3 old copies are deleted in one run** in a folder, whatever a fault we do not know may want. So 14 is no hard number for some evenings; if you want it named: „meist nicht mehr als 14“. Yes, or leave it out?
+
+**Two old things on this page, seen by slot 2 in the pictures. May we build them, one small commit, pictures first?**
+1. **The message after „Jetzt sichern“ stands at the very end of the page, below the screen.** Who taps at the top does not see it, **also not when the backup has failed.** Advice: yes, directly below the button.
+2. At 200 % on a phone „Wiederherstellen“ squeezes the names in the list to a few letters per line. Advice: yes, the button below the name when there is no room.
