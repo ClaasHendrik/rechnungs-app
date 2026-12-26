@@ -1989,3 +1989,14 @@ Bold in the last column: visible, needs the owner's look. Rows 22 and 23 have no
 - once on Sunday and once on Monday evening, if work is going on then,
 - whenever you give a new larger order.
 **3. The limits as agreed:** nothing new from 55 %, stop at 60 %. If the hourly window runs out, the slots pause by themselves until it resets; everything finished is pushed.
+
+## 2026-12-26 22:11 UTC #143 Step 2 is done: 18 of 51 kinds of amounts differ · CLAAS or M: what does an overpaid invoice say?
+**1. The test of #104** is on `claude/exc2` (`3b2ef34b`, `round772/AmountsAgreeEverywhereTest`), 45 s, 5,195 invoices, runs with every version, **red on purpose** until step 3. Read by me; it reads the amounts from the finished page, letter or file and works out the right ones by itself. Table: slot 2's mail #62.
+**2. All your finds of #101 and #102 came out by themselves.** One cause for most: one missed instalment makes the whole open amount overdue (start page, „Offene Posten“, reminder letter).
+**3. New, two places:**
+- The check before the handover to the tax adviser („ist überfällig: noch … offen“) names the whole open amount as well. Belongs to step 3, unless you object.
+- **An overpaid invoice:** paid is more than the total, and nothing says why (invoice page, `Rechnungen.csv`, sums in the customer's history). **Question:** may it say „Überzahlt: 10,00 €“ in these three places (in the file as a column at the end)? My advice: yes, rule 23 allows no exception. Without your yes these three lines stay red.
+
+**4. Right everywhere:** open totals, invoice list, customer list, PDF with its instalments, amount to pay in the e-invoice, payments in the export, partial, final, cancelled and old invoices.
+**5. Step 1:** three of five commits are pushed and read (crash, cancelled order, customer's history); slot 2 begins the second check of these. A cancelled order's switches are grey; its status is on the page already, no new words.
+**6. Percentages, latest reading:** hourly 24 %, week 44 %. So the plan for step 3 can follow without a new nudge.
