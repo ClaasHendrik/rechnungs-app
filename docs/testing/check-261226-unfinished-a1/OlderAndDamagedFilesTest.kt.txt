@@ -1,0 +1,141 @@
+package de.chc.rechnung.safety
+
+import androidx.compose.foundation.layout.*
+import androidx.compose.material3.*
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.runtime.*
+import androidx.compose.ui.test.*
+import androidx.test.core.app.ApplicationProvider
+import androidx.test.ext.junit.runners.AndroidJUnit4
+import de.chc.rechnung.RechnungApp
+import de.chc.rechnung.belege.Expense
+import de.chc.rechnung.belege.ui.ExpenseEditorScreen
+import de.chc.rechnung.createMainThreadAndroidComposeRule
+import de.chc.rechnung.data.*
+import de.chc.rechnung.domain.backup.BackupService
+import de.chc.rechnung.ui.components.*
+import de.chc.rechnung.ui.screens.OrderEditorScreen
+import de.chc.rechnung.ui.theme.RechnungTheme
+import de.chc.rechnung.zeiten.*
+import de.chc.rechnung.zeiten.ui.*
+import kotlinx.coroutines.*
+import org.junit.*
+import org.junit.Assert.*
+import org.junit.runner.RunWith
+import org.robolectric.annotation.Config
+import java.io.File
+import java.io.ByteArrayInputStream
+import java.io.ByteArrayOutputStream
+import java.io.ObjectInputStream
+import java.io.ObjectOutputStream
+import java.time.LocalDate
+
+@RunWith(AndroidJUnit4::class)
+@Config(sdk = [34], qualifiers = "w411dp-h891dp-xxhdpi")
+class OlderAndDamagedFilesTest {
+    @get:Rule val compose = createMainThreadAndroidComposeRule<androidx.activity.ComponentActivity>()
+    private val app: RechnungApp get() = ApplicationProvider.getApplicationContext()
+    private val dir get() = File(app.filesDir, "unfinished")
+    private fun say(s: String) = File(System.getenv("ZOUT")!!).appendText(s + "\n")
+    @Before @After fun clear() { AppDatabase.closeAndReset(); if (dir.isFile) dir.delete(); Unfinished.clearAll(app) }
+
+    private var pages: List<Triple<String, Long, String>> by mutableStateOf(emptyList())
+    private var content: @Composable (String, Long, String) -> Unit = { _, _, k -> Form(k) }
+    private var started = false; private var visits = 0
+    private var saves = HashMap<String, CompletableDeferred<Long>>()
+    @Composable private fun Form(tag: String) {
+        var loaded by retain(id = "TEST.Form.loaded") { mutableStateOf(false) }
+        var text by retain(id = "TEST.Form.text") { mutableStateOf("") }
+        val save = rememberOneSave<Long>("TEST.Form", onSaved = {}, onError = {}, onBack = { pages = pages.filter { it.third != tag } })
+        LaunchedEffect(Unit) { loaded = true }
+        DraftBaseline(loaded)
+        Column { OutlinedTextField(text, { text = it }, label = { Text("Feld $tag") }); TextButton({ save.start { saves.getOrPut(tag) { CompletableDeferred() }.await() } }) { Text("Speichern $tag") }
+            TextButton({ save.leave(); pages = pages.filter { it.third != tag } }) { Text("Weg $tag") } }
+    }
+    private fun show(vararg p: Triple<String, Long, String>) {
+        pages = p.toList()
+        if (!started) { started = true; compose.setContent { RechnungTheme { Column { pages.forEach { (t, id, k) -> key(k) { Box(Modifier2.half) { DraftScope(persistAs = t, recordId = id, storeKey = k) { content(t, id, k) } } } } } } } }
+        compose.waitForIdle()
+    }
+    private object Modifier2 { val half = androidx.compose.ui.Modifier.fillMaxWidth().height(androidx.compose.ui.unit.Dp(400f)) }
+    private fun open(id: Long, type: String = "order"): String { val k = "v${++visits}"; show(Triple(type, id, k)); compose.waitUntil(30_000) { asked() || compose.onAllNodes(hasSetTextAction()).fetchSemanticsNodes().isNotEmpty() }; return k }
+    private fun leave() { show() }
+    private fun there(t: String, part: Boolean = false) = compose.onAllNodes(hasText(t, substring = part)).fetchSemanticsNodes().isNotEmpty()
+    private fun asked() = there("Weiter bearbeiten")
+    private fun type(tag: String, t: String) { compose.onNode(hasSetTextAction() and hasText("Feld $tag")).performTextReplacement(t); compose.waitForIdle() }
+    private fun tap(t: String) { compose.onAllNodes(hasText(t))[0].let { runCatching { it.performScrollTo() }; it.performClick() }; compose.waitForIdle() }
+    private fun shown() = compose.onAllNodes(hasSetTextAction()).fetchSemanticsNodes().map { it.config[androidx.compose.ui.semantics.SemanticsProperties.EditableText].text }
+    private fun files() = dir.listFiles().orEmpty().map { it.name }.sorted()
+
+    // ---- a class that changed with an update
+    /** The same bytes as if the class had had another version number when the app before the update wrote them. */
+    private fun olderClass(type: String, field: String, cls: String): Int {
+        val s = Unfinished.list(app, type).single(); var n = 0
+        val rec = s.recordId; val name = cls.toByteArray()
+        fun older(v: ByteArray): ByteArray? { val at = (0..v.size - name.size).firstOrNull { i -> name.indices.all { v[i + it] == name[it] } } ?: return null
+            return v.copyOf().also { it[at + name.size] = (it[at + name.size] + 1).toByte() } }
+        @Suppress("UNCHECKED_CAST") val map = runCatching { java.util.TreeMap(ObjectInputStream(ByteArrayInputStream(s.payload)).readObject() as Map<String, Any?>) }.getOrNull()
+        val out = if (map != null && map.values.all { it is ByteArray }) {
+            for ((k, v) in map.entries.toList()) if (k.substringBeforeLast(':').endsWith(".$field")) older(v as ByteArray)?.let { map[k] = it; n++ }
+            ByteArrayOutputStream().also { b -> ObjectOutputStream(b).use { it.writeObject(map) } }.toByteArray()
+        } else older(s.payload)!!.also { n = 1 }
+        Unfinished.clearAll(app); Unfinished.write(app, Unfinished.Slot(type, rec, s.savedAt, out))
+        return n
+    }
+    private fun form(type: String, id: Long, screen: @Composable () -> Unit, label: String, text: String, field: String, cls: String, save: String, rows: () -> String) {
+        content = { _, _, _ -> screen() }
+        show(Triple(type, id, "a")); compose.waitUntil(30_000) { there(label) }
+        say("$type before: ${rows()}")
+        compose.onNode(hasSetTextAction() and hasText(label)).let { runCatching { it.performScrollTo() }; it.performTextReplacement(text) }; compose.waitForIdle(); leave()
+        say("$type: values made older: ${olderClass(type, field, cls)}")
+        show(Triple(type, id, "b")); compose.waitUntil(30_000) { asked() || there(label) }
+        say("$type offered: ${asked()}, hint: ${there("Einzelne Angaben konnten nicht gemerkt werden", true)}")
+        if (asked()) { tap("Weiter bearbeiten"); compose.waitUntil(30_000) { there(label) }; Thread.sleep(300); compose.waitForIdle() }
+        val b = compose.onAllNodes(hasText(save) and hasClickAction())[0]; val on = runCatching { runCatching { b.performScrollTo() }; b.assertIsEnabled() }.isSuccess; say("$type „$save“ can be tapped: $on")
+        b.performClick(); val end = System.currentTimeMillis() + 5000; while (System.currentTimeMillis() < end) { compose.waitForIdle(); Thread.sleep(100) }
+        say("$type after saving: ${rows()}")
+    }
+    private val old = File(System.getenv("ZOLD")!!).apply { mkdirs() }
+    private class F(val type: String, val label: String, val button: String, val screen: @Composable (Long) -> Unit, val make: () -> Long, val rows: () -> String)
+    private fun q(sql: String) = runBlocking { app.database.query(sql, null).use { c -> buildList { while (c.moveToNext()) add((0 until c.columnCount).map { c.getString(it) }.toString()) }.toString() } }
+    private val forms get() = listOf(
+        F("project", "Name des Projekts *", "Speichern", { ProjectEditorScreen(it, {}, {}) }, { runBlocking { app.database.projectDao().upsert(Project(name = "TEST Dach")) } }) { q("SELECT id, name FROM projects") },
+        F("timeentry", "Was wurde gemacht? (optional)", "Speichern", { TimeEntryEditorScreen(it, 0L, {}, {}) }, { runBlocking { val p = app.database.projectDao().upsert(Project(name = "TEST Dach")); app.database.timeEntryDao().upsert(TimeEntry(projectId = p, date = LocalDate.of(2026, 12, 1), minutes = 60, description = "TEST Latten", worker = "TEST Anna", activity = "TEST Arbeit", hourlyRateNet = 45.0)) } }) { q("SELECT id, projectId, date, minutes, description, worker, hourlyRateNet FROM time_entries") },
+        F("expense", "Lieferant / Geschäft", "Beleg speichern", { ExpenseEditorScreen(it) {} }, { runBlocking { app.database.expenseDao().upsert(Expense(date = LocalDate.of(2026, 12, 1), supplier = "TEST Tankstelle", gross = 55.0)) } }) { q("SELECT id, supplier, gross FROM expenses") },
+        F("order", "Notizen", "Speichern", { OrderEditorScreen(it, {}) }, { runBlocking { val c = app.database.customerDao().upsert(Customer(name = "TEST Kunde")); app.orderRepository.save(Order(customerId = c, orderDate = LocalDate.of(2026, 12, 1)), listOf(OrderLineItem(orderId = 0, position = 0, description = "TEST Buche", quantity = 2.0, unit = "RM", unitPriceNet = 80.0, taxRateType = TaxRateType.REDUCED))) } }) { q("SELECT o.id, o.notes, l.description, l.quantity, l.unitPriceNet, l.taxRateType FROM orders o LEFT JOIN order_line_items l ON l.orderId = o.id") },
+    )
+    private fun typeInto(f: F, t: String) { compose.waitUntil(30_000) { there(f.label) }; compose.onNode(hasSetTextAction() and hasText(f.label)).let { runCatching { it.performScrollTo() }; it.performTextReplacement(t) }; compose.waitForIdle() }
+    private fun fileOf(i: Int, new: Boolean) { val f = forms[i]; val name = f.type + (if (new) "-new" else "-stored"); content = { _, id, _ -> f.screen(id) }
+        val id = f.make().let { if (new) 0L else it }
+        if (System.getenv("ZMAKE") == "1") { show(Triple(f.type, id, "a")); typeInto(f, "TEST von früher"); leave(); dir.listFiles()!!.single().copyTo(File(old, name), true); return }
+        dir.mkdirs(); File(old, name).copyTo(File(dir, if (new) "${f.type}.new-5.bin" else "${f.type}.$id.bin"), true)
+        show(Triple(f.type, id, "b")); compose.waitUntil(30_000) { asked() || there(f.label) }; val a = asked(); val hint = there("Einzelne Angaben konnten", true); if (a) tap("Weiter bearbeiten"); compose.waitUntil(30_000) { there(f.label) }; Thread.sleep(300); compose.waitForIdle()
+        val text = shown().contains("TEST von früher"); leave(); val left = files().size
+        say("$name of ff546ec5: offered $a, hint $hint, text there $text, files after leaving again $left"); if (new) return
+        show(Triple(f.type, id, "c")); compose.waitUntil(30_000) { asked() }; tap("Weiter bearbeiten"); compose.waitUntil(30_000) { there(f.label) }
+        compose.onAllNodes(hasText(f.button) and hasClickAction())[0].let { runCatching { it.performScrollTo() }; it.performClick() }; val end = System.currentTimeMillis() + 2500; while (System.currentTimeMillis() < end) { compose.waitForIdle(); Thread.sleep(100) }
+        say("   saved: ${f.rows()}, files ${files().size}") }
+    @Test fun f0s() = fileOf(0, false)
+    @Test fun f0n() = fileOf(0, true)
+    @Test fun f1s() = fileOf(1, false)
+    @Test fun f1n() = fileOf(1, true)
+    @Test fun f2s() = fileOf(2, false)
+    @Test fun f2n() = fileOf(2, true)
+    @Test fun f3s() = fileOf(3, false)
+    @Test fun f3n() = fileOf(3, true)
+    /** Every tenth byte of a kept order turned round, one at a time; also cut off everywhere. */
+    @Test fun damaged() { if (System.getenv("ZMAKE") == "1") return; val f = forms[3]; content = { _, id, _ -> f.screen(id) }; val id = f.make(); show(Triple("order", id, "a")); typeInto(f, "TEST heute"); leave()
+        val file = dir.listFiles()!!.single(); val good = file.readBytes(); val whole = Unfinished.unpackAll(Unfinished.read(app, "order")!!.payload)!!; val n = HashMap<String, Int>(); var i = 0
+        fun look(b: ByteArray, how: String) { file.writeBytes(b); val r = try { val s = Unfinished.offered(app, "order", id).singleOrNull()
+            if (s == null) "not offered" else if (Unfinished.incomplete(s)) "offered with the hint" else { val v = Unfinished.unpackAll(s.payload)!!; if (v.keys == whole.keys && v.all { (k, x) -> arrayOf(x).contentDeepEquals(arrayOf(whole[k])) }) "offered, all right" else "offered, a value differs, no hint" } } catch (t: Throwable) { "CRASH ${t.javaClass.simpleName}" }
+            n.merge("$how: $r", 1, Int::plus); if (!file.exists()) n.merge("$how: FILE GONE", 1, Int::plus) }
+        while (i < good.size) { look(good.copyOf().also { it[i] = (it[i].toInt() xor 0x55).toByte() }, "one byte wrong"); if (i > 0) look(good.copyOf(i), "cut off"); i += 10 }
+        say("damaged, ${good.size} bytes: ${n.toSortedMap()}") }
+    /** A class this version does not know, in one value of a new time entry (tax rate) and a new receipt (category). */
+    @Test fun unknownClass() { if (System.getenv("ZMAKE") == "1") return
+        for ((i, c) in listOf(1 to "TaxRateType", 2 to "ExpenseCategory")) { val f = forms[i]; if (i == 1) f.make(); content = { _, id, _ -> f.screen(id) }; show(Triple(f.type, 0L, "n$i")); typeInto(f, "TEST neu"); leave()
+            val file = dir.listFiles()!!.single(); val b = file.readBytes(); val name = c.toByteArray(); var hits = 0; for (p in 0..b.size - name.size) if (name.indices.all { b[p + it] == name[it] }) { b[p + name.size - 1] = 'Q'.code.toByte(); hits++ }
+            file.writeBytes(b); show(Triple(f.type, 0L, "m$i")); compose.waitUntil(30_000) { asked() || there(f.label) }; val a = asked(); val h = there("Einzelne Angaben konnten", true); if (a) tap("Weiter bearbeiten"); compose.waitUntil(30_000) { there(f.label) }; say("unknown class $c ($hits): offered $a, hint $h, text there ${shown().contains("TEST neu")}"); leave(); Unfinished.clearAll(app) } }
+}

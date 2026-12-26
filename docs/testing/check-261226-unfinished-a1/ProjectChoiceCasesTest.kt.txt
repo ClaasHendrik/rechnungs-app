@@ -1,0 +1,63 @@
+package de.chc.zeiten
+
+import androidx.compose.ui.test.hasContentDescription
+import androidx.compose.ui.test.hasSetTextAction
+import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.onAllNodesWithText
+import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performTextReplacement
+import androidx.test.core.app.ApplicationProvider
+import androidx.test.ext.junit.runners.AndroidJUnit4
+import de.chc.rechnung.RechnungApp
+import de.chc.rechnung.createMainThreadAndroidComposeRule
+import de.chc.rechnung.ui.components.Unfinished
+import de.chc.rechnung.zeiten.Project
+import de.chc.verbund.KontorConnection
+import de.chc.verbund.KontorZeitenContract as C
+import kotlinx.coroutines.runBlocking
+import org.junit.After
+import org.junit.Assert.assertTrue
+import org.junit.Before
+import org.junit.Rule
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.annotation.Config
+
+/** The counterpart in Kontor is OnlyTheNewProjectKontorTest: a time entry never picks a project the user has not just made for it. TEST data only. */
+@RunWith(AndroidJUnit4::class)
+@Config(sdk = [34], qualifiers = "w411dp-h891dp-xxhdpi")
+class ProjectChoiceCasesTest {
+    @get:Rule val compose = createMainThreadAndroidComposeRule<MainActivity>()
+    private val app: RechnungApp get() = ApplicationProvider.getApplicationContext()
+    private lateinit var kontor: FakeKontor
+
+    @Before fun setUp() {
+        Unfinished.clearAll(app)
+        KontorStatus.probe = { KontorConnection.State.CONNECTED }
+        kontor = FakeKontor(app) { m, _ -> if (m in listOf(C.CUSTOMERS, C.PRODUCTS_HOURLY, C.ORDERS, C.INVOICES, C.OFFERS)) C.bundle("[]") else null }.install()
+        runBlocking { kontor.db.projectDao().upsert(Project(name = "TEST Dach")); kontor.db.projectDao().upsert(Project(name = "TEST Keller")) }
+        compose.activityRule.scenario.recreate()
+    }
+    @After fun reset() { KontorStatus.probe = KontorStatus::check; kontor.uninstall(); Unfinished.clearAll(app) }
+
+    private fun there(t: String) = compose.onAllNodesWithText(t, useUnmergedTree = true).fetchSemanticsNodes().isNotEmpty()
+    private fun waitForText(t: String) = compose.waitUntil(30_000) { there(t) }
+    private fun tap(t: String) { waitForText(t); compose.onAllNodesWithText(t, useUnmergedTree = true)[0].let { runCatching { it.performScrollTo() }; it.performClick() }; compose.waitForIdle() }
+    private fun type(label: String, t: String) { waitForText(label); compose.onNode(hasSetTextAction() and hasText(label)).performScrollTo().performTextReplacement(t); compose.waitForIdle() }
+    private fun back() { compose.onNode(hasContentDescription("Zurück")).performClick(); compose.waitForIdle() }
+    private fun settle() = repeat(10) { Thread.sleep(50); compose.waitForIdle() }
+    private fun noProject() { settle(); assertTrue("a project was selected by itself", there("Projekt auswählen")) }
+
+    private fun say(t: String) = java.io.File(System.getenv("ZOUT")!!).appendText(t + "\n")
+    private fun chosen() = listOf("Projekt auswählen", "TEST Dach", "TEST Keller", "TEST Carport", "TEST Anderswo").filter { there(it) }
+    private fun toProject(pick: String = "Projekt auswählen") { tap(pick); tap("+ Neues Projekt"); waitForText("Name des Projekts *") }
+    private fun save() { type("Name des Projekts *", "TEST Carport"); tap("Speichern"); compose.waitUntil(30_000) { !there("Name des Projekts *") }; settle(); if (!there("Projekt *")) back(); waitForText("Projekt *"); settle() }
+    private fun ended() { compose.activityRule.scenario.onActivity { it.viewModelStore.clear() }; Class.forName("de.chc.rechnung.zeiten.ui.ZeitenScreensKt").getDeclaredField("projectJustMade").apply { isAccessible = true }.set(null, null); compose.activityRule.scenario.recreate(); settle() }
+    @Test fun turnedOnTheProjectPage() { tap("Zeit erfassen"); toProject(); compose.activityRule.scenario.recreate(); settle(); save(); say("turned on the project page, saved: ${chosen()}") }
+    @Test fun turnedThenCancelled() { tap("Zeit erfassen"); toProject(); compose.activityRule.scenario.recreate(); settle(); back(); settle(); say("turned on the project page, cancelled: ${chosen()}") }
+    @Test fun endedOnTheProjectPage() { tap("Zeit erfassen"); type("Was wurde gemacht? (optional)", "TEST Latten"); toProject(); ended(); say("ended: project page there ${there("Name des Projekts *")}"); save0() }
+    private fun save0() { type("Name des Projekts *", "TEST Carport"); tap("Speichern"); compose.waitUntil(30_000) { !there("Name des Projekts *") }; settle(); if (!there("Projekt *") && !there("Weiter bearbeiten")) back(); settle(); say("   back: asked ${there("Weiter bearbeiten")}"); if (there("Weiter bearbeiten")) tap("Weiter bearbeiten"); settle(); say("   form: ${chosen()}, text there ${there("TEST Latten")}") }
+    @Test fun madeBeforeThenCancelled() { runBlocking { kontor.db.projectDao().upsert(Project(name = "TEST Anderswo")) }; tap("Zeit erfassen"); toProject(); save(); say("first form: ${chosen()}"); back(); settle(); if (there("Zeit erfassen")) { tap("Zeit erfassen"); settle(); if (there("Weiter bearbeiten")) { tap("Neu beginnen"); tap("Verwerfen und neu beginnen") }; settle(); say("second form at the start: ${chosen()}")
+        if (there("Projekt auswählen")) { toProject(); back(); settle(); say("second form, cancelled: ${chosen()}") } } }
+}

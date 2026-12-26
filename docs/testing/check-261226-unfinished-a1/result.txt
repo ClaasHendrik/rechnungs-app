@@ -89,3 +89,28 @@ timeentry, no answer: no crash, asked false, kept 1
    answers again: asked true
 timeentry, answer is an error: no crash, asked false, kept 1
    answers again: asked true
+
+## files of ff546ec5, damaged files, project choice
+unknown class TaxRateType (1): offered true, hint true, text there true
+unknown class ExpenseCategory (1): offered true, hint true, text there true
+project-new of ff546ec5: offered true, hint false, text there true, files after leaving again 1
+project-stored of ff546ec5: offered true, hint false, text there true, files after leaving again 1
+   saved: [[1, TEST von früher]], files 0
+timeentry-new of ff546ec5: offered true, hint false, text there true, files after leaving again 1
+timeentry-stored of ff546ec5: offered true, hint false, text there true, files after leaving again 1
+   saved: [[1, 1, 20788, 60, TEST von früher, TEST Anna, 45]], files 0
+expense-new of ff546ec5: offered true, hint false, text there true, files after leaving again 1
+expense-stored of ff546ec5: offered true, hint false, text there true, files after leaving again 1
+   saved: [[1, TEST von früher, 55]], files 0
+order-new of ff546ec5: offered true, hint false, text there true, files after leaving again 1
+order-stored of ff546ec5: offered true, hint false, text there true, files after leaving again 1
+   saved: [[1, TEST von früher, TEST Buche, 2, 80, REDUCED]], files 0
+damaged, 3430 bytes: {cut off: not offered=342, one byte wrong: not offered=41, one byte wrong: offered with the hint=143, one byte wrong: offered, a value differs, no hint=120, one byte wrong: offered, all right=39}
+turned on the project page, saved: [TEST Carport]
+first form: [TEST Carport]
+second form at the start: [Projekt auswählen]
+second form, cancelled: [Projekt auswählen]
+turned on the project page, cancelled: [Projekt auswählen]
+ended: project page there true
+   back: asked true
+   form: [Projekt auswählen], text there true

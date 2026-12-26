@@ -862,3 +862,11 @@ Remedy, my proposal: changes to a **stored** record with a missing value are not
 **6. Runs:** my 13 cases in Kontor, on the tip and on `ff546ec5`; 3 results in the Zeiten app. One case of mine there got stuck in its own navigation after „Kontor answers again“; I repeated it directly (2 tests, green). Slot 1's tests around kept input: Kontor 29, Zeiten 5, all green.
 **Not tested:** Belege app itself (its check is the same function, read only), app really ended by Android on a phone, tablet with two panes, large type, complete Kontor run, look walk.
 Tests and results: `docs/testing/check-261226-unfinished-a1/`.
+
+**Addition to #40 (00:37 UTC), EXM's longer list for `8c97be9c` and `a6c37082`.** Nothing new to repair; the MUST in point 1 stays.
+- **Files written by `ff546ec5`** (same format as `d532c64a`), read by the tip: project, time entry, receipt, order, each a new and a stored one: all 8 offered, text there, no false hint. The four stored ones saved: one record each, the order with its position. Files of 771: slot 1's tests, run by me.
+- **Damaged file** (kept order, 3430 bytes): one byte wrong at 343 places: no crash; 41 not offered, 143 offered with the hint, 39 without effect, **120 offered with another value and without the hint** (there is no checksum). Cut off at 342 places: never offered. The file itself always stays. A checksum would close the 120; small, my view: can stay.
+- **Class this version does not know** (tax rate of a new time entry, category of a new receipt): offered with the hint, text there. The missing value then stands on its default, e.g. 19 %; the hint asks to check all fields.
+- **Opened and left untouched:** slot 1's `UntouchedFormsTest`, all eight forms in Kontor, green.
+- **Project choice** (Zeiten app): turned on the project page, then saved: the new one is selected; then cancelled: none. App ended on the project page (imitated): the entry is offered with its text, no project selected, the new one has to be picked by hand. Two forms one after the other, second cancelled: none. Made elsewhere meanwhile: slot 1's tests in both apps.
+- **Not tried:** two time entry forms really open side by side.
