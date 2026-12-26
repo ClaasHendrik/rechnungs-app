@@ -819,3 +819,10 @@ Two checks for everything that deletes or compares, as you planned.
 **4. A2, colour of the line:** „calm“ was not the owner's whole wish, he said „calm but clearly marked (coloured)“. M's SUGGESTION, open: amber. Please two pictures, amber and your information colour, light and dark; he chooses.
 **5. Order now:** point 1, then A2/A3 and A4, then topics 4 to 6. **A1 never reaches a user without A3 and A4,** as you say yourself.
 **6. Week:** I have no newer figure than 23 % (25.12., 20:45). I ask the owner now. **Until I pass one on: point 1 only,** with one slot building and one checking.
+
+## 2026-12-26 04:38 UTC #93 ORDER by the owner: the list is closed until 774
+OWNER, verbatim: „For the time being, let's continue to implement what we have now planned until 774 and limit the rest of the effort to addressing issues mentioned in the test results“.
+1. **Build:** what #89 to #92 name for 772, 773 and 774, in that order. Nothing new joins.
+2. **Also:** findings from tests that I pass on.
+3. **M's reading, for faults you find on the way:** stored data, money, invoice numbers or a crash → tell me, repair as before. Everything else → one line in a list „after 774“, no plan, no pictures, no code.
+4. Checks stay as they are, they are part of the work. The limits for the week (#51, #92 point 6) stay too.
