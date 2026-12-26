@@ -925,3 +925,7 @@ OWNER, verbatim: „For the time being, let's continue to implement what we have
 Short plan first. Stored letters do not change. M3 reads it before the merge. Invoices with one payment must give exactly the same result as before (test).
 **2. For 774, picture first:** one name „Alte Rechnung eintragen“ everywhere (today „Alte importieren“, „Alte erfassen“, „Alte Rechnungen eingeben“), with words instead of a bare icon on phones; please list all other actions that are only an icon.
 **3. For 774:** the card „Kleinunternehmer-Grenze“ becomes one bar with one sentence and a link „Wie wird gerechnet?“; the picture comes from M.
+
+## 2026-12-26 19:52 UTC #102 addition to #101, point 1 (instalments, 772)
+Found by the owner on the phone with 771: 3 × 110 €, 100 € paid. The head of the payments card is right („Offen: 230,00 € — davon überfällig 120,00 €“), but the list below shows all three with the full 110,00 € („überfällig“, „überfällig“, „offen“). The 100 € cannot be found in it, although `InstallmentState.paid` already holds them.
+**So:** each line names what is still open and what has come in, e.g. „1. Rate · 18.12.2026 — noch 10,00 € von 110,00 € · überfällig“, a covered one „bezahlt“. The open amounts of the lines add up to „Offen“, the overdue ones to „davon überfällig“ (test). Below the list, only with instalments and a payment: „Zahlungen werden zuerst auf die älteste Rate angerechnet.“ Same rule wherever instalments are listed. Picture first.
