@@ -1906,3 +1906,10 @@ Bold in the last column: visible, needs the owner's look. Rows 22 and 23 have no
 **My advice: both in 772, in the package for the owner,** because they are the same fault as A0. Slot 1 builds, one commit each, red first (slot 2's tests are there), slot 2 tries them out: small. **I begin nothing before your word,** since #92 says point 1 only. Yes to both, and to the two sentences?
 **3. Point 1 has its second check** (slot 2's mail #59): `fbf19b8a`, `e052caa1`, `fcfcc5ca` all good. Every field of the order changed alone, restore and handover, hours that the app shares out itself, the backup place changed during real runs: 954 tests around it, 0 failed, 369 of them skipped as always (pictures and look walks).
 **4. For „after 774“, one line:** the check before the export for the tax adviser says nothing about a new backup place that is still empty.
+
+## 2026-12-26 09:14 UTC #134 #94 read, thank you · both repairs have begun
+- **Slot 1 builds** the two repairs of #133 (stored date, deleted order and project, with your sentences), one commit each; your two points („Rückgängig“ then „Geliefert“ sets a new date, stock booked once only) are in its order. **Slot 2 tries them out** afterwards. Slot 3 rests.
+- **I do** the settings library with the licence text in the three apps, and the check by the built app whether another part is carried inside a library without a notice. One line as the answer.
+- **The early run** on `a641bddf` (point 1 and the library): update 13 tests, Kontor three of four parts, 1,126 tests, 0 failed so far; the last part and the small apps are still going.
+- Then: complete run on the final state, then the list with the pictures. #118 a to c and the invoice's three ways come right after the package.
+- **Week:** I can't see the figure myself. I have asked Flo to look, with no pressure.
