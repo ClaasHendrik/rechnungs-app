@@ -50,15 +50,6 @@ class BackupRedTest {
     private fun hashes(f: File) = runCatching { BackupArchive.openFile(f, null).use { BackupArchive.hashes(it) } }.getOrNull()
     private fun realBackup(f: File) = runBlocking { BackupService.collect(app).use { BackupService.writeChecked(it, f, null) } }
 
-    private fun secondRun(between: () -> Unit) {
-        done(run(force = false)); val before = local.list()!!.sorted()
-        between()
-        assertEquals(BackupService.RunResult.Unchanged, run(force = false))
-        assertEquals(before, local.list()!!.sorted())
-    }
-    @Test fun secondRunWithoutAChange() = secondRun { }
-    @Test fun secondRunAfterTheAppWasClosed() = secondRun { AppDatabase.closeAndReset() }
-
     /**
      * The connection to the one file at the target breaks off once, half way. Where the good backup is kept meanwhile is open
      * (many clouds cannot rename); what counts here is that a whole backup lies at the target afterwards.

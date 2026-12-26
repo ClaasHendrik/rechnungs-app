@@ -115,7 +115,8 @@ object HandoverCheck {
         when {
             backup.targetKind == null -> out += Finding(Level.WARNING, "Es ist keine Datensicherung eingerichtet – die Daten liegen nur auf diesem Gerät.", aboutBackup = true)
             backup.lastError != null -> out += Finding(Level.WARNING, "Die letzte Datensicherung ist fehlgeschlagen: ${backup.lastError}", aboutBackup = true)
-            backup.lastSuccessAt > 0 && Instant.ofEpochMilli(backup.lastSuccessAt).atZone(ZoneId.systemDefault()).toLocalDate().isBefore(today.minusDays(7)) ->
+            // The last run without an error: after a quiet week the last copy is older, but still up to date.
+            backup.lastOkAt > 0 && Instant.ofEpochMilli(backup.lastOkAt).atZone(ZoneId.systemDefault()).toLocalDate().isBefore(today.minusDays(7)) ->
                 out += Finding(Level.WARNING, "Die letzte erfolgreiche Datensicherung ist älter als 7 Tage.", aboutBackup = true)
         }
 

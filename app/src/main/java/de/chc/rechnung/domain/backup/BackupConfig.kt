@@ -78,8 +78,13 @@ class BackupConfig(context: Context) {
             editor.apply()
         }
 
-    /** Fingerprint of the data at the last successful backup (see BackupArchive.fingerprint). */
+    /** The data at the last successful backup as one value (see [BackupCompare]); null: the next run writes in any case. */
     val lastHash: String? get() = prefs.getString("lastHash", null)
+    internal val last: LastBackup get() =
+        LastBackup(lastHash, lastFileName, prefs.getLong("lastSize", -1L), prefs.getString("lastTargetFile", null)?.let(Uri::parse), lastSuccessAt)
+
+    /** Before anything is written: if the run breaks off, even with the app closed, the next one must not say „nothing has changed“. */
+    fun forgetComparison() { prefs.edit().remove("lastHash").commit() }
     val lastSuccessAt: Long get() = prefs.getLong("lastSuccessAt", 0L)
     val lastFileName: String get() = prefs.getString("lastFileName", "").orEmpty()
     val lastError: String? get() = prefs.getString("lastError", null)
@@ -88,8 +93,8 @@ class BackupConfig(context: Context) {
     /** Last run that ended without an error – a new backup or "nothing changed" (721: missed-backup warning). */
     val lastOkAt: Long get() = prefs.getLong("lastOkAt", 0L).takeIf { it > 0 } ?: lastSuccessAt
 
-    fun recordSuccess(hash: String, at: Long, fileName: String) {
-        prefs.edit().putString("lastHash", hash).putLong("lastSuccessAt", at).putLong("lastAttemptAt", at)
+    fun recordSuccess(hash: String?, at: Long, fileName: String, size: Long = -1L, targetFile: Uri? = null) {
+        prefs.edit().putString("lastHash", hash).putLong("lastSize", size).putString("lastTargetFile", targetFile?.toString()).putLong("lastSuccessAt", at).putLong("lastAttemptAt", at)
             .putLong("lastOkAt", at).putString("lastFileName", fileName).remove("lastError").apply()
     }
 
@@ -143,7 +148,7 @@ class BackupConfig(context: Context) {
         set(v) = prefs.edit().putLong("setupConfirmedAt", v).apply()
 
     fun recordError(message: String, at: Long) {
-        prefs.edit().putString("lastError", message).putLong("lastAttemptAt", at).apply()
+        prefs.edit().remove("lastHash").putString("lastError", message).putLong("lastAttemptAt", at).apply()
     }
 
     companion object {

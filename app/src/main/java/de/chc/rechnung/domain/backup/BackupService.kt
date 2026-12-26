@@ -41,6 +41,12 @@ object BackupService {
     /** The newest copy of each of the last days stays as well: at most 9 copies on the device and 14 in a folder. */
     private const val KEEP_DAYS = 5
     private const val SAFETY_KEEP = 3
+    /** Without any change a new backup is written after this time at the latest. */
+    private const val RENEW_DAYS = 30
+    private const val LOG_DONE = "Datensicherung"
+    private const val LOG_HELD = "Datensicherung angehalten"
+    /** What a backup writes into the log about itself. */
+    internal val LOG_ACTIONS = setOf(LOG_DONE, LOG_HELD)
     /** Older copies on the device are only kept up to this size, so photos don't fill the phone. */
     const val LOCAL_BUDGET = 500L * 1024 * 1024
     /** App-private folder for work in progress; emptied when the app starts. */
@@ -251,20 +257,21 @@ object BackupService {
     }
 
     /**
-     * One backup run. Without [force] nothing is written when the data is
-     * unchanged since the last successful run (daily automatic backup).
+     * One backup run. Without [force] nothing is written when the data is unchanged since the last successful run and that
+     * backup is still there, on the device and at the target (daily automatic backup).
      */
-    suspend fun run(app: RechnungApp, force: Boolean, manual: Boolean = force): RunResult = mutex.withLock {
+    suspend fun run(app: RechnungApp, force: Boolean, manual: Boolean = force, now: Long = System.currentTimeMillis()): RunResult = mutex.withLock {
         val config = BackupConfig(app)
-        val now = System.currentTimeMillis()
         var opened: BackupContents? = null
         try {
             val contents = collect(app).also { opened = it }
-            val hash = withContext(Dispatchers.IO) { BackupArchive.fingerprint(contents) }
-            if (!force && hash == config.lastHash) {
+            val hash = withContext(Dispatchers.IO) { BackupCompare.valueOf(contents, contents.staging!!) }
+            // An unreadable password comes first: it is said every time.
+            if (!force && !config.passwordUnreadable && hash != null && hash == config.lastHash && withContext(Dispatchers.IO) { lastStillThere(app, config, now) }) {
                 config.recordUnchanged(now)
                 return@withLock RunResult.Unchanged
             }
+            withContext(Dispatchers.IO) { config.forgetComparison() }
             // 727 (review H4): fail closed – a password that was set but cannot be read never leads to an
             // unencrypted copy outside the device. The local copy (app-private, like the database itself) is kept.
             if (config.passwordUnreadable) {
@@ -273,7 +280,7 @@ object BackupService {
                 val msg = "Das Backup-Passwort kann auf diesem Gerät nicht mehr gelesen werden. Auf das Sicherungsziel wurde deshalb nichts geschrieben " +
                     "(keine unverschlüsselte Kopie außerhalb des Geräts). Lokale Kopie wurde gespeichert. Bitte unter Datensicherung das Passwort neu festlegen."
                 config.recordError(msg, now)
-                de.chc.rechnung.domain.ExportLog.record(app, "Datensicherung angehalten", "Passwort nicht lesbar – nur lokale Kopie $name")
+                de.chc.rechnung.domain.ExportLog.record(app, LOG_HELD, "Passwort nicht lesbar – nur lokale Kopie $name")
                 return@withLock RunResult.Failed(msg)
             }
             val password = config.password
@@ -281,9 +288,10 @@ object BackupService {
             val saved = withContext(Dispatchers.IO) { saveLocal(app, name, contents, password) }
             val target = config.targetUri
             val kind = config.targetKind
+            var placed: Uri? = null
             if (target != null && kind != null) {
                 try {
-                    withContext(Dispatchers.IO) { writeToTarget(app, kind, target, name, saved) }
+                    placed = withContext(Dispatchers.IO) { writeToTarget(app, kind, target, name, saved) }
                 } catch (e: Exception) {
                     // Our own reason says what to do; a refused access (permission withdrawn) comes from the system, so say it here.
                     val why = de.chc.rechnung.ui.components.ownReason(e)
@@ -293,8 +301,8 @@ object BackupService {
                     return@withLock RunResult.Failed(msg)
                 }
             }
-            config.recordSuccess(hash, now, name)
-            de.chc.rechnung.domain.ExportLog.record(app, "Datensicherung", name + (if (target != null) " → " + config.targetLabel else " (nur auf diesem Gerät)"), saved)
+            config.recordSuccess(hash, now, name, saved.length(), placed)
+            de.chc.rechnung.domain.ExportLog.record(app, LOG_DONE, name + (if (target != null) " → " + config.targetLabel else " (nur auf diesem Gerät)"), saved)
             RunResult.Done(name, if (target != null) config.targetLabel else null)
         } catch (e: Exception) {
             val msg = de.chc.rechnung.ui.components.failureText(e, "Backup fehlgeschlagen", "Backup fehlgeschlagen. Bitte versuchen Sie es noch einmal.")
@@ -308,6 +316,27 @@ object BackupService {
             opened?.close()
         }
     }
+
+    /**
+     * The last backup lies on the device and at the target, whole as far as the storage says, and is not too old. If in
+     * doubt no: then a new one is written, and a lost permission is noticed the same evening.
+     */
+    private fun lastStillThere(context: Context, config: BackupConfig, now: Long): Boolean = runCatching {
+        val last = config.last
+        // The next planned run could be too late for the 30 days. A date in the future: the clock was ahead.
+        val nextRun = if (config.frequency == BackupConfig.Frequency.WEEKLY) 7 else 1
+        val age = now - last.at
+        if (age < 0 || age > (RENEW_DAYS - nextRun) * DAY + DAY / 2) return false
+        if (last.size <= 0 || last.fileName.isEmpty() || File(localDir(context), last.fileName).length() != last.size) return false
+        val target = config.targetUri ?: return true
+        val file = when (config.targetKind ?: return false) {
+            BackupConfig.TargetKind.FILE -> DocumentFile.fromSingleUri(context, target)?.takeIf { it.exists() }
+            // The address of a file can change in a cloud, the name stays.
+            BackupConfig.TargetKind.FOLDER -> DocumentFile.fromTreeUri(context, target)?.listFiles()?.firstOrNull { it.uri == last.targetFile || it.name == last.fileName }
+        } ?: return false
+        sizeOf(context, file).let { it == null || it == last.size }
+    }.getOrDefault(false)
+    private const val DAY = 24L * 60 * 60 * 1000
 
     fun localDir(context: Context): File = File(context.filesDir, LOCAL_DIR).apply { mkdirs() }
 
@@ -327,13 +356,15 @@ object BackupService {
         localDir(context).listFiles()?.filter { it.isFile && !it.name.endsWith(".part") && (it.name.startsWith(FILE_PREFIX) || it.name.startsWith(SAFETY_PREFIX)) }
             ?.sortedByDescending { it.lastModified() }.orEmpty()
 
-    private fun writeToTarget(context: Context, kind: BackupConfig.TargetKind, uri: Uri, name: String, source: File) = source.inputStream().use { input ->
+    /** Returns the address of the new file in a folder. */
+    private fun writeToTarget(context: Context, kind: BackupConfig.TargetKind, uri: Uri, name: String, source: File): Uri? = source.inputStream().use { input ->
         // The copy is open before the target is touched: opening the target empties it, and it can hold the only other backup.
         val resolver = context.contentResolver
         when (kind) {
             BackupConfig.TargetKind.FILE -> {
                 val out = runCatching { resolver.openOutputStream(uri, "wt") }.getOrNull() ?: resolver.openOutputStream(uri, "w")
                 (out ?: throw de.chc.rechnung.ui.components.Refusal("Die Datei lässt sich nicht beschreiben. Bitte wählen Sie das Sicherungsziel neu aus.")).use { input.copyTo(it) }
+                null
             }
             BackupConfig.TargetKind.FOLDER -> {
                 val dir = DocumentFile.fromTreeUri(context, uri) ?: throw de.chc.rechnung.ui.components.Refusal("Der Ordner wurde nicht gefunden. Bitte wählen Sie das Sicherungsziel neu aus.")
@@ -350,9 +381,10 @@ object BackupService {
                 val all = dir.listFiles().toList()
                 val new = all.firstOrNull { it.uri == file.uri } ?: (file.name ?: name).let { n -> all.firstOrNull { it.name == n } }
                 // Not there, or the storage says that only a part of it is: then no older copy goes. (0: many name the size later.)
-                if (new == null || (sizeOf(context, new) ?: 0L) in 1 until source.length()) return@use
+                if (new == null || (sizeOf(context, new) ?: 0L) in 1 until source.length()) return@use file.uri
                 BackupTidy.toDelete(all, new, FILE_PREFIX, TARGET_KEEP, KEEP_DAYS, null, { if (it === new) name else it.name.orEmpty() }, { if (it === new) null else sizeOf(context, it) })
                     .forEach { old -> runCatching { old.delete() } }
+                new.uri
             }
         }
     }
