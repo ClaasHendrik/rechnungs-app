@@ -40,7 +40,7 @@ The clock and the same minute matter most for „Übungsdaten löschen“: the b
 
 **New danger once the comparison works:** today a missing copy is replaced the next evening, because every evening writes. So „unchanged“ may only be the answer when the last backup is still there: the copy on the phone and the file at the target, size above 0. If the target cannot be asked, write anew; then a lost permission is noticed the same evening, as today.
 
-**From the check (EXC3), to be built with it:** look at the password first, so that „can no longer be read“ is said every time and never hidden by „unchanged“ · forget the comparison value after every failed run, by hand or planned · if the target names a size and it is not the one written, write anew; no size or 0 is no proof against it.
+**From the check (EXC3), to be built with it:** look at the password first, so that „can no longer be read“ is said every time and never hidden by „unchanged“ · forget the comparison value after every failed run, by hand or planned · if the target names a size and it is not the one written, write anew, also for 0; only no size at all is no proof against it.
 
 **Dates:** the export check warns „älter als 7 Tage“ from the last *written* backup. After a quiet week that would be a false alarm; it must use the last *successful run*.
 
@@ -74,8 +74,8 @@ kB does not show every change: a few letters more can give the same size. The wi
 | Two in the same minute: two files | done with `118aea53` |
 | Week's gap, nine and fourteen at most, 500 MB, clock back, two phones, unknown size, „ (1)“: exact list of names | done with the rule |
 | Foreign names and `.part` stay; a 0-byte copy takes no place | done with the rule |
-| Second run without a change: `Unchanged`, no new file | yes, measured |
-| The same after opening the database again, and after refreshing receipts and hours | yes, bytes measured |
+| Second run without a change: `Unchanged`, no new file | done with the comparison |
+| The same after opening the database again, and after refreshing receipts and hours | done with the comparison |
 | **One change in each table, one setting, one file, each by itself: a new backup.** Tables read from the database, so a new one is tested by itself | no, protects |
 | Copy or target file gone, or permission lost: not `Unchanged` | no, protects |
 | Password unreadable, or a run by hand that broke off: not `Unchanged`, the message stays | no, protects |
