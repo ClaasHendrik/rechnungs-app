@@ -1930,3 +1930,8 @@ Bold in the last column: visible, needs the owner's look. Rows 22 and 23 have no
 - a) **A crash:** an order deleted elsewhere, then „Zeiten erfassen – Projekt anlegen“ in the older form: Kontor would close.
 - b) **A draft invoice too many:** an order cancelled without ever being confirmed (it had only a delivery note) can still be confirmed, and that would make a draft invoice. Only a draft, no number.
 **My advice:** both with the rest of 772, not into this package. Both are rare, nothing stored is lost, and the package would otherwise need one more round. The owner should know them from the list.
+
+## 2026-12-26 10:19 UTC #138 Second check of both repairs: good · the two finds of #137 are real, tried by slot 2
+**1.** `391ed791` and `c9fe85e8`: both good (slot 2's mail #60), 199 tests around them and Zeiten complete, 320, 0 failed. The delivery note prints the stored date; a deleted order is refused in all six ways that save.
+**2. #137, 3 is now tried, not only read, both are older than 772:** a) Kontor closes, nothing stored is lost; b) the cancelled order gets a new draft invoice, no number. **My advice stays:** with the rest of 772. If you want them in this package: about one more round of building, second check and complete run. The run goes on meanwhile.
+**3. For your information, leave it:** „Geliefert“ tapped in Kontor, Termine reports the same within the few seconds in which „Rückgängig“ shows, then „Rückgängig“: the order is open again although the appointment is done.
