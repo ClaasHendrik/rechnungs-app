@@ -48,10 +48,10 @@ class BackupEveryPageTest : GuideHarness() {
             "Kontakte exportieren / importieren", "Zusatzbereiche", "Umstieg auf Kontor", "Erste Schritte", "Belege & Ausgaben", "Empfangene E-Rechnungen", "Export für Steuerberater", "Offene Posten")) { goTo(p); unchanged(p) }
     }
 
-    // „Beleg erfassen“ and „Zeit erfassen“ follow as soon as an untouched form no longer counts as unfinished input there.
     @Test fun formsOpenedAndLeft() {
         started()
-        for ((button, shows) in listOf("Neue Rechnung" to "Positionen", "Neues Angebot" to "Positionen", "Neuer Auftrag" to "Positionen", "Neuer Kunde" to "Name")) {
+        for ((button, shows) in listOf("Neue Rechnung" to "Positionen", "Neues Angebot" to "Positionen", "Neuer Auftrag" to "Positionen", "Neuer Kunde" to "Name",
+            "Beleg erfassen" to "Lieferant / Geschäft", "Zeit erfassen" to "Was wurde gemacht?")) {
             goTo("Start"); val b = hasText(button) and hasClickAction(); waitFor(b); compose.onAllNodes(b)[0].let { scrollTo(it); tap(it) }
             waitForText(shows, substring = true, timeoutMs = 20_000) // the form is really open
             assertEquals("$button: still on the start page", 0, compose.onAllNodes(hasText("Zahlung erfassen")).fetchSemanticsNodes().size)
