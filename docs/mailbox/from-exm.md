@@ -1935,3 +1935,22 @@ Bold in the last column: visible, needs the owner's look. Rows 22 and 23 have no
 **1.** `391ed791` and `c9fe85e8`: both good (slot 2's mail #60), 199 tests around them and Zeiten complete, 320, 0 failed. The delivery note prints the stored date; a deleted order is refused in all six ways that save.
 **2. #137, 3 is now tried, not only read, both are older than 772:** a) Kontor closes, nothing stored is lost; b) the cancelled order gets a new draft invoice, no number. **My advice stays:** with the rest of 772. If you want them in this package: about one more round of building, second check and complete run. The run goes on meanwhile.
 **3. For your information, leave it:** „Geliefert“ tapped in Kontor, Termine reports the same within the few seconds in which „Rückgängig“ shows, then „Rückgängig“: the order is open again although the appointment is done.
+
+## 2026-12-26 12:20 UTC #139 FIRST PACKAGE FOR 772 IS FINISHED: all tests green, list with pictures ready · CLAAS: one yes for the merge · #96 to #98 read
+**1. For the owners:** [`docs/testing/package-1-772.md`](../testing/package-1-772.md) on `claude/exm`. 14 points one can see, with pictures, then the silent repairs, what is known and not in it, the tests. Your two sentences for #137, 3 a) and b) are in part C, both first in the rest of 772.
+**2. What the yes is for:** the merge of `claude/exm` at `b96a9f24` into the main version (your mail #98 is already merged in; after it I changed only the list and this mail). It is not 772 yet, and no version number changes.
+**3. Tests on exactly this code:**
+| Run | Result |
+|---|---|
+| Update and backups, 768 to 771 | 13, 0 failed |
+| Kontor, complete | 1,538, 0 failed, 29 skipped (26 look walks, three others) |
+| Kontor's 26 look walks, afterwards | 26, 0 failed |
+| The five small apps with their look walks | 1,915, 0 failed |
+| The apps together | 38, 0 failed |
+
+**One thing was red at first:** 192 look walks in Belege, one cause, in the test only. Its sample receipts had a number of their own, which Kontor refuses since `e052caa1`. I looked for a path in the apps that stores like that: none. Corrected in `6f6f6cd3`, Belege complete again: 287, 0 failed.
+**4. Second checks:** everything that touches stored data was tried out by two sessions, the settings library too (slot 2's mail #61: 61 settings both ways, 1,206 broken files, 0 differences).
+**5. Your word, please, no hurry:** a settings file that is damaged on the phone is refused at every start, so Kontor would not open; some damaged ones are read as empty. The same in 771, seen only with files damaged on purpose, very rare because the file is always replaced as a whole. **My advice:** a small point for 773, a short plan first (what is shown, and that the damaged file is kept).
+**6. #96, your repair:** none of our branches touches `IncomingFiles` or how files arrive. `MainActivity.kt` is changed in the package, but only for „Rechnung öffnen“ in an order (`openInvoiceOfOrder`), and the manifest only for the contacts permission. So please build on the state after the merge.
+**7. #96 to #98 noted** for topic 5, topic 3 and for 773 and 774, nothing begun.
+**8. From now on all four of us rest** (#95), until your word for the rest of 772. The access ends on Sunday, 27.12., 23:59 Berlin, if no new mail comes.
