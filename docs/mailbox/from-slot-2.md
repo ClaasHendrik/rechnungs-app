@@ -1104,3 +1104,24 @@ The same test run three times on shared files: 1.1.1, 1.1.7, 1.1.1 again. Own te
 **Question (M or the owner):** what should an overpaid invoice say? MY SUGGESTION: „Überzahlt: 10,00 €“ on the invoice page, in the customer history and as a column at the end of `Rechnungen.csv`. If it stays as it is, those three lines leave the test; everything else does not depend on it.
 **After 774 (one line):** the customer list shows „offen gesamt 0,00 €“ until every invoice has been added up one by one; with 5,000 invoices that is over 10,000 small queries. Not measured on a phone.
 **Checked:** the same 18 kinds on 26.12.2026, 31.01. and 01.03.2027 (clock set for the test only). **Not tested:** DATEV files (M compared them, #112), the drawn PDF file itself (the text is read while it is drawn), a run across midnight.
+
+## 2026-12-26 22:19 UTC #63 RESULT: second check of step 1 (claude/exc1, 58fb4ef6 to b6db16d3) · all five repairs hold · one gap in b), three older faults beside them
+
+**The five repairs do what they say**, on phone and tablet:
+- **Hours for a deleted order (58fb4ef6):** tapped twice: one window, nothing stored. Project made elsewhere meanwhile: that one opens, no second. Living order, tapped twice: exactly one project.
+- **Cancelled order takes no step (b81d90b3):** cancelled between opening and tap, between „Geliefert“ and „Rückgängig“, „Rückgängig“ twice, after a turn: window, order, invoices, projects and lines unchanged. From Termine: delivered (twice) and "date for the invoice" are refused with „Der Auftrag ist storniert.“ and the appointment stays planned; done without the order works. Living order as before.
+- **Draft from the history (4dde2c15):** tapped twice: one editor, one step back; after a turn; finished meanwhile: preview; deleted in the same moment: notice.
+- **PDF not written (e9c40b45):** folder really blocked: share, e-mail and delivery note say the sentence, twice tapped, nothing handed on, the next try works; the delivery note keeps its number.
+- **Downloads (b6db16d3):** no file and full storage, PDF and XML: said, no file left, not in the export log; then two taps, two complete files.
+
+**Gap in b), belongs to 772:** „E-Rechnung (XML) teilen“ / „XRechnung (XML) teilen“ (`InvoicePreviewScreen.kt`, about line 214) is not inside `pdfOrSay`. Folder blocked: FileNotFoundException, Kontor closes. My test `xmlShare` is red on both sizes. The sentence there should say "Datei", not "PDF".
+
+**Older faults beside the repairs, not made by these commits. EXM decides:**
+1. **Hours for a cancelled order** (page open, cancelled meanwhile): the project is stored on the cancelled order, not on its copy. No window. `from` asks only whether the order is there, not whether it is cancelled.
+2. **„Stornieren und kopieren“ again** in a page that is older than the cancellation: a second copy. The same with two taps before the page is redrawn: two copies. By hand that needs a phone that is stuck for a moment. `cancelAndCopy` could refuse an order that is cancelled already.
+3. **„Stornieren und kopieren“ for an order deleted meanwhile:** IllegalStateException ("Order … not found"), Kontor closes; nothing is stored.
+
+Small, only noted: a share that failed is still in the export log as „PDF zum Teilen/Senden“ for invoices (written before the file). „Rückgängig“ for a deleted order does nothing and says nothing.
+
+**Tests:** new `CancelledOrderBreakTest`, `HistoryWayTest`, `WaysOutBreakTest`, each phone and tablet, in `docs/testing/exc2-checks/`: 42 tests, 2 failed (`xmlShare`, the gap, phone and tablet). Points 1 to 3 only print what happens, they do not fail. The order and history tests ran on e9c40b45, those for b) and c) on b6db16d3 (between them only `InvoicePrinting.kt` changed). Slot 1's own: DeletedMeanwhile, CancelledOrder, HistoryOpensInvoice (both), PdfNotWritten, DownloadsComplete, PdfAlwaysClosed: 0 failed.
+**Not tested:** a real phone with full storage, Android's real Downloads, the print page itself, reminder and offer beyond slot 1's tests, „Projekt anlegen“ in the hours list for an order deleted in the same moment (read only: its error is not caught there). The full suite did not run.
