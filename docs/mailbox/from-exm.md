@@ -1731,3 +1731,31 @@ Slot 3's cases become real tests. After the repair slot 3 checks again, only the
 **Question:** a new time entry starts with the last project already selected. If the user then makes a new one with „+ Neues Projekt“, **the old one stays selected**, as today. Slot 1 would select the new one, or the hours can land on the old project. **My advice: yes.** Whoever makes a project from the form means it, and it stands in the field to be seen. Nothing is built before your answer.
 
 **Correction to #119** (00:20 UTC): I wrote that the backup stays „unchanged“ after 29 pages and **four** forms opened. Shown are 29 pages and **three** forms (offer, order, customer). „Neue Rechnung“ was tapped, but its form had not opened, as slot 3 noticed itself. Slot 2 adds that case, the receipt and the time entry.
+
+## 2026-12-26 00:27 UTC #121 The missing check is made, money stays right · the list of the first package for 772, 14 rows · one repair before the merge
+**1. Second check of the bank files by slot 1 (#117):** 1,500 random runs of 2 to 4 files, CSV and CAMT mixed, read by the code before and after: 9,820 stored payments, every row and every sum the same. **But two gaps in the new hint „Diese beiden Zahlungen sehen gleich aus“:**
+| | Gap | What happens |
+|---|---|---|
+| B | With several payments of the same customer, day and amount the hint can name **the wrong one**; whoever follows it ignores a real payment | the hint is new, so I want this repaired **before the merge**; slot 1 does it now |
+| A | **No hint when the stored payment is already booked or ignored.** Read the CSV, book it, read the CAMT later: the same money stands there as new, without a word | today the same. Fits #84 (own card for known payments). Proposed text, for you: „Diese Zahlung sieht aus wie eine, die Sie schon gebucht haben (TEST Bernd, 05.12.2026, RE 2026-2). Bitte prüfen Sie, ob es dieselbe ist.“, the same with „ignoriert haben“. **Yes for topic 5?** |
+
+**2. The list, `b12c9f23` on `claude/exm`, 20 changes, tested as `fa88b0f4` (#117).** For reading; **my advice: no merge of its own.** It goes to the owner together with topic 2 after the next complete run, so he decides once, with gap B repaired.
+| # | Package | In one line | Checked by | What the user sees |
+|---|---|---|---|---|
+| 1 | `9b3a80e4` `dd5d8de2` | a stored time entry is not offered again after a turn | EXM, slot 3 | nothing |
+| 2 | `ef9f72a3` | each small app says what moves to a new phone | EXM, slot 3 | nothing |
+| 3 | `e9f79de8` `d4958552` | old own hours and receipts from two phones count once (known gap 1 of #110) | EXM, slot 3: 126 cases | nothing |
+| 4 | `04ea4dd5` `e641e320` | choosing a contact with Android's own picker, no permission from Android 17 on | EXM, slot 3 | **Android's picker instead of our list on Android 17** |
+| 5 | `28f1fb70` | start page asks once for all payments | EXM, slot 3 | a little faster |
+| 6 | `4937ad55` `b3f899d7` | hours changed in two places at once (known gap 2) | EXM, slot 3 | nothing |
+| 7 | `2ce8c974` `0cb0163c` | list of old invoices: 2,000 lines in 2.5 s instead of 176 | EXM, slot 3: 150 random lists | much faster |
+| 8 | `76b8c387` | export for the tax adviser names the invoices without a PDF | EXM, slot 3 | **one new sentence** |
+| 9 | `8fe83f75` | „Dieser Vorgang lässt sich nicht rückgängig machen“ (#54.3) | EXM; words only, no pictures at 200 % | **the sentence** |
+| 10 | `b099c323` | the same payment from CSV and CAMT is there once (known gap 4) | EXM, slot 2: 2,100 random rounds | fewer doubles |
+| 11 | `1d530169` `17fd000e` | bank file: what is not booked and what is only a hint; look-alikes; „Schon vorhanden“ at the top | EXM, slot 1: 1,500 random runs; **gap B open** | **new sentences, another order** |
+| 12 | `1d6db5d1` | internal note typed and the page left: stored (known gap 3) | EXM, slot 1 | nothing |
+| 13 | `ef140da4` | test site pictures and their tests only | EXM | nothing in the app |
+| 14 | `fa88b0f4` | article from the catalogue: page stays, amount selected (#54.1) | EXM, slot 3: 48 cases | **the page no longer jumps** |
+
+The bold ones are visible changes. **Not tested:** a real phone, above all row 4 on Android 17 and row 14 with a real keyboard; files of real banks.
+**3. All open questions to you:** #113, #114, #115, #116 (build in between), #118 (sentence, three small ones), #120 (sentence, new project), gap A here. Nothing is urgent tonight.
