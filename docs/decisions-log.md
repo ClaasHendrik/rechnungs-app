@@ -3504,3 +3504,7 @@ back to that list, as before. Changes the behaviour of 721 (`TabNavigation.openI
 ### 26.12.2026 · Schlussrechnung: the Abschläge are deducted by default (Claas, from TF 75)
 - **773:** a checkbox „Abschläge abziehen“, ticked from the start, directly below the line items; it takes the place of the button.
   (First idea of the same evening, a second button, is dropped.)
+
+### 26.12.2026 · Recurring invoices: months in fixed order, day typed (Claas, from TF 69)
+- **773:** the month grid always runs January to December (replaces the season-first order of 734/C12); the day of the month is typed on the
+  number pad.
