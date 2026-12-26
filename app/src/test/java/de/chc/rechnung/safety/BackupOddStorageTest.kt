@@ -135,6 +135,13 @@ class BackupOddStorageTest : WithOddStorage() {
         (1..12).forEach { put("later$it", BackupService.fileName(false, LocalDateTime.now().plusHours(it.toLong()), true)) }
         done(); assertTrue("${there()}", "twin" in there())
     }
+    /** After the update, or with many old ones: three each evening, the oldest first. */
+    @Test fun threeAtMostInOneRun() {
+        evenings(1..20); done(); check(old(1..17), foreign = 0)
+        customer("TEST 2"); done(auto()); check(old(1..14), foreign = 0); customer("TEST 3"); done(auto()); check(old(1..11), foreign = 0)
+        customer("TEST 4"); done(auto()); check(old(1..8), foreign = 0)
+        customer("TEST 5"); done(auto()); check(old(1..5), foreign = 0)
+    }
     /** A folder like „Downloads“: the storage is asked about our copies only. */
     @Test fun sizeAskedForOursOnly() {
         ready(); repeat(200) { put("foreign$it", "Bild $it.jpg") }; OddStorage.asked = 0; done()

@@ -119,6 +119,17 @@ class BackupTidyTest {
         check(all.takeLast(2), all.takeLast(3), all.last(), 1)
     }
 
+    /** The rule is broken and wants to delete everything, also the new one: only three go, the oldest. */
+    @Test fun theNetUnderABrokenRule() {
+        val all = (10..25).map { evening("12-$it") }; val new = all.last(); val foreign = "Urlaub.zip"
+        fun gone(wanted: List<String>, there: List<String> = all) = BackupTidy.net(wanted, there + foreign, new, prefix, 10) { it }
+        assertEquals(all.take(3), gone(all.reversed() + foreign).sorted())
+        assertEquals("only the new one, yesterday's and a foreign file", emptyList<String>(), gone(listOf(all[14], new, foreign)))
+        assertEquals("at least ten stay", all.drop(4).take(2), gone(all.reversed(), all.drop(4)).sorted())
+        assertEquals(emptyList<String>(), gone(all.reversed(), all.takeLast(10)))
+        repeat(1_000) { val g = gone(all.shuffled(Random(it))); assertEquals("$g", 3, g.size); assertTrue("$g", new !in g && all[14] !in g) }
+    }
+
     /** Any list: never the new one, never more than nine and fourteen, always the newest and one per day, foreign names untouched. */
     @Test fun anyList() {
         val r = Random(772); var most = 0; var mostInFolder = 0
