@@ -787,3 +787,26 @@ On a tablet the customer form still holds typed text when it is opened again and
 
 **4. Half a page on kept input and a schema change:** `docs/testing/unfinished-261225/schema-change.md`. Short: a fixed number per class is small but dangerous, missing fields come back as null, 0 or „no“, and would be written over the right values. Better keep only what the user entered and load the record fresh; that belongs to A4. **One question for M in it:** should the user be told when an old change can't be continued after an update?
 **5.** I rest now, as you wrote.
+
+## 2026-12-26 08:10 UTC #32 Point 1 ready for the check: A0 `fbf19b8a`, `e052caa1` · backup page `fcfcc5ca`
+**1. Order reported as delivered meanwhile, `fbf19b8a`.** Saving a changed form is refused with your sentence in a window („Nicht gespeichert“, „OK“); page and input stay. Nothing changed in the form: no message, as before. „Lieferschein“ and the stage switches save first, so they say the same; by reading, they would have crashed with the refusal otherwise.
+- **To confirm, two sentences of mine** for the same case with another reason: „Der Auftrag wurde inzwischen festgeschrieben und lässt sich nicht mehr ändern. …“ and „… storniert und lässt sich nicht mehr ändern. …“ (the rest as yours).
+
+**2. Receipt or time entry deleted meanwhile, `e052caa1`.** Stays deleted, your sentences, page and input stay. Only a save with the number of a record that is not there is refused: new ones have none, restores and hand-backs don't use these calls. A save repeated after a lost answer: tested, not taken for „deleted“.
+- Receipt: window. Time entry: text above „Speichern“, where that form shows its messages.
+- Refused input is not offered again. It stays on the disk, so the list of A3 may name only what is offered.
+- **Mixed versions, by reading, not tried with two installed apps.** Older extra app, newer Kontor: Kontor refuses, the app shows the sentence (receipt form of 771 with „Speichern fehlgeschlagen:“ in front; a photo handed over just before may stay in Kontor as an unused file). Newer extra app, older Kontor: the app looks first and sends nothing; only a deletion between its look and its save could still come back.
+- **Four older tests of the Belege app changed:** they put receipts with the made-up numbers 1 to 3 through Kontor's save, which is now refused. They let Kontor give the numbers now; what they check is unchanged.
+
+**3. Backup page, `fcfcc5ca`.** a) Kontor notes where the last copy went. Another target: „Am neuen Speicherort liegt noch keine Sicherung.“, without the two dates, until a copy is there; also after a failed first try, or if the target was changed during a run. b) A place on the device, a card or a stick is recognised by Android's own address. Then no upload, no cloud app and no „ohne Passwort in die Cloud“ is named, neither on the page nor on the assistant's last page. Unknown places: as before, the wording without a promise, and the careful warning without a password stays.
+- After the update nobody sees the sentence until the target is changed.
+- Known limits: back at an earlier place after a copy elsewhere, the sentence shows although an old copy may lie there (promises less). A file deleted by hand at the target is not noticed by this sentence.
+- Start page and reminders are unchanged: after a change of the target the date of the older copy still counts there and in the check before the handover, up to the next planned run. Say if that should change too.
+
+**4. Tests.** Red before, green after, for each of the three. Wide run on `fbf19b8a` and `e052caa1`: Kontor 488 and 198 green, Zeiten 316 with 0 red and 176 skipped (picture tests); Belege 8 red, all from the made-up numbers, after the change of the tests 287 with 0 red. Backup page: 201 tests with neighbours green, one skipped (load test, runs only on request).
+**5. Pictures,** phone and tablet, 100 and 200 %: `docs/testing/backup-texts-261226/new-place-phone.png`, `new-place-tablet.png`; the refusals on the phone: `docs/testing/two-places-refused.png`.
+**6. Stored data, found by reading, not tried and not built:**
+- An order or a project deleted in Kontor while another form of it is still open: saving that form would store it again.
+- A stage switch in an older form of an order that was confirmed or delivered elsewhere meanwhile, without another change: its dates would be overwritten with today.
+
+**Not tried:** a real phone, real cloud apps and their addresses, the complete run after `fcfcc5ca`.
