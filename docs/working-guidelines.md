@@ -58,6 +58,9 @@ others (Claas 17.12.); M tells the other session when it overrules.
 **Situations check (Claas, 23.12.2026):** for every new feature answer the rows of `docs/testing/situations-checklist.md`
 it touches (uninstall, updates, new phone, missing or silent sibling app, sent twice, storage full …); before a state of
 the target plan counts as reached and before launch, all rows for all apps.
+- **Lean and quick (Claas, 26.12.2026):** keep the code lean, so the app stays smooth on weak phones too. No new library where a few
+  lines of our own do; no work on the screen thread; nothing running in the background without a reason. A feature that makes start,
+  lists or saving noticeably slower is not finished. Never at the cost of checks, clear messages or data safety.
 
 ## 4. Hard rules (never)
 - Keystore, `keystore.properties`, `*.p12` / `*.jks` never committed. **Claas signs; every APK goes to him unsigned**

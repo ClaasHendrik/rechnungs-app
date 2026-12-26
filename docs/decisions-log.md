@@ -3470,3 +3470,45 @@ back to that list, as before. Changes the behaviour of 721 (`TabNavigation.openI
   positions, total, everything else folded into one line. Pictures first for both. Interface rules 20 and 21 are new.
 - Drafts, made precise by Claas the same day: there is a button „Als Entwurf speichern“. After it, a new invoice opens empty.
   The form is prefilled only with earlier input that was saved neither as invoice nor as draft (so at most one such input).
+
+### 26.12.2026 · Two points from TF 17, payment terms (Claas: „Split cash payment“)
+- TF 17 passed on a real phone with 771.
+- **772:** „Rechnung abschließen“ was grey without a reason while customer, layout or first line item was missing. New
+  interface rule 22: a grey button says why. Invoice, offer and order in 772, the other forms in 773.
+- **773:** cash becomes two payment terms. „Bar erhalten“ prints „Betrag bar erhalten.“ and records the payment on finalizing
+  (today's behaviour). „Bar bei Lieferung“ prints „Zahlbar bar bei Lieferung.“ and the invoice stays open until the payment is
+  confirmed with one tap. Reason: an invoice written before the delivery must not confirm money that has not been received.
+  What is stored today keeps its behaviour as „Bar erhalten“, issued invoices do not change.
+
+### 26.12.2026 · Invoice date is shown, not chosen (Claas, from TF 106)
+- **772:** the invoice form no longer offers a date picker for „Rechnungsdatum“, because finalizing always sets the current
+  day (number and date stay in order). It shows the day as a fixed line. The date of supply stays free. Importing old
+  invoices keeps its own date.
+
+### 26.12.2026 · Instalments: letter, overdue total and e-invoice (question by Claas)
+- The plan itself (amounts, dates, oldest first) is right and now has its own test (`round772/InstallmentPlanTest`).
+- **772:** a reminder asks only for the instalments that are past their date, not for the whole rest; „überfällig“ on the start
+  page and in „Offene Posten“ counts the same amount; the e-invoice carries the same plan as the PDF.
+- Every newly missed instalment starts at the lowest stage, a friendly „Zahlungserinnerung“ (Claas).
+- Rule 23 (`docs/ui-rules.md`), mandatory (Claas): a total and its parts on one screen always match; a test over all amounts runs with every version.
+
+### 26.12.2026 · „Termine“ after the test on the phone (Claas, TF 157, 159, 161)
+- Rules 24 and 25 (`docs/ui-rules.md`): notices stand at the field; times are typed on the number pad and completed.
+- **772:** „immer“ in the phone calendar asks which calendar and whether existing appointments go in; a refused one stays out. A typed
+  staff name is never lost.
+
+### 26.12.2026 · „Kontor am PC“ hidden until the PC program is available (Claas)
+- **774:** the entry in „Mehr“ goes; the export behind it stays in the code. It comes back as a page for getting and connecting the
+  PC program, with the export file as a fallback.
+
+### 26.12.2026 · Schlussrechnung: the Abschläge are deducted by default (Claas, from TF 75)
+- **773:** a checkbox „Abschläge abziehen“, ticked from the start, directly below the line items; it takes the place of the button.
+  (First idea of the same evening, a second button, is dropped.)
+
+### 26.12.2026 · Recurring invoices: months in fixed order, day typed (Claas, from TF 69)
+- **773:** the month grid always runs January to December (replaces the season-first order of 734/C12); the day of the month is typed on the
+  number pad.
+
+### 26.12.2026 · 772 made smaller (Claas)
+- Invoice form (fixed date, rule 22), ways, bank page and export move from 772 to the start of **773**. 772 keeps everything that protects
+  data, money and typed input.
