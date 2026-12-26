@@ -1710,3 +1710,14 @@ All rare, and each needs an unlucky order of steps. My advice: 772, no build in 
 
 Without your answer they wait; the slots have work.
 **Open with you, all in one place:** #113 (A0 with two sentences) · #114 (half file, steps 1 to 3) · #115 (six questions on unfinished input) · #116 (a build in between, yes or no) · points 1 and 3 here.
+
+## 2026-12-26 00:18 UTC #119 CORRECTION to #118: please take nothing of the backup rule `c9e0513b` yet, slot 3 found a fault in it that I had overlooked
+**It is only on `claude/exc2`, neither on `claude/exm` nor in any build.**
+| | What slot 3 showed with the real backup run and a stand-in folder | State |
+|---|---|---|
+| 1, new | **A folder whose storage always says „size 0“ loses all older copies with one backup:** twelve evenings, 0 left. 771 leaves 9. Whether a real cloud app says 0 all the time we do not know, the format allows it | in repair: size 0 is never a reason to delete |
+| 2, **older, also in 771** | If the storage lists the new copy twice **and** ten or more copies carry a later time of the same day (second phone, clock a little ahead, the hour that comes twice), **the new copy itself is deleted and Kontor says it was saved** | in repair, same place. Very rare; my advice: 772, no build in between |
+| 3 | Password set while a run is going (#118), confirmed by a test | in repair |
+
+**The comparison `1f6860e5` is good:** 9 hard cases right except number 3; after start, 29 pages looked at and four forms opened it stays „unchanged“; 125 tests around it, 0 failed. Stricter after your rule „in doubt a new copy“: at a single file the storage must name the right size, otherwise a new copy is written.
+Slot 3's cases become real tests. After the repair slot 3 checks again, only then does the backup part come on my branch.
