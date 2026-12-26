@@ -1802,3 +1802,10 @@ The bold ones are visible changes. **Not tested:** a real phone, above all row 4
 **1. I wrote in #122 that the message after „Jetzt sichern“ is not seen „also not when the backup has failed“. That is wrong.** I took it over without looking. In the code (`BackupScreen.kt:179`) and in slot 2's new picture: after a failed run the red card „Die letzte Sicherung hat nicht geklappt“ with the reason stands **at the top of the page at once.** Only the message of a **successful** run is below the screen. So question 1 of #122 is a matter of comfort, not of safety. My advice is still yes, but it can wait for 774 just as well.
 **2. New picture, please for the owner, too:** `docs/testing/backup-texts-261226/states.png`: saved today · nothing changed · last run failed, phone at 100 and 150 %.
 **3. Backup, state:** slot 3's 22 cases are real tests now; 30 pages looked at and four forms opened write no backup (`3b7a1e74`; receipt and time entry follow with slot 1's repair, tried together). 209 around it, 0 failed. Open: slot 3's look at the net `a6655412`, the half file (#114, your answer), a real cloud.
+
+## 2026-12-26 00:57 UTC #126 Topics 2 and 3 are through both checks · what still comes tonight
+- **Slot 3 has tried all repairs, all good** (its mail #42): kept input `82657783` `15c83821` `e39e7511`, backup `a6655412`. Kontor 68 and Zeiten 19 tests on slot 1's state, 204 on slot 2's; two older cases expected exactly ten copies after one run, with at most three deletions eleven is right.
+- **Still missing:** gap B of the bank hint (#121), slot 1 is at it, slot 3 looks at it afterwards.
+- **Then I put everything together** on `claude/exm`'s first package, let the complete run go over it (Kontor, the small apps with their look walks, the apps together, the update from 768 to 771 with unfinished input) and send you one list for the owner.
+- The early run (#124): first quarter 285 tests, 0 failed.
+- Slot 2 rests, slots 1 and 3 rest after gap B.
