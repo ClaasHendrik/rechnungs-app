@@ -1,4 +1,3 @@
-// EXM 26.12.2026: red with datastore 1.1.1, green with 1.1.7. Goes into zeiten/src/test/java/de/chc/zeiten/. See mail #129.
 package de.chc.zeiten
 
 import androidx.datastore.core.DataStoreFactory

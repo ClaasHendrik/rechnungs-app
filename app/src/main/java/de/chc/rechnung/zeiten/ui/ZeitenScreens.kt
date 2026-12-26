@@ -501,9 +501,12 @@ fun ProjectEditorScreen(id: Long, onDone: (Long?) -> Unit, onNewCustomer: () -> 
     var city by retain(id = "ZeitenScreens.ProjectEditorScreen.city") { mutableStateOf("") }
     var notes by retain(id = "ZeitenScreens.ProjectEditorScreen.notes") { mutableStateOf("") }
     var message by retain(id = "ZeitenScreens.ProjectEditorScreen.message") { mutableStateOf<String?>(null) }
+    var messageDeleted by retain(id = "ZeitenScreens.ProjectEditorScreen.messageDeleted") { mutableStateOf<String?>(null) }
     val done = retain(id = "ZeitenScreens.ProjectEditorScreen.done") { booleanArrayOf(false) }
     // Rule 3 (744): unfinished input is kept; after saving it is no longer needed.
-    val formSave = de.chc.rechnung.ui.components.rememberOneSave<Long>("ZeitenScreens.ProjectEditorScreen", onSaved = { if (id == 0L) projectJustMade = it; onDone(it) }, onError = { message = refusal(it) }, onBack = { onDone(null) })
+    val formSave = de.chc.rechnung.ui.components.rememberOneSave<Long>("ZeitenScreens.ProjectEditorScreen", onSaved = { if (id == 0L) projectJustMade = it; onDone(it) },
+        // Kontor's own refusal reaches the Zeiten app as a plain text.
+        onError = { e -> refusal(e).let { if (e is Zeiten.Deleted || it == Zeiten.PROJECT_DELETED) { messageDeleted = it; message = null } else message = it } }, onBack = { onDone(null) })
     // 770: an existing record that can't be read must not open as an empty form – saving would create a second one.
     var missing by remember { mutableStateOf(false) }
     val retries by de.chc.verbund.KontorConnection.retries.collectAsState()
@@ -523,6 +526,7 @@ fun ProjectEditorScreen(id: Long, onDone: (Long?) -> Unit, onNewCustomer: () -> 
     val customerOrders = orders.filter { it.customerId == customerId && (!it.isCancelled || it.id == orderId) }
     val customerOffers = offers.filter { it.customerId == customerId && !it.isDraft && (it.isLive(today) || it.id == offerId) }
 
+    messageDeleted?.let { de.chc.rechnung.ui.components.NotSavedDialog(it) { messageDeleted = null } }
     Scaffold(topBar = {
         TopAppBar(
             title = { Text(if (id == 0L) "Neues Projekt" else "Projekt bearbeiten") },

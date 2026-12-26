@@ -246,15 +246,17 @@ fun BackupWizardScreen(onDone: () -> Unit) {
                 }
 
                 WizardStep.CHECK -> {
-                    StepTitle(if (provider.isCloud) "Sehen Sie die Datei in Ihrer Cloud?" else "Sehen Sie die Datei auf dem Datenträger?")
+                    // What counts is the place picked in Android's window, not the cloud chosen before.
+                    val inCloud = provider.isCloud && !config.onThisDevice
+                    StepTitle(if (inCloud) "Sehen Sie die Datei in Ihrer Cloud?" else "Sehen Sie die Datei auf dem Datenträger?")
                     val begins = if (config.targetKind == BackupConfig.TargetKind.FOLDER) BackupService.FILE_PREFIX.trimEnd('_') else "Kontor_Backup"
                     Text(
-                        if (provider.isCloud) "Öffnen Sie „${provider.pickerName}“ und schauen Sie in den gewählten Ordner. Dort sollte eine Datei liegen, die mit „$begins“ beginnt. " +
+                        if (inCloud) "Öffnen Sie „${provider.pickerName}“ und schauen Sie in den gewählten Ordner. Dort sollte eine Datei liegen, die mit „$begins“ beginnt. " +
                             "Die Cloud-App braucht dafür Internet und manchmal ein bis zwei Minuten."
                         else "Öffnen Sie z. B. die App „Dateien“ und schauen Sie in den gewählten Ordner. Dort sollte eine Datei liegen, die mit „$begins“ beginnt."
                     )
-                    if (provider.isCloud) Text("Noch nicht da? Manche Cloud-Apps laden nur über WLAN hoch. Dann kommt die Sicherung an, sobald Ihr Handy im WLAN ist.")
-                    BackupProvider.launchIntent(context, provider)?.let { intent ->
+                    if (inCloud) Text("Noch nicht da? Manche Cloud-Apps laden nur über WLAN hoch. Dann kommt die Sicherung an, sobald Ihr Handy im WLAN ist.")
+                    if (inCloud) BackupProvider.launchIntent(context, provider)?.let { intent ->
                         OutlinedButton(onClick = { runCatching { context.startActivity(intent) } }, modifier = Modifier.actionButton()) { de.chc.rechnung.ui.components.FitText("„${provider.pickerName}“ öffnen") }
                     }
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
@@ -267,8 +269,8 @@ fun BackupWizardScreen(onDone: () -> Unit) {
                     }
                     if (notSeen) InfoCard(
                         "Was Sie prüfen können",
-                        "• Eine Minute warten und in der Cloud-App nach unten ziehen (aktualisieren).\n" +
-                            "• Hat das Gerät Internet? Sind Sie in der Cloud-App angemeldet?\n" +
+                        (if (inCloud) "• Eine Minute warten und in der Cloud-App nach unten ziehen (aktualisieren).\n" +
+                            "• Hat das Gerät Internet? Sind Sie in der Cloud-App angemeldet?\n" else "") +
                             "• Stimmt der Ordner? Im Ziel oben steht, wohin gesichert wurde.\n" +
                             "• Hilft nichts: anderen Speicherort wählen."
                     ) {
@@ -317,10 +319,13 @@ const val NO_PASSWORD_CLOUD_WARNING =
 /** True when backups go to a cloud app without a password (provider unknown counts as cloud: we cannot tell). */
 fun backupCloudWithoutPassword(config: BackupConfig): Boolean =
     config.targetKind != null && config.password == null && !config.passwordUnreadable &&
-        BackupProvider.byName(config.provider ?: "")?.isCloud != false
+        !config.onThisDevice && BackupProvider.byName(config.provider ?: "")?.isCloud != false
 
-/** The target is one of the clouds chosen in the assistant. With a target picked on the page itself we cannot tell. */
-internal fun isKnownCloud(config: BackupConfig): Boolean = config.targetKind != null && BackupProvider.byName(config.provider)?.isCloud == true
+/**
+ * The user chose a cloud in the assistant and did not pick a place on the device after all. With a target picked on the page itself
+ * we cannot tell.
+ */
+internal fun isKnownCloud(config: BackupConfig): Boolean = config.targetKind != null && !config.onThisDevice && BackupProvider.byName(config.provider)?.isCloud == true
 
 /** The steps in the Android picker for this provider and kind of target. */
 internal fun routeSteps(p: BackupProvider, kind: BackupConfig.TargetKind): List<String> {

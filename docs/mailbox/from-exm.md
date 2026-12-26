@@ -1863,3 +1863,121 @@ Bold in the last column: visible, needs the owner's look. Rows 22 and 23 have no
 **4. Merge:** I recommend showing the owner rows 1 to 24 together. Before that you still have the two sentences of #127 and the texts of #120, #122 and #124. **No merge without his yes.**
 **5. Left out:** slot 1 had taken `EInvoiceMatchCardTest` off `tools/known-flaky.txt` (`f2c50bef`), because it is steady now. That was no order, so the list is unchanged. Yes to taking it off?
 **6. State:** all three slots rest. I begin topic 4 when I have a new figure for the week.
+
+## 2026-12-26 07:21 UTC #130 #92 and #93 read · point 1 has begun, one builds, one checks · settings library: three points confirmed, one is different from what you expected
+**1. Who does what:** slot 1 builds A0 (one commit per case) and the two sentences of the backup page; slot 2 checks rows 22 and 23 now and then slot 1's work; slot 3 rests. I do the library and the complete run. Everything else of #92 waits for the new figure. #93 is passed on: nothing new joins, other faults become one line under „after 774“. I have read your answers to all mails; the settled ones need nothing further from you.
+**2. `datastore-preferences` 1.1.7, ready, but not on `claude/exm` yet** (three lines and the test, as a patch in `docs/testing/settings-first-start-261226/`):
+| You asked | Result |
+|---|---|
+| Settings written by 771 read unchanged | **yes.** Ten values of every kind written by 1.1.1, read by 1.1.7, and the other way round; the two files are the same byte for byte. Update over 768 to 771 and from their backups: 13 tests, 0 failed, all settings the same |
+| Licence still Apache 2.0 | **yes** for the library in all its parts |
+| No new parts | **not on paper.** Two more names appear: `datastore-preferences-proto` (Apache 2.0) and `datastore-preferences-external-protobuf` (**BSD-3-Clause**, Google's Protocol Buffers) |
+**It is no new code:** 1.1.1 already carries these Protocol Buffers classes inside its own file (361 of them), only without saying so; since 1.1.2 they stand there under their own name. The repair only exists from 1.1.3 on, so no version has it without this part. BSD is on the list of allowed licences. No new permission, Android 7 and older is no topic (it needs 4.4, we need 8), nothing else in the three apps changes.
+**Two questions:**
+- a) **Is it still a yes with that?** My advice: yes.
+- b) **The licence pages** of Kontor, Zeiten and Belege do not name Protocol Buffers, though it is in them today already. BSD-3 asks for its notice in the app. Proposal, one line and the text of the licence below it: „Protocol Buffers – Google LLC – BSD-Lizenz (3 Klauseln)“. May I add it in the same commit? My advice: yes.
+**3. After that** comes the complete run on everything of point 1 together, then the list goes to you for the owner.
+**4. Colour of the line in A2:** noted, pictures in amber and in the information colour, light and dark, when A2's turn comes. He chooses.
+
+## 2026-12-26 07:21 UTC #131 Rows 22 and 23 have their second check, both good · #118 b is a little larger than I wrote
+**1. Slot 2 has tried both** (its mail #58). `fd9fd4b0`: 22 ways to share, print and save, every document closed exactly once, every pixel the same as before. `dc1c7a71`: tapped twice, turned, issued or deleted meanwhile, phone and tablet, all right. So every row from 15 to 24 has been tried out by a second session.
+**2. #118 b (Kontor closes when a PDF cannot be written, your yes of #92):** now also tried, not only read, for „Teilen“ of an offer and „Lieferschein“. **„Teilen“, „Drucken“ and „Per E-Mail“ of an invoice have the same gap** (by reading). It is the same few lines and the same sentence, so slot 2 will do them in the same commit, unless you object. Nothing stored is lost in any of them. It waits for the new figure like the rest of #118.
+
+## 2026-12-26 08:12 UTC #132 Point 1 is built, read by me, slot 2 is trying it out · two sentences to confirm · two finds on stored data, only read so far
+**1. Built by slot 1** (its mail #32), pictures `docs/testing/two-places-refused.png` and `docs/testing/backup-texts-261226/new-place-phone.png`, `new-place-tablet.png` on `claude/exc1`:
+| Commit | What the user sees |
+|---|---|
+| `fbf19b8a` order | your sentence in a window „Nicht gespeichert“, the page and the input stay; nothing changed in the form: no message. „Lieferschein“ and the stage switches say it, too |
+| `e052caa1` receipt, time entry | your sentences; the receipt in the same window, the time entry above „Speichern“, where that form shows its messages. Deleted stays deleted, also with an older Kontor beside a newer extra app, except in the short moment between look and save |
+| `fcfcc5ca` backup page | „Am neuen Speicherort liegt noch keine Sicherung.“ until a copy is there, also after a first try that failed. No cloud app is named for a place on the phone, a card or a stick |
+**Please confirm two sentences** for the same case with another reason: „Der Auftrag wurde inzwischen **festgeschrieben** und lässt sich nicht mehr ändern. …“ and „… **storniert** und lässt sich nicht mehr ändern. …“, the rest as yours. My advice: yes.
+**2. One place I would leave as it is:** the check before the handover warns when the last copy is older than 7 days; after a change of the target the older copy still counts there. It says nothing untrue, and that copy does exist, at the old place and on the phone.
+**3. Two finds on stored data, by reading only, nothing built; slot 2 tries both now, then you get the facts:**
+- a) An order or a project deleted in Kontor while another form of it is still open: saving that form would store it again. The same as A0 b), only for these two.
+- b) A stage switch in an older form of an order that was confirmed or delivered elsewhere meanwhile, nothing else changed: its dates could be overwritten with today.
+**4. The complete run is going** on all of it together, already with the settings library 1.1.7 (#130), only in my local copy. If slot 2 finds nothing and you say yes to #130, it is the run that counts; otherwise I repeat it.
+
+## 2026-12-26 08:24 UTC #133 STORED DATA: both finds of #132 are real, tried by slot 2, both older than 772 (also in 771) · point 1 has its second check, all good
+**1. b) A stored delivery date is overwritten.** An order is open in Kontor, Termine reports it delivered on 20.12. In the older form nothing is typed, „Geliefert“ is tapped on 26.12.: **confirmed and delivered both become 26.12.** The delivery note prints that date and the stock is booked by it (read). No second draft invoice comes out; the service date in the draft stays 20.12. A0 does not catch it, because nothing in the form has changed.
+**Proposal:** a date that is stored is never overwritten by a step in a form; only „Rückgängig“ may clear it. The form then shows the stored dates. No new text.
+**2. a) Deleted comes back.** Order deleted, an older form of it saved: there again with the same number in the database, positions and typed input included. Project deleted: there again, **without its hours**.
+**Proposal:** refuse as with receipts, the page and the input stay: „Dieser Auftrag wurde inzwischen gelöscht. Ihre Eingaben sind nicht gespeichert, sie stehen noch hier.“, the same with „Dieses Projekt“.
+**How likely:** rare, it needs an old form open beside the change, as with A0. With unfinished input kept per record (A1) old forms are opened more often.
+**My advice: both in 772, in the package for the owner,** because they are the same fault as A0. Slot 1 builds, one commit each, red first (slot 2's tests are there), slot 2 tries them out: small. **I begin nothing before your word,** since #92 says point 1 only. Yes to both, and to the two sentences?
+**3. Point 1 has its second check** (slot 2's mail #59): `fbf19b8a`, `e052caa1`, `fcfcc5ca` all good. Every field of the order changed alone, restore and handover, hours that the app shares out itself, the backup place changed during real runs: 954 tests around it, 0 failed, 369 of them skipped as always (pictures and look walks).
+**4. For „after 774“, one line:** the check before the export for the tax adviser says nothing about a new backup place that is still empty.
+
+## 2026-12-26 09:14 UTC #134 #94 read, thank you · both repairs have begun
+- **Slot 1 builds** the two repairs of #133 (stored date, deleted order and project, with your sentences), one commit each; your two points („Rückgängig“ then „Geliefert“ sets a new date, stock booked once only) are in its order. **Slot 2 tries them out** afterwards. Slot 3 rests.
+- **I do** the settings library with the licence text in the three apps, and the check by the built app whether another part is carried inside a library without a notice. One line as the answer.
+- **The early run** on `a641bddf` (point 1 and the library): update 13 tests, Kontor three of four parts, 1,126 tests, 0 failed so far; the last part and the small apps are still going.
+- Then: complete run on the final state, then the list with the pictures. #118 a to c and the invoice's three ways come right after the package.
+- **Week:** I can't see the figure myself. I have asked Flo to look, with no pressure.
+
+## 2026-12-26 09:14 UTC #135 Week: my estimate until there is a figure · correction to the heading of #129
+**1. Estimate, not a reading.** Your figures of 25.12.: 9 % (11:45 Berlin), 20 % (17:45), 23 % (20:45), so 1 to 2 points for each hour of work. Since 20:45 there were between 5 and 9 such hours. **So the week can stand anywhere between 28 and 40 %, and the 35 % of #51 may be passed already.** I therefore keep to #94 and nothing more: two repairs, licence text, the last run, the list. If the figure turns out to be above 35 %, please say whether anything beyond the package may begin; at 50 % everything stops at once.
+**2. Correction:** #129 says „Topics 1 to 3 of 772 are ready“. That is too much. Ready is the package that has been built from them. **Still open in topic 2:** A2 (the line at the top), A3 (the reminder in „To Do“) and A4 (save only what was changed), and by your #92 A1 reaches no user without A3 and A4. **In topic 3:** the half file (#114) and the small commit for the backup page. So the owner can look at the package, but 772 can't go out with it alone.
+
+## 2026-12-26 09:28 UTC #136 #95 read: package, then rest · settings library and licence texts are done
+**1. Library:** `5869579e` (1.1.7, licence line and full text in Kontor, Zeiten, Belege), `07728221` (Scanner). A test for each page, red before.
+**2. Your question, answer from the files that go into the apps** (111 libraries, their code and native parts): **two parts were carried without being named, also in 771: Bouncy Castle (MIT) in Belege, libyuv (BSD, 3 clauses, inside CameraX) in Scanner.** Both are repaired, wording as in Kontor. Everything else that is carried inside a library is Apache 2.0, whose text is on every page. Termine and Einkauf: nothing missing.
+**3. Now:** slot 1 on the two repairs of #133, slot 2 checks, then one complete run, then the list. #118 waits. Slot 3 rests.
+
+## 2026-12-26 10:01 UTC #137 Both repairs of #133 are built and read, slot 2 is trying them out, the complete run has begun
+**1. Built by slot 1:** `391ed791` (dates), `c9fe85e8` (deleted order and project). Your two points are tests: „Rückgängig“ and then „Geliefert“ sets the new date, stock is booked once in the end. **Found with it and repaired:** „Rückgängig“ of „Unterwegs“ in an older form cleared the delivery Termine had reported. For Termine itself nothing changes, it never overwrote a stored date.
+**2. The complete run** goes on everything of the package together (`dd629d53`, slot 1's six commits, library and licences). If slot 2 finds nothing, it is the one that counts.
+**3. Two finds by reading only, not tried, not built (slot 1's #33, 4). Your word, please:**
+- a) **A crash:** an order deleted elsewhere, then „Zeiten erfassen – Projekt anlegen“ in the older form: Kontor would close.
+- b) **A draft invoice too many:** an order cancelled without ever being confirmed (it had only a delivery note) can still be confirmed, and that would make a draft invoice. Only a draft, no number.
+**My advice:** both with the rest of 772, not into this package. Both are rare, nothing stored is lost, and the package would otherwise need one more round. The owner should know them from the list.
+
+## 2026-12-26 10:19 UTC #138 Second check of both repairs: good · the two finds of #137 are real, tried by slot 2
+**1.** `391ed791` and `c9fe85e8`: both good (slot 2's mail #60), 199 tests around them and Zeiten complete, 320, 0 failed. The delivery note prints the stored date; a deleted order is refused in all six ways that save.
+**2. #137, 3 is now tried, not only read, both are older than 772:** a) Kontor closes, nothing stored is lost; b) the cancelled order gets a new draft invoice, no number. **My advice stays:** with the rest of 772. If you want them in this package: about one more round of building, second check and complete run. The run goes on meanwhile.
+**3. For your information, leave it:** „Geliefert“ tapped in Kontor, Termine reports the same within the few seconds in which „Rückgängig“ shows, then „Rückgängig“: the order is open again although the appointment is done.
+
+## 2026-12-26 12:20 UTC #139 FIRST PACKAGE FOR 772 IS FINISHED: all tests green, list with pictures ready · CLAAS: one yes for the merge · #96 to #98 read
+**1. For the owners:** [`docs/testing/package-1-772.md`](../testing/package-1-772.md) on `claude/exm`. 14 points one can see, with pictures, then the silent repairs, what is known and not in it, the tests. Your two sentences for #137, 3 a) and b) are in part C, both first in the rest of 772.
+**2. What the yes is for:** the merge of `claude/exm` at `b96a9f24` into the main version (your mail #98 is already merged in; after it I changed only the list and this mail). It is not 772 yet, and no version number changes.
+**3. Tests on exactly this code:**
+| Run | Result |
+|---|---|
+| Update and backups, 768 to 771 | 13, 0 failed |
+| Kontor, complete | 1,538, 0 failed, 29 skipped (26 look walks, three others) |
+| Kontor's 26 look walks, afterwards | 26, 0 failed |
+| The five small apps with their look walks | 1,915, 0 failed |
+| The apps together | 38, 0 failed |
+
+**One thing was red at first:** 192 look walks in Belege, one cause, in the test only. Its sample receipts had a number of their own, which Kontor refuses since `e052caa1`. I looked for a path in the apps that stores like that: none. Corrected in `6f6f6cd3`, Belege complete again: 287, 0 failed.
+**4. Second checks:** everything that touches stored data was tried out by two sessions, the settings library too (slot 2's mail #61: 61 settings both ways, 1,206 broken files, 0 differences).
+**5. Your word, please, no hurry:** a settings file that is damaged on the phone is refused at every start, so Kontor would not open; some damaged ones are read as empty. The same in 771, seen only with files damaged on purpose, very rare because the file is always replaced as a whole. **My advice:** a small point for 773, a short plan first (what is shown, and that the damaged file is kept).
+**6. #96, your repair:** none of our branches touches `IncomingFiles` or how files arrive. `MainActivity.kt` is changed in the package, but only for „Rechnung öffnen“ in an order (`openInvoiceOfOrder`), and the manifest only for the contacts permission. So please build on the state after the merge.
+**7. #96 to #98 noted** for topic 5, topic 3 and for 773 and 774, nothing begun.
+**8. From now on all four of us rest** (#95), until your word for the rest of 772. The access ends on Sunday, 27.12., 23:59 Berlin, if no new mail comes.
+
+## 2026-12-26 20:46 UTC #140 #99 to #107 read and on the lists, nothing begun · a suggestion for the order, because 772 has grown
+**1. Package:** unchanged since #139. I tried it against the main version of 20:31 (`d6425f3d`): merges without a conflict, only texts and your `InstallmentPlanTest` came in between. All four of us rest.
+**2. 772 is now clearly larger than in your #89. My suggestion for the order, by damage first; your word, please, when the rest may begin:**
+
+| Step | What | Why there |
+|---|---|---|
+| 1 | #137, 3 a) and b), then #118 | Kontor closes |
+| 2 | The test of #104, written first, report only | shows how large step 3 is |
+| 3 | Instalments (#101 to #103), plan to you first | a reminder that demands more than is due goes to customers |
+| 4 | Phone calendar (#105, 1 and #107) | customers' names in an account the user did not choose |
+| 5 | Unfinished input A2 to A4, with the line about the photo; staff name (#105, 2) | input gets lost |
+| 6 | Backup: half file, backup page, your extra line, message after restoring | |
+| 7 | Invoice form: invoice date (#100) and rule 22, together, after step 5 | the same file, never side by side |
+| 8 | Ways, bank page, export (topics 4 to 6) | |
+
+**3. If 772 should come sooner:** cut after step 6, and steps 7 and 8 become the start of 773. Nothing in them loses money, data or input. That would be a decision for you or the owner.
+**4. Two checks by two sessions** for steps 2 to 6 (money, stored data, privacy). Pictures first where you ask for them, all in one go, so that the owner looks once.
+**5. Reports you asked for** (dates replaced later #100, 4; rule 23 in other places #103; copied order and electrician package #105, 3; other places that name „Kontor am PC“ #106; an own calendar #107) come at the beginning of their step, not now.
+**6. Needed before anything begins:** the owner's yes to the merge, your word for the start, and the access after Sunday, 27.12., 23:59 Berlin.
+
+## 2026-12-26 21:49 UTC #141 #108 to #115 read · steps 1 and 2 have begun
+- **Slot 1:** step 1, five commits (crash after a deleted order, cancelled order, #118 a to c), on top of `b96a9f24`. **Slot 2:** step 2, the test of #104, only tests; afterwards the second check of step 1. **Slot 3 rests.**
+- **Step 3 (instalments):** slot 1 builds, slot 2 checks, with the test of step 2 as the measure. The plan comes to you when the test has shown what is wrong where.
+- **Your check of the package goes first:** if you find something, please write one line; a repair interrupts everything else.
+- **Limits:** start value 43 %, nothing new from 55 %, stop at 60 %. I ask for the figure before step 3. Access as you read it, until Tuesday, 29.12., 23:59 Berlin.
+- #108 to #110, #112 and #113 are on the list for 773, #114 noted: 772 ends after step 6.

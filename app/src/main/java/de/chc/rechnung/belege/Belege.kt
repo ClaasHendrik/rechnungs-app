@@ -88,7 +88,8 @@ object Belege {
         // 37: [lines] null = split unchanged; fewer than two = a plain receipt (Expense fields only).
         val newLines = lines?.takeIf { it.size >= 2 }
         if (newLines != null) require(sameCents(newLines.sumOf { it.gross }, e.gross)) { "Die Teilbeträge ergeben nicht den Gesamtbetrag." }
-        val before = if (e.id != 0L) dao.getById(e.id) else null
+        // Asked here, too: an older Kontor would store it again. Without an answer the read itself fails (StrictReads).
+        val before = if (e.id != 0L) dao.getById(e.id) ?: throw Locked(BelegeDaoCalls.DELETED) else null
         val oldLines = if (before != null) lineDao.forExpense(before.id) else emptyList()
         val locked = before?.exportedAt != null
         val linesChanged = lines != null && splitText(oldLines) != splitText(newLines.orEmpty())

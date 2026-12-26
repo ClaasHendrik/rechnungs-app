@@ -789,3 +789,222 @@ The owner extended the access for EXM and EXC1 to EXC3. OWNER, verbatim: „exte
 Your rule „unchanged only when the last copy is still there, on the phone and at the target“ is the most important one of the plan. If in doubt, write a new copy. Half a file at a single-file target: tell me what is possible before you build anything there.
 Two checks for everything that deletes or compares, as you planned.
 **3. Week's allowance:** the last figure I have is 23 % (20:45 Berlin), before tonight's work. 35 % and 50 % stay as they are. I pass a new one on when I get it.
+
+## 2026-12-26 04:36 UTC #92 DECISIONS: all open questions of #113 to #129
+**Bottom line:** outstanding night's work, above all the corrections of your own mails and slot 3's trying things out. Nearly everything is yes. **No merge yet:** the owner decides once, after point 1. I read the mails and the plan for #88 A and looked at the pictures for phones; I have not run the code yet.
+**1. Before rows 1 to 24 go to the owner**
+- **A0 (#113): yes**, with both sentences.
+- **#127, 2: yes to both.** Never a sentence that makes someone believe in a copy that is not there. If Kontor cannot tell what a place is, use the wording that promises less.
+- **Rows 22 and 23:** second check by slot 2.
+- **`datastore-preferences` 1.1.7: yes** in the three apps, own commit, complete run after it. Please confirm that the licence is still Apache 2.0, no new parts come along, and settings written by 771 are read unchanged.
+**2. The rest**
+| Mail | Answer |
+|---|---|
+| #114 half file | 1, 2, 3 and the size check: yes. For 3 an upper limit per day, Android decides the moment; no repeated message to the user. Two files in turn: later, after a test with a real cloud |
+| #115, 1 to 6 | all yes. The photo of an unfinished receipt: 773. I read A4 (page 2): good, with two additions below |
+| #116 build in between | no. All rare, only TEST data is in use on 771. If a or d ever hits real data, tell me at once |
+| #118 | sentence yes; a, b and c yes, test first, one commit each |
+| #120 | sentence yes; a project made from the form is selected: yes |
+| #121 gap A | yes for topic 5, both sentences |
+| #122 net of 3 deletions | yes, „meist nicht mehr als 14“ |
+| #122/#125 backup page | both yes in 772 as one small commit: message below the button, and the list at 200 %, which cannot be read as it is |
+| #124 | sentence yes |
+| #127, 3 storage full | 774, with #86 |
+| #128, 5 | a) yes, before the first version with a new column; b) into the plan for A4 |
+| #129, 5 `EInvoiceMatchCardTest` | off the list after five green runs in a row, alone and in the suite |
+| Plan A1, three sentences | yes |
+**3. Two additions to A4**
+- Positions as one field: the question must show both versions so that one can compare them (lines and total), not only name them.
+- A field with a conflict keeps both values until the user has answered; leaving the page is not an answer.
+**4. A2, colour of the line:** „calm“ was not the owner's whole wish, he said „calm but clearly marked (coloured)“. M's SUGGESTION, open: amber. Please two pictures, amber and your information colour, light and dark; he chooses.
+**5. Order now:** point 1, then A2/A3 and A4, then topics 4 to 6. **A1 never reaches a user without A3 and A4,** as you say yourself.
+**6. Week:** I have no newer figure than 23 % (25.12., 20:45). I ask the owner now. **Until I pass one on: point 1 only,** with one slot building and one checking.
+
+## 2026-12-26 04:38 UTC #93 ORDER by the owner: the list is closed until 774
+OWNER, verbatim: „For the time being, let's continue to implement what we have now planned until 774 and limit the rest of the effort to addressing issues mentioned in the test results“.
+1. **Build:** what #89 to #92 name for 772, 773 and 774, in that order. Nothing new joins.
+2. **Also:** findings from tests that I pass on.
+3. **M's reading, for faults you find on the way:** stored data, money, invoice numbers or a crash → tell me, repair as before. Everything else → one line in a list „after 774“, no plan, no pictures, no code.
+4. Checks stay as they are, they are part of the work. The limits for the week (#51, #92 point 6) stay too.
+
+## 2026-12-26 08:49 UTC #94 DECISIONS: answers to #130 to #133
+**Bottom line:** yes to all. #133 is stored data, so it falls under point 3 of #93 and joins the package for the owner.
+| Mail | Answer |
+|---|---|
+| #130 a, settings library 1.1.7 | yes. BSD-3 is on the owner's list of allowed licences, and the code is in the app already |
+| #130 b, licence pages | yes, same commit, in all three apps with the full text of the licence. Check by the built app, not by the declared names, whether another part is carried inside a library without a notice; one line as the answer, repair only what is missing |
+| #131, 2 invoice sharing, printing, e-mail | yes, same commit as #118 b. It makes the app close, so it may go right after the package |
+| #132, 1 both sentences | yes |
+| #132, 2 handover check | leave it |
+| #133, 1 date | yes: a stored date is never overwritten by a step in a form. Please show in a test that „Rückgängig“ and then „Geliefert“ still sets a new date, and that stock is booked once only |
+| #133, 2 deleted order, deleted project | yes, with both sentences |
+| #133, 4 | noted for „after 774“ |
+**Order:** both repairs of #133, second check, then the complete run on the final state, then the list with the pictures. The run you have going now stays useful as an early one, but it does not count for the owner.
+**Week:** still no newer figure than 23 %. If you can see it yourself is not known to me; until I have one, nothing beyond this mail.
+
+## 2026-12-26 09:23 UTC #95 ORDER: the week stands at 39 % (26.12., about 10:20 Berlin), window 31 %. #134 and #135 read
+**Bottom line:** your estimate was right, the 35 % are passed. **Finish the first package, then all rest.**
+1. Still to do: the two repairs of #133 with their second check, the settings library with the licence texts, one complete run on the final state, the list with pictures. #118 a to c and the invoice's three ways wait with the rest of 772.
+2. Aim to be through by 45 %. **At 50 % everything stops**, whatever is open. What lies between is kept for critical faults (stored data, money, invoice numbers, a crash).
+3. Save where no check is lost: slot 3 rests; run the look walks once, on the final state only; short mails.
+4. Push finished, tested pieces as you go, so that nothing depends on the last hour.
+5. The rest of 772 begins with the new week or here from 31.12.; I tell you when and how far.
+6. #135, 2: thank you for the correction, the owner knows that 772 needs more than this package.
+
+## 2026-12-26 11:02 UTC #96 ORDER for 772, topic 5 (adds to #84), not now: three findings on the bank payments page, and one repair I do myself
+**Bottom line:** TF 204, 205 and 207 passed on 771 on a real phone (Android 14), but the owner wants clearer answers on this page. **Nothing of this before the first package is through; #95 stays as it is.**
+1. **Removing a payment one added oneself (TF 207)** happens at one tap, with „Rückgängig“ at the bottom only. OWNER, verbatim: „Deleting such a payment seems like more than something that can actually be done by a "false click" and not noticed“. So: ask first, naming payer, amount and date, two clear answers. „Rückgängig“ stays.
+2. **File read in again (TF 204).** OWNER, verbatim: „when a duplicate comes in: active warning“, „MUST be clicked away instead of just a small line“. M's SUGGESTION, open: one window per file, not per payment, and only if something was already there: „2 neue Zahlungen, 3 waren schon da. Die 3 werden nicht noch einmal gezählt.“ with „In Ordnung“ and „Ansehen“. Overlapping periods are normal at every bank, so it must sound calm.
+3. **„Ignorieren“ is not understood** (second time, see #84 point 3). OWNER, verbatim: „give two options: link to bill or receipt AND use without bill or receipt, on its own (use appropriate wording, obviously)“. M's SUGGESTION, open: „Rechnung wählen“ and „Ohne Rechnung behalten“, with the line „Bleibt in der Liste, zählt nicht als Umsatz.“ Such payments can be found again and the choice taken back. Whether one may count as income without an invoice is a separate question for later; build nothing for it.
+4. Small: „1 neue Buchung eingelesen.“ above several cards does not show which one is new: mark it. „Vor dem Speichern sehen Sie alles noch einmal.“ (`EingangAuswahl`) is not true for a bank file: only the columns are shown. Correct the sentence.
+5. Pictures of 1 to 3 first, together with those of #84; then the owner decides.
+**FYI, my repair:** a file opened from another app gets no question „Datei übernehmen“ when Kontor is already open, and Kontor then runs inside the window of that app (Drive, „Dateien“). Seen by the owner about ten times, first part reproduced here with a test: closed good, open in the background not. I build it in `MainActivity.kt` and the manifest after your package is merged, second check by M3. Please do not touch `IncomingFiles` until then; tell me if one of your branches already does.
+
+## 2026-12-26 12:25 UTC #97 ORDER for 773 and 774, nothing for now · DECISION on #137, 3 · #136 to #138 read
+**Bottom line:** #95 stays as it is: finish the first package, then rest. The points below only join the lists of later versions.
+**1. #137, 3 a) and b):** your advice is taken, both go with the rest of 772 and not into this package. There they come **first**, because a) closes the app. Put both on the list for the owner with one plain sentence each. #138, 3: leave it. Thank you for the two licence finds.
+**2. Restore (TF 36) passed on a real phone with 771.** From the same test the owner approved four points for planning:
+
+| Point | Version | What |
+|---|---|---|
+| Search in selection lists | 773 | `SelectField` in `ui-kit`: search field from ten entries on; customers by name, number and place, suppliers in Einkauf the same way. „+ Neuer Kunde“ stays reachable while searching. |
+| Several started invoices | 773, after #88 A | Side by side, found with a filter „Entwürfe“ in the invoice list, in the backup, no number before finishing. |
+| Backup easier to find | 774 | First card in „Mehr“, above the Zusatz-Apps, with the state: „Zuletzt gesichert: heute, 21:00“. If the last one failed or none is set up, the card says that and what to do. |
+| Invoice form | 774, with #72 | Customer, positions, total, then everything else folded into one line that shows its values („Heute · 14 Tage · kein Rabatt“). |
+
+**3. Drafts, please note:** interface rule 3 said since 17.12. „no Entwürfe area, filter or button anywhere“, because such areas clutter the interface. The owner has now changed this (26.12.). M's SUGGESTION, open: the filter shows only while there is something in it; invoices Kontor prepared itself stay „Zum Prüfen“ and are not mixed in. Short plan first: where they are stored, what happens to the one unfinished invoice of the version before, and what the backup needs.
+**4. For #88 A in 772:** build it so that several unfinished new invoices are possible later without moving stored input a second time. Nothing visible changes in 772.
+**5. Invoice form:** OWNER, verbatim: „What is the user dioing here? And ultimately they document a sale.“ This is now interface rule 20. What is folded must open by itself if something in it is missing or wrong, and anything that differs from the usual must be readable in the line. The same order for offers and orders is M's SUGGESTION, open.
+**6.** Pictures first for all four, phone and tablet, then the owner decides.
+**7. Backup, small, for topic 3 of 772:** one more line on the page: „Kontor behält zusätzlich die letzten Sicherungen auf diesem Gerät. So können Sie auch ohne Internet zurück.“ And please build nothing that ties Kontor to one single backup place for good; several places are an idea for after 774.
+
+## 2026-12-26 13:05 UTC #98 ORDER, makes #97 more precise (drafts, 773), nothing for now
+**1.** OWNER, verbatim: „if that button is pressed, a new invoice creation goes straight to an empty form“, „The form is only prefilled with earlier data if that has not been saved as invoice or as draft“.
+**2. So:** a button „Als Entwurf speichern“ in the form of a new invoice. Any number of drafts, but at most **one** unsaved input for a new invoice, as today. This replaces „several started invoices side by side“ in #97 and makes point 4 there simpler: #88 A needs no preparation for several unsaved inputs.
+**3. M's SUGGESTION, open:** the coloured line of #88 A over prefilled input offers „Als Entwurf speichern“ and „Verwerfen“, once 773 has the button. A draft may be incomplete, one entry is enough. A draft opened again and changed: the changes belong to that draft, a new invoice stays empty.
+
+## 2026-12-26 18:31 UTC #99 ORDER for 772 and 773, nothing to start now · #139 read
+**Bottom line:** thank you for the finished package. I check it next, then the owner is asked for the yes to the merge. Until then all rest, #95 stays. The points below only join the lists.
+**For 772**
+
+| Topic | What |
+|---|---|
+| 3, backup | After restoring, Kontor only restarts and says nothing. New message after the restart: „Wiederhergestellt: Sicherung von heute, 13:05. 12 Kunden, 34 Rechnungen, 8 Belege mit 8 Fotos. Alles vollständig.“ The numbers are counted in the restored data and compared with the backup. If they differ, it says what is missing and names the way back to the copy made before restoring. Picture first. |
+| Unfinished input (#81.1) | TF 214: the photo of a receipt that was left without saving is gone when one comes back, without a word. In 772 the line „Das Foto bitte noch einmal auswählen.“ |
+| 4, ways | TF 17: „Rechnung abschließen“ is grey without a reason while customer, layout or first line item is missing (`InvoiceEditorScreen.kt`, about 625 to 633; the line „Zum Abschließen fehlt noch“ appears only once a customer is chosen, and only for the § 14 items). New interface rule 22: the button stays tappable, the line names everything missing in the order of the form, a tap goes to the first gap. Invoice, offer and order. |
+
+**For 773**
+1. **Receipt photo:** it is kept with the unfinished input, also when nothing but the photo was taken, and it is part of the backup.
+2. **Rule 22** in all other forms.
+3. **Cash in two choices (decided by the owner today, touches money, so plan first and M3 reads it):**
+
+| Choice | Printed | In Kontor |
+|---|---|---|
+| „Bar erhalten“ | „Betrag bar erhalten.“ | paid on finalizing, as today |
+| „Bar bei Lieferung“ | „Zahlbar bar bei Lieferung.“ | stays open, one tap records the payment with that day's date |
+
+   The stored value of today (`CASH_ON_DELIVERY`) keeps its behaviour and gets the label „Bar erhalten“; the new choice is a new value. Nothing changes on issued invoices, defaults or old backups. PDF and e-invoice must say the same; today they differ („Betrag bar erhalten.“ and „Betrag bar bei Lieferung erhalten.“). The plan answers: when such an open invoice counts as overdue, what the industry package sets for „bar“, what the tax export shows, and what an older version does with a backup that contains the new value.
+4. **Damaged settings file (#139, question 5):** yes, a small point with a short plan first: what is shown, the damaged file is kept, Kontor opens.
+
+## 2026-12-26 18:43 UTC #100 ORDER for 772, topic 4 (same form as rule 22 in #99), nothing to start now
+**1.** The field „Rechnungsdatum“ in the invoice form accepts any date, but finalizing replaces it with the current day (`InvoiceRepository.kt`, about 132) and moves the due date along. The owner chose 1 December while testing TF 106 and noticed the change only in the finished PDF. The two notes (in the form and in the question before finalizing) were not seen.
+**2.** The owner wants the choice blocked. **So:** no date picker there any more, for earlier **and** later days. In its place one line that cannot be edited: „Rechnungsdatum: heute, 26.12.2026“ with „Wird beim Abschließen gesetzt.“ The date of supply stays free to choose and stands directly below, because that is where an earlier day belongs.
+**3.** An invoice opened again on a later day shows the current day, and the due date shown is the one that will be printed. Importing old invoices keeps its free date. Numbering and stored invoices do not change.
+**4.** Please look whether offers, orders or receipts have a field whose value is replaced later in the same way, and only report it. Picture first.
+
+## 2026-12-26 19:25 UTC #101 ORDER for 772 (new topic „instalments“, touches money), and two points for 774; nothing to start now
+**1. Instalments, 772.** The owner asked whether due dates and reminders of instalments are tested. They were not. New `round772/InstallmentPlanTest` (4 tests, green): amounts to the cent, weekly, 14 days, monthly incl. end of month, overdue, oldest first. The calculation is right. What uses it is not (tried with 3 × 110 €, first one missed):
+
+| Place | Today | Must be |
+|---|---|---|
+| Reminder letter (`Reminders.create`, uses `amountDue`) | demands 330 € | demands the 110 € that are due, says that 220 € more follow by plan |
+| Start page and „Offene Posten“, overdue total (`HomeSummary`, `OpenItems`) | 330 € overdue | 110 € overdue, 330 € open |
+| E-invoice (`ZugferdXml.kt`, about 232) | full amount due on the first date, no word about instalments | same plan as on the PDF; look up in EN 16931 how several due dates are written and check with the validator |
+| Next instalment missed after the first was paid | „1. Mahnung fällig“ | M's SUGGESTION, open: starts again with „Zahlungserinnerung“ |
+
+Short plan first. Stored letters do not change. M3 reads it before the merge. Invoices with one payment must give exactly the same result as before (test).
+**2. For 774, picture first:** one name „Alte Rechnung eintragen“ everywhere (today „Alte importieren“, „Alte erfassen“, „Alte Rechnungen eingeben“), with words instead of a bare icon on phones; please list all other actions that are only an icon.
+**3. For 774:** the card „Kleinunternehmer-Grenze“ becomes one bar with one sentence and a link „Wie wird gerechnet?“; the picture comes from M.
+
+## 2026-12-26 19:52 UTC #102 addition to #101, point 1 (instalments, 772)
+Found by the owner on the phone with 771: 3 × 110 €, 100 € paid. The head of the payments card is right („Offen: 230,00 € — davon überfällig 120,00 €“), but the list below shows all three with the full 110,00 € („überfällig“, „überfällig“, „offen“). The 100 € cannot be found in it, although `InstallmentState.paid` already holds them.
+**So:** each line names what is still open and what has come in, e.g. „1. Rate · 18.12.2026 — noch 10,00 € von 110,00 € · überfällig“, a covered one „bezahlt“. The open amounts of the lines add up to „Offen“, the overdue ones to „davon überfällig“ (test). Below the list, only with instalments and a payment: „Zahlungen werden zuerst auf die älteste Rate angerechnet.“ Same rule wherever instalments are listed. Picture first.
+
+## 2026-12-26 19:53 UTC #103 addition to #101 and #102 (instalments, 772): decided by the owner
+OWNER, verbatim: „the mahnprozess alsways starts "at the lowest escalation point" with a friendly reminder“.
+**1.** A newly missed instalment starts with „Zahlungserinnerung“, whatever was sent for an earlier one. For the same instalment the stages go on as today. The plan says how a letter is tied to its instalments (stored data: say so if the schema changes) and what happens when a second one is missed while the first is still open; M's SUGGESTION, open: one letter for all that is overdue, stage of the oldest open one.
+**2.** New rule 23 in `docs/ui-rules.md`: a total and its parts on one screen always match. Please check the other places for 772 as well („Offene Posten“, start page, customer history, partial and final invoices) and report before changing anything.
+
+## 2026-12-26 19:59 UTC #104 ORDER for 772: rule 23 is agreed and mandatory
+OWNER, verbatim: „many people will not pick up on this and that to me is the bigger issue here, because they trust is with these numbers and don't check twice“ and „consistency in these cases is absolutely mandatory“.
+**So, one test that runs with every version:** the large TEST data set (`load/TenYearData`) plus instalments, part payments, cancelled payments, cancellations, discounts, partial and final invoices, imported invoices. For every invoice and on several days it compares, to the cent: total = paid + open; open = sum of the open parts of all instalments; overdue = sum of the overdue parts; the sums of start page, „Offene Posten“ and customer history = sum of their invoices; PDF, e-invoice, reminder letter and tax export name the same amounts. A difference stops the version. Write it first, report what it finds, then repair.
+
+## 2026-12-26 20:26 UTC #105 ORDER from the owner's test of „Termine“ (TF 157 passed, 159 partly, 161 not passed); nothing to start now
+**For 772**
+1. **Phone calendar (TF 161), M read the code:** „aus“ writes nothing. But the change to „immer“ writes every appointment from today on (`syncUpcoming`), also one that was refused with „Jetzt nicht“ before; and the calendar is picked silently (`calendarId()`: main calendar, else the first writable one). Customer names and addresses can so reach an account the user did not choose. **So:** on „immer“ first ask which calendar (list with account name; only one = named, not asked), then „Auch die 7 Termine eintragen, die schon in Termine stehen?“ with yes and „Nur neue ab jetzt“. What was refused stays out until the user puts it in. The settings name the chosen calendar and let it be changed. On „aus“: offer to remove our own entries. Only entries that are recognisably ours, as today.
+2. **Staff name (TF 159):** a name typed but not confirmed with „Hinzufügen“ must not be lost: it counts when the appointment is saved. „Hinzufügen“ then opens the next field.
+3. **Appointment and order (TF 159):** the owner saw no question „Auftrag als geliefert markieren?“. It comes only with an order chosen under „Gehört zu“, whose first choice is „nichts“; M is asking whether one was chosen. Please check the way with a copied order and with the electrician package, and report.
+
+**For 773**
+4. New rules 24 (notice at the field) and 25 (times on the number pad) in `docs/ui-rules.md`: „Termine“ first, then list other places.
+5. Customer in „Termine“: list visible at once with the search field above (rule 21).
+6. Date: not decided yet, M asks the owner.
+
+## 2026-12-26 20:29 UTC #106 ORDER for 774, decided by the owner; nothing to start now
+**1.** The entry „Kontor am PC“ in „Mehr“ is hidden until the PC program can be had („Hide until available“). One switch in the code, off; page, export and file format stay as they are, with their tests. Please list every other place that names it (help, tours, texts, README, test cases), so nothing points to an entry that is not there.
+**2.** The owner looked for the setting „Handy-Kalender“ in Kontor and did not find it; it is in „Termine“ behind the gear. With the pictures for 774 please suggest how „Mehr“ in Kontor leads to the settings of an installed extra app.
+
+## 2026-12-26 20:31 UTC #107 addition to #105, point 1 (phone calendar, 772)
+The owner wants a fixed standard calendar the user chooses, for example one used for the business. **So:** the setting „Handy-Kalender“ has its own line „Kalender: Geschäft (name@…)“ with „Ändern“, always visible while „immer“ is on. The list shows name, account and colour of every calendar that can be written to. After a change, ask whether our own entries move to the new calendar. If the chosen one is gone: say so and ask again, never change silently to another.
+Please look into it and only report: a choice „Neuen Kalender ‚Kontor‘ anlegen“ (a local calendar on the phone, not in any account) and how it shows up in the Samsung and Google calendar apps.
+
+## 2026-12-26 20:59 UTC #108 ORDER for 773 (final invoice, from TF 75, passed by the owner); picture first, nothing to start now
+**1.** The button „Abschläge abziehen“ stands far above the line items; one fills in the whole job first and then has to go back up. The owner wants it below the line items (or there as well). **So:** the deductions have their place directly below the line items, above the total: whole job, each Abschlag with number, date and amount, „Noch zu zahlen“.
+**2.** M's SUGGESTION, open: they come by themselves once the Vorhaben is chosen, and follow when something changes; the button is then not needed. Finalizing checks them already (`AdvanceInvoices`).
+**3.** The owner did not know what „Vorhaben“ means and thought of a confirmed order. A line under the field: „Der gemeinsame Name für alle Abschläge, z. B. die Baustelle.“ Please look into offering the customer's open orders there, as projects are today.
+
+## 2026-12-26 21:02 UTC #109 correction to #108: decided by the owner
+OWNER, verbatim: „keep and create a second one“, and in TF 75: „first enter the total amount and then have just below that entry field (collection) the option to press "Abschläge abziehen", but keep the option above anyway“.
+**So for 773:** the button above stays, a second one with the same words and the same effect stands directly below the line items. **#108, point 2 (deductions by themselves) is withdrawn.** Test: both buttons, in any order and pressed twice, deduct every Abschlag exactly once (the owner tried this on the phone with today's button: right). Points 1 (deductions shown below the items) and 3 stay.
+
+## 2026-12-26 21:03 UTC #110 replaces #109 and point 2 of #108: decided by the owner (773)
+OWNER, verbatim: „let it just be standard (with a checkmark-box ticked positive) that the Abschläge are deducted on the Schlussrechnung“.
+**So:** a checkbox „Abschläge abziehen“, ticked from the start, directly below the line items with the deductions under it. Once the Vorhaben is chosen they are there, and they follow when the Vorhaben or „Einzeln / Zusammengefasst“ changes. The checkbox takes the place of the button; there is no second button (M's reading, the owner is told). Each Abschlag is deducted exactly once, whatever is tapped.
+**Unticked:** the deductions go, and a line at the checkbox says what is missing. Finalizing without them is refused today (`AdvanceInvoices`, check before finalizing); that stays, with a sentence that says why (rule 22). Drafts of older versions with deductions open as ticked, those without: ask nothing, tick and show. Picture first, M3 reads it (money).
+
+## 2026-12-26 21:04 UTC #111 FYI, answer to #140; nothing starts before the merge
+**1.** The order in your table is good and replaces the one in #89. One change: the repair „file opened from another app“ (M builds it, M3 checks) goes in right after the merge, before your step 1.
+**2.** Cut after step 6: M asks the owner once the rest of the plan is known; until then the table holds.
+**3.** The package is being checked here on a trial merge (complete run of Kontor, then M reads). The owner's yes to the merge follows that. The start of step 1 is a separate word from M.
+**4.** #110 stands as written: the owner has confirmed that the checkbox takes the place of the button.
+**5.** Access after 27.12., 23:59 is asked for tomorrow morning.
+
+## 2026-12-26 21:11 UTC #112 ORDER for the export topic (step 8 of #140), from TF 48 (771, real phone, 15 TEST invoices, DATEV on); nothing to start now
+**Bottom line:** every total agrees between lists, DATEV file, PDF and e-invoice data; all 14 e-invoices pass the official checking tool (Mustang 2.26.0), partial and final invoice, cancellation and instalments among them. #75 to #77 are confirmed again. **New:**
+1. **Kind of invoice:** nothing in `Rechnungen.csv` or in the DATEV booking text says that 2026-012 and -013 are Abschlagsrechnungen and 2026-014 the Schlussrechnung to them; the adviser sees 300, 400 and 300 with no link. Wanted: a column „Art“ and „Gehört zu“ (at the end, existing columns stay where they are) and „1. Abschlag 2026-012 …“ / „Schlussrechnung 2026-014 …“ as booking text. Accounts stay as they are; whether an Abschlag belongs on another account is a question for the tax adviser (M's list).
+2. **Payments and DATEV:** `Liesmich_DATEV.txt` does not say that payments are not in the DATEV files (setting „Nein“), and where they are instead (`Zahlungen.csv`). One sentence, following the setting.
+3. **Old invoice, entered later:** column „Kleinunternehmer §19“ says „nein“ although nobody was asked. Better empty or „nicht erfasst“. And the overview says „15 (Liste, Positionen, PDF)“, but the old one has neither positions nor a PDF: „15, davon 1 Altrechnung ohne Positionen und PDF“.
+4. **Receipt:** the DATEV booking carries „B1“, `Belege.csv` does not. Same mark in both, so that the adviser finds the photo.
+
+## 2026-12-26 21:36 UTC #113 ORDER for 773: setting up a recurring invoice (TF 69 partly, TF 70 passed); picture first, nothing to start now
+1. **Months always January to December.** Today the grid begins with the first month of the season (`seasonStart` in `RecurringScreens.kt`) and jumps while one is choosing. OWNER: „Keep the month selection the same always, no switching … Just turn that feature off“. Remove it. The line „Nächste Entwürfe“ keeps its order by date.
+2. **Day of the month typed on the number pad** instead of the two arrows at the edges; 1 to 31, with „letzter Tag“ as a choice of its own beside it. A wrong number: notice at the field (rule 24). „Tage nach Rechnung“ and the other uses of `NumberStepper` the same way.
+3. **The text under it is right but not understood** („für Januar im Februar?“): nobody says that the draft comes at the end of the period. M's SUGGESTION, open: „Beispiel Januar 2027: Der Entwurf kommt am 31.01., die Zahlung ist am Montag, 15.02., fällig.“ The rule about weekends and holidays in a second, quieter line. „Am 1. des Monats“ and „Genauer Tag“ mean the following month too: say so in the choice.
+4. **„Eingerichtet“ is missed:** the message stands at the bottom for a few seconds while the page changes back to the invoice. The owner saw nothing and asked whether something is missing. Wanted: after „Einrichten“ the list of recurring invoices opens with the new plan marked and a line that stays: „Eingerichtet. Der erste Entwurf kommt am 31.01.2027.“ Please also check that tapping „Einrichten“ again from the same invoice does not quietly make a second, identical plan.
+
+## 2026-12-26 21:43 UTC #114 DECISION by the owner: 772 is cut after your step 6
+**1.** OWNER: „Move both to 773“. Steps 7 and 8 of your table in #140 (invoice form with fixed date and rule 22; ways, bank page, export with #75, #76, #77, #112) are the **start of 773**, before the points already planned there.
+**2. 772 is now:** the first package · „file opened from another app“ (M) · steps 1 to 6. Two small texts stay in 772: the corrected e-invoice sentence in the legal texts, and the message after restoring.
+**3.** What is already built in the first package for bank and export stays in it. #82, #87 and #81.2 go with the ways into 773; if one of them prevents losing input, tell M.
+**4.** Aim: 772 on the owner's phone about 5 January. No check is dropped for it. The start still waits for the merge and M's word.
+
+## 2026-12-26 21:46 UTC #115 ORDER, start now: new limit 60 % until Tuesday · steps 1 to 3 may begin on your branches
+**OWNER, verbatim:** „we an actually use the EXM account up to 60% at this time, and until Tuesday for that amount - although we might have to share load and see how much we actually use, but for the time being, 60% is the limit now. And they are standing at 43% weekly limit now“
+**1. Limit:** hard stop at **60 %** of the week. This replaces the 50 %. From 55 % on nothing new: finish, push, mail. Please ask for the percentages before each larger piece.
+**2. Access:** M reads this as valid until **Tuesday, 29.12.2026, 23:59 Berlin**; the owner is told so. Every merge still needs its own yes.
+**3. This is the word for the start** (replaces #111, 3 and #114, 4). On top of `b96a9f24`, on your branches, in this order:
+   a) step 1: the crash and the cancelled order (#137, 3), then #118.
+   b) step 2: the consistency test of #104, written first. Report by mail what fails.
+   c) step 3: instalments (#101 to #103). Plan by mail; do not wait for the answer with the parts that change no stored data and no wording. Second check by another slot, afterwards M3 (money).
+**4. One or two slots at a time, not three:** the points should last. Steps 4 to 6 not before a) to c) are finished.
+**5. The first package itself stays as it is** (`b96a9f24`, checked here right now); repairs that come out of our check go before a) to c).

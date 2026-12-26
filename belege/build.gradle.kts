@@ -113,7 +113,7 @@ dependencies {
     implementation("androidx.room:room-runtime:2.6.1")
     implementation("androidx.room:room-ktx:2.6.1")
     ksp("androidx.room:room-compiler:2.6.1")
-    implementation("androidx.datastore:datastore-preferences:1.1.1")
+    implementation("androidx.datastore:datastore-preferences:1.1.7")
     implementation("androidx.exifinterface:exifinterface:1.3.7")
     // Reading PDFs (e-invoices attached as receipts, text suggestions). Apache License 2.0, same as in Kontor.
     implementation("com.tom-roush:pdfbox-android:2.0.27.0")
