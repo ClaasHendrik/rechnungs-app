@@ -206,9 +206,10 @@ class OrderRepository(
         id
     }
 
-    /** For something made from a stored order: either the order is there and [make] runs, or [DeletedMeanwhile] and nothing is stored. */
+    /** For something made from a stored order: either the order is there and not cancelled, and [make] runs, or [NotChanged] and nothing is stored. */
     suspend fun <T> from(orderId: Long, make: suspend () -> T): T = db.withTransaction {
-        db.orderDao().getById(orderId) ?: throw DeletedMeanwhile()
+        val order = db.orderDao().getById(orderId) ?: throw DeletedMeanwhile()
+        if (order.isCancelled) throw FixedMeanwhile(order)
         make()
     }
 
@@ -234,15 +235,17 @@ class OrderRepository(
     /**
      * Cancels a fixed order and copies its content into a new, editable order (no stages, no invoice,
      * no delivery-note number). The linked invoice: a draft is removed; an issued invoice stays and is
-     * reported back, since it has to be cancelled with a Storno by the user.
+     * reported back, since it has to be cancelled with a Storno by the user. There is one copy: an order that is cancelled
+     * already is refused ([FixedMeanwhile]), one that is not there any more, too ([DeletedMeanwhile]).
      */
     suspend fun cancelAndCopy(orderId: Long, today: LocalDate = LocalDate.now()): CancelResult = db.withTransaction {
-        val existing = db.orderDao().getWithLineItems(orderId) ?: error("Order $orderId not found")
+        val existing = db.orderDao().getWithLineItems(orderId) ?: throw DeletedMeanwhile()
         val order = existing.order
+        if (order.isCancelled) throw FixedMeanwhile(order)
         val invoiceId = order.invoiceId
         // Inside the transaction: a failure later on must not leave the order without its draft invoice.
         val removed = invoiceId != null && draftInvoiceDiscard.discardIfDraft(invoiceId)
-        db.orderDao().upsert(order.copy(cancelledAt = order.cancelledAt ?: today, invoiceId = if (removed) null else order.invoiceId))
+        db.orderDao().upsert(order.copy(cancelledAt = today, invoiceId = if (removed) null else order.invoiceId))
         val copy = order.copy(
             id = 0, orderDate = today, bestaetigtAt = null, unterwegsAt = null, geliefertAt = null, cancelledAt = null,
             internalNote = "", // Level B: an internal note belongs to its own document, never copied

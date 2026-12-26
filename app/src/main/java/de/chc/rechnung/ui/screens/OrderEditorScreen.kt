@@ -464,13 +464,14 @@ fun OrderEditorScreen(orderId: Long, onDone: () -> Unit, onOpenInvoice: (Long) -
             title = "Stornieren und als neuen Auftrag kopieren?",
             confirmLabel = "Stornieren und kopieren",
             onConfirm = {
-                showCancelDialog = false
-                scope.launch {
-                    val r = app.orderRepository.cancelAndCopy(savedId)
+                // The second of two quick taps comes before the page is drawn again.
+                if (showCancelDialog) scope.launch {
+                    val r = try { app.orderRepository.cancelAndCopy(savedId) } catch (e: de.chc.rechnung.domain.OrderRepository.NotChanged) { messageFixed = e.message; return@launch }
                     discardUnfinished()
                     if (r.issuedInvoiceId != null) android.widget.Toast.makeText(context, "Die Rechnung zu diesem Auftrag ist schon abgeschlossen. Bitte unter Rechnungen stornieren.", android.widget.Toast.LENGTH_LONG).show()
                     onOpenOrder(r.newOrderId)
                 }
+                showCancelDialog = false
             },
             onDismiss = { showCancelDialog = false }
         ) {

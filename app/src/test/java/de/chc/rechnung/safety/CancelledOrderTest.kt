@@ -20,6 +20,7 @@ import de.chc.rechnung.ui.components.Unfinished
 import de.chc.rechnung.ui.screens.OrderEditorScreen
 import de.chc.rechnung.ui.theme.RechnungTheme
 import de.chc.rechnung.verbund.KontorTermineHandlers
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import org.junit.After
 import org.junit.Assert.assertEquals
@@ -40,7 +41,9 @@ class CancelledOrderTest {
     private val app: RechnungApp get() = ApplicationProvider.getApplicationContext()
     private val day = LocalDate.of(2026, 12, 20)
     private val cancelled = "Der Auftrag wurde inzwischen storniert und lässt sich nicht mehr ändern. Ihre Eingaben sind nicht gespeichert, sie stehen noch hier."
+    private val deleted = "Dieser Auftrag wurde inzwischen gelöscht. Ihre Eingaben sind nicht gespeichert, sie stehen noch hier."
     private var order = 0L
+    private val opened = mutableListOf<Long>()
     private fun stored() = runBlocking { app.database.orderDao().getById(order)!! }
     private fun invoices() = runBlocking { app.database.invoiceDao().getAll().size }
     private fun cancel() { runBlocking { app.orderRepository.cancelAndCopy(order, day) } }
@@ -59,7 +62,7 @@ class CancelledOrderTest {
     private fun count(t: String) = compose.onAllNodes(hasText(t)).fetchSemanticsNodes().size
     /** A look at the database alone doesn't let the main thread go on, and a save ends there. */
     private fun until(c: () -> Boolean) = compose.waitUntil(30_000) { org.robolectric.Shadows.shadowOf(android.os.Looper.getMainLooper()).idle(); c() }
-    private fun open() { compose.setContent { RechnungTheme { OrderEditorScreen(order, {}) } }; until { count("TEST alt") > 0 } }
+    private fun open() { compose.setContent { RechnungTheme { OrderEditorScreen(order, {}, onOpenOrder = { opened += it }) } }; until { count("TEST alt") > 0 } }
     private fun tap(t: String) { until { count(t) > 0 }; compose.onNodeWithText(t).let { runCatching { it.performScrollTo() }; it.performClick() }; compose.waitForIdle() }
     /** Confirmed, on its way, delivered are the last three switches of the page. */
     private fun step(i: Int) = compose.onAllNodes(isToggleable()).let { all -> all[all.fetchSemanticsNodes().size - 3 + i] }.performScrollTo()
@@ -87,6 +90,36 @@ class CancelledOrderTest {
     @Test fun undoAfterTheCancellation() {
         confirm(); open(); step(2).performClick(); until { count("Rückgängig") > 0 }; cancel(); val before = stored(); assertTrue(before.geliefertAt != null)
         tap("Rückgängig"); refused(before, invoices())
+    }
+    private fun orders() = runBlocking { app.database.orderDao().observeAll().first().size }
+    private fun projects() = runBlocking { app.database.projectDao().getAll() }
+    private fun withHours(test: () -> Unit) { val b = de.chc.rechnung.Modules.zeiten; de.chc.rechnung.Modules.zeiten = true; try { test() } finally { de.chc.rechnung.Modules.zeiten = b } }
+    /** The hours belong to the copy. From the older form they would hang on the cancelled order. */
+    @Test fun hoursInAnOlderForm() = withHours {
+        confirm(); open(); cancel(); val before = stored(); val n = projects()
+        tap("Zeiten erfassen – Projekt anlegen"); refused(before, invoices()); assertEquals("no project", n, projects())
+    }
+    private fun cancelInThePage() { tap("Stornieren und als neuen Auftrag kopieren"); tap("Stornieren und kopieren") }
+    @Test fun cancelledAgainInAnOlderForm() {
+        confirm(); open(); cancel(); val before = stored(); val n = orders()
+        cancelInThePage(); refused(before, invoices()); assertEquals("no second copy", n, orders()); assertEquals("not opened", emptyList<Long>(), opened)
+    }
+    @Test fun cancelledTwiceAtOnce() {
+        confirm(); open(); val n = orders(); tap("Stornieren und als neuen Auftrag kopieren")
+        val button = compose.onNodeWithText("Stornieren und kopieren").fetchSemanticsNode().config[androidx.compose.ui.semantics.SemanticsActions.OnClick].action!!
+        compose.runOnUiThread { button(); button() }; until { opened.isNotEmpty() }; compose.waitForIdle()
+        assertEquals("one copy", n + 1, orders()); assertEquals("opened once", 1, opened.size); assertEquals("nothing to complain about", 0, count(cancelled))
+    }
+    @Test fun cancelledAfterItWasDeleted() {
+        confirm(); open(); val n = orders(); val drafts = invoices(); runBlocking { app.orderRepository.delete(stored()) }
+        cancelInThePage(); until { count(deleted) > 0 }; tap("OK"); assertTrue("the page stays", count("TEST alt") > 0)
+        assertEquals("nothing stored", n - 1, orders()); assertEquals(drafts, invoices()); assertEquals(emptyList<Long>(), opened)
+    }
+    @Test fun copiedOnceInTheStore() = runBlocking {
+        confirm(); cancel(); val n = orders(); val before = stored()
+        assertTrue(runCatching { app.orderRepository.cancelAndCopy(order, day) }.exceptionOrNull() is OrderRepository.FixedMeanwhile)
+        assertTrue(runCatching { app.orderRepository.cancelAndCopy(999_999) }.exceptionOrNull() is OrderRepository.DeletedMeanwhile)
+        assertEquals(n, orders()); assertEquals(before, stored())
     }
     @Test fun inTheStore() = runBlocking {
         deliveryNote(); cancel(); val before = stored(); val drafts = invoices(); val r = app.orderRepository
