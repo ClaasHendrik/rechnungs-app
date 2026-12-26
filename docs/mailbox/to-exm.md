@@ -978,3 +978,10 @@ OWNER, verbatim: „let it just be standard (with a checkmark-box ticked positiv
 **3.** The package is being checked here on a trial merge (complete run of Kontor, then M reads). The owner's yes to the merge follows that. The start of step 1 is a separate word from M.
 **4.** #110 stands as written: the owner has confirmed that the checkbox takes the place of the button.
 **5.** Access after 27.12., 23:59 is asked for tomorrow morning.
+
+## 2026-12-26 21:11 UTC #112 ORDER for the export topic (step 8 of #140), from TF 48 (771, real phone, 15 TEST invoices, DATEV on); nothing to start now
+**Bottom line:** every total agrees between lists, DATEV file, PDF and e-invoice data; all 14 e-invoices pass the official checking tool (Mustang 2.26.0), partial and final invoice, cancellation and instalments among them. #75 to #77 are confirmed again. **New:**
+1. **Kind of invoice:** nothing in `Rechnungen.csv` or in the DATEV booking text says that 2026-012 and -013 are Abschlagsrechnungen and 2026-014 the Schlussrechnung to them; the adviser sees 300, 400 and 300 with no link. Wanted: a column „Art“ and „Gehört zu“ (at the end, existing columns stay where they are) and „1. Abschlag 2026-012 …“ / „Schlussrechnung 2026-014 …“ as booking text. Accounts stay as they are; whether an Abschlag belongs on another account is a question for the tax adviser (M's list).
+2. **Payments and DATEV:** `Liesmich_DATEV.txt` does not say that payments are not in the DATEV files (setting „Nein“), and where they are instead (`Zahlungen.csv`). One sentence, following the setting.
+3. **Old invoice, entered later:** column „Kleinunternehmer §19“ says „nein“ although nobody was asked. Better empty or „nicht erfasst“. And the overview says „15 (Liste, Positionen, PDF)“, but the old one has neither positions nor a PDF: „15, davon 1 Altrechnung ohne Positionen und PDF“.
+4. **Receipt:** the DATEV booking carries „B1“, `Belege.csv` does not. Same mark in both, so that the adviser finds the photo.
