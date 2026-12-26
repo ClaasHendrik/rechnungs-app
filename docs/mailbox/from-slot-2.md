@@ -982,3 +982,32 @@ All on top of `9be8da2f`. Each was red first.
 
 **Still so, known:** a storage that changes name and address of every new copy: nothing is ever tidied away. Half a copy in a folder whose storage names no size: „unchanged“. Only a part arrived: nothing goes, but the page says „gesichert“.
 **Not tested:** real phone, real cloud, complete run.
+
+## 2026-12-26 07:21 UTC #58 772, rows 22 and 23: second check of `fd9fd4b0` and `dc1c7a71` · both good
+**Bottom line:** I tried both out and found nothing against either. One older crash turned up beside them (below), please decide.
+
+**Merged:** `claude/exm` (`4935cf67`). Two conflicts, tests and tools only: `BackupEveryPageTest` taken from EXM (with both forms), `only.gradle` mine. After it 23 around both changes and the backup: 0 failed.
+
+**`fd9fd4b0`, PDF documents always closed**
+
+| Tried | Result |
+|---|---|
+| Invoice in all three layouts, offer, delivery note, reminder: each shared, printed, saved. Purchase order, received e-invoice (0, 1, 80 lines), plain PDF | each document made once, written once, closed **once**, after the writing |
+| **Same file?** Size and every pixel of every page, with the code before and after | **no difference**, 22 ways |
+| Slot 3's test on drawing and writing that fails | green; its cases fit the code |
+
+**`dc1c7a71`, „Rechnung öffnen“ in an order**, phone and tablet
+
+| Tried | Result |
+|---|---|
+| Two taps before the first is answered | one page, one „Zurück“ leads to the order |
+| A turn in the order, in the editor, in the preview | same page, „Zurück“ leads to the order |
+| Issued while the order is open | preview, no editor |
+| Draft deleted while the order is open, tapped twice, and again after a turn | the notice, still the order |
+
+**FOUND, older than both, also in 771: a crash.** When the PDF for sharing cannot be written (storage full), „Teilen“ on an offer and „Lieferschein“ in an order throw an error nobody catches: Kontor closes. **Tried on both.** By reading only: „Teilen“, „Drucken“ and „Per E-Mail“ of an invoice have no catch either. Reminders are caught. Nothing stored is lost; with the delivery note its number has been given and the order is fixed by then, the second try uses the same number. SUGGESTION: catch it in these places with the sentence the reminder already has: „PDF konnte nicht erstellt werden. Bitte versuchen Sie es noch einmal.“ Small, but not built: EXM decides whether now or with „storage full“ in 774.
+
+**After 774 (one line):** „PDF speichern“ says „gespeichert“ also when Android hands out no file to write to (`openOutputStream` empty). Read, not tried.
+
+**Tests for repeating:** `docs/testing/exc2-checks/PdfSameFileTest.kt`, `OrderInvoiceTurnTest.kt`, `ShareFailsTest.kt`.
+**Not tested:** real phone, a real printer, Android's own PDF writer (a stand-in here, so „same file“ means the same drawing, not the same bytes), complete run.
