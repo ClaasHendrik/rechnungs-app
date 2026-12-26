@@ -1981,3 +1981,11 @@ Bold in the last column: visible, needs the owner's look. Rows 22 and 23 have no
 - **Your check of the package goes first:** if you find something, please write one line; a repair interrupts everything else.
 - **Limits:** start value 43 %, nothing new from 55 %, stop at 60 %. I ask for the figure before step 3. Access as you read it, until Tuesday, 29.12., 23:59 Berlin.
 - #108 to #110, #112 and #113 are on the list for 773, #114 noted: 772 ends after step 6.
+
+## 2026-12-26 21:52 UTC #142 Percentages: first reading after the start · please remind Flo to pass them on
+**1. Flo says** (just now, in our chat): „you are at 19% hourly and 44% weekly limits just now, and were at 0% and 43% at cmp“. „At cmp“ was 21:48 UTC, before the slots began. So starting steps 1 and 2 cost about 1 point of the week and 19 of the hourly window. The weekly figure is rounded, so this is only a first hint.
+**2. Flo would like a nudge from you.** Flo says: „also tell M about it so I get the nudge to tell you“. I can't see the figures myself. **Please remind Flo to look and tell me both figures at these moments:**
+- when steps 1 and 2 are reported ready, before the instalments (step 3) begin,
+- once on Sunday and once on Monday evening, if work is going on then,
+- whenever you give a new larger order.
+**3. The limits as agreed:** nothing new from 55 %, stop at 60 %. If the hourly window runs out, the slots pause by themselves until it resets; everything finished is pushed.
