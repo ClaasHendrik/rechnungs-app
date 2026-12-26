@@ -73,4 +73,19 @@ class KeptInputAfterKontorRestoreTest {
         openEntry("TEST Dach", "TEST Putz"); assertTrue("offered for another entry", !there("Weiter bearbeiten"))
         assertEquals("kept", 1, Unfinished.list(app, "timeentry", 8).size)
     }
+
+    private fun newEntry(what: String) { tap("TEST Dach"); tap("Zeit erfassen"); formOrQuestion("Was wurde gemacht?"); type("Was wurde gemacht? (optional)", what); back(); back() }
+    private fun goOn(name: String) { tap(name); tap("Zeit erfassen"); tap("Weiter bearbeiten"); compose.waitUntil(30_000) { there("Was wurde gemacht?") }; repeat(10) { Thread.sleep(50); compose.waitForIdle() } }
+
+    /** A new entry is offered whatever happened, but the hours must not land on the project that now has the number. */
+    @Test fun aNewEntryLeavesTheProjectEmptyWhenItIsAnotherOne() {
+        newEntry("TEST Arbeit am Dach")
+        store(project.copy(name = "TEST Keller", createdAt = 500), entry.copy(description = "TEST Putz", createdAt = 500)); compose.activityRule.scenario.recreate()
+        goOn("TEST Keller"); assertTrue("the text is there", there("TEST Arbeit am Dach")); assertTrue("no project", there("Projekt auswählen"))
+    }
+    @Test fun aNewEntryKeepsItsProjectWhenItIsTheSameOne() {
+        newEntry("TEST Arbeit am Dach")
+        store(project.copy(name = "TEST Dach Nord"), entry); compose.activityRule.scenario.recreate()
+        goOn("TEST Dach Nord"); assertTrue(there("TEST Arbeit am Dach")); assertTrue("still selected", !there("Projekt auswählen"))
+    }
 }

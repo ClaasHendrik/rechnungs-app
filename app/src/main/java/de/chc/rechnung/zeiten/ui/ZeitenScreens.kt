@@ -727,6 +727,8 @@ fun TimeEntryEditorScreen(id: Long, projectId: Long, onDone: () -> Unit, onNewPr
     var loaded by retain(id = "ZeitenScreens.TimeEntryEditorScreen.loaded") { mutableStateOf(false) }
     var existing by retain(id = "ZeitenScreens.TimeEntryEditorScreen.existing") { mutableStateOf<TimeEntry?>(null) }
     var project by retain(id = "ZeitenScreens.TimeEntryEditorScreen.project") { mutableStateOf<Long?>(projectId.takeIf { it != 0L }) }
+    // When [project] was made: after a restore of Kontor its number can belong to another project.
+    var projectCreated by retain(id = "ZeitenScreens.TimeEntryEditorScreen.projectCreated") { mutableStateOf<Long?>(null) }
     var date by retain(id = "ZeitenScreens.TimeEntryEditorScreen.date") { mutableStateOf(LocalDate.now()) }
     var byDuration by retain(id = "ZeitenScreens.TimeEntryEditorScreen.byDuration") { mutableStateOf(false) }
     var fromText by retain(id = "ZeitenScreens.TimeEntryEditorScreen.fromText") { mutableStateOf("") }
@@ -765,7 +767,13 @@ fun TimeEntryEditorScreen(id: Long, projectId: Long, onDone: () -> Unit, onNewPr
         products = Zeiten.rateProducts(app)
         recent = app.database.timeEntryDao().recentWorkers()
         // Restored unfinished input (rule 3) already holds what the user typed: do not load over it.
-        if (done[0]) return@LaunchedEffect
+        if (done[0]) {
+            // Only that the hours of a new entry never land on another project than the one that was chosen. No answer: asked again later.
+            val chosen = project; val created = projectCreated
+            if (id == 0L && chosen != null && created != null) runCatching { kotlinx.coroutines.withContext(de.chc.verbund.StrictReads) { app.database.projectDao().getById(chosen)?.createdAt } }
+                .onSuccess { if (it != created && project == chosen) { project = null; projectCreated = null } }
+            return@LaunchedEffect
+        }
         val e = if (id != 0L) app.database.timeEntryDao().getById(id) else null
         missing = id != 0L && e == null
         if (missing) return@LaunchedEffect
@@ -785,6 +793,7 @@ fun TimeEntryEditorScreen(id: Long, projectId: Long, onDone: () -> Unit, onNewPr
             activity = t.activity; rateText = if (t.hourlyRateNet > 0) "%.2f".format(Locale.GERMANY, t.hourlyRateNet) else ""
             taxRate = t.taxRateType; billable = e?.billable ?: true
         }
+        projectCreated = project?.let { app.database.projectDao().getById(it)?.createdAt }
         loaded = true; done[0] = true
     }
     de.chc.rechnung.ui.components.DraftBaseline(loaded)
@@ -795,7 +804,7 @@ fun TimeEntryEditorScreen(id: Long, projectId: Long, onDone: () -> Unit, onNewPr
     LaunchedEffect(loaded) {
         if (!loaded || !pendingProject) return@LaunchedEffect
         pendingProject = false
-        if (project == null) project = projectJustMade
+        if (project == null) projectJustMade?.let { project = it; projectCreated = app.database.projectDao().getById(it)?.createdAt }
         projectJustMade = null
     }
     // Read from the order, not entered: kept in memory only, or looking at such an entry would count as a change.
@@ -831,7 +840,7 @@ fun TimeEntryEditorScreen(id: Long, projectId: Long, onDone: () -> Unit, onNewPr
                 options = selectable,
                 selected = projects.firstOrNull { it.id == project },
                 optionLabel = { it.name },
-                onSelect = { project = it.id },
+                onSelect = { project = it.id; projectCreated = it.createdAt },
                 enabled = !locked,
                 action = SelectAction("+ Neues Projekt") { projectJustMade = null; pendingProject = true; onNewProject() },
                 emptyText = "Noch kein Projekt angelegt",
