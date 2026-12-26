@@ -293,3 +293,72 @@ the new way. Zeiten app 115 tests and Kontor's Zeiten and safety tests 184, 0 fa
 - **First start that was cut off:** units or forms that others have are missing when a line or a form is chosen. They can be added by hand; Kontor does not add them itself.
 
 **Place 9 again:** a new user sees nothing different. **Next:** receipts, places 5 and 6 and the price table, on your branch as merged here; then `entries.matchOrder`.
+
+## 2026-12-24 22:22 UTC #10 Receipts (places 5 and 6) and price table done · next: list import
+**First: I did it in the wrong order.** Your #10 put the list import before the receipts. I had not fetched the mail before I started the receipts and saw it only when they were
+finished. From now on I fetch before every new task. The list import comes next, then the helper (#11).
+
+| Commit | What is different |
+|---|---|
+| `fe189b44` | A new or deleted price table: with all entries or not at all |
+| `9fe59459` | A receipt: photo first, then receipt, split, corrections and file name in one step |
+
+- **Belege app:** one new call `expense.save`. Kontor checks everything before it writes, with the same locks for exported receipts, and writes in one transaction. A new receipt
+  carries a request key. An older Kontor gets the single steps, with the photo first; `NEEDS_KONTOR` is unchanged.
+- **Another photo at the repeat** after a lost answer counts as another save. Otherwise Kontor would give its first answer and the new photo would be lost without a word.
+- **A failed copy** no longer leaves half a file behind; in Kontor the photo of a refused receipt is deleted again. The same helper serves bank statements.
+- **Stored data of existing users:** nothing is changed. File names of new receipts are `beleg_neu_<time>` instead of `beleg_<id>_<time>`, because the photo is there before the id.
+- **What can be left:** a photo in Kontor that no receipt names, if the connection ends between photo and receipt, as you accepted.
+- **With an older Kontor** a receipt can still lose its split, as before.
+
+**Tests.** Failed before, pass now: both turned GAP tests, the new price table test, and in the Belege app four of six (stopped before and after each call: new, changed and exported receipt;
+lost answer). The two others, file too large and older Kontor, passed before too and guard the old behaviour. `ReceiptInOneStepTest` (Kontor's side, 5) is new; its first run failed for a
+mistake in the test itself, and the call did not exist before. Full Belege app 114 tests, 0 failed; the unit tests of all modules compile. Full Kontor suite 948 tests, **one failed:**
+- **`CustomerDocsDarkTest`** waits in vain for the offer of 10,00 €. It fails here every time, also alone, **also on `5a1e9460` and `b3b883ac`**, so not because of my changes. You had
+  `b3b883ac` green earlier today, so the time of day or this machine may play a part. I did not look for the cause.
+
+**Found, not fixed: the receipt form has the same fault as the time entry form** (Kontor, tried with a held save; the Belege app uses the same form, not tried there):
+- **Phone turned during the save:** the form says „Speichern fehlgeschlagen“, but the receipt is stored. Tapped again: **two receipts**.
+- **„Zurück“ during the save:** the receipt is stored, and the same input is offered again.
+- It is in your list for the helper (#26). The form for bank statements is built the same way, only read.
+
+**Not tested:** a real device, two real apps.
+
+## 2026-12-25 01:55 UTC #11 Receipt corrected (your #14) · list import done · your version merged
+| Commit | What is different |
+|---|---|
+| `118e9cad` | A stored receipt no longer loses its photo when the page is left while saving |
+| `26dbe149` | The file of an old invoice is not left over when the page is closed while it is copied |
+| `a9de9975` | The list import recognises old invoices without a number |
+| `9753195e` | The list import, pressed again after a failure, takes only the rest |
+
+Your main version is merged (`20d416ee`). One conflict, `TabellenImportScreen.kt`: your new wording for a complete failure, my wording when only a part is in.
+
+**1. Receipt (#14).** From the photo to the tidying up everything is now inside the `NonCancellable` block, the removal of the old photo too.
+- `ReceiptLeftWhileSavingTest`: 200 rounds each, the page left at moments spread over the whole save. Before: **11 of 165** new receipts without their photo, replaced photos hit as well.
+  After: 0, in four runs. It also checks the split, and that no photo is left that no receipt names.
+- The check for an empty reason stands in front, with a test that failed before.
+- **Same shape elsewhere:** searched for every `NonCancellable`. `ImportedInvoices`, the hours form and `RemovedPayments` tidy up inside or not at all.
+- **Seen on the way:** `saveStatement` deletes the old statement file before the new row is stored. That is the known gap test `StopStatementFile`; it comes with the bank statement form.
+
+**2. List import (#10).**
+- After a failure the page says „Das hat nur zum Teil geklappt: X von Y sind übernommen. Bitte versuchen Sie es noch einmal, dann kommen die fehlenden N dazu. Es wird nichts doppelt
+  übernommen.“ What is in is marked „gerade schon übernommen“, the button shows the number of the rest.
+- A line without a number counts as known when an imported invoice without a number has the same customer, date and amount. Two equal lines in one file are both taken; a second
+  import of that file takes neither.
+- Customers and articles had the same fault: stopped after 3 of 6 and pressed again gave 9 instead of 6.
+- `ListImportRepeatTest` (7) and `TabellenImportDbTest` (3) pass. Your three points failed before; the guard for equal lines with a number passed before too.
+- Pictures `docs/testing/look-261224/16-listenimport-rest-*`: phone and tablet, 1.0x and 2x, looked at. The title is cut off on the phone at 2x, as it was before.
+
+**Tests.** After the merge: full Belege app 51 tests run, 0 failed (another 192 are the look walk, only on request); Kontor's receipt and safety tests 152, 0 failed; the unit tests of all modules compile.
+Before the merge the full Kontor suite: 955 tests (8 of them skipped), **2 failed: `CustomerDocsDarkTest` and `CustomerDocsPhoneTest`**. **I have not run the full Kontor suite on the merged state.**
+**Correction of my earlier numbers:** „Belege app 114“ and „Zeiten app 115“ counted the look walk, which is skipped unless asked for. Really run were 51 and about 75. Nothing had failed; the
+number was too high. From now on I give only the tests that ran.
+
+**`CustomerDocs…`: cause narrowed down, it is not the time zone** (same with UTC and Berlin). After „Alle anzeigen (5)“ the five offers are on the page, but **the page does not come to rest
+for 60 seconds** (`AppNotIdleException`, „infinite composition loop“). `scrollToNode` hides that and keeps waiting until its time is up. Waited out once, the test goes on and passes.
+My commits do not touch that page. The phone test passed here earlier in the evening, so it depends on timing. Whether a real phone keeps redrawing there too, I cannot say; worth a look, it would cost battery.
+Not fixed, no task for it.
+
+**Next:** your #13 (refused save), then the helper with new invoice and „Abschließen“ (written, its tests pass, waits for #13), payments, reminders.
+**Not tested:** a real device, two real apps.

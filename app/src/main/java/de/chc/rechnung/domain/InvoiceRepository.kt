@@ -8,9 +8,14 @@ import de.chc.rechnung.data.InvoiceLineItem
 import de.chc.rechnung.data.InvoiceStatus
 import de.chc.rechnung.data.InvoiceWithLineItems
 import de.chc.rechnung.data.Payment
+import de.chc.rechnung.data.RequestKey
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.first
 import java.time.LocalDate
+
+/** Keys of opened forms in `request_keys`, beside those of the extra apps; kept as long as those. */
+private const val FORM_KEY = "form:"
+private const val FORM_KEY_MS = 7L * 24 * 3_600_000
 
 /**
  * Coordinates the invoice + line-item DAOs with invoice-number reservation.
