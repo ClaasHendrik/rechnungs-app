@@ -98,7 +98,7 @@ class DraftStore : ViewModel() {
 
     /**
      * Snapshot of all named values as bytes (stable order). Every value is written on its own, so one that can't be stored
-     * leaves only a mark ([Unfinished.NOT_KEPT]) and never costs the others.
+     * leaves only a mark ([Unfinished.NOT_KEPT]) and never costs the others of a new record. For a stored one see [Unfinished.offered].
      */
     fun snapshot(): ByteArray? {
         val map = java.util.TreeMap<String, ByteArray>()
@@ -334,9 +334,9 @@ object Unfinished {
     /** The newest one of [type], whatever record it belongs to. */
     fun read(context: Context, type: String): Slot? = list(context, type).firstOrNull()
 
-    /** What can be offered when the form is opened. What can't be read is not shown, but stays on the disk. */
+    /** What can be offered when the form is opened. What can't be read, or not safely ([usable]), is not shown, but stays on the disk. */
     fun offered(context: Context, type: String, recordId: Long): List<Slot> = list(context, type, recordId)
-        .filter { s -> if (nothingEntered(s)) { remove(context, s); false } else unpackAll(s.payload) != null }
+        .filter { s -> if (nothingEntered(s)) { remove(context, s); false } else usable(s) }
 
     /** The record as the form had loaded it (its value „existing“), null if it holds none. */
     internal fun loadedRecord(slot: Slot): Any? = unpackAll(slot.payload)?.entries
@@ -448,25 +448,51 @@ object Unfinished {
 
     private fun readObject(bytes: ByteArray): Any? = SafeObjectInput(ByteArrayInputStream(bytes)).use { it.readObject() }
 
-    /** What a payload holds, and whether [some] of its values could not be written or read. */
-    private class Values(val all: Map<String, Any?>, val some: Boolean)
+    /** What a payload holds, and the names of those values that could not be written or read. */
+    private class Values(val all: Map<String, Any?>, val missing: Set<String>) {
+        fun value(name: String) = all.entries.firstOrNull { nameOf(it.key) == name }?.let { (it.value as? Array<*>)?.getOrNull(1) }
+    }
+    private fun nameOf(key: String) = key.substringBeforeLast(':').substringAfterLast('.')
 
     /** Null if nothing can be read. Up to 771 the values were written together; there one unreadable value still costs all. */
     @Suppress("UNCHECKED_CAST")
     private fun values(payload: ByteArray): Values? = runCatching {
-        val out = HashMap<String, Any?>(); var some = false
+        val out = HashMap<String, Any?>(); val missing = HashSet<String>()
         for ((key, v) in readObject(payload) as Map<String, Any?>) {
             if (v !is ByteArray) out[key] = v
-            else runCatching { readObject(v) }.onSuccess { out[key] = it }.onFailure { some = true }
+            else runCatching { readObject(v) }.onSuccess { out[key] = it }.onFailure { missing += nameOf(key) }
         }
-        Values(out, some)
+        Values(out, missing)
     }.getOrNull()
 
     /** The values of a payload that can be read; null if none can (e.g. written by an older app version with other classes). */
     fun unpackAll(payload: ByteArray): Map<String, Any?>? = values(payload)?.all
 
-    /** Is a value missing in [slot], because it could not be written or read? */
-    fun incomplete(slot: Slot): Boolean = values(slot.payload)?.some != false
+    /** Names of the values missing in [slot], because they could not be written or read; null if nothing can be read. */
+    fun missing(slot: Slot): Set<String>? = values(slot.payload)?.missing
+
+    /**
+     * Can the user go on with [slot]? With every value there, yes. One is missing after an update that changed its class: changes to
+     * a stored record are then never used, or the form would store it a second time (its loaded record is gone) or without its
+     * positions. That also counts for a record stored from a form that was opened for a new one. New input is worth offering
+     * without a value the user can see and fill in, but not without one of [NEEDED].
+     */
+    private fun usable(slot: Slot): Boolean {
+        val v = values(slot.payload) ?: return false
+        if (v.missing.isEmpty()) return true
+        val stored = slot.recordId != 0L || (v.value("savedId") as? Long ?: 0L) != 0L || v.value("existing") != null
+        return !stored && v.missing.none { it in NEEDED }
+    }
+
+    /** Which record it is, whether the form was loaded, and what a final invoice deducts: nobody would see that it is missing. */
+    private val NEEDED = setOf("savedId", "existing", "current", "loaded", "draftLoaded", "done", "deductions", "invoiceKind")
+
+    /** What the question page says about missing values, null if there are none. */
+    internal fun missingText(slot: Slot): String? {
+        val m = missing(slot).orEmpty()
+        return listOfNotNull("Die Positionen konnten nicht gemerkt werden. Bitte geben Sie sie neu ein.".takeIf { "lines" in m },
+            "Einzelne Angaben konnten nicht gemerkt werden. Bitte prüfen Sie alle Felder.".takeIf { (m - "lines").isNotEmpty() }).joinToString(" ").ifEmpty { null }
+    }
 
     /**
      * The same input? The bytes alone do not say so: a text that was typed and removed again is another empty text than the
@@ -475,7 +501,7 @@ object Unfinished {
     fun sameInput(a: ByteArray?, b: ByteArray?): Boolean {
         if (a == null || b == null) return a === b
         if (a.contentEquals(b)) return true
-        val (x, y) = listOf(a, b).map { p -> values(p)?.takeIf { !it.some }?.all ?: return false }
+        val (x, y) = listOf(a, b).map { p -> values(p)?.takeIf { it.missing.isEmpty() }?.all ?: return false }
         return x.keys == y.keys && x.all { (k, v) -> arrayOf(v).contentDeepEquals(arrayOf(y[k])) }
     }
 
@@ -485,7 +511,7 @@ object Unfinished {
      */
     fun nothingEntered(slot: Slot): Boolean {
         if (slot.type != "expense" || slot.recordId != 0L) return false
-        if (incomplete(slot)) return false
+        if (missing(slot)?.isEmpty() != true) return false
         val values = unpackAll(slot.payload) ?: return false
         val day = Instant.ofEpochMilli(slot.savedAt).atZone(ZoneId.systemDefault()).toLocalDate()
         return values.isNotEmpty() && values.all { (key, packed) ->
@@ -544,8 +570,7 @@ fun UnfinishedPrompt(slot: Unfinished.Slot, onBack: () -> Unit, onContinue: () -
                         else "Ihre Änderungen vom ${Unfinished.savedAtText(slot.savedAt)} sind noch nicht gespeichert.",
                         style = MaterialTheme.typography.bodyLarge
                     )
-                    if (remember(slot) { Unfinished.incomplete(slot) })
-                        Text("Einzelne Angaben konnten nicht gemerkt werden. Bitte prüfen Sie alle Felder.", style = MaterialTheme.typography.bodyLarge)
+                    remember(slot) { Unfinished.missingText(slot) }?.let { Text(it, style = MaterialTheme.typography.bodyLarge) }
                     Button(onClick = onContinue, modifier = Modifier.fillMaxWidth()) { FitText("Weiter bearbeiten", fontWeight = FontWeight.Bold) }
                     OutlinedButton(
                         onClick = { confirm = true }, modifier = Modifier.fillMaxWidth(),
