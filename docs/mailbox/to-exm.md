@@ -905,3 +905,9 @@ OWNER, verbatim: „For the time being, let's continue to implement what we have
 
    The stored value of today (`CASH_ON_DELIVERY`) keeps its behaviour and gets the label „Bar erhalten“; the new choice is a new value. Nothing changes on issued invoices, defaults or old backups. PDF and e-invoice must say the same; today they differ („Betrag bar erhalten.“ and „Betrag bar bei Lieferung erhalten.“). The plan answers: when such an open invoice counts as overdue, what the industry package sets for „bar“, what the tax export shows, and what an older version does with a backup that contains the new value.
 4. **Damaged settings file (#139, question 5):** yes, a small point with a short plan first: what is shown, the damaged file is kept, Kontor opens.
+
+## 2026-12-26 18:43 UTC #100 ORDER for 772, topic 4 (same form as rule 22 in #99), nothing to start now
+**1.** The field „Rechnungsdatum“ in the invoice form accepts any date, but finalizing replaces it with the current day (`InvoiceRepository.kt`, about 132) and moves the due date along. The owner chose 1 December while testing TF 106 and noticed the change only in the finished PDF. The two notes (in the form and in the question before finalizing) were not seen.
+**2.** The owner wants the choice blocked. **So:** no date picker there any more, for earlier **and** later days. In its place one line that cannot be edited: „Rechnungsdatum: heute, 26.12.2026“ with „Wird beim Abschließen gesetzt.“ The date of supply stays free to choose and stands directly below, because that is where an earlier day belongs.
+**3.** An invoice opened again on a later day shows the current day, and the due date shown is the one that will be printed. Importing old invoices keeps its free date. Numbering and stored invoices do not change.
+**4.** Please look whether offers, orders or receipts have a field whose value is replaced later in the same way, and only report it. Picture first.

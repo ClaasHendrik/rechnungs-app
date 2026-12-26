@@ -3479,3 +3479,8 @@ back to that list, as before. Changes the behaviour of 721 (`TabNavigation.openI
   (today's behaviour). „Bar bei Lieferung“ prints „Zahlbar bar bei Lieferung.“ and the invoice stays open until the payment is
   confirmed with one tap. Reason: an invoice written before the delivery must not confirm money that has not been received.
   What is stored today keeps its behaviour as „Bar erhalten“, issued invoices do not change.
+
+### 26.12.2026 · Invoice date is shown, not chosen (Claas, from TF 106)
+- **772:** the invoice form no longer offers a date picker for „Rechnungsdatum“, because finalizing always sets the current
+  day (number and date stay in order). It shows the day as a fixed line. The date of supply stays free. Importing old
+  invoices keeps its own date.
