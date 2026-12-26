@@ -28,7 +28,7 @@ import java.util.UUID
  * even after the app was closed in the middle of a save.
  */
 class OneSave<R : Any> internal constructor(
-    private val state: MutableState<Boolean>, private val result: MutableState<R?>, private val left: Array<ByteArray?>, private val formKey: MutableState<String>,
+    private val state: MutableState<Boolean>, private val result: MutableState<R?>, private val left: Array<Unfinished.Slot?>, private val formKey: MutableState<String>,
     private val pages: IntArray, pageScope: CoroutineScope, private val context: Context, private val store: DraftStore?,
     private val onError: (Exception) -> Unit, private val discard: () -> Unit
 ) {
@@ -46,12 +46,13 @@ class OneSave<R : Any> internal constructor(
         if (running) return
         state.value = true
         val input = store?.snapshot()
+        val since = System.currentTimeMillis()
         val saved = try { withContext(de.chc.verbund.FormKey(key)) { save() } } catch (e: Exception) {
-            withContext(Dispatchers.Main) { notSaved(); onError(e) }
+            withContext(Dispatchers.Main) { notSaved(input, since); onError(e) }
             return
         }
         withContext(Dispatchers.Main) {
-            if (saved == null) notSaved()
+            if (saved == null) notSaved(input, since)
             else {
                 // A page that went in another way than „Zurück“ (another tab) has put its input aside; it is stored now.
                 store?.type?.let { type -> input?.let { Unfinished.clearSaved(context, type, store.recordId, it) } }
@@ -63,19 +64,27 @@ class OneSave<R : Any> internal constructor(
     /** For a page that stays open after a save and saves the same record again. */
     fun ready() { state.value = false }
 
-    private fun notSaved() {
+    private fun notSaved(input: ByteArray?, since: Long) {
         state.value = false
         // The page is gone and nobody reads its message: say it wherever the user is, and offer the input again when the form is opened.
         val type = store?.type ?: return
-        val input = left[0]
+        val away = left[0]
         left[0] = null
-        if (input != null) Unfinished.keepRefused(context, Unfinished.Slot(type, store.recordId, System.currentTimeMillis(), input))
-        if (input != null || pages[0] == 0) Toast.makeText(context, "Nicht gespeichert: ${Unfinished.TYPES[type] ?: "Eingabe"}. " +
-            "Ihre Eingaben sind noch da, wenn Sie das Formular wieder öffnen.", Toast.LENGTH_LONG).show()
+        if (away == null && pages[0] != 0) return
+        // With a full storage it can't be kept either.
+        if (away != null) runCatching { Unfinished.keepRefused(context, away) }
+        // Left in another way than „Zurück“, the page has put it aside itself. Only what is really there is promised.
+        val kept = Unfinished.list(context, type, store.recordId).any { Unfinished.sameInput(it.payload, away?.payload ?: input) || away == null && it.savedAt >= since }
+        Toast.makeText(context, "Nicht gespeichert: ${Unfinished.TYPES[type] ?: "Eingabe"}." +
+            if (kept) " Ihre Eingaben sind noch da, wenn Sie das Formular wieder öffnen." else "", Toast.LENGTH_LONG).show()
     }
 
     /** To call before the page is left. While saving, the input counts as handed over and is not offered again. */
-    fun leave() { if (running) { left[0] = store?.snapshot(); discard() } }
+    fun leave() {
+        if (!running) return
+        left[0] = store?.type?.let { type -> store.snapshot()?.let { Unfinished.Slot(type, store.recordId, System.currentTimeMillis(), it) } }
+        discard()
+    }
 }
 
 /**
@@ -90,7 +99,7 @@ fun <R : Any> rememberOneSave(form: String, onSaved: (R) -> Unit, onError: (Exce
     // Names with „saving“ are kept while the page is rebuilt, but never written to disk. The key is.
     val state = retain(id = "$form.saving") { mutableStateOf(false) }
     val result = retain(id = "$form.savingResult") { mutableStateOf<R?>(null) }
-    val left = retain(id = "$form.savingLeft") { arrayOfNulls<ByteArray>(1) }
+    val left = retain(id = "$form.savingLeft") { arrayOfNulls<Unfinished.Slot>(1) }
     val pages = retain(id = "$form.savingPages") { IntArray(1) }
     DisposableEffect(pages) { pages[0]++; onDispose { pages[0]-- } }
     val key = retain(id = "$form.formKey") { mutableStateOf(UUID.randomUUID().toString()) }
@@ -110,7 +119,7 @@ fun <R : Any> rememberOneSave(form: String, onSaved: (R) -> Unit, onError: (Exce
 fun <R : Any> rememberDialogSave(onSaved: (R) -> Unit, onError: (Exception) -> Unit): OneSave<R> {
     val state = remember { mutableStateOf(false) }
     val result = remember { mutableStateOf<R?>(null) }
-    val left = remember { arrayOfNulls<ByteArray>(1) }
+    val left = remember { arrayOfNulls<Unfinished.Slot>(1) }
     val key = remember { mutableStateOf(UUID.randomUUID().toString()) }
     val save = OneSave(state, result, left, key, IntArray(1), rememberCoroutineScope(), LocalContext.current.applicationContext, null, onError) {}
     LaunchedEffect(result.value) { result.value?.let { result.value = null; onSaved(it) } }
