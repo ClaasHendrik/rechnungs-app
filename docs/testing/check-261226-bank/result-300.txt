@@ -1,0 +1,35 @@
+a27d542d:
+warm up, 5 stored and 5 new: 129 ms, added 5, pairs 5
+one customer, own numbers, 60 stored and 60 new: 642 ms, added 60, pairs 60
+one customer, no numbers in common, 60 stored and 60 new: 326 ms, added 60, pairs 0
+one customer, five different texts, 60 stored and 60 new: 243 ms, added 60, pairs 0
+different customers, no account, 60 stored and 60 new: 131 ms, added 60, pairs 60
+different customers, 60 stored and 60 new: 131 ms, added 60, pairs 60
+one customer, own numbers, 150 stored and 150 new: 1393 ms, added 150, pairs 150
+one customer, no numbers in common, 150 stored and 150 new: 712 ms, added 150, pairs 0
+one customer, five different texts, 150 stored and 150 new: 610 ms, added 150, pairs 0
+different customers, no account, 150 stored and 150 new: 261 ms, added 150, pairs 150
+different customers, 150 stored and 150 new: 151 ms, added 150, pairs 150
+one customer, own numbers, 300 stored and 300 new: 8167 ms, added 300, pairs 300
+one customer, no numbers in common, 300 stored and 300 new: 1462 ms, added 300, pairs 0
+one customer, five different texts, 300 stored and 300 new: 1591 ms, added 300, pairs 0
+different customers, no account, 300 stored and 300 new: 525 ms, added 300, pairs 300
+different customers, 300 stored and 300 new: 291 ms, added 300, pairs 300
+warm up, 5 stored and 5 new: 60 ms, added 5, pairs 5
+club fees, name and account in both, 300 stored and 300 new: 908 ms, added 300, pairs 300
+club fees, no name and no account in the CSV, 300 stored and 300 new: 6863 ms, added 300, pairs 300
+one customer, own numbers, 300 stored and 300 new: 7648 ms, added 300, pairs 300
+warm up, 5 stored and 5 new: 9 ms, added 5, pairs 5
+one customer, texts that fit in 20 steps, 60 stored and 60 new: 281 ms, added 60, pairs 0
+one customer, texts that fit in 20 steps, 150 stored and 150 new: 1962 ms, added 150, pairs 0
+one customer, texts that fit in 20 steps, 300 stored and 300 new: 6589 ms, added 300, pairs 0
+
+before the draw rule (267cde0b):
+warm up, 5 stored and 5 new: 53 ms, added 5, pairs 5
+club fees, name and account in both, 300 stored and 300 new: 815 ms, added 300, pairs 300
+club fees, no name and no account in the CSV, 300 stored and 300 new: 2090 ms, added 300, pairs 300
+one customer, own numbers, 300 stored and 300 new: 1032 ms, added 300, pairs 300
+warm up, 5 stored and 5 new: 8 ms, added 5, pairs 5
+one customer, texts that fit in 20 steps, 60 stored and 60 new: 188 ms, added 60, pairs 60
+one customer, texts that fit in 20 steps, 150 stored and 150 new: 505 ms, added 150, pairs 150
+one customer, texts that fit in 20 steps, 300 stored and 300 new: 1443 ms, added 300, pairs 300

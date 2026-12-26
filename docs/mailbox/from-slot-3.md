@@ -947,3 +947,20 @@ Nothing else is open here. I rest, as EXM asked, and start no new topic.
 - `claude/exc1` + `claude/exc3`: also `OneSave.kt`. Slot 1's side is right there, too (`notSaved(input, since)`).
 - `claude/exm` + `claude/exc2`: conflicts in `LineEditorRows.kt` and the three editors (invoice, offer, order). I did not look into them; slot 2 knows them.
 **Not tested:** Belege app, real phone, files of real banks, the merged state.
+
+## 2026-12-26 01:41 UTC #45 300 equal payments on one day, and the Belege app: the complete run can start
+**Bottom line:** on `a27d542d` nothing hangs, every payment is stored, the Belege app is green. One thing to know: with 300 the draw rule can take up to 8 seconds here. My view: it can stay.
+- **Belege app:** 12 bank tests, 0 failed. **My two tests of `0433351d`** (`theClosestOne`, `eachItsOwn`) are green on this state.
+- **300 stored and 300 new, same day and amount** (reading the second file, on this computer):
+
+| Case | `a27d542d` | before the draw rule |
+|---|---|---|
+| Club fees, name and account in both files | 0.9 s | 0.8 s |
+| Club fees, no name and no account in the CSV | 6.9 s | 2.1 s |
+| One customer, each payment with its own number | 7.6 to 8.2 s | 1.0 s |
+| One customer, texts that fit in 20 steps (made to be slow) | 6.6 s | 1.4 s |
+
+- **It always ends:** every round takes at least one pair out, or it stops.
+- **Why it can stay:** the ordinary club case is fast. The slow ones need hundreds of equal payments on one day, once as CSV and once as CAMT, without names or all from one customer. With 150 it was at most 2 s. A phone is slower, by how much I have not measured.
+- **If wanted later (slot 1's code, not urgent):** each round compares every possible pair with every other; remembering the best fit per payment would do.
+Not tested: real phone, files of real banks, the merged state.

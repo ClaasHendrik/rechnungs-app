@@ -1,0 +1,16 @@
+package de.chc.rechnung.belege.bank
+import org.junit.Test
+import org.robolectric.annotation.Config
+import java.io.File
+@Config(qualifiers = "w411dp-h891dp-mdpi")
+class Bank300EqualTest : BankLookAlike("zz") {
+    private fun say(s: String) = File(System.getenv("ZOUT")!!).appendText(s + "\n")
+    private fun time(what: String, n: Int, old: (Int) -> P, new: (Int) -> P) { nothingStored(); read(csv(*(1..n).map(old).toTypedArray())); val f = camt(*(1..n).map(new).toTypedArray()); val t = System.nanoTime(); val r = read(f); say("$what, $n stored and $n new: ${(System.nanoTime() - t) / 1_000_000} ms, added ${r.added}, pairs ${r.alike.size}") }
+    private val w = (1..20).map { "w" + ('a' + it) }
+    @Test(timeout = 200_000) fun many() { time("warm up", 5, { P("TEST Bernd", a, "RE $it") }, { P("TEST Bernd", a, "Rechnung Holz $it", "R$it") })
+        time("club fees, name and account in both", 300, { P("TEST Bernd$it", "DE00TEST$it", "Beitrag 2026 Nr $it") }, { P("TEST Bernd$it", "DE00TEST$it", "Beitrag Verein 2026 $it", "R$it") })
+        time("club fees, no name and no account in the CSV", 300, { P("", "", "Beitrag 2026 Nr $it") }, { P("TEST Bernd$it", "DE00TEST$it", "Beitrag Verein 2026 $it", "R$it") })
+        time("one customer, own numbers", 300, { P("TEST Bernd", a, "Zahlung RE $it") }, { P("TEST Bernd", a, "Zahlung Holz $it", "R$it") }) }
+    @Test(timeout = 200_000) fun steps() { time("warm up", 5, { P("TEST Bernd", a, "RE $it") }, { P("TEST Bernd", a, "Rechnung Holz $it", "R$it") })
+        for (n in listOf(60, 150, 300)) time("one customer, texts that fit in 20 steps", n, { P("TEST Bernd", a, w.take(1 + it % 20).joinToString(" ") + " x$it") }, { P("TEST Bernd", a, w.take(1 + it % 20).joinToString(" ") + " y$it", "R$it") }) }
+}
