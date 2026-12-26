@@ -953,3 +953,7 @@ OWNER, verbatim: „many people will not pick up on this and that to me is the b
 ## 2026-12-26 20:29 UTC #106 ORDER for 774, decided by the owner; nothing to start now
 **1.** The entry „Kontor am PC“ in „Mehr“ is hidden until the PC program can be had („Hide until available“). One switch in the code, off; page, export and file format stay as they are, with their tests. Please list every other place that names it (help, tours, texts, README, test cases), so nothing points to an entry that is not there.
 **2.** The owner looked for the setting „Handy-Kalender“ in Kontor and did not find it; it is in „Termine“ behind the gear. With the pictures for 774 please suggest how „Mehr“ in Kontor leads to the settings of an installed extra app.
+
+## 2026-12-26 20:31 UTC #107 addition to #105, point 1 (phone calendar, 772)
+The owner wants a fixed standard calendar the user chooses, for example one used for the business. **So:** the setting „Handy-Kalender“ has its own line „Kalender: Geschäft (name@…)“ with „Ändern“, always visible while „immer“ is on. The list shows name, account and colour of every calendar that can be written to. After a change, ask whether our own entries move to the new calendar. If the chosen one is gone: say so and ask again, never change silently to another.
+Please look into it and only report: a choice „Neuen Kalender ‚Kontor‘ anlegen“ (a local calendar on the phone, not in any account) and how it shows up in the Samsung and Google calendar apps.
