@@ -228,35 +228,28 @@ fun OrderEditorScreen(orderId: Long, onDone: () -> Unit, onOpenInvoice: (Long) -
 
     val snackbar = remember { androidx.compose.material3.SnackbarHostState() }
 
-    /** [undoMessage] only for the direct steps on a confirmed order; confirming itself stays final. */
-    fun markStage(undoMessage: String? = null, set: (LocalDate) -> Unit) {
+    fun showStages(o: Order) { bestaetigtAt = o.bestaetigtAt; unterwegsAt = o.unterwegsAt; geliefertAt = o.geliefertAt; invoiceId = o.invoiceId }
+
+    /**
+     * Sets today for the named steps only: this form can be older than what is stored. Afterwards it shows the stored dates.
+     * [undoMessage] only for the direct steps on a confirmed order; confirming itself stays final.
+     */
+    fun markStage(undoMessage: String? = null, confirmed: Boolean = false, onWay: Boolean = false, delivered: Boolean = false) {
         scope.launch {
             // 724: a refusal (e.g. no default Vordruck) shows a message instead of closing the app.
-            val before = Triple(bestaetigtAt, unterwegsAt, geliefertAt)
-            val id = runCatching {
+            val step = runCatching {
                 val id = persistOrSay() ?: return@launch
                 val today = LocalDate.now()
-                set(today)
-                val updated = app.orderRepository.markStages(
-                    id,
-                    bestaetigtAt = bestaetigtAt, unterwegsAt = unterwegsAt, geliefertAt = geliefertAt
-                )
-                invoiceId = updated.invoiceId
-                discardUnfinished()
-                id
+                app.orderRepository.step(id, today.takeIf { confirmed }, today.takeIf { onWay }, today.takeIf { delivered }).also { showStages(it.after); discardUnfinished() }
             }.getOrElse { e ->
                 if (e is kotlin.coroutines.cancellation.CancellationException) throw e
-                bestaetigtAt = before.first; unterwegsAt = before.second; geliefertAt = before.third
                 android.widget.Toast.makeText(context, de.chc.rechnung.ui.components.failureText(e, "Status nicht gesetzt", "Status nicht gesetzt. Bitte versuchen Sie es noch einmal."), android.widget.Toast.LENGTH_LONG).show()
                 return@launch
             }
-            // Outside the block above: leaving the page while the message shows is no failed status.
-            if (undoMessage != null) snackbar.showUndo(undoMessage, onFailed = {
+            // Outside the block above: leaving the page while the message shows is no failed status. A date that was there already: nothing to take back.
+            if (undoMessage != null && step.after != step.before) snackbar.showUndo(undoMessage, onFailed = {
                 android.widget.Toast.makeText(context, "Rückgängig machen hat nicht geklappt", android.widget.Toast.LENGTH_LONG).show()
-            }) {
-                app.orderRepository.restoreDeliveryStages(id, before.second, before.third)
-                unterwegsAt = before.second; geliefertAt = before.third
-            }
+            }) { app.orderRepository.undo(step)?.let(::showStages) }
         }
     }
 
@@ -385,10 +378,10 @@ fun OrderEditorScreen(orderId: Long, onDone: () -> Unit, onOpenInvoice: (Long) -
                 Text("Die Bestätigung lässt sich nicht zurücknehmen. „Unterwegs“ und „Geliefert“ können Sie direkt nach dem Setzen rückgängig machen.", style = MaterialTheme.typography.bodySmall)
                 StageRow("Bestätigt (festschreiben)", bestaetigtAt) { pendingStage = null; showFixDialog = true }
                 StageRow("Unterwegs", unterwegsAt) {
-                    if (bestaetigtAt == null) { pendingStage = "Unterwegs"; showFixDialog = true } else markStage("Als unterwegs markiert") { unterwegsAt = it }
+                    if (bestaetigtAt == null) { pendingStage = "Unterwegs"; showFixDialog = true } else markStage("Als unterwegs markiert", onWay = true)
                 }
                 StageRow("Geliefert", geliefertAt) {
-                    if (bestaetigtAt == null) { pendingStage = "Geliefert"; showFixDialog = true } else markStage("Als geliefert markiert") { geliefertAt = it }
+                    if (bestaetigtAt == null) { pendingStage = "Geliefert"; showFixDialog = true } else markStage("Als geliefert markiert", delivered = true)
                 }
                 if (invoiceId != null) {
                     Text(
@@ -452,11 +445,7 @@ fun OrderEditorScreen(orderId: Long, onDone: () -> Unit, onOpenInvoice: (Long) -
                 val stage = pendingStage
                 TextButton(onClick = {
                     showFixDialog = false; pendingStage = null
-                    markStage {
-                        bestaetigtAt = it
-                        if (stage == "Unterwegs") unterwegsAt = it
-                        if (stage == "Geliefert") geliefertAt = it
-                    }
+                    markStage(confirmed = true, onWay = stage == "Unterwegs", delivered = stage == "Geliefert")
                 }) { Text(if (stage == null) "Festschreiben" else "Festschreiben und „$stage“") }
             },
             dismissButton = { TextButton(onClick = { showFixDialog = false; pendingStage = null }) { Text("Abbrechen") } }

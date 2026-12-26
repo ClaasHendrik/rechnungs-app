@@ -186,6 +186,8 @@ class OrderRepository(
             order.copy(deliveryNoteNumber = old.deliveryNoteNumber, deliveryNoteYear = old.deliveryNoteYear,
                 deliveryNoteSeq = old.deliveryNoteSeq, deliveryNoteSeries = old.deliveryNoteSeries,
                 cancelledAt = old.cancelledAt,
+                // The steps have their own way ([step]). A form can be older than what is stored.
+                bestaetigtAt = old.bestaetigtAt, unterwegsAt = old.unterwegsAt, geliefertAt = old.geliefertAt, invoiceId = old.invoiceId,
                 // Level B: the internal note is changed only through setInternalNote.
                 internalNote = old.internalNote)
         } ?: order.copy(internalNote = "")
@@ -200,11 +202,17 @@ class OrderRepository(
     suspend fun delete(order: Order) = db.orderDao().delete(order)
 
     /**
-     * „Rückgängig“ right after „Unterwegs“/„Geliefert“: puts these two dates back. Nothing else is written by those
-     * steps; stock ([de.chc.rechnung.einkauf.Lager.sync]) and delivery note follow the dates on their next read.
+     * „Rückgängig“ right after „Unterwegs“/„Geliefert“: takes back what this [step] has set, and nothing another app has reported.
+     * A confirmation stays. Nothing else is written by those steps; stock ([de.chc.rechnung.einkauf.Lager.sync]) and delivery
+     * note follow the dates on their next read. Returns the order as it is stored now.
      */
-    suspend fun restoreDeliveryStages(orderId: Long, unterwegsAt: LocalDate?, geliefertAt: LocalDate?) = db.withTransaction {
-        db.orderDao().getById(orderId)?.let { db.orderDao().upsert(it.copy(unterwegsAt = unterwegsAt, geliefertAt = geliefertAt)) }
+    suspend fun undo(step: Step): Order? = db.withTransaction {
+        db.orderDao().getById(step.after.id)?.let {
+            it.copy(
+                unterwegsAt = if (step.before.unterwegsAt != step.after.unterwegsAt) step.before.unterwegsAt else it.unterwegsAt,
+                geliefertAt = if (step.before.geliefertAt != step.after.geliefertAt) step.before.geliefertAt else it.geliefertAt
+            ).also { back -> db.orderDao().upsert(back) }
+        }
     }
 
     data class CancelResult(val newOrderId: Long, val draftInvoiceRemoved: Boolean, val issuedInvoiceId: Long?)
@@ -256,7 +264,7 @@ class OrderRepository(
     /**
      * Marks any subset of stages complete in one call — pass a date to mark
      * that stage done, leave it null to leave it as it was (not to clear
-     * it). The first time [bestaetigtAt] becomes non-null on an order with
+     * it). A date that is stored already is never overwritten. The first time [bestaetigtAt] becomes non-null on an order with
      * no linked invoice yet, a draft invoice is created from the order's
      * current customer, delivery address and line items and linked via
      * [Order.invoiceId]; the invoice itself is then a normal, independently
@@ -268,15 +276,27 @@ class OrderRepository(
         unterwegsAt: LocalDate? = null,
         geliefertAt: LocalDate? = null,
         cancelledAt: LocalDate? = null
-    ): Order = db.withTransaction {
+    ): Order = step(orderId, bestaetigtAt, unterwegsAt, geliefertAt, cancelledAt).after
+
+    /** The order before and after [step]. */
+    class Step(val before: Order, val after: Order)
+
+    /** [markStages], with what „Rückgängig“ needs ([undo]). */
+    suspend fun step(
+        orderId: Long,
+        bestaetigtAt: LocalDate? = null,
+        unterwegsAt: LocalDate? = null,
+        geliefertAt: LocalDate? = null,
+        cancelledAt: LocalDate? = null
+    ): Step = db.withTransaction {
         val existing = db.orderDao().getWithLineItems(orderId) ?: error("Order $orderId not found")
         val order = existing.order
         val needsInvoice = bestaetigtAt != null && order.bestaetigtAt == null && order.invoiceId == null
         var updated = order.copy(
-            bestaetigtAt = bestaetigtAt ?: order.bestaetigtAt,
-            unterwegsAt = unterwegsAt ?: order.unterwegsAt,
-            geliefertAt = geliefertAt ?: order.geliefertAt,
-            cancelledAt = cancelledAt ?: order.cancelledAt
+            bestaetigtAt = order.bestaetigtAt ?: bestaetigtAt,
+            unterwegsAt = order.unterwegsAt ?: unterwegsAt,
+            geliefertAt = order.geliefertAt ?: geliefertAt,
+            cancelledAt = order.cancelledAt ?: cancelledAt
         )
         if (needsInvoice) {
             val customer = db.customerDao().getById(order.customerId) ?: error("Customer ${order.customerId} not found")
@@ -285,6 +305,6 @@ class OrderRepository(
             updated = updated.copy(invoiceId = invoiceId)
         }
         db.orderDao().upsert(updated)
-        updated
+        Step(order, updated)
     }
 }

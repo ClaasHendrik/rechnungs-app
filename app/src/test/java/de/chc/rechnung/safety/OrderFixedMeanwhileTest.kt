@@ -65,7 +65,7 @@ class OrderFixedMeanwhileTest {
         seed()
         compose.setContent { RechnungTheme { key(visit) { if (visit > 0) DraftScope(persistAs = "order", recordId = order, storeKey = "v$visit",
             stillEditable = { app.database.orderDao().getById(it)?.isFixed == false }) { OrderEditorScreen(order, { done++ }) } } } }
-        until { there("Notizen") }
+        until { there("Notizen") && there("TEST alt") } // loaded: before that nothing can be saved
     }
     /** What the Termine app does. */
     private fun termineDelivers() = runBlocking {
@@ -74,7 +74,8 @@ class OrderFixedMeanwhileTest {
         KontorTermineHandlers.call(app, T.DONE, T.doneJson(T.Done(t.id, true, "$day", orderDelivered = true)))
         assertEquals(day, stored().order.geliefertAt)
     }
-    private fun until(c: () -> Boolean) = compose.waitUntil(30_000) { c() }
+    /** A look at our own counters or the database alone doesn't let the main thread go on, and a save ends there. */
+    private fun until(c: () -> Boolean) = compose.waitUntil(30_000) { org.robolectric.Shadows.shadowOf(android.os.Looper.getMainLooper()).idle(); c() }
     private fun there(t: String) = compose.onAllNodes(hasText(t)).fetchSemanticsNodes().isNotEmpty()
     private fun note(t: String) { compose.onNode(hasSetTextAction() and hasText("Notizen")).let { it.performScrollTo(); it.performTextReplacement(t) }; compose.waitForIdle() }
     private fun tap(t: String) { compose.onNodeWithText(t).let { runCatching { it.performScrollTo() }; it.performClick() }; compose.waitForIdle() }
