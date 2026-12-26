@@ -1,6 +1,7 @@
 package de.chc.rechnung.domain.backup
 
 import android.content.Context
+import android.content.SharedPreferences
 import android.net.Uri
 import android.security.keystore.KeyGenParameterSpec
 import android.security.keystore.KeyProperties
@@ -31,13 +32,23 @@ class BackupConfig(context: Context) {
     val targetUri: Uri? get() = prefs.getString("targetUri", null)?.let(Uri::parse)
     val targetLabel: String get() = prefs.getString("targetLabel", "").orEmpty()
 
-    fun setTarget(kind: TargetKind, uri: Uri, label: String) {
-        prefs.edit().putString("targetKind", kind.name).putString("targetUri", uri.toString())
-            .putString("targetLabel", label).remove("lastHash").remove("lastError").apply()
+    /**
+     * Counts every change of password or target. A run that began before such a change must not say at its end that all is
+     * up to date: its copy has the old password or lies in the old place ([recordSuccess]).
+     */
+    val setupVersion: Int get() = prefs.getInt("setupVersion", 0)
+    /** One step with the check in [recordSuccess], without waiting for a running backup. */
+    private fun changeSetup(change: SharedPreferences.Editor.() -> Unit) = synchronized(SETUP) {
+        prefs.edit().apply(change).putInt("setupVersion", setupVersion + 1).apply()
     }
 
-    fun clearTarget() {
-        prefs.edit().remove("targetKind").remove("targetUri").remove("targetLabel").remove("lastError").apply()
+    fun setTarget(kind: TargetKind, uri: Uri, label: String) = changeSetup {
+        putString("targetKind", kind.name).putString("targetUri", uri.toString())
+            .putString("targetLabel", label).remove("lastHash").remove("lastError")
+    }
+
+    fun clearTarget() = changeSetup {
+        remove("targetKind").remove("targetUri").remove("targetLabel").remove("lastError")
     }
 
     /**
@@ -73,9 +84,8 @@ class BackupConfig(context: Context) {
             return legacy
         }
         set(v) {
-            val editor = prefs.edit().remove("password").remove("lastHash")
-            if (v.isNullOrEmpty()) editor.remove("password_enc") else editor.putString("password_enc", BackupPasswordCrypto.encrypt(v))
-            editor.apply()
+            val encrypted = if (v.isNullOrEmpty()) null else BackupPasswordCrypto.encrypt(v)
+            changeSetup { remove("password").remove("lastHash").putString("password_enc", encrypted) }
         }
 
     /** The data at the last successful backup as one value (see [BackupCompare]); null: the next run writes in any case. */
@@ -93,8 +103,9 @@ class BackupConfig(context: Context) {
     /** Last run that ended without an error – a new backup or "nothing changed" (721: missed-backup warning). */
     val lastOkAt: Long get() = prefs.getLong("lastOkAt", 0L).takeIf { it > 0 } ?: lastSuccessAt
 
-    fun recordSuccess(hash: String?, at: Long, fileName: String, size: Long = -1L, targetFile: Uri? = null) {
-        prefs.edit().putString("lastHash", hash).putLong("lastSize", size).putString("lastTargetFile", targetFile?.toString()).putLong("lastSuccessAt", at).putLong("lastAttemptAt", at)
+    /** [startedWith]: [setupVersion] when the run began. */
+    fun recordSuccess(hash: String?, at: Long, fileName: String, size: Long = -1L, targetFile: Uri? = null, startedWith: Int = setupVersion) = synchronized(SETUP) {
+        prefs.edit().putString("lastHash", hash.takeIf { startedWith == setupVersion }).putLong("lastSize", size).putString("lastTargetFile", targetFile?.toString()).putLong("lastSuccessAt", at).putLong("lastAttemptAt", at)
             .putLong("lastOkAt", at).putString("lastFileName", fileName).remove("lastError").apply()
     }
 
@@ -153,6 +164,7 @@ class BackupConfig(context: Context) {
 
     companion object {
         const val PREFS_NAME = "backup_config"
+        private val SETUP = Any()
         const val DEFAULT_HOUR = 21
     }
 }

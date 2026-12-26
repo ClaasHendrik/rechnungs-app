@@ -265,6 +265,7 @@ object BackupService {
      */
     suspend fun run(app: RechnungApp, force: Boolean, manual: Boolean = force, now: Long = System.currentTimeMillis()): RunResult = mutex.withLock {
         val config = BackupConfig(app)
+        val setup = config.setupVersion
         var opened: BackupContents? = null
         try {
             val contents = collect(app).also { opened = it }
@@ -304,7 +305,7 @@ object BackupService {
                     return@withLock RunResult.Failed(msg)
                 }
             }
-            config.recordSuccess(hash, now, name, saved.length(), placed)
+            config.recordSuccess(hash, now, name, saved.length(), placed, startedWith = setup)
             de.chc.rechnung.domain.ExportLog.record(app, LOG_DONE, name + (if (target != null) " → " + config.targetLabel else " (nur auf diesem Gerät)"), saved)
             RunResult.Done(name, if (target != null) config.targetLabel else null)
         } catch (e: Exception) {
@@ -332,12 +333,17 @@ object BackupService {
         if (age < 0 || age > (RENEW_DAYS - nextRun) * DAY + DAY / 2) return false
         if (last.size <= 0 || last.fileName.isEmpty() || File(localDir(context), last.fileName).length() != last.size) return false
         val target = config.targetUri ?: return true
-        val file = when (config.targetKind ?: return false) {
-            BackupConfig.TargetKind.FILE -> DocumentFile.fromSingleUri(context, target)?.takeIf { it.exists() }
-            // The address of a file can change in a cloud, the name stays.
-            BackupConfig.TargetKind.FOLDER -> DocumentFile.fromTreeUri(context, target)?.listFiles()?.firstOrNull { it.uri == last.targetFile || it.name == last.fileName }
-        } ?: return false
-        sizeOf(context, file).let { it == null || it == last.size }
+        when (config.targetKind ?: return false) {
+            // Another phone can write the same file: only with the right size.
+            BackupConfig.TargetKind.FILE -> DocumentFile.fromSingleUri(context, target)?.let { sizeOf(context, it) } == last.size
+            BackupConfig.TargetKind.FOLDER -> {
+                val all = DocumentFile.fromTreeUri(context, target)?.listFiles().orEmpty()
+                val same = all.firstOrNull { it.uri == last.targetFile }
+                // The address of a file can change in a cloud, the name stays; but another phone can use the same name.
+                if (same != null) sizeOf(context, same).let { it == null || it == last.size }
+                else all.any { it.name == last.fileName && sizeOf(context, it) == last.size }
+            }
+        }
     }.getOrDefault(false)
     private const val DAY = 24L * 60 * 60 * 1000
 

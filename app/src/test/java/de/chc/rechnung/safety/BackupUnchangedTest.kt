@@ -88,7 +88,14 @@ class BackupUnchangedTest {
     @Test fun nothingChangedInOneFile() { toOneFile(); written(); unchanged() }
     @Test fun afterABackupByHand() { toFolder(); written(run(force = true)); unchanged() }
     @Test fun byHandAlwaysWrites() { written(); written(run(force = true)); assertEquals(2, local.list()!!.size) }
-    @Test fun sizeNotNamedOrNewAddress() { toFolder(); TestDocuments.size = { null }; TestDocuments.newAddress = true; written(); unchanged() }
+    /** In a folder the same address is enough, the name only together with the right size. */
+    @Test fun sizeNotNamedOrNewAddress() {
+        toFolder(); TestDocuments.size = { null }; written(); unchanged()
+        TestDocuments.size = { it.length() }; TestDocuments.newAddress = true; customer("TEST Zweiter"); written(); unchanged()
+        TestDocuments.size = { null }; unchanged() // the address it has now is the one remembered
+    }
+    /** One file can be written by another phone as well: without a size nobody knows whose data lies there. */
+    @Test fun oneFileWithoutASize() { toOneFile(); TestDocuments.size = { null }; written(); written() }
 
     /** After the move to the extra apps, their data is fetched before every backup: the same rows, other bytes. */
     @Test fun refreshedFromTheExtraApps() = runBlocking {
@@ -197,20 +204,20 @@ class BackupUnchangedTest {
         repeat(2) { val r = run(); assertTrue("$r", r is BackupService.RunResult.Failed); assertNotNull(config.lastError) }
     }
 
-    /** By hand, broken off half way, and the storage does not say how much it has. */
+    /** By hand, broken off half way, and the storage still names the size from before. */
     @Test fun brokenOffRun() {
-        TestDocuments.size = { null }; toOneFile(); written(); unchanged()
+        toOneFile(); written(); oneFile.length().let { n -> TestDocuments.size = { n } }; unchanged()
         val uri = config.targetUri!!; val resolver = org.robolectric.Shadows.shadowOf(app.contentResolver); var broken = true
         resolver.registerOutputStreamSupplier(uri) { val out = oneFile.outputStream(); if (!broken) out else object : java.io.OutputStream() {
             override fun write(b: Int) { out.write(b); throw java.io.IOException("TEST connection lost") }
             override fun close() = out.close()
         } }
         val r = run(force = true); assertTrue("$r", r is BackupService.RunResult.Failed)
-        broken = false; written(); assertEquals(null, config.lastError); whole(oneFile); unchanged()
+        broken = false; written(); TestDocuments.size = { it.length() }; assertEquals(null, config.lastError); whole(oneFile); unchanged()
     }
     /** The app is closed while it writes: nobody notes a failure. */
     @Test fun appClosedWhileWriting() {
-        TestDocuments.size = { null }; toOneFile(); written()
+        toOneFile(); written()
         val resolver = org.robolectric.Shadows.shadowOf(app.contentResolver); var seen: String? = "?"
         resolver.registerOutputStreamSupplier(config.targetUri!!) { seen = config.lastHash; oneFile.outputStream() }
         run(force = true); assertEquals("forgotten before the target is touched", null, seen)
