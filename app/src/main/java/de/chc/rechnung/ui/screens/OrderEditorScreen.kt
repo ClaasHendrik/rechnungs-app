@@ -193,11 +193,11 @@ fun OrderEditorScreen(orderId: Long, onDone: () -> Unit, onOpenInvoice: (Long) -
         TaxCalculator.calculateInvoiceTotals(lines.map { it.toInvoiceLineItemShape() }, businessSettings.isKleinunternehmer, 0)
     }
 
-    // Why nothing was saved, when the order can't be changed any more.
+    // Why nothing was saved, when the order can't be changed any more or is gone.
     var messageFixed by retain(id = "OrderEditorScreen.OrderEditorScreen.messageFixed") { mutableStateOf<String?>(null) }
     var saves by remember { mutableStateOf(0) }
     val saving = de.chc.rechnung.ui.components.rememberOneSave<Long>("OrderEditorScreen.OrderEditorScreen", onSaved = { saves++; onDone() },
-        onError = { if (it is de.chc.rechnung.domain.OrderRepository.FixedMeanwhile) messageFixed = it.message else toastOnMain(context, de.chc.rechnung.ui.components.ownReason(it) ?: "Der Auftrag konnte nicht gespeichert werden. Bitte versuchen Sie es noch einmal.", long = true) }, onBack = onDone)
+        onError = { if (it is de.chc.rechnung.domain.OrderRepository.NotChanged) messageFixed = it.message else toastOnMain(context, de.chc.rechnung.ui.components.ownReason(it) ?: "Der Auftrag konnte nicht gespeichert werden. Bitte versuchen Sie es noch einmal.", long = true) }, onBack = onDone)
 
     // Still here a moment after a save: the same order can be saved again. While the page goes, nothing can be tapped.
     val lifecycle = androidx.lifecycle.compose.LocalLifecycleOwner.current.lifecycle
@@ -224,7 +224,7 @@ fun OrderEditorScreen(orderId: Long, onDone: () -> Unit, onOpenInvoice: (Long) -
     }
 
     /** For the actions that save first. */
-    suspend fun persistOrSay(): Long? = try { persist() } catch (e: de.chc.rechnung.domain.OrderRepository.FixedMeanwhile) { messageFixed = e.message; null }
+    suspend fun persistOrSay(): Long? = try { persist() } catch (e: de.chc.rechnung.domain.OrderRepository.NotChanged) { messageFixed = e.message; null }
 
     val snackbar = remember { androidx.compose.material3.SnackbarHostState() }
 

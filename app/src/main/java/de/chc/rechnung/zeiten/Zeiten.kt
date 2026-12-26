@@ -236,9 +236,10 @@ object Zeiten {
     // ------------------------------------------------------------------ writing
 
     open class Locked(message: String) : Exception(message)
-    /** The entry was deleted in the other app meanwhile. Stored now it would be there again. */
-    class Deleted : Locked(DELETED), de.chc.rechnung.ui.components.NotOfferedAgain
+    /** The entry or project was deleted in another place meanwhile. Stored now it would be there again. */
+    class Deleted(message: String = DELETED) : Locked(message), de.chc.rechnung.ui.components.NotOfferedAgain
     const val DELETED = "Dieser Zeiteintrag wurde inzwischen gelöscht. Ihre Eingaben sind nicht gespeichert, sie stehen noch hier."
+    const val PROJECT_DELETED = "Dieses Projekt wurde inzwischen gelöscht. Ihre Eingaben sind nicht gespeichert, sie stehen noch hier."
 
     /** The entry's time changed while its form was open; [stored] is what counts now. Nothing was saved. */
     class TimeChanged(val stored: TimeEntry) : Locked("Die Zeit dieses Eintrags hat sich inzwischen geändert, zum Beispiel weil der Auftrag einen Teil " +
@@ -251,9 +252,10 @@ object Zeiten {
     suspend fun saveProject(app: RechnungApp, p: Project, opened: Project? = null): Long = app.database.withTransaction {
         require(p.name.isNotBlank()) { "Bitte einen Namen für das Projekt eingeben." }
         val db = app.database
-        val stored = if (p.id != 0L) db.projectDao().getById(p.id) else null
+        // Asked here, too: an older Kontor would store it again. Without an answer the read itself fails (StrictReads).
+        val stored = if (p.id != 0L) db.projectDao().getById(p.id) ?: throw Deleted(PROJECT_DELETED) else null
         val orderUntouched = stored != null && opened != null && p.orderId == opened.orderId && p.customerId == stored.customerId
-        val row = if (orderUntouched) p.copy(orderId = stored!!.orderId) else p
+        val row = if (orderUntouched) p.copy(orderId = stored.orderId) else p
         val returned = db.projectDao().upsert(withOfferOrder(db, row.copy(name = p.name.trim())))
         if (p.id != 0L) p.id else returned
     }

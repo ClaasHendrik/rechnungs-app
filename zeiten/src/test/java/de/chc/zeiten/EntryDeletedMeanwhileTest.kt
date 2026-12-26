@@ -19,7 +19,7 @@ import org.robolectric.annotation.Config
 import java.time.LocalDate
 import de.chc.verbund.KontorZeitenContract as C
 
-/** A time entry open in the Zeiten app is deleted in Kontor meanwhile: it stays deleted, whatever Kontor is installed. TEST data only. */
+/** A time entry or project open in the Zeiten app is deleted in Kontor meanwhile: it stays deleted, whatever Kontor is installed. TEST data only. */
 @RunWith(AndroidJUnit4::class)
 @Config(sdk = [34])
 class EntryDeletedMeanwhileTest {
@@ -57,5 +57,31 @@ class EntryDeletedMeanwhileTest {
         val e = opened(); app.database.call = { m, a, x -> real(m, a, x).takeIf { op(m, a) != C.ENTRY_UPSERT } }
         assertTrue(save(e)?.message != gone); app.database.call = real
         assertEquals(null, save(e)); assertEquals(listOf("TEST neu"), all().map { it.description })
+    }
+
+    // ---- the same for a project ----
+    private val projectGone = "Dieses Projekt wurde inzwischen gelöscht. Ihre Eingaben sind nicht gespeichert, sie stehen noch hier."
+    private fun projects() = runBlocking { kontor.db.projectDao().getAll() }
+    private fun openedProject() = runBlocking { app.database.projectDao().getById(kontor.db.projectDao().upsert(Project(name = "TEST Dach")))!! }
+    private fun save(p: Project) = runBlocking { runCatching { Zeiten.saveProject(app, p.copy(notes = "TEST neu"), opened = p) }.exceptionOrNull() }
+
+    @Test fun projectAnOlderKontorIsNotEvenAsked() {
+        val p = openedProject(); runBlocking { kontor.db.projectDao().delete(p.id) }; calls.clear()
+        val x = save(p); assertEquals(projectGone, x?.message); assertTrue(x is Zeiten.Deleted && x is NotOfferedAgain)
+        assertEquals(0, projects().size); assertEquals(listOf(C.PROJECT_BY_ID), calls)
+    }
+    @Test fun projectDeletedInTheLastMoment() {
+        val p = openedProject()
+        app.database.call = { m, a, x -> if (op(m, a) == C.PROJECT_UPSERT) runBlocking { kontor.db.projectDao().delete(p.id) }; real(m, a, x) }
+        assertEquals(projectGone, save(p)?.message); assertEquals(0, projects().size)
+    }
+    @Test fun projectNoAnswerIsNoDeletion() {
+        val p = openedProject(); app.database.call = { _, _, _ -> null }
+        assertEquals(C.NO_KONTOR, save(p)?.message); assertEquals(1, projects().size)
+    }
+    @Test fun projectALostAnswer() {
+        val p = openedProject(); app.database.call = { m, a, x -> real(m, a, x).takeIf { op(m, a) != C.PROJECT_UPSERT } }
+        assertTrue(save(p)?.message != projectGone); app.database.call = real
+        assertEquals(null, save(p)); assertEquals(listOf("TEST neu"), projects().map { it.notes })
     }
 }

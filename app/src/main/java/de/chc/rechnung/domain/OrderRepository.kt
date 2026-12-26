@@ -152,11 +152,17 @@ class OrderRepository(
 
     suspend fun getOrderWithLineItems(id: Long): OrderWithLineItems? = db.orderDao().getWithLineItems(id)
 
+    /** What this form holds can't be stored any more. The page says why and keeps the input. */
+    sealed class NotChanged(message: String) : de.chc.rechnung.ui.components.Refusal(message), de.chc.rechnung.ui.components.NotOfferedAgain
+
+    /** The order was deleted meanwhile. Stored now it would be there again. */
+    class DeletedMeanwhile : NotChanged("Dieser Auftrag wurde inzwischen gelöscht. Ihre Eingaben sind nicht gespeichert, sie stehen noch hier.")
+
     /** The order was open for changes and has been fixed meanwhile, for example reported delivered in the Termine app. */
-    class FixedMeanwhile(order: Order) : de.chc.rechnung.ui.components.Refusal(
+    class FixedMeanwhile(order: Order) : NotChanged(
         "Der Auftrag wurde inzwischen " + (if (order.isCancelled) "storniert" else if (order.geliefertAt != null) "als geliefert gemeldet" else "festgeschrieben") +
             " und lässt sich nicht mehr ändern. Ihre Eingaben sind nicht gespeichert, sie stehen noch hier."
-    ), de.chc.rechnung.ui.components.NotOfferedAgain
+    )
 
     /** Does what the form holds differ from the [stored] order? Only what the form can change. */
     private suspend fun differs(stored: Order, order: Order, lineItems: List<OrderLineItem>): Boolean {
@@ -170,13 +176,14 @@ class OrderRepository(
     /**
      * Creates or updates an order and replaces its line items, all in one transaction (same reasoning as [InvoiceRepository.saveDraft]).
      * [editing]: the user could change the order in the form. If it has been fixed meanwhile and something would be lost, [FixedMeanwhile] says so.
+     * An order with a number that is not there any more: [DeletedMeanwhile]. A new one has none.
      */
     suspend fun save(input: Order, lineItems: List<OrderLineItem>, formKey: String? = null, editing: Boolean = false): Long = db.withTransaction {
         // Saved from the same form again: the same order, never a second one.
         val same = FormKeys.stored(db, formKey)?.takeIf { input.id == 0L && db.orderDao().getById(it) != null }
         val order = if (same != null) input.copy(id = same) else input
         // The editor rebuilds the Order from its fields; keep the repository-owned delivery-note number.
-        val stored = if (order.id == 0L) null else db.orderDao().getById(order.id)
+        val stored = if (order.id == 0L) null else db.orderDao().getById(order.id) ?: throw DeletedMeanwhile()
         // 0.9.4: a fixed order never changes through save (enforced here, not only in the screen).
         if (stored != null && stored.isFixed) {
             if (editing && differs(stored, order, lineItems)) throw FixedMeanwhile(stored)
@@ -289,7 +296,7 @@ class OrderRepository(
         geliefertAt: LocalDate? = null,
         cancelledAt: LocalDate? = null
     ): Step = db.withTransaction {
-        val existing = db.orderDao().getWithLineItems(orderId) ?: error("Order $orderId not found")
+        val existing = db.orderDao().getWithLineItems(orderId) ?: throw DeletedMeanwhile()
         val order = existing.order
         val needsInvoice = bestaetigtAt != null && order.bestaetigtAt == null && order.invoiceId == null
         var updated = order.copy(
