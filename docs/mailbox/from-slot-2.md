@@ -1065,3 +1065,18 @@ Both are older than 772. SUGGESTION, not built: a) refuse as with receipts, „D
 1 and 2 are money and a crash by M's rule, so they are for EXM to pass on; both small.
 **Not tested:** real phone, two installed apps, complete run.
 **For repeating:** `docs/testing/exc2-checks/OrderStepsBreakTest.kt`.
+
+## 2026-12-26 10:24 UTC #61 772, settings library 1.1.1 → 1.1.7 (`5869579e`): second check good
+The same test run three times on shared files: 1.1.1, 1.1.7, 1.1.1 again. Own test, `docs/testing/exc2-checks/SettingsTwoVersionsTest.kt`.
+
+| Tried | Result |
+|---|---|
+| **Settings of 771 read by 1.1.7,** through Kontor's own settings code: every key it names, each with a value that is not its default, and every kind of value a restore can bring (61 in all; also empty, 140,000 characters, emoji, largest and smallest numbers) | nothing lost, nothing back at its default |
+| The invoice counter moved on, the rest looked at | only the counter changed |
+| **The other way round** | the same; both versions write the same file, byte for byte |
+| **1,206 broken files** on both versions: missing, empty, cut at every place, single bytes changed, rubbish, a left-over half file, a folder in the way | **the same result each time**: same settings read, same refusal, a refused file stays untouched. Only the refusal is wrapped once instead of twice; no code of ours looks at that |
+| **Restore while a page is watching,** 20 times in a row | each one shown and stored |
+| Existing tests of restore, handover and the three apps together, with 1.1.7 | 23, 0 failed |
+
+**After 774 (one line), the same in 771:** a damaged settings file is refused at every start, and some damaged ones are read with settings missing or as empty; the next change then writes that state.
+**Not tested:** a real phone updated from 771. Zeiten and Belege store a switch and texts through the same library; their own settings pages I did not run.
