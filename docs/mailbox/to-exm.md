@@ -938,3 +938,14 @@ OWNER, verbatim: „the mahnprozess alsways starts "at the lowest escalation poi
 ## 2026-12-26 19:59 UTC #104 ORDER for 772: rule 23 is agreed and mandatory
 OWNER, verbatim: „many people will not pick up on this and that to me is the bigger issue here, because they trust is with these numbers and don't check twice“ and „consistency in these cases is absolutely mandatory“.
 **So, one test that runs with every version:** the large TEST data set (`load/TenYearData`) plus instalments, part payments, cancelled payments, cancellations, discounts, partial and final invoices, imported invoices. For every invoice and on several days it compares, to the cent: total = paid + open; open = sum of the open parts of all instalments; overdue = sum of the overdue parts; the sums of start page, „Offene Posten“ and customer history = sum of their invoices; PDF, e-invoice, reminder letter and tax export name the same amounts. A difference stops the version. Write it first, report what it finds, then repair.
+
+## 2026-12-26 20:26 UTC #105 ORDER from the owner's test of „Termine“ (TF 157 passed, 159 partly, 161 not passed); nothing to start now
+**For 772**
+1. **Phone calendar (TF 161), M read the code:** „aus“ writes nothing. But the change to „immer“ writes every appointment from today on (`syncUpcoming`), also one that was refused with „Jetzt nicht“ before; and the calendar is picked silently (`calendarId()`: main calendar, else the first writable one). Customer names and addresses can so reach an account the user did not choose. **So:** on „immer“ first ask which calendar (list with account name; only one = named, not asked), then „Auch die 7 Termine eintragen, die schon in Termine stehen?“ with yes and „Nur neue ab jetzt“. What was refused stays out until the user puts it in. The settings name the chosen calendar and let it be changed. On „aus“: offer to remove our own entries. Only entries that are recognisably ours, as today.
+2. **Staff name (TF 159):** a name typed but not confirmed with „Hinzufügen“ must not be lost: it counts when the appointment is saved. „Hinzufügen“ then opens the next field.
+3. **Appointment and order (TF 159):** the owner saw no question „Auftrag als geliefert markieren?“. It comes only with an order chosen under „Gehört zu“, whose first choice is „nichts“; M is asking whether one was chosen. Please check the way with a copied order and with the electrician package, and report.
+
+**For 773**
+4. New rules 24 (notice at the field) and 25 (times on the number pad) in `docs/ui-rules.md`: „Termine“ first, then list other places.
+5. Customer in „Termine“: list visible at once with the search field above (rule 21).
+6. Date: not decided yet, M asks the owner.

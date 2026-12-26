@@ -32,6 +32,8 @@ Discussion page with mock-ups: https://claude.ai/artifact/1sWyHHaFdTGWe8LVcwLN11
 | 21 | **A selection list with ten entries or more has a search field** (customer, supplier, article …). Belongs to rule 19. | agreed (Claas, 26.12.2026) |
 | 22 | **A grey button says why.** It stays tappable, a line next to it names everything that is still missing, and a tap goes to the first gap. (from TF 17) | agreed (Claas, 26.12.2026) |
 | 23 | **A total and its parts always match.** Where one screen shows a total and the lines behind it, the lines add up to it, also after part payments; a line that is partly paid says how much is left. Mandatory, no exceptions: many users trust the numbers and do not check them. (from the test of instalments) | agreed (Claas, 26.12.2026), check in 772 |
+| 24 | **A notice about an input stands at the field it is about**, not at the top or bottom of the page. (from TF 157) | agreed (Claas, 26.12.2026) |
+| 25 | **Times are typed on the number pad** and completed: 9 → 09:00, 1130 → 11:30. The label says that it is a time: „Beginn (Uhrzeit)“. (from TF 157, 159) | agreed (Claas, 26.12.2026) |
 
 ## Navigation structure (menu option B, decided 17.12.2026, build in 743)
 
