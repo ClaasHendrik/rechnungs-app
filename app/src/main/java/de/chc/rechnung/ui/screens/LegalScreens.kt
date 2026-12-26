@@ -231,7 +231,7 @@ The above copyright notice and this permission notice shall be included in all c
 
 THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE."""
 
-private fun licensesText(context: android.content.Context): String {
+internal fun licensesText(context: android.content.Context): String {
     val apache = runCatching { context.resources.openRawResource(R.raw.apache_license_2_0).bufferedReader().use { it.readText() } }.getOrDefault("")
     return buildString {
         append("Diese App verwendet folgende Open-Source-Bibliotheken, alle unter der Apache License, Version 2.0:\n\n")
@@ -239,6 +239,8 @@ private fun licensesText(context: android.content.Context): String {
         append("• Schrift Yellowtail – Astigmatic (Brian J. Bonislawsky) (Begrüßung im Stil „Drive-In“)\n")
         append("\nUnter der MIT-Lizenz (Text unten):\n\n")
         append("• Bouncy Castle (Verschlüsselungsbausteine, über PdfBox-Android) – The Legion of the Bouncy Castle Inc.\n")
+        append("\nUnter der BSD-Lizenz, 3 Klauseln (Text unten):\n\n")
+        append("• Protocol Buffers – Google LLC – BSD-Lizenz (3 Klauseln)\n")
         append("\nFarbprofil sRGB2014 – International Color Consortium (frei verwendbar und weitergebbar)\n")
         append("\nSchriften unter der SIL Open Font License, Version 1.1:\n\n")
         append("• DM Sans – The DM Sans Project Authors\n• DM Mono – The DM Mono Project Authors\n")
@@ -273,6 +275,9 @@ private fun licensesText(context: android.content.Context): String {
             "(opendatacommons.org/licenses/odbl/1-0/). Es liegt als Textdatei im App-Paket (assets/plz).\n")
         append("\n").append(apache)
         append("\n\nMIT-Lizenz (Bouncy Castle):\n\n").append(BOUNCY_CASTLE_LICENSE)
+        // Carried inside DataStore, which itself is Apache 2.0.
+        runCatching { context.assets.open("licenses/BSD-Protocol-Buffers.txt").bufferedReader().use { it.readText() } }.getOrNull()
+            ?.let { append("\n\nBSD-Lizenz, 3 Klauseln (Protocol Buffers):\n\n").append(it) }
         // 729 (review M6): Apache 2.0 §4(d) – the NOTICE of PdfBox/PDFBox, plus the Adobe and Unicode data licences.
         runCatching { context.assets.open("licenses/PdfBox-Android-NOTICE.txt").bufferedReader().use { it.readText() } }.getOrNull()
             ?.let { append("\n\n").append(it) }
