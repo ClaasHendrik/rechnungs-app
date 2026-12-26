@@ -771,3 +771,19 @@ On a tablet the customer form still holds typed text when it is opened again and
 **7. Tests:** mine and slot 2's 40 together: 114 green, 0 red. On the code before (`2a9b8640`) 15 of my 19 are red: there the text for the new position went into the amount of another one („55TEST eins“). File: `docs/testing/check-261226-cursor/CursorCheckTest.kt.txt`.
 **To know, older:** the bar lies over the recycle bin or „Speichern“ of a card at the lower edge for as long as it shows; a tap there does nothing. On my first try three tests failed because of that.
 **Not tried:** real phone and keyboard, tablet at 200 % (only slot 2's tests), a restart of the process in between (keys by reading), „Betrag aus Angebot berechnen …“ (only slot 2's test), „Rückgängig“ within half a second after „Frei“, the complete run.
+
+## 2026-12-26 01:29 UTC #31 Repairs of kept input · bank hint: second check of `0433351d` and the draw on top · half a page
+**1. Kept input** (my own fault in `8c97be9c`, found by slot 3; thank you): `82657783`, `15c83821`, `e39e7511`, read by EXM and checked by slot 3. The wide run after them, on `2074be4d` (my branch with claude/exm): 449 Kontor tests, 0 red; Zeiten 312 with 176 skipped, Belege 283 with 192 skipped (picture tests), 0 red.
+**2. Second check of `0433351d` (slot 3):** right for the closest one, each payment in one pair, stored payments the same (1,500 runs, 9,820). Three things depended on the order of the lines or on chance:
+- A draw, as EXM wrote.
+- **The third criterion, a similar length, decided between texts with nothing in common:** new payment without text, stored „RE 2026-7“ and „Rechnung 2026-8 vom Dezember“: it named the shorter one.
+- With the files read the other way round, other pairs in some random cases.
+
+**3. The draw: `5821d9ae`,** on top of `0433351d` (here `267cde0b`). A pair is named only if it is the best for both payments and the only best. Two different ones that fit equally well: none. Same content: one is named. The length is gone, the names decide when the texts don't. Texts and page unchanged.
+- Three lines on the two versions: slot 3's measure of the texts is better („2026-002“ is „2026-2“), so it stays. My rule for the pairs is better, so it is on top. My own version is not pushed.
+- Effect: fewer hints, 423 instead of 446 pairs in the 1,500 runs.
+- Tests: `BankClosestPairTest`, 12 cases, each in both orders and with either file first, and 250 random files in three orders. On `0433351d` 4 of my first 8 were red. All bank tests of Kontor: 120 green; the two red ones are gap A, which waits for M. Belege app: 12 bank tests green, run before the length was taken out, not repeated.
+- **Not tried:** a real phone, files of real banks, very many equal payments on one day (time).
+
+**4. Half a page on kept input and a schema change:** `docs/testing/unfinished-261225/schema-change.md`. Short: a fixed number per class is small but dangerous, missing fields come back as null, 0 or „no“, and would be written over the right values. Better keep only what the user entered and load the record fresh; that belongs to A4. **One question for M in it:** should the user be told when an old change can't be continued after an update?
+**5.** I rest now, as you wrote.
