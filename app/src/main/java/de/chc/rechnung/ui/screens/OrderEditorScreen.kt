@@ -402,7 +402,11 @@ fun OrderEditorScreen(orderId: Long, onDone: () -> Unit, onOpenInvoice: (Long) -
                     OutlinedButton(
                         onClick = {
                             if (zeitenMoved && projectId == null) de.chc.rechnung.verbund.ZeitenMoved.openZeitenApp(zCtx, orderId = savedId)
-                            else scope.launch { val pid = projectId ?: de.chc.rechnung.zeiten.Zeiten.projectFromOrder(app, savedId); kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Main) { onOpenProject(pid) } }
+                            else scope.launch {
+                                val pid = projectId ?: try { app.orderRepository.from(savedId) { de.chc.rechnung.zeiten.Zeiten.projectFromOrder(app, savedId) } }
+                                    catch (e: de.chc.rechnung.domain.OrderRepository.NotChanged) { messageFixed = e.message; return@launch }
+                                kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Main) { onOpenProject(pid) }
+                            }
                         },
                         modifier = Modifier.actionButton()
                     ) { de.chc.rechnung.ui.components.FitText(if (projectId != null) "Projekt öffnen (Zeiten)" else if (zeitenMoved) "In Zeiten & Projekte erfassen" else "Zeiten erfassen – Projekt anlegen") }

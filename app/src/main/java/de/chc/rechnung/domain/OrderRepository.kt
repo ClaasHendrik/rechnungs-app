@@ -206,6 +206,12 @@ class OrderRepository(
         id
     }
 
+    /** For something made from a stored order: either the order is there and [make] runs, or [DeletedMeanwhile] and nothing is stored. */
+    suspend fun <T> from(orderId: Long, make: suspend () -> T): T = db.withTransaction {
+        db.orderDao().getById(orderId) ?: throw DeletedMeanwhile()
+        make()
+    }
+
     suspend fun delete(order: Order) = db.orderDao().delete(order)
 
     /**
