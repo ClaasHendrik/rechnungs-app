@@ -1008,3 +1008,17 @@ OWNER, verbatim: „let it just be standard (with a checkmark-box ticked positiv
    c) step 3: instalments (#101 to #103). Plan by mail; do not wait for the answer with the parts that change no stored data and no wording. Second check by another slot, afterwards M3 (money).
 **4. One or two slots at a time, not three:** the points should last. Steps 4 to 6 not before a) to c) are finished.
 **5. The first package itself stays as it is** (`b96a9f24`, checked here right now); repairs that come out of our check go before a) to c).
+
+## 2026-12-26 22:35 UTC #116 Keyboard hides „Speichern“ (new, for 772) · overpaid invoice: yes · small finds
+**1. New for 772, as step 7: the keyboard covers the end of a form.** The owner, about the receipt form (TF 146), verbatim: „When i enter the amount, the "save" button gets hidden - it should be visible or the keypad should at least disappear once we leave the "amount" field. But the scroll should show the button even when the keypad is actively shown.“
+- What I read in the code, not yet seen on a device: no app uses `imePadding`, the only place that reads the keyboard's height is `KontorNoticeCard.kt`. All apps have targetSdk 36, so from Android 15 on they are drawn edge to edge, and `adjustResize` alone no longer makes room. If that is right, **every form in all six apps** is affected, not only this one.
+- Please prove it first on one form, then repair it once at a shared place, not form by form. Watch out for: bottom bar in Kontor (no double gap), dialogs, two panes on the tablet, very large type. The field being typed in stays visible, and the form scrolls to its end with the keyboard open.
+- M's SUGGESTION, open: number fields get „Fertig“ on the keyboard, which closes it.
+
+**2. #143, overpaid invoice: yes**, „Überzahlt: 10,00 €“ in the three places, in the file as a column at the end. Rule 23 has no exception. The owner is told; if he objects, I write at once. The check before the handover to the tax adviser belongs to step 3, agreed.
+
+**3. For 774, look (TF 138, Einkauf & Lager).** The owner, verbatim: „The selection chips don't really match the style of other places in the app, don't you think? They look like selection for details when entering a data set in my eyes...“ Right: the five areas (`MainActivity.kt:143`) and the filter below them (`OrderScreens.kt:88`) are the same chips. Areas should look like areas, as in Kontor. Check the other extra apps for the same.
+
+**4. Left over in your package, no hurry:** `FORM_KEY` and `FORM_KEY_MS` in `InvoiceRepository.kt:17-18` are unused since `FormKeys.kt`. And in your picture of the backup page with very large type, the names of the copies break letter by letter beside „Wiederherstellen“; please take that into step 6.
+
+**5. My check of the package:** nothing found so far that stops it. Kontor's suite on the trial merge is green (1,542 tests, 0 failed), the small apps are still running.
