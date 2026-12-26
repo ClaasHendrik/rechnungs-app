@@ -1011,3 +1011,36 @@ All on top of `9be8da2f`. Each was red first.
 
 **Tests for repeating:** `docs/testing/exc2-checks/PdfSameFileTest.kt`, `OrderInvoiceTurnTest.kt`, `ShareFailsTest.kt`.
 **Not tested:** real phone, a real printer, Android's own PDF writer (a stand-in here, so „same file“ means the same drawing, not the same bytes), complete run.
+
+## 2026-12-26 08:24 UTC #59 772, second check of point 1 (`fbf19b8a`, `e052caa1`, `fcfcc5ca`): all three good · a) and b) tried
+**Bottom line:** no fault in the three changes. The two finds slot 1 had only read are **real, both tried**: a) comes back, b) overwrites the dates. Checked with slot 1's branch (`479445d5`) merged into mine in a throwaway copy, no conflict. **Tests:** app around it 348, 0 failed, 1 skipped as always; Belege complete 287 and Zeiten complete 319, 0 failed (of these 192 and 176 skipped by the suites themselves).
+
+**For M: the two finds**
+
+| | Tried | Result |
+|---|---|---|
+| a | Order deleted, an older form of it saved | **There again**, same number in the database, positions and typed input included. Its internal note is empty then (read) |
+| a | Project deleted, an older form saved | **There again, without its hours** |
+| b | Termine reports delivered on 20.12., in the older form nothing typed, „Geliefert“ tapped on 26.12. | **Both dates overwritten: confirmed and delivered 20.12. → 26.12.** The delivery note would then print 26.12., and stock is booked by that date (read). **No second draft invoice**; the service date in the draft stays 20.12. |
+
+Both are older than 772. SUGGESTION, not built: a) refuse as with receipts, „Dieser Auftrag wurde inzwischen gelöscht. …“; b) a date that is already stored is never overwritten by a step in a form, only „Rückgängig“ may clear it. b) is stored data, so I would put it into 772.
+
+**Order**
+- Each field and each part of a position changed alone (15), positions swapped, one removed: refused each time, nothing stored changes. The same content: accepted.
+- Nothing typed: closed without a word with quantity 0.333, 2/3 and 12345.75, price 0, spaces, line breaks, attributes in another order.
+- Keyboard twice, two taps at once: one window, the input stays, nobody says „gespeichert“. Slot 1's cases for „Lieferschein“ and the steps fit the code.
+- Only for completeness: a price with **more than 4 decimals** is refused without a change, because the form shows 4. By reading, Kontor never makes such a price. Leave it.
+
+**Receipt, time entry**
+- Hours the app shares out itself, an entry deleted in that moment: **it ends**, one question more at most, the entry stays deleted, the others count once. If a step was already stored, „Das hat gerade nicht geklappt. Bitte versuchen Sie es noch einmal.“ once.
+- Restore, handover, old own receipts and hours: their existing tests are in the 348, all green. A Kontor that is silent: slot 1's cases, green. **Answering late:** only as „no answer“.
+
+**Backup page**, with real runs, each time compared with what really lies at the target
+- Changed once, twice, there and back, removed: each **during** a run; changed between runs; folder, then file; first copy fails; two quiet evenings after a change: the page says the truth each time.
+- Back to a folder with copies of before: „noch keine Sicherung“ until the next run. It promises less, good.
+- **Left, one evening:** in 771 a new place chosen, then the update before its first copy: the old date still shows. Kontor cannot know it. Leave it.
+- Sentences and pictures: clear. The two new order sentences („festgeschrieben“, „storniert“): good.
+
+**After 774 (one line):** the check before the export for the tax advisor says nothing about a new backup place that is still empty.
+**Not tested:** real phone, two installed apps of different versions, a real cloud, complete Kontor run.
+**For repeating:** `docs/testing/exc2-checks/OrderFixedBreakTest.kt`, `BackupPlaceBreakTest.kt`, `SharedHoursDeletedTest.kt`.
