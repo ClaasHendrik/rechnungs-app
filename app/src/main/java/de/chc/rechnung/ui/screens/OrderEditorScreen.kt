@@ -243,13 +243,14 @@ fun OrderEditorScreen(orderId: Long, onDone: () -> Unit, onOpenInvoice: (Long) -
                 app.orderRepository.step(id, today.takeIf { confirmed }, today.takeIf { onWay }, today.takeIf { delivered }).also { showStages(it.after); discardUnfinished() }
             }.getOrElse { e ->
                 if (e is kotlin.coroutines.cancellation.CancellationException) throw e
+                if (e is de.chc.rechnung.domain.OrderRepository.NotChanged) { messageFixed = e.message; return@launch }
                 android.widget.Toast.makeText(context, de.chc.rechnung.ui.components.failureText(e, "Status nicht gesetzt", "Status nicht gesetzt. Bitte versuchen Sie es noch einmal."), android.widget.Toast.LENGTH_LONG).show()
                 return@launch
             }
             // Outside the block above: leaving the page while the message shows is no failed status. A date that was there already: nothing to take back.
             if (undoMessage != null && step.after != step.before) snackbar.showUndo(undoMessage, onFailed = {
                 android.widget.Toast.makeText(context, "Rückgängig machen hat nicht geklappt", android.widget.Toast.LENGTH_LONG).show()
-            }) { app.orderRepository.undo(step)?.let(::showStages) }
+            }) { try { app.orderRepository.undo(step)?.let(::showStages) } catch (e: de.chc.rechnung.domain.OrderRepository.NotChanged) { messageFixed = e.message } }
         }
     }
 
@@ -376,11 +377,11 @@ fun OrderEditorScreen(orderId: Long, onDone: () -> Unit, onOpenInvoice: (Long) -
                 HorizontalDivider()
                 Text("Status", fontWeight = FontWeight.Bold)
                 Text("Die Bestätigung lässt sich nicht zurücknehmen. „Unterwegs“ und „Geliefert“ können Sie direkt nach dem Setzen rückgängig machen.", style = MaterialTheme.typography.bodySmall)
-                StageRow("Bestätigt (festschreiben)", bestaetigtAt) { pendingStage = null; showFixDialog = true }
-                StageRow("Unterwegs", unterwegsAt) {
+                StageRow("Bestätigt (festschreiben)", bestaetigtAt, cancelledAt == null) { pendingStage = null; showFixDialog = true }
+                StageRow("Unterwegs", unterwegsAt, cancelledAt == null) {
                     if (bestaetigtAt == null) { pendingStage = "Unterwegs"; showFixDialog = true } else markStage("Als unterwegs markiert", onWay = true)
                 }
-                StageRow("Geliefert", geliefertAt) {
+                StageRow("Geliefert", geliefertAt, cancelledAt == null) {
                     if (bestaetigtAt == null) { pendingStage = "Geliefert"; showFixDialog = true } else markStage("Als geliefert markiert", delivered = true)
                 }
                 if (invoiceId != null) {
@@ -564,14 +565,15 @@ private fun FixedOrderLine(line: EditableOrderLine) {
     }
 }
 
+/** [possible]: a cancelled order takes no step any more. */
 @Composable
-private fun StageRow(label: String, at: LocalDate?, onMark: () -> Unit) {
+private fun StageRow(label: String, at: LocalDate?, possible: Boolean, onMark: () -> Unit) {
     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
         Column {
             Text(label)
             at?.let { Text(it.format(java.time.format.DateTimeFormatter.ofPattern("dd.MM.yyyy")), style = MaterialTheme.typography.bodySmall) }
         }
-        Switch(checked = at != null, enabled = at == null, onCheckedChange = { if (it) onMark() })
+        Switch(checked = at != null, enabled = possible && at == null, onCheckedChange = { if (it) onMark() })
     }
 }
 

@@ -158,7 +158,7 @@ class OrderRepository(
     /** The order was deleted meanwhile. Stored now it would be there again. */
     class DeletedMeanwhile : NotChanged("Dieser Auftrag wurde inzwischen gelöscht. Ihre Eingaben sind nicht gespeichert, sie stehen noch hier.")
 
-    /** The order was open for changes and has been fixed meanwhile, for example reported delivered in the Termine app. */
+    /** The order was open for changes and has been fixed or cancelled meanwhile, for example reported delivered in the Termine app. */
     class FixedMeanwhile(order: Order) : NotChanged(
         "Der Auftrag wurde inzwischen " + (if (order.isCancelled) "storniert" else if (order.geliefertAt != null) "als geliefert gemeldet" else "festgeschrieben") +
             " und lässt sich nicht mehr ändern. Ihre Eingaben sind nicht gespeichert, sie stehen noch hier."
@@ -217,10 +217,11 @@ class OrderRepository(
     /**
      * „Rückgängig“ right after „Unterwegs“/„Geliefert“: takes back what this [step] has set, and nothing another app has reported.
      * A confirmation stays. Nothing else is written by those steps; stock ([de.chc.rechnung.einkauf.Lager.sync]) and delivery
-     * note follow the dates on their next read. Returns the order as it is stored now.
+     * note follow the dates on their next read. Cancelled since: it stays as it was, [FixedMeanwhile]. Returns the order as it is stored now.
      */
     suspend fun undo(step: Step): Order? = db.withTransaction {
         db.orderDao().getById(step.after.id)?.let {
+            if (it.isCancelled) throw FixedMeanwhile(it)
             it.copy(
                 unterwegsAt = if (step.before.unterwegsAt != step.after.unterwegsAt) step.before.unterwegsAt else it.unterwegsAt,
                 geliefertAt = if (step.before.geliefertAt != step.after.geliefertAt) step.before.geliefertAt else it.geliefertAt
@@ -294,7 +295,7 @@ class OrderRepository(
     /** The order before and after [step]. */
     class Step(val before: Order, val after: Order)
 
-    /** [markStages], with what „Rückgängig“ needs ([undo]). */
+    /** [markStages], with what „Rückgängig“ needs ([undo]). A cancelled order takes no step and gets no invoice: [FixedMeanwhile]. */
     suspend fun step(
         orderId: Long,
         bestaetigtAt: LocalDate? = null,
@@ -304,6 +305,7 @@ class OrderRepository(
     ): Step = db.withTransaction {
         val existing = db.orderDao().getWithLineItems(orderId) ?: throw DeletedMeanwhile()
         val order = existing.order
+        if (order.isCancelled && (bestaetigtAt ?: unterwegsAt ?: geliefertAt) != null) throw FixedMeanwhile(order)
         val needsInvoice = bestaetigtAt != null && order.bestaetigtAt == null && order.invoiceId == null
         var updated = order.copy(
             bestaetigtAt = order.bestaetigtAt ?: bestaetigtAt,
