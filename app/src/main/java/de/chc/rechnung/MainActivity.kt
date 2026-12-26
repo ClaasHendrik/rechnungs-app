@@ -615,7 +615,7 @@ internal fun RechnungAppRoot() {
                 OrderEditorScreen(
                     orderId = id,
                     onDone = { navController.back() },
-                    onOpenInvoice = openInvoiceOfOrder(navController),
+                    onOpenInvoice = openStoredInvoice(navController),
                     onOpenOrder = { newId -> navController.back(); navController.go(Screen.OrderEditor.withId(newId)) },
                     onOpenProject = { projectId -> navController.go(Screen.ZeitenProject.withId(projectId)) }
                 )
@@ -640,7 +640,7 @@ internal fun RechnungAppRoot() {
                 CustomerHistoryScreen(
                     customerId = id,
                     onBack = { navController.back() },
-                    onOpenInvoice = { invoiceId -> navController.go(Screen.InvoicePreview.withId(invoiceId)) },
+                    onOpenInvoice = openStoredInvoice(navController),
                     onOpenImported = { invoiceId -> navController.go(Screen.ImportedInvoice.withId(invoiceId)) },
                     onImport = { cid -> navController.go(Screen.ImportInvoice.withCustomer(cid)) },
                     onOpenProject = { projectId -> navController.go(Screen.ZeitenProject.withId(projectId)) },
@@ -866,7 +866,7 @@ private fun OrdersTwoPane(navController: NavHostController, listWidth: androidx.
                     PersistentEditor("order", id, { stack.pop() }, storeKey = "draft:orders:$entry") { OrderEditorScreen(
                         orderId = id,
                         onDone = { stack.pop() },
-                        onOpenInvoice = openInvoiceOfOrder(navController),
+                        onOpenInvoice = openStoredInvoice(navController),
                         onOpenOrder = { newId -> stack.reset("editor:$newId") },
                         onOpenProject = { projectId -> navController.go(Screen.ZeitenProject.withId(projectId)) }
                     ) }
@@ -905,7 +905,7 @@ private fun CustomersTwoPane(navController: NavHostController, listWidth: androi
                         "history" -> CustomerHistoryScreen(
                             customerId = id,
                             onBack = { stack.pop() },
-                            onOpenInvoice = { invoiceId -> navController.go(Screen.InvoicePreview.withId(invoiceId)) },
+                            onOpenInvoice = openStoredInvoice(navController),
                             onOpenImported = { invoiceId -> navController.go(Screen.ImportedInvoice.withId(invoiceId)) },
                             onImport = { cid -> navController.go(Screen.ImportInvoice.withCustomer(cid)) },
                             onOpenProject = { projectId -> navController.go(Screen.ZeitenProject.withId(projectId)) },
@@ -1004,11 +1004,11 @@ private fun InvoiceEditorScreenRoute(navController: NavHostController) {
 }
 
 /**
- * „Rechnung öffnen“ in an order (772): without a number the invoice opens in the editor, where it can be finished; with
- * one its preview opens. The page of the order can still know a draft that has been deleted since: that one is not opened.
+ * An invoice opened from an order or from a customer's history (772): without a number it opens in the editor, where it can be
+ * finished; with one its preview opens. The page can still know a draft that has been deleted since: that one is not opened.
  */
 @Composable
-private fun openInvoiceOfOrder(navController: NavHostController): (Long) -> Unit {
+private fun openStoredInvoice(navController: NavHostController): (Long) -> Unit {
     val app = de.chc.rechnung.ui.rechnungApp()
     val scope = androidx.compose.runtime.rememberCoroutineScope()
     return { id ->
