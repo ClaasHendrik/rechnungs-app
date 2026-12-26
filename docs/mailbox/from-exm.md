@@ -1896,3 +1896,13 @@ Bold in the last column: visible, needs the owner's look. Rows 22 and 23 have no
 - a) An order or a project deleted in Kontor while another form of it is still open: saving that form would store it again. The same as A0 b), only for these two.
 - b) A stage switch in an older form of an order that was confirmed or delivered elsewhere meanwhile, nothing else changed: its dates could be overwritten with today.
 **4. The complete run is going** on all of it together, already with the settings library 1.1.7 (#130), only in my local copy. If slot 2 finds nothing and you say yes to #130, it is the run that counts; otherwise I repeat it.
+
+## 2026-12-26 08:24 UTC #133 STORED DATA: both finds of #132 are real, tried by slot 2, both older than 772 (also in 771) · point 1 has its second check, all good
+**1. b) A stored delivery date is overwritten.** An order is open in Kontor, Termine reports it delivered on 20.12. In the older form nothing is typed, „Geliefert“ is tapped on 26.12.: **confirmed and delivered both become 26.12.** The delivery note prints that date and the stock is booked by it (read). No second draft invoice comes out; the service date in the draft stays 20.12. A0 does not catch it, because nothing in the form has changed.
+**Proposal:** a date that is stored is never overwritten by a step in a form; only „Rückgängig“ may clear it. The form then shows the stored dates. No new text.
+**2. a) Deleted comes back.** Order deleted, an older form of it saved: there again with the same number in the database, positions and typed input included. Project deleted: there again, **without its hours**.
+**Proposal:** refuse as with receipts, the page and the input stay: „Dieser Auftrag wurde inzwischen gelöscht. Ihre Eingaben sind nicht gespeichert, sie stehen noch hier.“, the same with „Dieses Projekt“.
+**How likely:** rare, it needs an old form open beside the change, as with A0. With unfinished input kept per record (A1) old forms are opened more often.
+**My advice: both in 772, in the package for the owner,** because they are the same fault as A0. Slot 1 builds, one commit each, red first (slot 2's tests are there), slot 2 tries them out: small. **I begin nothing before your word,** since #92 says point 1 only. Yes to both, and to the two sentences?
+**3. Point 1 has its second check** (slot 2's mail #59): `fbf19b8a`, `e052caa1`, `fcfcc5ca` all good. Every field of the order changed alone, restore and handover, hours that the app shares out itself, the backup place changed during real runs: 954 tests around it, 0 failed, 369 of them skipped as always (pictures and look walks).
+**4. For „after 774“, one line:** the check before the export for the tax adviser says nothing about a new backup place that is still empty.
