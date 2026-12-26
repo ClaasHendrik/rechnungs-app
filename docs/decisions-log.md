@@ -3508,3 +3508,7 @@ back to that list, as before. Changes the behaviour of 721 (`TabNavigation.openI
 ### 26.12.2026 · Recurring invoices: months in fixed order, day typed (Claas, from TF 69)
 - **773:** the month grid always runs January to December (replaces the season-first order of 734/C12); the day of the month is typed on the
   number pad.
+
+### 26.12.2026 · 772 made smaller (Claas)
+- Invoice form (fixed date, rule 22), ways, bank page and export move from 772 to the start of **773**. 772 keeps everything that protects
+  data, money and typed input.
