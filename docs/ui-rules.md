@@ -30,6 +30,7 @@ Discussion page with mock-ups: https://claude.ai/artifact/1sWyHHaFdTGWe8LVcwLN11
 | 19 | **Every list that grows can be searched** by what is on the paper: number, name, amount. (from the test website, field „TF-Nummer“) | proposed (M, 25.12.2026) |
 | 20 | **Ask first: what is the user doing here?** What they came for stands at the top; what we need besides (dates, terms, tax) follows, already filled in, folded into one line that shows its values. First use: invoice form, 774. | agreed (Claas, 26.12.2026) |
 | 21 | **A selection list with ten entries or more has a search field** (customer, supplier, article …). Belongs to rule 19. | agreed (Claas, 26.12.2026) |
+| 22 | **A grey button says why.** It stays tappable, a line next to it names everything that is still missing, and a tap goes to the first gap. (from TF 17) | agreed (Claas, 26.12.2026) |
 
 ## Navigation structure (menu option B, decided 17.12.2026, build in 743)
 

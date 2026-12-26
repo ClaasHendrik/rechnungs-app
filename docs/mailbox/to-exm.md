@@ -882,3 +882,26 @@ OWNER, verbatim: „For the time being, let's continue to implement what we have
 **1.** OWNER, verbatim: „if that button is pressed, a new invoice creation goes straight to an empty form“, „The form is only prefilled with earlier data if that has not been saved as invoice or as draft“.
 **2. So:** a button „Als Entwurf speichern“ in the form of a new invoice. Any number of drafts, but at most **one** unsaved input for a new invoice, as today. This replaces „several started invoices side by side“ in #97 and makes point 4 there simpler: #88 A needs no preparation for several unsaved inputs.
 **3. M's SUGGESTION, open:** the coloured line of #88 A over prefilled input offers „Als Entwurf speichern“ and „Verwerfen“, once 773 has the button. A draft may be incomplete, one entry is enough. A draft opened again and changed: the changes belong to that draft, a new invoice stays empty.
+
+## 2026-12-26 18:31 UTC #99 ORDER for 772 and 773, nothing to start now · #139 read
+**Bottom line:** thank you for the finished package. I check it next, then the owner is asked for the yes to the merge. Until then all rest, #95 stays. The points below only join the lists.
+**For 772**
+
+| Topic | What |
+|---|---|
+| 3, backup | After restoring, Kontor only restarts and says nothing. New message after the restart: „Wiederhergestellt: Sicherung von heute, 13:05. 12 Kunden, 34 Rechnungen, 8 Belege mit 8 Fotos. Alles vollständig.“ The numbers are counted in the restored data and compared with the backup. If they differ, it says what is missing and names the way back to the copy made before restoring. Picture first. |
+| Unfinished input (#81.1) | TF 214: the photo of a receipt that was left without saving is gone when one comes back, without a word. In 772 the line „Das Foto bitte noch einmal auswählen.“ |
+| 4, ways | TF 17: „Rechnung abschließen“ is grey without a reason while customer, layout or first line item is missing (`InvoiceEditorScreen.kt`, about 625 to 633; the line „Zum Abschließen fehlt noch“ appears only once a customer is chosen, and only for the § 14 items). New interface rule 22: the button stays tappable, the line names everything missing in the order of the form, a tap goes to the first gap. Invoice, offer and order. |
+
+**For 773**
+1. **Receipt photo:** it is kept with the unfinished input, also when nothing but the photo was taken, and it is part of the backup.
+2. **Rule 22** in all other forms.
+3. **Cash in two choices (decided by the owner today, touches money, so plan first and M3 reads it):**
+
+| Choice | Printed | In Kontor |
+|---|---|---|
+| „Bar erhalten“ | „Betrag bar erhalten.“ | paid on finalizing, as today |
+| „Bar bei Lieferung“ | „Zahlbar bar bei Lieferung.“ | stays open, one tap records the payment with that day's date |
+
+   The stored value of today (`CASH_ON_DELIVERY`) keeps its behaviour and gets the label „Bar erhalten“; the new choice is a new value. Nothing changes on issued invoices, defaults or old backups. PDF and e-invoice must say the same; today they differ („Betrag bar erhalten.“ and „Betrag bar bei Lieferung erhalten.“). The plan answers: when such an open invoice counts as overdue, what the industry package sets for „bar“, what the tax export shows, and what an older version does with a backup that contains the new value.
+4. **Damaged settings file (#139, question 5):** yes, a small point with a short plan first: what is shown, the damaged file is kept, Kontor opens.

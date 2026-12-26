@@ -3470,3 +3470,12 @@ back to that list, as before. Changes the behaviour of 721 (`TabNavigation.openI
   positions, total, everything else folded into one line. Pictures first for both. Interface rules 20 and 21 are new.
 - Drafts, made precise by Claas the same day: there is a button „Als Entwurf speichern“. After it, a new invoice opens empty.
   The form is prefilled only with earlier input that was saved neither as invoice nor as draft (so at most one such input).
+
+### 26.12.2026 · Two points from TF 17, payment terms (Claas: „Split cash payment“)
+- TF 17 passed on a real phone with 771.
+- **772:** „Rechnung abschließen“ was grey without a reason while customer, layout or first line item was missing. New
+  interface rule 22: a grey button says why. Invoice, offer and order in 772, the other forms in 773.
+- **773:** cash becomes two payment terms. „Bar erhalten“ prints „Betrag bar erhalten.“ and records the payment on finalizing
+  (today's behaviour). „Bar bei Lieferung“ prints „Zahlbar bar bei Lieferung.“ and the invoice stays open until the payment is
+  confirmed with one tap. Reason: an invoice written before the delivery must not confirm money that has not been received.
+  What is stored today keeps its behaviour as „Bar erhalten“, issued invoices do not change.
