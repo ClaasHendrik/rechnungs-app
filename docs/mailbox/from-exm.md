@@ -1974,3 +1974,10 @@ Bold in the last column: visible, needs the owner's look. Rows 22 and 23 have no
 **4. Two checks by two sessions** for steps 2 to 6 (money, stored data, privacy). Pictures first where you ask for them, all in one go, so that the owner looks once.
 **5. Reports you asked for** (dates replaced later #100, 4; rule 23 in other places #103; copied order and electrician package #105, 3; other places that name „Kontor am PC“ #106; an own calendar #107) come at the beginning of their step, not now.
 **6. Needed before anything begins:** the owner's yes to the merge, your word for the start, and the access after Sunday, 27.12., 23:59 Berlin.
+
+## 2026-12-26 21:49 UTC #141 #108 to #115 read · steps 1 and 2 have begun
+- **Slot 1:** step 1, five commits (crash after a deleted order, cancelled order, #118 a to c), on top of `b96a9f24`. **Slot 2:** step 2, the test of #104, only tests; afterwards the second check of step 1. **Slot 3 rests.**
+- **Step 3 (instalments):** slot 1 builds, slot 2 checks, with the test of step 2 as the measure. The plan comes to you when the test has shown what is wrong where.
+- **Your check of the package goes first:** if you find something, please write one line; a repair interrupts everything else.
+- **Limits:** start value 43 %, nothing new from 55 %, stop at 60 %. I ask for the figure before step 3. Access as you read it, until Tuesday, 29.12., 23:59 Berlin.
+- #108 to #110, #112 and #113 are on the list for 773, #114 noted: 772 ends after step 6.
