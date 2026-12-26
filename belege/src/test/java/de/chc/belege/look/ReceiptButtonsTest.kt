@@ -32,9 +32,9 @@ class ReceiptButtonsTest {
         KontorStatus.probe = { de.chc.verbund.KontorConnection.State.CONNECTED }
         runBlocking {
             val dao = app.database.expenseDao()
-            dao.upsert(Expense(id = 1, date = LocalDate.of(2026, 12, 2), supplier = "TEST Tankstelle", gross = 50.0))
-            dao.upsert(Expense(id = 2, date = LocalDate.of(2026, 12, 3), supplier = "TEST Forstbetriebsgemeinschaft Oberlausitz-Niederschlesien GbR", gross = 12480.55))
-            dao.upsert(Expense(id = 3, date = LocalDate.of(2026, 12, 9), supplier = "TEST Forstbedarf", gross = 118.9))
+            dao.upsert(Expense(date = LocalDate.of(2026, 12, 2), supplier = "TEST Tankstelle", gross = 50.0))
+            dao.upsert(Expense(date = LocalDate.of(2026, 12, 3), supplier = "TEST Forstbetriebsgemeinschaft Oberlausitz-Niederschlesien GbR", gross = 12480.55))
+            dao.upsert(Expense(date = LocalDate.of(2026, 12, 9), supplier = "TEST Forstbedarf", gross = 118.9))
             val statement = app.database.bankStatementDao().upsert(BankStatement(year = 2026, month = 12, fileName = "TEST-auszug.pdf"))
             app.database.bankLineDao().insert(BankLine(bookingDate = LocalDate.of(2026, 12, 4), amount = -118.9,
                 counterparty = "TEST Forstbedarf", reference = "TEST Rechnung 4711", dedupeKey = "TEST-1", source = "CSV"))

@@ -236,6 +236,9 @@ object Zeiten {
     // ------------------------------------------------------------------ writing
 
     open class Locked(message: String) : Exception(message)
+    /** The entry was deleted in the other app meanwhile. Stored now it would be there again. */
+    class Deleted : Locked(DELETED), de.chc.rechnung.ui.components.NotOfferedAgain
+    const val DELETED = "Dieser Zeiteintrag wurde inzwischen gelöscht. Ihre Eingaben sind nicht gespeichert, sie stehen noch hier."
 
     /** The entry's time changed while its form was open; [stored] is what counts now. Nothing was saved. */
     class TimeChanged(val stored: TimeEntry) : Locked("Die Zeit dieses Eintrags hat sich inzwischen geändert, zum Beispiel weil der Auftrag einen Teil " +
@@ -272,10 +275,11 @@ object Zeiten {
         require(entry.minutes > 0) { "Bitte eine Zeit eingeben." }
         val dao = app.database.timeEntryDao()
         if (entry.id != 0L) {
-            val stored = dao.getById(entry.id)
-            if (stored?.isBilled == true && !coveredByOrderDraft(app, stored))
+            // Asked here, too: an older Kontor would store it again. Without an answer the read itself fails (StrictReads).
+            val stored = dao.getById(entry.id) ?: throw Deleted()
+            if (stored.isBilled && !coveredByOrderDraft(app, stored))
                 throw Locked("Dieser Eintrag ist schon abgerechnet und kann nicht mehr geändert werden.")
-            val row = if (stored == null || opened == null || stored.minutes == opened.minutes) entry
+            val row = if (opened == null || stored.minutes == opened.minutes) entry
                 else if (entry.minutes == opened.minutes && entry.startMinute == opened.startMinute && entry.endMinute == opened.endMinute)
                     entry.copy(minutes = stored.minutes, startMinute = stored.startMinute, endMinute = stored.endMinute, breakMinutes = stored.breakMinutes)
                 else throw TimeChanged(stored)

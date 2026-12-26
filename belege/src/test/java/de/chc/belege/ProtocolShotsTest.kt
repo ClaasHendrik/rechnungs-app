@@ -44,9 +44,9 @@ abstract class BelegeShotsBase(private val device: String) {
         val app = compose.activity.application as RechnungApp
         runBlocking {
             val dao = app.database.expenseDao()
-            dao.upsert(Expense(id = 1, date = LocalDate.of(2026, 12, 2), supplier = "TEST Tankstelle", gross = 50.0))
-            dao.upsert(Expense(id = 2, date = LocalDate.of(2026, 12, 3), supplier = "TEST Baumarkt", gross = 20.0))
-            dao.upsert(Expense(id = 3, date = LocalDate.of(2026, 12, 9), supplier = "TEST Forstbedarf", gross = 118.9))
+            dao.upsert(Expense(date = LocalDate.of(2026, 12, 2), supplier = "TEST Tankstelle", gross = 50.0))
+            dao.upsert(Expense(date = LocalDate.of(2026, 12, 3), supplier = "TEST Baumarkt", gross = 20.0))
+            dao.upsert(Expense(date = LocalDate.of(2026, 12, 9), supplier = "TEST Forstbedarf", gross = 118.9))
         }
         compose.activityRule.scenario.recreate()
         waitForText("TEST Baumarkt")
