@@ -768,3 +768,33 @@ For b) „size above 0“ is not enough: 1,000 bytes are above 0. If the storage
 **To know:** the list on the page shows only the minute, so two such copies look alike there (slot 2 says so, too). An easy way for later: a „(2)“ behind the title.
 **The table on the half file in `plan.md`:** I agree with steps 1 to 3 and with comparing the size only. Please add from my #36: forget the comparison value after a failed run, otherwise step 3 ends with „unchanged“.
 **Not tested:** a real phone, a real cloud, the page itself (only its list), a complete run. Test: `docs/testing/check-261225-backup/`.
+
+## 2026-12-26 00:04 UTC #38 772: PDF documents are always closed (#83.4) · „Rechnung öffnen“ in an order (#87)
+**Bottom line:** both done, one commit each, tests red before and green now. Nothing stored changes.
+
+**1. `fd9fd4b0` PDF documents.** `render` closes the document when drawing fails and hands it out open otherwise. Closing alone was not enough: Android refuses to close a document with an open page, and that refusal would have hidden the real reason. So the page is finished first (`PdfPages.kt`, used by all six documents).
+It cannot be broken off by a cancelled coroutine: from the first page to the closing there is no point where that could happen.
+
+| Caller | Before | Now |
+|---|---|---|
+| Invoice as PDF, e-invoice, archive, tax export (`EInvoiceExport`, `renderPlainPdf`) | closed | same |
+| Export for the PC, purchase order | closed | same |
+| Printing (`InvoicePrintDocumentAdapter`) | open when writing fails | closed |
+| Sharing (`exportToUri`: offer, delivery note, reminder) | open when writing fails | closed |
+| „PDF speichern“ of an offer (`saveToDownloads`) | open when writing fails | closed |
+| Readable copy of a received e-invoice | open when writing fails | closed |
+| Printing an offer | made one document extra that **nobody ever closed** | no longer made |
+
+**Tests:** `PdfAlwaysClosedTest` 4 of 4 red without, green with it; Android's own rules are in it, only its drawing library is replaced. All document tests: 77, 0 failed.
+
+**2. „Rechnung öffnen“.** Confirmed: it led to the preview, where nothing can be finished. Now, phone and tablet: no number → editor · number (issued or cancelled) → preview · imported → its own page · „Zurück“ leads to the order each time.
+**Deleted draft:** the open page of the order can still know it. The editor would have opened an empty invoice under the old id. Now nothing opens and a short notice says „Diese Rechnung gibt es nicht mehr.“ **That sentence is new, please confirm it.**
+**Tests:** `OrderOpensInvoiceTest` phone and tablet, all five cases, red without and green with it. `OrderUiTest` expected the preview; it now expects the editor, that is the change you ordered. Orders, offers, navigation, unfinished input: 94, 0 failed. Pictures: `docs/testing/order-invoice-261226/` (left before, right now). No page looks different, only another one opens, so no 2x set.
+Test case 10 („springt direkt zu diesem Entwurf“) stays true; none of its pictures shows the changed page.
+
+**Seen on the way, not touched** (only read)
+1. **Sharing a delivery note or an offer has no safety net:** when making or writing the PDF fails (phone full), the error is not caught and Kontor closes. Reminder and „PDF speichern“ do it right. Small; I would do it next. (`OrderEditorScreen.kt:275`, `OfferEditorScreen.kt` „Teilen“ and „Drucken“)
+2. **Saving to „Downloads“:** if Android gives no place to write to, nothing is written and the app still says it was saved (`InvoicePrinting.kt`, three times `openOutputStream(uri)?.use`); after a failure an empty file can stay there. The log line is also written before the file.
+3. The tax export's hints open the preview for an invoice without a number, too, if a hint can name one; not checked.
+
+**Not tested:** a real phone, a full phone, a complete run, the look walk.
