@@ -935,3 +935,27 @@ In it: all 45 tables with 488 columns, each changed by itself; equal rows, one o
 **To know before a version goes out:** „Letzte Sicherung“ on the page keeps the date of the last *written* copy. After a quiet week it looks old although all is well. So the line „Zuletzt geprüft …“ (D4) should come in the same version.
 **Not tested:** real phone, real cloud, complete run.
 **Next:** sizes in kB, then the texts with pictures for the owner.
+
+## 2026-12-26 00:31 UTC #56 772, topic 3: sizes and texts of the backup · VISIBLE, waits for an owner's yes
+**`9be8da2f`**, on top of `1f6860e5`. Pictures before/after, phone and tablet, 1.0x and 2x: `docs/testing/backup-texts-261226/`.
+
+| Place | New |
+|---|---|
+| List of copies | „84 kB“ below 1 MB, „12,1 MB“ with a comma; second copy of the same minute „Manuelle Sicherung (2)“ |
+| Below „Letzte Sicherung“ (D4) | „Zuletzt geprüft: 25.12.2026 23:22. Bis dahin hatte sich nichts geändert.“ |
+| Same place, known cloud | „Ob die Datei schon hochgeladen ist, zeigt Ihre Cloud-App.“ |
+| After „Jetzt sichern“, known cloud, page and start page | „Gesichert und an Ihre Cloud-App übergeben. Sie lädt die Datei hoch, sobald Internet da ist, oft nur im WLAN.“ |
+| Folder (4 places, README) | „mindestens die letzten 10“ |
+| Page, end of the assistant, README | „spätestens alle 30 Tage“ |
+| Assistant | „RechnungsApp_Backup“ or „Kontor_Backup“ instead of „Kontor“; „Meine Ablage“ only for Google Drive; „Noch nicht da? …“ next to the question „Sehen Sie die Datei …?“ |
+| README | copies on the phone; warning when the planned backup did not run |
+
+**Two things differ from the plan, please look:**
+1. D4 said „Seitdem hat sich nichts geändert“. When the page is opened, something may have changed since the check. „Bis dahin hatte sich …“ is always true.
+2. A target picked on the page itself clears the cloud chosen in the assistant. If it was „SD-Karte“ before, the warning „ohne Passwort in die Cloud“ now appears, because the app cannot tell what the new place is.
+
+**Tests:** `BackupTextsScreenTest` (new file, 10 cases on 4 screens): with the old texts 9 of 10 red (run on the phone at 1.0x), now 40 of 40 green. Neighbours: 23, 0 failed. `BackupSameMinuteTest` now expects „(2)“.
+
+**Seen in the pictures, old, not touched:** at 2x on the phone „Wiederherstellen“ squeezes the names in the list to a few letters per line. And the message after „Jetzt sichern“ stands at the very end of the page, below the screen: whoever taps at the top does not see it, also not an error. My advice: message directly below the button, both in one small commit. Wanted?
+
+**Open in topic 3:** the half file at a single-file target (waits for M, #114). **Not tested:** real phone, real cloud, complete run.
