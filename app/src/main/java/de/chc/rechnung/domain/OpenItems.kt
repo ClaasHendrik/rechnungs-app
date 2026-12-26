@@ -21,6 +21,8 @@ object OpenItems {
         val invoice: Invoice,
         val customerName: String,
         val open: BigDecimal,
+        /** The part of [open] that is overdue: with instalments only the missed ones. */
+        val overdueAmount: BigDecimal,
         val dueDate: LocalDate,
         val overdue: Boolean,
         /** Days past the due date (0 when not overdue). */
@@ -32,7 +34,7 @@ object OpenItems {
     data class Summary(val overdue: List<Item>, val notDue: List<Item>) {
         val all get() = overdue + notDue
         val totalOpen: BigDecimal get() = all.fold(BigDecimal.ZERO) { a, i -> a + i.open }
-        val totalOverdue: BigDecimal get() = overdue.fold(BigDecimal.ZERO) { a, i -> a + i.open }
+        val totalOverdue: BigDecimal get() = overdue.fold(BigDecimal.ZERO) { a, i -> a + i.overdueAmount }
     }
 
     fun compute(
@@ -48,7 +50,7 @@ object OpenItems {
             val open = st.amountDue
             if (st.isFullyPaid || open.signum() <= 0) return@mapNotNull null
             Item(
-                invoice = inv, customerName = names[inv.customerId] ?: "–", open = open, dueDate = st.dueDate,
+                invoice = inv, customerName = names[inv.customerId] ?: "–", open = open, overdueAmount = st.overdueAmount, dueDate = st.dueDate,
                 overdue = st.isOverdue, daysOverdue = if (st.isOverdue) ChronoUnit.DAYS.between(st.dueDate, today).coerceAtLeast(0) else 0,
                 lastReminder = remBy[inv.id].orEmpty().maxWithOrNull(compareBy<Reminder>({ it.level }, { it.date }))
             )
