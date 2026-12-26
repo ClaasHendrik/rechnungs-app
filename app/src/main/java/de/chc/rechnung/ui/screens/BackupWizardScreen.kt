@@ -52,7 +52,7 @@ import kotlinx.coroutines.launch
 /**
  * Where a backup can go, with the route that works for it (test findings #9/#10, 07.12.2026):
  * Google Drive and Dropbox offer no folder choice in the Android picker, only "save a file";
- * OneDrive, Nextcloud and the device / SD card / USB stick offer folders (the last 5 backups stay there).
+ * OneDrive, Nextcloud and the device / SD card / USB stick offer folders (at least the last 10 backups stay there).
  */
 enum class BackupProvider(val label: String, val packageName: String?, val kind: BackupConfig.TargetKind, val pickerName: String) {
     GOOGLE_DRIVE("Google Drive", "com.google.android.apps.docs", BackupConfig.TargetKind.FILE, "Drive"),
@@ -247,11 +247,13 @@ fun BackupWizardScreen(onDone: () -> Unit) {
 
                 WizardStep.CHECK -> {
                     StepTitle(if (provider.isCloud) "Sehen Sie die Datei in Ihrer Cloud?" else "Sehen Sie die Datei auf dem Datenträger?")
+                    val begins = if (config.targetKind == BackupConfig.TargetKind.FOLDER) BackupService.FILE_PREFIX.trimEnd('_') else "Kontor_Backup"
                     Text(
-                        if (provider.isCloud) "Öffnen Sie „${provider.pickerName}“ und schauen Sie in den gewählten Ordner. Dort sollte eine Datei liegen, die mit „Kontor“ beginnt. " +
+                        if (provider.isCloud) "Öffnen Sie „${provider.pickerName}“ und schauen Sie in den gewählten Ordner. Dort sollte eine Datei liegen, die mit „$begins“ beginnt. " +
                             "Die Cloud-App braucht dafür Internet und manchmal ein bis zwei Minuten."
-                        else "Öffnen Sie z. B. die App „Dateien“ und schauen Sie in den gewählten Ordner. Dort sollte eine Datei liegen, die mit „Kontor“ beginnt."
+                        else "Öffnen Sie z. B. die App „Dateien“ und schauen Sie in den gewählten Ordner. Dort sollte eine Datei liegen, die mit „$begins“ beginnt."
                     )
+                    if (provider.isCloud) Text("Noch nicht da? Manche Cloud-Apps laden nur über WLAN hoch. Dann kommt die Sicherung an, sobald Ihr Handy im WLAN ist.")
                     BackupProvider.launchIntent(context, provider)?.let { intent ->
                         OutlinedButton(onClick = { runCatching { context.startActivity(intent) } }, modifier = Modifier.actionButton()) { de.chc.rechnung.ui.components.FitText("„${provider.pickerName}“ öffnen") }
                     }
@@ -277,7 +279,7 @@ fun BackupWizardScreen(onDone: () -> Unit) {
                 WizardStep.DONE -> {
                     StepTitle("✓ Fertig eingerichtet")
                     Text("Ziel: ${config.targetLabel}")
-                    Text("Automatische Sicherung: ${BackupScheduler.describe(config)}. Gesichert wird nur, wenn sich etwas geändert hat.")
+                    Text("Automatische Sicherung: ${BackupScheduler.describe(config)}. Gesichert wird nur, wenn sich etwas geändert hat, spätestens alle 30 Tage.")
                     Text("Uhrzeit und Häufigkeit ändern Sie unter Mehr → Datensicherung. Fällt eine Sicherung aus, sehen Sie dort und auf der Startseite einen Hinweis.", style = MaterialTheme.typography.bodySmall)
                     Button(onClick = onDone, modifier = Modifier.actionButton()) { de.chc.rechnung.ui.components.FitText("Fertig") }
                 }
@@ -317,20 +319,23 @@ fun backupCloudWithoutPassword(config: BackupConfig): Boolean =
     config.targetKind != null && config.password == null && !config.passwordUnreadable &&
         BackupProvider.byName(config.provider ?: "")?.isCloud != false
 
+/** The target is one of the clouds chosen in the assistant. With a target picked on the page itself we cannot tell. */
+internal fun isKnownCloud(config: BackupConfig): Boolean = config.targetKind != null && BackupProvider.byName(config.provider)?.isCloud == true
+
 /** The steps in the Android picker for this provider and kind of target. */
 internal fun routeSteps(p: BackupProvider, kind: BackupConfig.TargetKind): List<String> {
     val open = if (p == BackupProvider.DEVICE) "Oben links auf ☰ (drei Striche) tippen und die SD-Karte, den USB-Stick oder den Gerätespeicher wählen."
     else "Oben links auf ☰ (drei Striche) tippen und „${p.pickerName}“ wählen."
     return if (kind == BackupConfig.TargetKind.FILE) listOf(
         open,
-        "Einen Ordner öffnen, z. B. „Meine Ablage“ oder einen neuen Ordner „Kontor“.",
+        if (p == BackupProvider.GOOGLE_DRIVE) "Einen Ordner öffnen, z. B. „Meine Ablage“ oder einen neuen Ordner „Kontor“." else "Einen Ordner öffnen, z. B. einen neuen Ordner „Kontor“.",
         "Den Dateinamen so lassen und unten auf „Speichern“ tippen.",
         "Kontor überschreibt diese eine Datei bei jeder Sicherung." + if (p == BackupProvider.GOOGLE_DRIVE) " Google Drive bewahrt ältere Versionen auf." else ""
     ) else listOf(
         open,
         "Einen Ordner öffnen oder neu anlegen, z. B. „Kontor-Sicherung“.",
         "Unten auf „Diesen Ordner verwenden“ und dann auf „Zulassen“ tippen.",
-        "Dort bleiben die letzten ${BackupService.TARGET_KEEP} Sicherungen."
+        "Dort bleiben mindestens die letzten ${BackupService.TARGET_KEEP} Sicherungen."
     )
 }
 

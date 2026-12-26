@@ -17,6 +17,7 @@ import de.chc.rechnung.data.Customer
 import de.chc.rechnung.domain.backup.BackupArchive
 import de.chc.rechnung.domain.backup.BackupConfig
 import de.chc.rechnung.domain.backup.BackupService
+import de.chc.rechnung.domain.backup.BackupTidy
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertArrayEquals
 import org.junit.Assert.assertEquals
@@ -44,6 +45,7 @@ class TestDocuments : ContentProvider() {
         val files = if (uri.lastPathSegment == "children") root.listFiles()!!.sorted() else listOf(file(uri)).filter { it.exists() && !DocumentsContract.getDocumentId(uri).startsWith(FIRST) }
         for (f in files) c.newRow().add(Document.COLUMN_DOCUMENT_ID, if (f == root) ROOT else f.name).add(Document.COLUMN_DISPLAY_NAME, f.name)
             .add(Document.COLUMN_MIME_TYPE, if (f.isDirectory) Document.MIME_TYPE_DIR else "application/octet-stream")
+            .add(Document.COLUMN_SIZE, size(f))
             .add(Document.COLUMN_FLAGS, if (f.isDirectory) Document.FLAG_DIR_SUPPORTS_CREATE else Document.FLAG_SUPPORTS_WRITE or Document.FLAG_SUPPORTS_DELETE)
         return c
     }
@@ -75,6 +77,8 @@ class TestDocuments : ContentProvider() {
         lateinit var root: File
         /** A new file can only be written at the address it got first; after that it is listed under another one. */
         var newAddress = false
+        /** What the storage says about a file's size; null: nothing. */
+        var size: (File) -> Long? = { it.length() }
         private const val FIRST = "first-"
     }
 }
@@ -92,7 +96,7 @@ class BackupWrongClockTest {
 
     @Before fun place() {
         AppDatabase.closeAndReset() // each test has its own files folder
-        TestDocuments.newAddress = false
+        TestDocuments.newAddress = false; TestDocuments.size = { it.length() }
         TestDocuments.root = File(app.cacheDir, "place").apply { deleteRecursively(); mkdirs() }
         Robolectric.buildContentProvider(TestDocuments::class.java).create(TestDocuments.AUTHORITY)
         config.clearTarget()
@@ -147,7 +151,7 @@ class BackupWrongClockTest {
 
     /** The storage gave the new file another name: it is still the one that stays. */
     @Test fun folderNameWasTaken() {
-        toFolder(); inYears(10, TestDocuments.root)
+        toFolder(); inYears(9, TestDocuments.root) // in one run at most three go
         val now = LocalDateTime.now()
         val taken = (0L..2L).map { File(TestDocuments.root, name(now.plusMinutes(it))).apply { writeText("TEST alt") }.name }
         val new = done(backup())
@@ -195,7 +199,7 @@ class BackupWrongClockTest {
         assertEquals(list, names(TestDocuments.root))
     }
 
-    /** With a right clock the new backup is the newest anyway: then the same files stay as before 771, whatever lies there. */
+    /** The copies made before a restore: with a right clock the same files stay as before 771, whatever lies there. */
     @Test fun rightClockKeepsTheSameFilesAsBefore() {
         val random = Random(771)
         val dir = File(app.cacheDir, "prune")
@@ -203,12 +207,12 @@ class BackupWrongClockTest {
             dir.deleteRecursively(); dir.mkdirs()
             val now = LocalDateTime.of(2026, 12, 25, 21, 4)
             val files = (List(random.nextInt(12)) { now.minusMinutes(random.nextLong(1, 20_000)) } + now)
-                .map { File(dir, BackupService.fileName(random.nextBoolean(), it, listOf(true, false, null).random(random))).apply { writeBytes(ByteArray(random.nextInt(1, 50))) } }.distinct()
+                .map { File(dir, BackupService.SAFETY_PREFIX + it.format(DateTimeFormatter.ofPattern("yyyy-MM-dd_HHmmss")) + ".zip").apply { writeBytes(ByteArray(random.nextInt(1, 50))) } }.distinct()
             val written = files.last(); val keep = listOf(3, 5).random(random); val budget = random.nextLong(1, 200)
             // The rule up to 770.
             var total = 0L
             val stay = files.sortedByDescending { it.name }.filterIndexed { i, f -> total += f.length(); !(i >= keep || (i >= 2 && total > budget)) }.map { it.name }.sorted()
-            BackupService.prune(files.shuffled(random), keep, budget, written)
+            BackupTidy.toDelete(files.shuffled(random), written, BackupService.SAFETY_PREFIX, keep, 0, budget, { it.name }, { it.length() }).forEach { it.delete() }
             assertEquals("round $round", stay, names(dir))
         }
     }

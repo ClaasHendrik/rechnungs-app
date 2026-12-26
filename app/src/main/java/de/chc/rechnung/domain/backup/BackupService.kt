@@ -25,9 +25,9 @@ import java.time.format.DateTimeFormatter
  *
  * A backup always contains everything: the database file, all settings and the
  * app's own files (scans of imported invoices, Vordruck photos). It is written
- *  1. as a local copy in app-private storage (last [LOCAL_KEEP] kept) — protects
+ *  1. as a local copy in app-private storage (what stays: [BackupTidy]) — protects
  *     against mistakes, not against losing the phone, and
- *  2. to the target the user picked (a folder: last [TARGET_KEEP] kept; or one
+ *  2. to the target the user picked (a folder: same rule with [TARGET_KEEP]; or one
  *     file that is overwritten — e.g. on Google Drive, which keeps old versions).
  *
  * Restoring REPLACES all data (no merging — merging two data sets could create
@@ -38,7 +38,16 @@ object BackupService {
     const val DB_NAME = "rechnungen.db"
     const val LOCAL_DIR = "backups"
     const val LOCAL_KEEP = 5
-    /** Copies on the device beyond the newest two are only kept up to this size, so photos don't fill the phone. */
+    /** The newest copy of each of the last days stays as well: at most 9 copies on the device and usually 14 in a folder. */
+    private const val KEEP_DAYS = 5
+    private const val SAFETY_KEEP = 3
+    /** Without any change a new backup is written after this time at the latest. */
+    private const val RENEW_DAYS = 30
+    private const val LOG_DONE = "Datensicherung"
+    private const val LOG_HELD = "Datensicherung angehalten"
+    /** What a backup writes into the log about itself. */
+    internal val LOG_ACTIONS = setOf(LOG_DONE, LOG_HELD)
+    /** Older copies on the device are only kept up to this size, so photos don't fill the phone. */
     const val LOCAL_BUDGET = 500L * 1024 * 1024
     /** App-private folder for work in progress; emptied when the app starts. */
     const val STAGING_DIR = "restore_tmp"
@@ -55,7 +64,10 @@ object BackupService {
         fileName.contains(MANUAL_MARK) -> "Manuelle Sicherung"
         fileName.contains(AUTO_MARK) -> "Automatische Sicherung"
         else -> "Sicherung"
-    }
+    } + Regex("_(\\d{1,3})\\.").find(fileName)?.let { " (${it.groupValues[1]})" }.orEmpty() // a second one in the same minute
+
+    fun sizeText(bytes: Long): String = if (bytes >= 1024 * 1024) "%.1f MB".format(java.util.Locale.GERMANY, bytes / 1024.0 / 1024.0)
+        else "${((bytes + 1023) / 1024).coerceAtMost(1023)} kB"
 
     /** Top-level entries of filesDir that are never part of a backup. */
     private val SKIP_TOP_LEVEL = setOf("datastore", LOCAL_DIR, STAGING_DIR, PcExport.CACHE_DIR, "profileInstalled", "profileinstaller_profileWrittenFor_lastUpdateTime.dat")
@@ -226,6 +238,17 @@ object BackupService {
     fun fileName(encrypted: Boolean, now: LocalDateTime = LocalDateTime.now(), manual: Boolean? = null): String =
         FILE_PREFIX + now.format(nameFmt) + (when (manual) { true -> MANUAL_MARK; false -> AUTO_MARK; null -> "" }) + if (encrypted) ".rabk" else ".zip"
 
+    /**
+     * 772: a second backup in the same minute gets „_2“ and does not replace the first, which may be the one from before
+     * „Übungsdaten löschen“. The number goes after the last one given, not into a gap: so the newer name also sorts as newer.
+     */
+    internal fun freeName(context: Context, name: String): String {
+        val stem = name.substringBeforeLast('.')
+        val same = Regex(Regex.escape(stem) + "(?:_(\\d+))?\\.(?:zip|rabk)")
+        val last = localDir(context).list().orEmpty().mapNotNull { same.matchEntire(it) }.maxOfOrNull { it.groupValues[1].toIntOrNull() ?: 1 } ?: return name
+        return "${stem}_${last + 1}.${name.substringAfterLast('.')}"
+    }
+
     fun mimeType(fileName: String): String = if (fileName.endsWith(".zip")) "application/zip" else "application/octet-stream"
 
     // ------------------------------------------------------------- run
@@ -237,39 +260,42 @@ object BackupService {
     }
 
     /**
-     * One backup run. Without [force] nothing is written when the data is
-     * unchanged since the last successful run (daily automatic backup).
+     * One backup run. Without [force] nothing is written when the data is unchanged since the last successful run and that
+     * backup is still there, on the device and at the target (daily automatic backup).
      */
-    suspend fun run(app: RechnungApp, force: Boolean, manual: Boolean = force): RunResult = mutex.withLock {
+    suspend fun run(app: RechnungApp, force: Boolean, manual: Boolean = force, now: Long = System.currentTimeMillis()): RunResult = mutex.withLock {
         val config = BackupConfig(app)
-        val now = System.currentTimeMillis()
+        val setup = config.setupVersion
         var opened: BackupContents? = null
         try {
             val contents = collect(app).also { opened = it }
-            val hash = withContext(Dispatchers.IO) { BackupArchive.fingerprint(contents) }
-            if (!force && hash == config.lastHash) {
+            val hash = withContext(Dispatchers.IO) { BackupCompare.valueOf(contents, contents.staging!!) }
+            // An unreadable password comes first: it is said every time.
+            if (!force && !config.passwordUnreadable && hash != null && hash == config.lastHash && withContext(Dispatchers.IO) { lastStillThere(app, config, now) }) {
                 config.recordUnchanged(now)
                 return@withLock RunResult.Unchanged
             }
+            withContext(Dispatchers.IO) { config.forgetComparison() }
             // 727 (review H4): fail closed – a password that was set but cannot be read never leads to an
             // unencrypted copy outside the device. The local copy (app-private, like the database itself) is kept.
             if (config.passwordUnreadable) {
-                val name = fileName(encrypted = false, manual = manual)
+                val name = freeName(app, fileName(encrypted = false, manual = manual))
                 withContext(Dispatchers.IO) { saveLocal(app, name, contents, null) }
                 val msg = "Das Backup-Passwort kann auf diesem Gerät nicht mehr gelesen werden. Auf das Sicherungsziel wurde deshalb nichts geschrieben " +
                     "(keine unverschlüsselte Kopie außerhalb des Geräts). Lokale Kopie wurde gespeichert. Bitte unter Datensicherung das Passwort neu festlegen."
                 config.recordError(msg, now)
-                de.chc.rechnung.domain.ExportLog.record(app, "Datensicherung angehalten", "Passwort nicht lesbar – nur lokale Kopie $name")
+                de.chc.rechnung.domain.ExportLog.record(app, LOG_HELD, "Passwort nicht lesbar – nur lokale Kopie $name")
                 return@withLock RunResult.Failed(msg)
             }
             val password = config.password
-            val name = fileName(encrypted = password != null, manual = manual)
+            val name = freeName(app, fileName(encrypted = password != null, manual = manual))
             val saved = withContext(Dispatchers.IO) { saveLocal(app, name, contents, password) }
             val target = config.targetUri
             val kind = config.targetKind
+            var placed: Uri? = null
             if (target != null && kind != null) {
                 try {
-                    withContext(Dispatchers.IO) { writeToTarget(app, kind, target, name, saved) }
+                    placed = withContext(Dispatchers.IO) { writeToTarget(app, kind, target, name, saved) }
                 } catch (e: Exception) {
                     // Our own reason says what to do; a refused access (permission withdrawn) comes from the system, so say it here.
                     val why = de.chc.rechnung.ui.components.ownReason(e)
@@ -279,8 +305,8 @@ object BackupService {
                     return@withLock RunResult.Failed(msg)
                 }
             }
-            config.recordSuccess(hash, now, name)
-            de.chc.rechnung.domain.ExportLog.record(app, "Datensicherung", name + (if (target != null) " → " + config.targetLabel else " (nur auf diesem Gerät)"), saved)
+            config.recordSuccess(hash, now, name, saved.length(), placed, startedWith = setup)
+            de.chc.rechnung.domain.ExportLog.record(app, LOG_DONE, name + (if (target != null) " → " + config.targetLabel else " (nur auf diesem Gerät)"), saved)
             RunResult.Done(name, if (target != null) config.targetLabel else null)
         } catch (e: Exception) {
             val msg = de.chc.rechnung.ui.components.failureText(e, "Backup fehlgeschlagen", "Backup fehlgeschlagen. Bitte versuchen Sie es noch einmal.")
@@ -295,39 +321,59 @@ object BackupService {
         }
     }
 
+    /**
+     * The last backup lies on the device and at the target, whole as far as the storage says, and is not too old. If in
+     * doubt no: then a new one is written, and a lost permission is noticed the same evening.
+     */
+    private fun lastStillThere(context: Context, config: BackupConfig, now: Long): Boolean = runCatching {
+        val last = config.last
+        // The next planned run could be too late for the 30 days. A date in the future: the clock was ahead.
+        val nextRun = if (config.frequency == BackupConfig.Frequency.WEEKLY) 7 else 1
+        val age = now - last.at
+        if (age < 0 || age > (RENEW_DAYS - nextRun) * DAY + DAY / 2) return false
+        if (last.size <= 0 || last.fileName.isEmpty() || File(localDir(context), last.fileName).length() != last.size) return false
+        val target = config.targetUri ?: return true
+        when (config.targetKind ?: return false) {
+            // Another phone can write the same file: only with the right size.
+            BackupConfig.TargetKind.FILE -> DocumentFile.fromSingleUri(context, target)?.let { sizeOf(context, it) } == last.size
+            BackupConfig.TargetKind.FOLDER -> {
+                val all = DocumentFile.fromTreeUri(context, target)?.listFiles().orEmpty()
+                val same = all.firstOrNull { it.uri == last.targetFile }
+                // The address of a file can change in a cloud, the name stays; but another phone can use the same name.
+                if (same != null) sizeOf(context, same).let { it == null || it == last.size }
+                else all.any { it.name == last.fileName && sizeOf(context, it) == last.size }
+            }
+        }
+    }.getOrDefault(false)
+    private const val DAY = 24L * 60 * 60 * 1000
+
     fun localDir(context: Context): File = File(context.filesDir, LOCAL_DIR).apply { mkdirs() }
 
     private fun saveLocal(context: Context, name: String, contents: BackupContents, password: String?): File {
         val file = File(localDir(context), name)
         writeChecked(contents, file, password)
-        prune(localDir(context).listFiles()?.filter { it.name.startsWith(FILE_PREFIX) && !it.name.endsWith(".part") }.orEmpty(), LOCAL_KEEP, written = file)
+        tidyLocal(context, file, FILE_PREFIX, LOCAL_KEEP, KEEP_DAYS)
         return file
     }
 
-    /**
-     * Keeps the newest [keep] files; beyond the newest two only while they fit into [budget]. The one just [written] counts
-     * as the newest whatever its name says: after the clock was put back, older copies carry a later time.
-     */
-    internal fun prune(files: List<File>, keep: Int, budget: Long = LOCAL_BUDGET, written: File? = null) {
-        var total = 0L
-        files.sortedWith(compareByDescending<File> { it == written }.thenByDescending { it.name }).forEachIndexed { i, f ->
-            total += f.length()
-            if (i >= keep || (i >= 2 && total > budget)) f.delete()
-        }
-    }
+    private fun tidyLocal(context: Context, written: File, prefix: String, newest: Int, days: Int) =
+        BackupTidy.toDelete(localDir(context).listFiles()?.filter { it.isFile }.orEmpty(), written, prefix, newest, days, LOCAL_BUDGET, { it.name }, { it.length() })
+            .forEach { if (it.path != written.path) it.delete() }
 
     /** Local backups and safety copies, newest first. */
     fun listLocalBackups(context: Context): List<File> =
         localDir(context).listFiles()?.filter { it.isFile && !it.name.endsWith(".part") && (it.name.startsWith(FILE_PREFIX) || it.name.startsWith(SAFETY_PREFIX)) }
             ?.sortedByDescending { it.lastModified() }.orEmpty()
 
-    private fun writeToTarget(context: Context, kind: BackupConfig.TargetKind, uri: Uri, name: String, source: File) = source.inputStream().use { input ->
+    /** Returns the address of the new file in a folder. */
+    private fun writeToTarget(context: Context, kind: BackupConfig.TargetKind, uri: Uri, name: String, source: File): Uri? = source.inputStream().use { input ->
         // The copy is open before the target is touched: opening the target empties it, and it can hold the only other backup.
         val resolver = context.contentResolver
         when (kind) {
             BackupConfig.TargetKind.FILE -> {
                 val out = runCatching { resolver.openOutputStream(uri, "wt") }.getOrNull() ?: resolver.openOutputStream(uri, "w")
                 (out ?: throw de.chc.rechnung.ui.components.Refusal("Die Datei lässt sich nicht beschreiben. Bitte wählen Sie das Sicherungsziel neu aus.")).use { input.copyTo(it) }
+                null
             }
             BackupConfig.TargetKind.FOLDER -> {
                 val dir = DocumentFile.fromTreeUri(context, uri) ?: throw de.chc.rechnung.ui.components.Refusal("Der Ordner wurde nicht gefunden. Bitte wählen Sie das Sicherungsziel neu aus.")
@@ -340,16 +386,25 @@ object BackupService {
                     runCatching { file.delete() }
                     throw e
                 }
-                val ours = dir.listFiles().filter { f ->
-                    val n = f.name.orEmpty()
-                    n.startsWith(FILE_PREFIX) && (n.endsWith(".zip") || n.endsWith(".rabk"))
-                }
-                // The new file stays whatever its name says (see [prune]). The storage may have named it differently.
-                val new = ours.firstOrNull { it.uri == file.uri } ?: (file.name ?: name).let { n -> ours.firstOrNull { it.name == n } }
-                ours.sortedWith(compareByDescending<DocumentFile> { it === new }.thenByDescending { it.name.orEmpty() }).drop(TARGET_KEEP).forEach { it.delete() }
+                // The new file stays whatever its name says. The storage may have named it differently.
+                val all = dir.listFiles().distinctBy { it.uri } // some storages list a file twice
+                val new = all.firstOrNull { it.uri == file.uri } ?: (file.name ?: name).let { n -> all.firstOrNull { it.name == n } }
+                // Not there, or the storage says that only a part of it is: then no older copy goes. (0: many name the size later.)
+                if (new == null || (sizeOf(context, new) ?: 0L) in 1 until source.length()) return@use file.uri
+                val nameOf = { f: DocumentFile -> if (f === new) name else f.name.orEmpty() }
+                val wanted = BackupTidy.toDelete(all, new, FILE_PREFIX, TARGET_KEEP, KEEP_DAYS, null, nameOf) { if (it === new) null else sizeOf(context, it) }
+                BackupTidy.net(wanted, all, new, FILE_PREFIX, TARGET_KEEP, name = nameOf)
+                    // Never the one just written, nor another file with its name.
+                    .forEach { old -> if (old.uri != file.uri && old.uri != new.uri && old.name != new.name) runCatching { old.delete() } }
+                new.uri
             }
         }
     }
+
+    /** The size the storage names, null if it names none ([DocumentFile.length] says 0 then). */
+    private fun sizeOf(context: Context, file: DocumentFile): Long? = runCatching {
+        context.contentResolver.query(file.uri, arrayOf(OpenableColumns.SIZE), null, null, null)?.use { c -> if (c.moveToFirst() && !c.isNull(0)) c.getLong(0) else null }
+    }.getOrNull()
 
     /** Display name of a picked folder or file, for the settings screen. */
     fun describeTarget(context: Context, kind: BackupConfig.TargetKind, uri: Uri): String = runCatching {
@@ -464,7 +519,7 @@ object BackupService {
             try {
                 collect(app).use { writeChecked(it, File(localDir(app), safetyName), null) }
             } catch (e: Exception) { staged.delete(); throw e }
-            prune(localDir(app).listFiles()?.filter { it.name.startsWith(SAFETY_PREFIX) && !it.name.endsWith(".part") }.orEmpty(), 3, written = File(localDir(app), safetyName))
+            tidyLocal(app, File(localDir(app), safetyName), SAFETY_PREFIX, SAFETY_KEEP, days = 0)
 
             // 2. App files, before settings and database: this is the step that could still fail, and it can be undone.
             val work = try { replaceFiles(app, contents) } catch (e: Exception) { deleteDatabaseFiles(staged); throw e }

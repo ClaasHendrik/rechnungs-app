@@ -1,0 +1,147 @@
+package de.chc.belege
+
+import androidx.compose.ui.test.hasClickAction
+import androidx.compose.ui.test.hasSetTextAction
+import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performTextInput
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.test.core.app.ApplicationProvider
+import androidx.test.ext.junit.runners.AndroidJUnit4
+import de.chc.rechnung.RechnungApp
+import de.chc.rechnung.belege.BelegeEntry
+import de.chc.rechnung.belege.Expense
+import de.chc.rechnung.belege.ExpenseLine
+import de.chc.rechnung.belege.bank.BankImport
+import de.chc.rechnung.data.TaxRateType
+import de.chc.rechnung.ui.theme.RechnungTheme
+import de.chc.verbund.KontorConnection
+import kotlinx.coroutines.runBlocking
+import org.json.JSONObject
+import org.junit.Assert.assertEquals
+import org.junit.Rule
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.annotation.Config
+import java.io.File
+import java.time.LocalDate
+import kotlin.random.Random
+import de.chc.verbund.KontorBelegeContract as C
+
+/** The same statement as CAMT and as CSV, noted down and booked, payments booked and a backup restored in between. TEST data only. */
+@RunWith(AndroidJUnit4::class)
+@Config(sdk = [34], qualifiers = "w411dp-h891dp-xxhdpi")
+class BankMixedCheck {
+    @get:Rule val compose = createComposeRule()
+    private val app: RechnungApp = ApplicationProvider.getApplicationContext()
+    private data class Pay(val n: Int, val day: Int, val name: String, val cents: Int, val text: String, val bookedFrom: Int, val dayBefore: Int)
+    private fun day(d: Int) = "%02d.12.2026".format(d)
+    private fun amount(c: Int) = "%d,%02d".format(c / 100, c % 100)
+    /** [at]: the day the file was fetched; what is not booked then stands there as noted down, with another day and text. */
+    private fun csv(p: List<Pay>, at: Int) = "Buchungstag;Verwendungszweck;Beguenstigter/Zahlungspflichtiger;Kontonummer/IBAN;Betrag;Info\n" + p.joinToString("\n") {
+        if (it.bookedFrom <= at) "${day(it.day)};${it.text};${it.name};DE00TEST;${amount(it.cents)};Umsatz gebucht"
+        else "${day(it.dayBefore)};${it.text} vorl;${it.name};;${amount(it.cents)};Umsatz vorgemerkt" }
+    private fun camt(p: List<Pay>, at: Int, refs: Boolean) = "<?xml version=\"1.0\" encoding=\"UTF-8\"?><Document xmlns=\"urn:iso:std:iso:20022:tech:xsd:camt.053.001.08\"><BkToCstmrStmt><Stmt>" + p.joinToString("") {
+        val b = it.bookedFrom <= at
+        "<Ntry><Amt Ccy=\"EUR\">${it.cents / 100}.${"%02d".format(it.cents % 100)}</Amt><CdtDbtInd>CRDT</CdtDbtInd><Sts>\n <Cd>${if (b) "BOOK" else "PDNG"}</Cd>\n</Sts><BookgDt><Dt>2026-12-${"%02d".format(if (b) it.day else it.dayBefore)}</Dt></BookgDt>" +
+            (if (refs && b) "<AcctSvcrRef>TESTREF${it.n}</AcctSvcrRef>" else "") +
+            "<NtryDtls><TxDtls><RltdPties><Dbtr><Pty><Nm>${it.name}</Nm></Pty></Dbtr>" + (if (b) "<DbtrAcct><Id><IBAN>DE00TEST</IBAN></Id></DbtrAcct>" else "") + "</RltdPties><RmtInf><Ustrd>${it.text}${if (b) "" else " vorl"}</Ustrd></RmtInf></TxDtls></NtryDtls></Ntry>"
+    } + "</Stmt></BkToCstmrStmt></Document>"
+    private fun read(text: String) = runBlocking {
+        val f = File(app.cacheDir, "TEST-mixed").apply { writeText(text) }
+        when (val o = BankImport.openFrom(app, android.net.Uri.fromFile(f))) {
+            is BankImport.Opened.Imported -> o.result
+            is BankImport.Opened.NeedsMapping -> BankImport.importCsv(app, o.csv, BankImport.guessMapping(o.csv.header)!!)!!
+        }
+    }
+
+    @Test fun anyOrderOfFiles() {
+        val faults = mutableListOf<String>(); var files = 0; var restored = 0; var booked = 0; var pending = 0; var onlyPending = 0
+        for (seed in 1..600) {
+            val r = Random(seed); val k = FakeKontor(app).install(); val sql = k.db.openHelper.writableDatabase
+            val all = List(r.nextInt(3, 12)) { n -> val d = r.nextInt(3, 9); Pay(n, d, "TEST ${r.nextInt(2)}", listOf(1000, 1050, 125000).random(r), "RE ${r.nextInt(3)}", d + r.nextInt(0, 3), d - r.nextInt(0, 3)) }
+            var at = 4; var inside = setOf<Int>(); var saved: Set<Int>? = null; val steps = StringBuilder(); val done = HashSet<Long>()
+            for (step in 1..r.nextInt(3, 8)) {
+                when (r.nextInt(6)) {
+                    0 -> { // the user books some
+                        runBlocking { app.database.bankLineDao().getAll() }.filter { it.status == "NEW" && r.nextInt(3) == 0 }.forEach { runBlocking { app.database.bankLineDao().setStatus(it.id, "BOOKED", 7) }; done += it.id; booked++ }
+                        steps.append("book; ")
+                    }
+                    1 -> if (saved == null) { for (t in listOf("bank_lines", "bank_csv_mappings")) { sql.execSQL("DROP TABLE IF EXISTS s_$t"); sql.execSQL("CREATE TABLE s_$t AS SELECT * FROM $t") }; saved = inside; steps.append("backup; ") }
+                        else { for (t in listOf("bank_lines", "bank_csv_mappings")) { sql.execSQL("DELETE FROM $t"); sql.execSQL("INSERT INTO $t SELECT * FROM s_$t") }; inside = saved; restored++; steps.append("restore; ")
+                            done.clear(); done += runBlocking { app.database.bankLineDao().getAll() }.filter { it.status == "BOOKED" }.map { it.id } }
+                    else -> {
+                        at += r.nextInt(0, 3); val part = all.filter { it.day <= at }.shuffled(r); if (part.isEmpty()) continue
+                        val kind = r.nextInt(3)
+                        val p = part.count { it.bookedFrom > at }; pending += p; files++
+                        val res = runCatching { read(if (kind == 0) csv(part, at) else camt(part, at, refs = kind == 1)) }
+                        steps.append("${listOf("csv", "camt+ref", "camt")[kind]}@$at; ")
+                        if (p == part.size) { onlyPending++; if (res.isSuccess) faults += "seed $seed $steps only noted down, but read" }
+                        else if (res.getOrNull()?.pending != p) faults += "seed $seed $steps pending ${res.getOrNull()?.pending} instead of $p ${res.exceptionOrNull()}"
+                        inside = inside + part.filter { it.bookedFrom <= at }.map { it.n }
+                    }
+                }
+                val want = all.filter { it.n in inside }.groupingBy { "${it.day}/${it.cents}/${it.name}/${it.text}" }.eachCount()
+                val lines = runBlocking { app.database.bankLineDao().getAll() }
+                val have = lines.groupingBy { "${it.bookingDate.dayOfMonth}/${Math.round(it.amount * 100)}/${it.counterparty}/${it.reference}" }.eachCount()
+                if (want != have) { faults += "seed $seed $steps MISSING ${want - have.filter { want[it.key] == it.value }.keys} HAVE ${have - want.filter { have[it.key] == it.value }.keys}"; break }
+                if (lines.filter { it.status == "BOOKED" }.map { it.id }.toSet() != done) { faults += "seed $seed $steps booked ones changed"; break }
+            }
+        }
+        println("MIXED ${faults.size} faults; files $files, noted down $pending, only noted down $onlyPending, booked $booked, restored $restored"); faults.take(6).forEach { println("MIXED $it") }
+        assertEquals(0, faults.size)
+    }
+
+    /** First a CSV with the wrong columns, then the right ones, then the CAMT of the same days: measured. */
+    @Test fun camtAfterAnotherChoiceOfColumns() {
+        val p = (1..3).map { Pay(it, it + 2, "TEST $it", 1000 * it, "RE $it", 0, 0) }
+        for (reference in listOf(1, -1)) for (then in listOf(false, true)) {
+            FakeKontor(app).install()
+            val c = BankImport.parseCsv(csv(p, 30).toByteArray()); val right = BankImport.guessMapping(c.header)!!
+            runBlocking { BankImport.importCsv(app, c, right.copy(counterparty = -1, reference = reference)); if (then) BankImport.importCsv(app, c, right) }
+            read(camt(p, 30, true))
+            println("MIXED first without a name, text ${reference == 1}, then right columns $then, then CAMT: ${runBlocking { app.database.bankLineDao().getAll() }.size} of 3")
+        }
+    }
+
+    private var shown by androidx.compose.runtime.mutableIntStateOf(0)
+    private var id by androidx.compose.runtime.mutableLongStateOf(0L)
+    private var done = 0
+    private fun there(t: String) = compose.onAllNodes(hasText(t, substring = true), useUnmergedTree = true).fetchSemanticsNodes().isNotEmpty()
+
+    /** Each read of a split receipt missed in turn; then again, a note, save. */
+    @Test fun everyReadOfASplitReceiptMissed() {
+        val faults = mutableListOf<String>(); val ops = mutableListOf<String>(); var n = 1; var set = false
+        while (true) {
+            val kontor = FakeKontor(app).install(); KontorConnection.retry()
+            val parts = listOf(TaxRateType.STANDARD to 30.01, TaxRateType.REDUCED to 19.98, TaxRateType.STANDARD to 0.01)
+            val rid = runBlocking { kontor.db.expenseDao().upsert(Expense(date = LocalDate.of(2026, 12, 1), supplier = "TEST Markt", gross = 50.0, taxRate = TaxRateType.STANDARD)).also { i ->
+                kontor.db.expenseLineDao().insertAll(parts.map { ExpenseLine(expenseId = i, taxRate = it.first, gross = it.second, category = "OTHER") }) } }
+            val real = app.database.call; var seen = 0; var missed: String? = null; ops.clear()
+            app.database.call = { m, a, e -> synchronized(ops) { val op = a?.takeIf { it.startsWith("{") }?.let { JSONObject(it).optString("op") } ?: m; ops += op; if (++seen == n) { missed = op; null } else real(m, a, e) } }
+            done = 0; id = rid; shown++
+            if (!set) { set = true; compose.setContent { RechnungTheme { key(shown) { BelegeEntry.ExpenseEditor(id, onDone = { done++ }) } } } }
+            compose.waitUntil(30_000) { compose.waitForIdle(); there("Kontor hat gerade nicht geantwortet") || there("Lieferant / Geschäft") }
+            repeat(5) { Thread.sleep(50); compose.waitForIdle() }
+            val said = there("Kontor hat gerade nicht geantwortet"); val reads = ops.toList()
+            val hit = missed
+            app.database.call = real
+            if (!there("Lieferant / Geschäft")) { compose.runOnUiThread { KontorConnection.retry() }; compose.waitUntil(30_000) { compose.waitForIdle(); there("Lieferant / Geschäft") } }
+            compose.onNode(hasSetTextAction() and hasText("Notiz", substring = true)).performScrollTo().performTextInput("TEST Notiz")
+            compose.onNode(hasText("Beleg speichern") and hasClickAction()).performScrollTo().performClick()
+            compose.waitUntil(30_000) { compose.waitForIdle(); done == 1 }
+            val have = runBlocking { kontor.db.expenseLineDao().forExpense(rid) }.map { it.taxRate to it.gross }; val e = runBlocking { kontor.db.expenseDao().getById(rid) }!!
+            println("RECEIPT read $n missed: $hit, said $said, parts $have, sum ${e.gross}, note ${e.note}${if (hit == null) ", reads $reads" else ""}")
+            if (have != parts || e.gross != 50.0 || e.note != "TEST Notiz") faults += "$n $hit: $have ${e.gross} ${e.note}"
+            if (hit == null || n > 25) break
+            n++
+        }
+        KontorConnection.retry()
+        assertEquals(emptyList<String>(), faults)
+    }
+}

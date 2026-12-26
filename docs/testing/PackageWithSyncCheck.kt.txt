@@ -1,0 +1,55 @@
+package de.chc.rechnung.safety
+
+import androidx.test.core.app.ApplicationProvider
+import androidx.test.ext.junit.runners.AndroidJUnit4
+import de.chc.rechnung.RechnungApp
+import de.chc.rechnung.data.AttributeOption
+import de.chc.rechnung.data.Product
+import de.chc.rechnung.data.TaxRateType
+import de.chc.rechnung.domain.PriceMatrix
+import de.chc.rechnung.domain.PriceTables
+import de.chc.rechnung.domain.UnitSeeds
+import de.chc.rechnung.pakete.PaketInstaller
+import de.chc.rechnung.pakete.PaketKatalog
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.async
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.withTimeoutOrNull
+import org.junit.Assert.assertEquals
+import org.junit.Test
+import org.junit.runner.RunWith
+
+/** The firewood package brings its price table while the price list is brought in line. TEST data only. */
+@RunWith(AndroidJUnit4::class)
+class PackageWithSyncCheck {
+    @Test fun packageAndSync() = runBlocking {
+        val app: RechnungApp = ApplicationProvider.getApplicationContext(); val db = app.database
+        UnitSeeds.ensureSeeded(db); val u = db.unitDao().findByLabel("Stück")!!.id
+        val farbe = PriceTables.newCategory(db, "TEST Farbe").id; val art = PriceTables.newCategory(db, "TEST Art").id
+        repeat(8) { db.attributeOptionDao().upsert(AttributeOption(categoryId = art, label = "TEST Art $it", sortOrder = it)) }
+        db.attributeOptionDao().upsert(AttributeOption(categoryId = farbe, label = "TEST rot", sortOrder = 0))
+        PriceTables.create(db, "TEST Andere", u, TaxRateType.STANDARD, listOf(farbe, art))
+        val paket = PaketKatalog::class.java.methods.filter { it.parameterCount == 0 && it.returnType.simpleName == "Branchenpaket" }
+            .map { it.invoke(PaketKatalog) as de.chc.rechnung.pakete.Branchenpaket }.first { it.priceTables.isNotEmpty() }
+        val own = CoroutineScope(SupervisorJob() + Dispatchers.Default)
+        var tables = 0
+        repeat(60) { i ->
+            db.priceMatrixGroupDao().findByName("Brennholz")?.let { PriceTables.delete(db, it) }
+            val plan = PaketInstaller.plan(app, paket, emptyMap()); tables += plan.newTables.size
+            db.attributeOptionDao().upsert(AttributeOption(categoryId = farbe, label = "TEST neu $i", sortOrder = 10 + i))
+            val install = own.async { PaketInstaller.apply(app, plan) }
+            delay((i % 15).toLong())
+            val sync = own.async { PriceMatrix.syncAll(db) }
+            if (withTimeoutOrNull(20_000) { sync.await(); install.await() } == null) {
+                val write = own.async { db.productDao().upsert(Product(name = "TEST danach", unit = "Stück", unitId = u)) }
+                println("BLOCKED package at round ${i + 1}: sync done ${sync.isCompleted}, package done ${install.isCompleted}, another save within 5 s: ${withTimeoutOrNull(5_000) { write.await() } != null}")
+                throw AssertionError("blocked at round ${i + 1}")
+            }
+            assertEquals("round $i", (2 + i) * 8, db.productDao().getAll().count { it.name.startsWith("TEST") })
+        }
+        println("PACKAGE 60 rounds, not blocked, $tables tables")
+    }
+}

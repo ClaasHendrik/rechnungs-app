@@ -233,12 +233,14 @@ fun OfferEditorScreen(offerId: Long, onDone: () -> Unit, onOpenInvoice: (Long) -
 
     fun toast(text: String) = android.widget.Toast.makeText(context, text, android.widget.Toast.LENGTH_SHORT).show()
 
-    /** Renders the stored offer; a draft is saved first so the PDF shows what is on screen. */
-    suspend fun renderOffer(): Pair<OfferRenderData, android.graphics.pdf.PdfDocument>? {
+    /** The stored offer; a draft is saved first so the PDF shows what is on screen. */
+    suspend fun offerData(): OfferRenderData? {
         if (!locked) persist() ?: return null
-        val data = OfferRenderDataLoader.load(app, savedId) ?: return null
-        return data to OfferPdfRenderer.render(data)
+        return OfferRenderDataLoader.load(app, savedId)
     }
+
+    /** The offer as PDF. The caller hands the document on to [InvoicePrinting], which closes it. */
+    suspend fun renderOffer(): Pair<OfferRenderData, android.graphics.pdf.PdfDocument>? = offerData()?.let { it to OfferPdfRenderer.render(it) }
 
     de.chc.rechnung.ui.input.OnShortcut(de.chc.rechnung.ui.input.Shortcut.SAVE, enabled = loaded && !locked && savedId != 0L) {
         scope.launch {
@@ -303,9 +305,9 @@ fun OfferEditorScreen(offerId: Long, onDone: () -> Unit, onOpenInvoice: (Long) -
             HorizontalDivider()
             PositionsHeader(
                 canAdd = !locked, hasCatalog = products.isNotEmpty(), onFromCatalog = { showProductPicker = true },
-                onFree = { lines.add(EditableOrderLine()) }
+                onFree = { lines.add(EditableOrderLine()); newPosition.added(lines.last().uiKey, NewPosition.Cursor.DESCRIPTION) }
             )
-            lines.forEachIndexed { index, line ->
+            lines.forEachIndexed { index, line -> key(line.uiKey) {
                 if (locked) {
                     de.chc.rechnung.ui.components.AlignedCard(Modifier.fillMaxWidth()) {
                         Column(Modifier.padding(horizontal = de.chc.rechnung.ui.components.Gap.cardBleed, vertical = 12.dp)) {
@@ -320,7 +322,7 @@ fun OfferEditorScreen(offerId: Long, onDone: () -> Unit, onOpenInvoice: (Long) -
                         onChange = { lines[index] = it }, onRemove = { scope.launch { snackbar.removeWithUndo(lines, index, canUndo = { current?.isDraft != false }) } }
                     )
                 }
-            }
+            } }
             HorizontalDivider()
             Text("Gesamt: ${eurFmtOffer.format(totals.grossTotal)}", fontWeight = FontWeight.Bold, style = MaterialTheme.typography.titleMedium, modifier = Modifier.fillMaxWidth(), textAlign = androidx.compose.ui.text.style.TextAlign.End)
 
@@ -440,7 +442,7 @@ fun OfferEditorScreen(offerId: Long, onDone: () -> Unit, onOpenInvoice: (Long) -
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     OutlinedButton(onClick = {
                         scope.launch {
-                            val (data, _) = renderOffer() ?: return@launch
+                            val data = offerData() ?: return@launch
                             InvoicePrinting.print(context, data.fileBaseName, InvoiceTemplate(name = "Angebot", mode = TemplateMode.FORM_LAYOUT)) {
                                 OfferPdfRenderer.render(data)
                             }
@@ -496,7 +498,7 @@ fun OfferEditorScreen(offerId: Long, onDone: () -> Unit, onOpenInvoice: (Long) -
                         ListItem(
                             headlineContent = { Text(product.name) },
                             supportingContent = { ProductPickerSupporting(product, summary) },
-                            modifier = Modifier.clickable { lines.add(EditableOrderLine.fromProduct(product)); newPosition.added(lines.last().uiKey); showProductPicker = false }
+                            modifier = Modifier.clickable { lines.add(EditableOrderLine.fromProduct(product)); newPosition.added(lines.last().uiKey, NewPosition.Cursor.AMOUNT); showProductPicker = false }
                         )
                         HorizontalDivider()
                     }
