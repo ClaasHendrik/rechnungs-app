@@ -1,0 +1,139 @@
+package de.chc.rechnung.safety
+
+import android.content.*
+import android.database.*
+import android.net.Uri
+import android.os.*
+import android.provider.DocumentsContract
+import android.provider.DocumentsContract.Document
+import androidx.test.core.app.ApplicationProvider
+import androidx.test.ext.junit.runners.AndroidJUnit4
+import de.chc.rechnung.RechnungApp
+import de.chc.rechnung.data.*
+import de.chc.rechnung.domain.*
+import de.chc.rechnung.domain.backup.*
+import kotlinx.coroutines.runBlocking
+import org.junit.*
+import org.junit.Assert.*
+import org.junit.runner.RunWith
+import org.robolectric.Robolectric
+import java.io.File
+import java.time.LocalDateTime
+
+/** A storage that can behave in every odd way a cloud app might. */
+class Odd : ContentProvider() {
+    class E(var id: String, var name: String, val f: File)
+    override fun onCreate() = true
+    private fun e(u: Uri) = all.firstOrNull { it.id == DocumentsContract.getDocumentId(u) }
+    override fun query(uri: Uri, projection: Array<out String>?, s: String?, a: Array<out String>?, o: String?): Cursor {
+        val c = MatrixCursor(projection!!)
+        fun row(x: E?) { val r = c.newRow(); r.add(Document.COLUMN_DOCUMENT_ID, x?.id ?: "root").add(Document.COLUMN_DISPLAY_NAME, x?.name ?: "root")
+            r.add(Document.COLUMN_MIME_TYPE, if (x == null) Document.MIME_TYPE_DIR else "application/zip").add(Document.COLUMN_FLAGS, if (x == null) Document.FLAG_DIR_SUPPORTS_CREATE else Document.FLAG_SUPPORTS_WRITE or Document.FLAG_SUPPORTS_DELETE)
+            if (x != null) r.add(Document.COLUMN_SIZE, size(x)) }
+        if (uri.lastPathSegment == "children") all.filter(listed).forEach { row(it); if (twice(it)) row(it) }
+        else if (DocumentsContract.getDocumentId(uri) == "root") row(null) else e(uri)?.let { row(it) }
+        return c
+    }
+    override fun call(method: String, arg: String?, extras: Bundle?): Bundle? {
+        @Suppress("DEPRECATION") val uri = extras!!.getParcelable<Uri>("uri")!!
+        if (method == "android:deleteDocument") { if (deleteFails) throw IllegalStateException("TEST"); all.remove(e(uri)); return Bundle() }
+        val n = E("new" + ++count, rename(extras.getString(Document.COLUMN_DISPLAY_NAME)!!), File(dir, "f$count").apply { createNewFile() }); all += n
+        return Bundle().apply { putParcelable("uri", DocumentsContract.buildDocumentUriUsingTree(uri, n.id)) }
+    }
+    override fun openFile(uri: Uri, m: String): ParcelFileDescriptor {
+        val x = e(uri)!!; onOpen()
+        return ParcelFileDescriptor.open(x.f, ParcelFileDescriptor.parseMode(m)).also { if (moves) x.id = "moved" + x.id }
+    }
+    override fun getType(uri: Uri): String? = null
+    override fun insert(uri: Uri, v: ContentValues?): Uri? = null
+    override fun delete(uri: Uri, s: String?, a: Array<out String>?) = 0
+    override fun update(uri: Uri, v: ContentValues?, s: String?, a: Array<out String>?) = 0
+    companion object {
+        val all = mutableListOf<E>(); var count = 0; lateinit var dir: File
+        var size: (E) -> Long? = { it.f.length() }; var listed: (E) -> Boolean = { true }; var twice: (E) -> Boolean = { false }
+        var rename: (String) -> String = { it }; var onOpen: () -> Unit = {}; var moves = false; var deleteFails = false
+        fun reset() { all.clear(); count = 0; size = { it.f.length() }; listed = { true }; twice = { false }; rename = { it }; onOpen = {}; moves = false; deleteFails = false }
+    }
+}
+
+@RunWith(AndroidJUnit4::class)
+class OddStorageTest {
+    private val app: RechnungApp get() = ApplicationProvider.getApplicationContext()
+    private val config get() = BackupConfig(app)
+    private val local get() = BackupService.localDir(app)
+    private val P = BackupService.FILE_PREFIX
+    private fun say(s: String) = File(System.getenv("ZOUT")!!).appendText(s.replace(P, "") + "\n")
+    @Before fun place() {
+        AppDatabase.closeAndReset(); Odd.reset(); Odd.dir = File(app.cacheDir, "odd").apply { deleteRecursively(); mkdirs() }
+        Robolectric.buildContentProvider(Odd::class.java).create("zz.odd")
+        config.password = null; config.clearTarget(); local.listFiles()!!.forEach { it.delete() }; folder(); customer("TEST 1")
+    }
+    private fun folder() = config.setTarget(BackupConfig.TargetKind.FOLDER, DocumentsContract.buildTreeDocumentUri("zz.odd", "root"), "TEST Ordner")
+    private fun file() { Odd.all += Odd.E("one", "Kontor.zip", File(Odd.dir, "one").apply { createNewFile() }); config.setTarget(BackupConfig.TargetKind.FILE, DocumentsContract.buildDocumentUri("zz.odd", "one"), "TEST Datei") }
+    private fun customer(n: String) = runBlocking { app.database.customerDao().upsert(Customer(name = n)) }
+    private fun put(id: String, name: String) { Odd.all += Odd.E(id, name, File(Odd.dir, "x$id").apply { writeText("TEST") }) }
+    private fun evenings(r: IntRange, tag: String = "old", shift: Long = 0) = r.forEach { put("$tag$it", BackupService.fileName(false, LocalDateTime.now().minusDays(it.toLong()).plusHours(shift), manual = false)) }
+    private fun auto(at: Long = System.currentTimeMillis()) = runBlocking { BackupService.run(app, force = false, manual = false, now = at) }
+    private fun hand() = runBlocking { BackupService.run(app, force = true) }
+    private fun whole(f: File) = runCatching { BackupArchive.openFile(f, null).use { BackupArchive.ENTRY_DATABASE in BackupArchive.hashes(it) } }.getOrDefault(false)
+    private fun state(what: String, r: Any) {
+        val new = Odd.all.any { "new" in it.id && whole(it.f) }; val foreign = Odd.all.count { it.id.startsWith("foreign") }
+        say("$what: ${r.javaClass.simpleName}, new there $new, yesterday there ${Odd.all.any { it.id == "old1" }}, foreign $foreign, older copies ${Odd.all.count { "new" !in it.id && !it.id.startsWith("foreign") }} (${Odd.all.filter { "new" !in it.id && !it.id.startsWith("foreign") }.map { it.id }})")
+    }
+    private fun ready() { evenings(1..12); put("foreignA", "Urlaub.zip"); put("foreignB", P + "2020-01-01_2100 wichtig.zip") }
+
+    @Test fun stay_plain() { ready(); state("plain", hand()) }
+    @Test fun stay_everySizeIsZero() { ready(); Odd.size = { 0L }; state("size always 0, 1st", hand()); customer("TEST 2"); state("size always 0, 2nd", auto()) }
+    @Test fun stay_recentSizesLate() { ready(); Odd.size = { if (it.id in listOf("old1", "old2", "old3") || "new" in it.id) 0L else it.f.length() }; state("size of the last three and the new one 0", hand()) }
+    @Test fun stay_listedLate() { ready(); Odd.listed = { "new" !in it.id }; state("new one not listed", hand()) }
+    @Test fun stay_listedTwice() { ready(); Odd.twice = { "new" in it.id }; state("new one listed twice", hand()) }
+    @Test fun stay_listedTwiceClockBack() { (1..12).forEach { put("later$it", BackupService.fileName(false, LocalDateTime.now().plusHours(it.toLong()), true)) }; Odd.twice = { "new" in it.id }; state("listed twice, twelve dated some hours later", hand()) }
+    @Test fun stay_allTwice() { ready(); Odd.twice = { true }; state("all listed twice", hand()) }
+    @Test fun stay_deleteFails() { ready(); Odd.deleteFails = true; state("deleting fails", hand()) }
+    @Test fun stay_renames() { ready(); Odd.rename = { "Kopie von $it" }; state("storage renames", hand()) }
+    @Test fun stay_renamesAndMoves() { ready(); Odd.rename = { it.replace(".zip", " (1).zip") }; Odd.moves = true; repeat(3) { customer("TEST n$it"); state("renames and moves, run ${it + 1}", auto()) } }
+    @Test fun stay_partArrived() { ready(); Odd.size = { if ("new" in it.id) 100L else it.f.length() }; state("only a part of the new one, by hand", hand()); say("   shown error: ${config.lastError}") }
+    @Test fun stay_twoClocks() {
+        for (hours in listOf(-49L, -5L, 5L, 49L)) { Odd.reset(); evenings(1..5); evenings(0..5, "other", hours); state("other phone's clock $hours h", hand()) }
+    }
+    @Test fun stay_quietPhoneBesideABusyOne() { put("quiet", BackupService.fileName(false, LocalDateTime.now().minusDays(20), manual = false)); evenings(1..10); state("quiet phone's only copy, 20 days old", hand()) }
+
+    private fun u(what: String, r: BackupService.RunResult, want: String) = say("${if (r.javaClass.simpleName == want) "ok   " else "WRONG"} $what: $r")
+    @Test fun same_restoreOlder() {
+        auto(); val a = local.listFiles()!!.single(); customer("TEST 2"); auto(); u("before", auto(), "Unchanged")
+        runBlocking { BackupService.restore(app, (BackupService.inspect(app, a, null) as BackupService.Inspection.Ok).contents) }; AppDatabase.closeAndReset()
+        u("evening after restoring an older one", auto(), "Done"); u("one later", auto(), "Unchanged")
+    }
+    @Test fun same_files() {
+        val d = File(app.filesDir, "photos-test").apply { mkdirs() }; val f = File(d, "TEST.jpg").apply { writeText("aaaa"); setLastModified(1_700_000_000_000) }
+        auto(); f.writeText("bbbb"); f.setLastModified(1_700_000_000_000); u("other file, same size and time", auto(), "Done")
+        val g = File(d, "TEST2.jpg").apply { writeText("x") }; u("photo added", auto(), "Done"); g.delete(); u("photo removed", auto(), "Done"); u("nothing", auto(), "Unchanged")
+        File(d, "A").writeText("BC"); auto(); File(d, "A").delete(); File(d, "AB").writeText("C"); u("name and content shifted", auto(), "Done")
+        f.setLastModified(1_800_000_000_000); u("only the time of a file", auto(), "Unchanged")
+    }
+    @Test fun same_order() {
+        repeat(3) { customer("TEST o$it") }; auto(); val db = app.database.openHelper.writableDatabase
+        db.query("PRAGMA wal_checkpoint(TRUNCATE)").use { it.moveToFirst() }; db.execSQL("VACUUM"); u("database packed anew", auto(), "Unchanged")
+        db.execSQL("UPDATE customers SET name = 'TEST x' WHERE name = 'TEST o1'"); db.execSQL("UPDATE customers SET name = 'TEST o1' WHERE name = 'TEST x'"); u("changed and changed back", auto(), "Unchanged or Done")
+        db.execSQL("UPDATE customers SET name = CASE name WHEN 'TEST o1' THEN 'TEST o2' WHEN 'TEST o2' THEN 'TEST o1' ELSE name END"); u("two customers' names swapped", auto(), "Done")
+    }
+    @Test fun same_twoPhonesOneFolder() {
+        put("other", BackupService.fileName(false, LocalDateTime.now(), manual = false)); Odd.size = { null }; Odd.rename = { if (Odd.all.any { x -> x.name == it }) it.replace(".zip", " (1).zip") else it }
+        auto(); u("before", auto(), "Unchanged"); Odd.all.removeAll { "new" in it.id }; u("ours gone, the other phone's has our name, no sizes", auto(), "Done")
+    }
+    @Test fun same_twoPhonesOneFile() {
+        Odd.size = { null }; file(); auto(); u("before", auto(), "Unchanged"); File(Odd.dir, "one").writeText("TEST other phone"); u("one file, written by another phone, no size", auto(), "Done")
+        Odd.size = { it.f.length() }; u("the same, size named", auto(), "Done")
+    }
+    @Test fun same_changedWhileRunning() {
+        Odd.onOpen = { Odd.onOpen = {}; config.password = "TEST-Passwort-1234" }; auto(); u("password set while a run writes", auto(), "Done"); config.password = null; customer("TEST 5")
+        Odd.onOpen = { Odd.onOpen = {}; file() }; auto(); u("target changed while a run writes", auto(), "Done")
+        customer("TEST 6"); Odd.onOpen = { Odd.onOpen = {}; customer("TEST while writing") }; auto(); u("customer added while a run writes", auto(), "Done")
+    }
+    @Test fun same_clock() { val n = System.currentTimeMillis(); val d = 86_400_000L
+        auto(n + 400 * d); u("clock was a year ahead", auto(n), "Done"); u("next evening", auto(n + d), "Unchanged"); u("clock a year back", auto(n - 365 * d), "Done"); u("right again", auto(n + 2 * d), "Done"); u("next", auto(n + 3 * d), "Unchanged") }
+    @Test fun same_half() { auto(); val x = Odd.all.last(); val b = x.f.readBytes(); x.f.writeBytes(b.copyOf(b.size / 2)); u("half a copy, size named", auto(), "Done")
+        val y = Odd.all.last(); y.f.writeBytes(ByteArray(10)); Odd.size = { null }; u("half a copy, no size", auto(), "Unchanged"); Odd.size = { 0L }; u("size 0", auto(), "Done") }
+    @Test fun same_practice() { runBlocking { de.chc.rechnung.guide.GuideSeed.base(app); auto(); SampleData.load(app); u("practice data on", auto(), "Done"); u("quiet", auto(), "Unchanged")
+        PracticeData.delete(app); u("practice data deleted", auto(), "Done"); u("quiet", auto(), "Unchanged") } }
+}

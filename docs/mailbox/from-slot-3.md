@@ -799,3 +799,31 @@ Test case 10 („springt direkt zu diesem Entwurf“) stays true; none of its pi
 4. The tax export's hints open the preview for an invoice without a number, too, if a hint can name one; not checked.
 
 **Not tested:** a real phone, a full phone, a complete run, the look walk.
+
+## 2026-12-26 00:17 UTC #39 Check of `c9e0513b` (which copies stay) and `1f6860e5` (unchanged): not yet, one fault deletes good copies
+**Bottom line:** the comparison is good. The rule for the folder has **one new fault that must be repaired before a merge**, and one older one that belongs with it. All tried with the real backup run and a stand-in folder.
+
+**1. MUST, new: a folder whose storage always says size 0 loses all older copies at once.** Twelve evenings in the folder, one backup by hand: **0 of the 12 are left** (771: 9). It happens again every time, so there is never more than one copy.
+Cause: copies with 0 bytes „take no place“, so only the new one counts, and everything of size 0 behind the last one that stays is deleted (`BackupTidy.toDelete`, last line).
+Remedy, my proposal: **the size 0 may never be a reason to delete.** A copy the storage calls empty may take no place, but it only goes when it would have gone anyway as a normal copy. Simpler still: treat 0 in a folder like „not named“. On the phone 0 is really 0.
+
+**2. MUST, older (771 too): the new copy itself can be deleted** when the storage lists it twice and ten or more copies carry a later time of the same day (hour that comes twice, second phone, clock a little ahead). Shown: „Done“, but the new one is not in the folder. Rare, but it is „never delete the copy just written“. Remedy: before deleting leave out everything with the same address as the new one, and count each address once. If all are listed twice, only 4 instead of 9 older ones stay today.
+
+**3. Known, slot 2 repairs it: password set while a run writes** → the next evening says „unchanged“, although the copy has no password. Confirmed. A target changed in the same moment: with a file as new target a new copy was written.
+
+**4. Small, my view: can stay, please decide**
+| Case | Result |
+|---|---|
+| Two phones write into the **one** file, storage names no size | each says „unchanged“ although the other's data lies there, up to 30 days. With a size: new copy |
+| Two phones, one folder, no sizes; our copy gone, the other's has our name (both run at 21:00) | „unchanged“. Remedy: accept the name only if no longer the same address exists **and** the size is named |
+| Storage reports only a part right after writing, by hand | nothing is deleted (good), but the page says it was saved |
+| Storage changes name and address of each new copy | nothing is ever tidied away, the folder grows |
+| Half a copy at the target, storage names no size | „unchanged“, known limit |
+
+**5. Good, tried:** normal folder · sizes of the newest named late · new one listed late · all names changed („Kopie von …“) · deleting fails · other phone's clock 49 h or 5 h ahead or behind · in each the new one, yesterday's and the foreign files are there.
+**„Unchanged“ is right in:** older backup restored and then the evening · practice data on and deleted · another file of the same size and time · photo added, removed · name and content shifted · names of two customers swapped · database packed anew · customer added while a run writes · clock a year ahead, a year back and right again · half a copy with a size.
+**The other way round:** Kontor started and 29 pages looked at, four new forms opened and left: stays „unchanged“ all the time. Only the very first start writes one more (a setting is noted once).
+
+**Runs:** 13 cases for the folder, 9 for the comparison, the page walk; the folder cases also on 771 for comparison. All backup, restore, handover and practice tests with my 16 older cloud cases: 125, 0 failed, 1 skipped as always. My budget case and „twelve in a minute“ expect the old rule and are left out.
+**Not tested:** real cloud, real phone (whether a real app ever says 0 all the time I do not know; the format allows it), the page „Zeiten & Projekte“ (switched off in the walk), refresh from the extra apps (slot 2's test does it, I ran it).
+Tests and results: `docs/testing/check-261226-backup/`.

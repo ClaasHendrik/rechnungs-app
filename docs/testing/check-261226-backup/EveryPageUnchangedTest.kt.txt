@@ -1,0 +1,33 @@
+package de.chc.rechnung.safety
+
+import androidx.compose.ui.test.*
+import androidx.test.ext.junit.runners.AndroidJUnit4
+import de.chc.rechnung.guide.*
+import de.chc.rechnung.domain.SampleData
+import de.chc.rechnung.domain.backup.*
+import kotlinx.coroutines.runBlocking
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.annotation.Config
+import org.robolectric.annotation.GraphicsMode
+import java.io.File
+
+/** Looks at every page, changes nothing: does the evening run still say „unchanged“? */
+@RunWith(AndroidJUnit4::class) @GraphicsMode(GraphicsMode.Mode.NATIVE) @Config(qualifiers = PHONE_GUIDE)
+class EveryPageUnchangedTest : GuideHarness() {
+    private fun say(s: String) = File(System.getenv("ZOUT")!!).appendText(s + "\n")
+    private fun run() = runBlocking { BackupService.run(app, force = false, manual = false) }
+    private fun content() = runBlocking { BackupService.collect(app).use { c -> c.files.mapValues { (_, b) -> b.open().use { it.readBytes().contentHashCode() } } + org.json.JSONObject(c.settingsJson).let { j -> j.keys().asSequence().associate { "setting:$it" to j.get(it).toString().hashCode() } } } }
+    @Test fun walk() {
+        seedBase(); runBlocking { SampleData.load(app) }
+        val start = run(); var before = content(); var last = 0
+        fun look(what: String) { compose.waitForIdle(); Thread.sleep(200); compose.waitForIdle(); val r = run(); val now = content()
+            if (r != BackupService.RunResult.Unchanged) { val k = (before.keys + now.keys).filter { before[it] != now[it] && "protokoll" !in it }; say("$what -> ${r.javaClass.simpleName}, changed: ${k.ifEmpty { listOf("rows in the database") }}") } else last++; before = now }
+        say("first $start"); startApp(); look("app started")
+        for (p in listOf("Start", "Kunden", "Verkauf", "Geld", "Mehr", "Rechnungen", "Angebote", "Wiederkehrende Rechnungen", "Aufträge", "Zeiten & Projekte", "Artikel & Leistungen", "Vordrucke", "Optionen", "Darstellung", "Branchenpaket", "Datensicherung", "Testbereich", "Preistabellen & Merkmale", "Rechtliches & Lizenzen",
+            "DATEV-Einstellungen", "Kontor am PC", "Nummernformate", "Kontakte exportieren / importieren", "Zusatzbereiche", "Umstieg auf Kontor", "Erste Schritte", "Belege & Ausgaben", "Empfangene E-Rechnungen", "Export für Steuerberater", "Offene Posten"))
+            { val ok = runCatching { goTo(p) }.isSuccess; look(if (ok) p else "$p (not reached)"); if (!ok) say("not reached: $p") }
+        for (n in listOf("Neue Rechnung" to "Rechnungen", "Neues Angebot" to "Angebote", "Neuer Auftrag" to "Aufträge", "Neuer Kunde" to "Kunden")) { goTo(n.second); val ok = runCatching { waitFor(hasContentDescription(n.first), 5000); tap(desc(n.first)) }.isSuccess; look("form „${n.first}“ opened, reached $ok"); goTo("Start"); look("and left again") }
+        say("unchanged $last times")
+    }
+}
