@@ -64,7 +64,10 @@ object BackupService {
         fileName.contains(MANUAL_MARK) -> "Manuelle Sicherung"
         fileName.contains(AUTO_MARK) -> "Automatische Sicherung"
         else -> "Sicherung"
-    }
+    } + Regex("_(\\d{1,3})\\.").find(fileName)?.let { " (${it.groupValues[1]})" }.orEmpty() // a second one in the same minute
+
+    fun sizeText(bytes: Long): String = if (bytes >= 1024 * 1024) "%.1f MB".format(java.util.Locale.GERMANY, bytes / 1024.0 / 1024.0)
+        else "${((bytes + 1023) / 1024).coerceAtMost(1023)} kB"
 
     /** Top-level entries of filesDir that are never part of a backup. */
     private val SKIP_TOP_LEVEL = setOf("datastore", LOCAL_DIR, STAGING_DIR, PcExport.CACHE_DIR, "profileInstalled", "profileinstaller_profileWrittenFor_lastUpdateTime.dat")

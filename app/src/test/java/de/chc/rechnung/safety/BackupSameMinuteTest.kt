@@ -81,7 +81,7 @@ class BackupSameMinuteTest {
                 val opened = runBlocking { BackupService.inspect(app, File(TestDocuments.root, n), null) }
                 assertTrue("$n: $opened", opened is BackupService.Inspection.Ok)
                 (opened as BackupService.Inspection.Ok).contents.close()
-                assertEquals("Manuelle Sicherung", BackupService.label(n))
+                assertEquals(if (n == first) "Manuelle Sicherung" else "Manuelle Sicherung (2)", BackupService.label(n))
             }
             assertEquals(setOf(first, second), BackupService.listLocalBackups(app).map { it.name }.toSet())
             return
