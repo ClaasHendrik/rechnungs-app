@@ -26,8 +26,8 @@ class EveryPageUnchangedTest : GuideHarness() {
         say("first $start"); startApp(); look("app started")
         for (p in listOf("Start", "Kunden", "Verkauf", "Geld", "Mehr", "Rechnungen", "Angebote", "Wiederkehrende Rechnungen", "Aufträge", "Zeiten & Projekte", "Artikel & Leistungen", "Vordrucke", "Optionen", "Darstellung", "Branchenpaket", "Datensicherung", "Testbereich", "Preistabellen & Merkmale", "Rechtliches & Lizenzen",
             "DATEV-Einstellungen", "Kontor am PC", "Nummernformate", "Kontakte exportieren / importieren", "Zusatzbereiche", "Umstieg auf Kontor", "Erste Schritte", "Belege & Ausgaben", "Empfangene E-Rechnungen", "Export für Steuerberater", "Offene Posten"))
-            { val ok = runCatching { goTo(p) }.isSuccess; look(if (ok) p else "$p (not reached)"); if (!ok) say("not reached: $p") }
-        for (n in listOf("Neue Rechnung" to "Rechnungen", "Neues Angebot" to "Angebote", "Neuer Auftrag" to "Aufträge", "Neuer Kunde" to "Kunden")) { goTo(n.second); val ok = runCatching { waitFor(hasContentDescription(n.first), 5000); tap(desc(n.first)) }.isSuccess; look("form „${n.first}“ opened, reached $ok"); goTo("Start"); look("and left again") }
+            { val ok = runCatching { goTo(p) }.isSuccess; look(if (ok) p else "$p (not reached)"); if (!ok) say("not reached: $p") else say("page $p") }
+        for (n in listOf("Neue Rechnung" to "Rechnungen", "Neues Angebot" to "Angebote", "Neuer Auftrag" to "Aufträge", "Neuer Kunde" to "Kunden")) { goTo(n.second); val ok = runCatching { waitFor(hasContentDescription(n.first), 5000); tap(desc(n.first)) }.isSuccess; say("form ${n.first}: button found $ok, text fields on the page ${compose.onAllNodes(hasSetTextAction()).fetchSemanticsNodes().size}"); look("form „${n.first}“ opened, reached $ok"); goTo("Start"); look("and left again") }
         say("unchanged $last times")
     }
 }

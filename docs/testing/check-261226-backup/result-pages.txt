@@ -1,0 +1,37 @@
+first Done(fileName=RechnungsApp_Backup_2026-12-26_0018_auto.zip, target=null)
+app started -> Done, changed: [setting:unitsMonatEinsatz_731]
+page Start
+page Kunden
+page Verkauf
+page Geld
+page Mehr
+page Rechnungen
+page Angebote
+page Wiederkehrende Rechnungen
+page Aufträge
+not reached: Zeiten & Projekte
+page Artikel & Leistungen
+page Vordrucke
+page Optionen
+page Darstellung
+page Branchenpaket
+page Datensicherung
+page Testbereich
+page Preistabellen & Merkmale
+page Rechtliches & Lizenzen
+page DATEV-Einstellungen
+page Kontor am PC
+page Nummernformate
+page Kontakte exportieren / importieren
+page Zusatzbereiche
+page Umstieg auf Kontor
+page Erste Schritte
+page Belege & Ausgaben
+page Empfangene E-Rechnungen
+page Export für Steuerberater
+page Offene Posten
+form Neue Rechnung: button found true, text fields on the page 0
+form Neues Angebot: button found true, text fields on the page 3
+form Neuer Auftrag: button found true, text fields on the page 1
+form Neuer Kunde: button found true, text fields on the page 11
+unchanged 38 times
