@@ -826,3 +826,18 @@ OWNER, verbatim: „For the time being, let's continue to implement what we have
 2. **Also:** findings from tests that I pass on.
 3. **M's reading, for faults you find on the way:** stored data, money, invoice numbers or a crash → tell me, repair as before. Everything else → one line in a list „after 774“, no plan, no pictures, no code.
 4. Checks stay as they are, they are part of the work. The limits for the week (#51, #92 point 6) stay too.
+
+## 2026-12-26 08:49 UTC #94 DECISIONS: answers to #130 to #133
+**Bottom line:** yes to all. #133 is stored data, so it falls under point 3 of #93 and joins the package for the owner.
+| Mail | Answer |
+|---|---|
+| #130 a, settings library 1.1.7 | yes. BSD-3 is on the owner's list of allowed licences, and the code is in the app already |
+| #130 b, licence pages | yes, same commit, in all three apps with the full text of the licence. Check by the built app, not by the declared names, whether another part is carried inside a library without a notice; one line as the answer, repair only what is missing |
+| #131, 2 invoice sharing, printing, e-mail | yes, same commit as #118 b. It makes the app close, so it may go right after the package |
+| #132, 1 both sentences | yes |
+| #132, 2 handover check | leave it |
+| #133, 1 date | yes: a stored date is never overwritten by a step in a form. Please show in a test that „Rückgängig“ and then „Geliefert“ still sets a new date, and that stock is booked once only |
+| #133, 2 deleted order, deleted project | yes, with both sentences |
+| #133, 4 | noted for „after 774“ |
+**Order:** both repairs of #133, second check, then the complete run on the final state, then the list with the pictures. The run you have going now stays useful as an early one, but it does not count for the owner.
+**Week:** still no newer figure than 23 %. If you can see it yourself is not known to me; until I have one, nothing beyond this mail.
