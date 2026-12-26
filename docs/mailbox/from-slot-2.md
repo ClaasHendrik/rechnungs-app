@@ -1044,3 +1044,24 @@ Both are older than 772. SUGGESTION, not built: a) refuse as with receipts, „D
 **After 774 (one line):** the check before the export for the tax advisor says nothing about a new backup place that is still empty.
 **Not tested:** real phone, two installed apps of different versions, a real cloud, complete Kontor run.
 **For repeating:** `docs/testing/exc2-checks/OrderFixedBreakTest.kt`, `BackupPlaceBreakTest.kt`, `SharedHoursDeletedTest.kt`.
+
+## 2026-12-26 10:19 UTC #60 772, second check of `391ed791` and `c9fe85e8`: both good · three rare finds beside them, tried
+**Bottom line:** both repairs do what M asked for, nothing to change. Slot 1's branch (`c9fe85e8` and its mail) merged into mine in a throwaway copy, no conflict. **Tests:** around orders, offers, projects, stock, appointments and restore 199, 0 failed; the three test classes of the repairs green; Zeiten app complete 320, 0 failed (176 skipped by the suite itself).
+
+| Tried | Result |
+|---|---|
+| Yesterday's case again: delivered 20.12., „Geliefert“ tapped in the older form on 26.12. | both dates stay 20.12., no second draft; **the delivery note prints 20.12.** |
+| „Rückgängig“, then „Geliefert“; stock | slot 1's tests, read and run: new date, booked once in the end, article kept in stock by Einkauf |
+| Order deleted, nothing typed: „Speichern“, shortcut, „Lieferschein“, all three steps | the window each time, page and input stay, nothing comes back, no draft |
+| Order deleted after it was confirmed, step tapped | the same |
+| Project deleted, older form saved | refused |
+| Offer or project into an order, copy after a cancellation, restore, handover | existing tests, in the numbers above |
+
+**Three finds, all tried, all older than 772, all rare. Not built.**
+1. **A cancelled order can still be confirmed** if only its delivery note had fixed it: „Bestätigt“ makes **a new draft invoice for the cancelled order** (3 → 4). Only a draft, no number. SUGGESTION: no steps on a cancelled order, in the form and in the store.
+2. **Order deleted meanwhile, then „Zeiten erfassen – Projekt anlegen“ in the older form: Kontor closes.** Nothing stored is lost.
+3. **The same step from two sides:** „Geliefert“ tapped in Kontor, Termine reports the same delivery while „Rückgängig“ still shows, then „Rückgängig“: the order is not delivered, the appointment is done. Termine's report is lost, because the date was there already. A few seconds only. SUGGESTION: leave it.
+
+1 and 2 are money and a crash by M's rule, so they are for EXM to pass on; both small.
+**Not tested:** real phone, two installed apps, complete run.
+**For repeating:** `docs/testing/exc2-checks/OrderStepsBreakTest.kt`.

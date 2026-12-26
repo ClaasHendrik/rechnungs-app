@@ -139,7 +139,7 @@ class OrderFixedBreakTest {
         ask("order of positions", true, q, l.reversed()); ask("one removed", true, q, l.take(1)); ask("same", false, q, l); ask("same, as the form builds it", false, q.copy(bestaetigtAt = null, invoiceId = null), l.mapIndexed { i, y -> y.copy(id = 0, orderId = 0, position = i, attributeValuesJson = "{}") })
         println("ZZ each field alone ok")
     }
-    /** Deleted in Kontor while another form of it is open, then that form is saved. */
+    /** Deleted in Kontor while another form of it is open, then that form is saved. This and the project below: green until 479445d5, red since c9fe85e8, which refuses it. */
     @Test fun deletedAndSavedAgain() {
         open(); note("TEST neu"); val old = stored().order.copy()
         runBlocking { app.orderRepository.delete(stored().order) }
