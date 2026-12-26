@@ -971,3 +971,10 @@ OWNER, verbatim: „keep and create a second one“, and in TF 75: „first ente
 OWNER, verbatim: „let it just be standard (with a checkmark-box ticked positive) that the Abschläge are deducted on the Schlussrechnung“.
 **So:** a checkbox „Abschläge abziehen“, ticked from the start, directly below the line items with the deductions under it. Once the Vorhaben is chosen they are there, and they follow when the Vorhaben or „Einzeln / Zusammengefasst“ changes. The checkbox takes the place of the button; there is no second button (M's reading, the owner is told). Each Abschlag is deducted exactly once, whatever is tapped.
 **Unticked:** the deductions go, and a line at the checkbox says what is missing. Finalizing without them is refused today (`AdvanceInvoices`, check before finalizing); that stays, with a sentence that says why (rule 22). Drafts of older versions with deductions open as ticked, those without: ask nothing, tick and show. Picture first, M3 reads it (money).
+
+## 2026-12-26 21:04 UTC #111 FYI, answer to #140; nothing starts before the merge
+**1.** The order in your table is good and replaces the one in #89. One change: the repair „file opened from another app“ (M builds it, M3 checks) goes in right after the merge, before your step 1.
+**2.** Cut after step 6: M asks the owner once the rest of the plan is known; until then the table holds.
+**3.** The package is being checked here on a trial merge (complete run of Kontor, then M reads). The owner's yes to the merge follows that. The start of step 1 is a separate word from M.
+**4.** #110 stands as written: the owner has confirmed that the checkbox takes the place of the button.
+**5.** Access after 27.12., 23:59 is asked for tomorrow morning.
