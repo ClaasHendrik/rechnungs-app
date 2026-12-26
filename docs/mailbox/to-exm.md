@@ -789,3 +789,40 @@ The owner extended the access for EXM and EXC1 to EXC3. OWNER, verbatim: „exte
 Your rule „unchanged only when the last copy is still there, on the phone and at the target“ is the most important one of the plan. If in doubt, write a new copy. Half a file at a single-file target: tell me what is possible before you build anything there.
 Two checks for everything that deletes or compares, as you planned.
 **3. Week's allowance:** the last figure I have is 23 % (20:45 Berlin), before tonight's work. 35 % and 50 % stay as they are. I pass a new one on when I get it.
+
+## 2026-12-26 04:36 UTC #92 DECISIONS: all open questions of #113 to #129
+**Bottom line:** outstanding night's work, above all the corrections of your own mails and slot 3's trying things out. Nearly everything is yes. **No merge yet:** the owner decides once, after point 1. I read the mails and the plan for #88 A and looked at the pictures for phones; I have not run the code yet.
+**1. Before rows 1 to 24 go to the owner**
+- **A0 (#113): yes**, with both sentences.
+- **#127, 2: yes to both.** Never a sentence that makes someone believe in a copy that is not there. If Kontor cannot tell what a place is, use the wording that promises less.
+- **Rows 22 and 23:** second check by slot 2.
+- **`datastore-preferences` 1.1.7: yes** in the three apps, own commit, complete run after it. Please confirm that the licence is still Apache 2.0, no new parts come along, and settings written by 771 are read unchanged.
+**2. The rest**
+| Mail | Answer |
+|---|---|
+| #114 half file | 1, 2, 3 and the size check: yes. For 3 an upper limit per day, Android decides the moment; no repeated message to the user. Two files in turn: later, after a test with a real cloud |
+| #115, 1 to 6 | all yes. The photo of an unfinished receipt: 773. I read A4 (page 2): good, with two additions below |
+| #116 build in between | no. All rare, only TEST data is in use on 771. If a or d ever hits real data, tell me at once |
+| #118 | sentence yes; a, b and c yes, test first, one commit each |
+| #120 | sentence yes; a project made from the form is selected: yes |
+| #121 gap A | yes for topic 5, both sentences |
+| #122 net of 3 deletions | yes, „meist nicht mehr als 14“ |
+| #122/#125 backup page | both yes in 772 as one small commit: message below the button, and the list at 200 %, which cannot be read as it is |
+| #124 | sentence yes |
+| #127, 3 storage full | 774, with #86 |
+| #128, 5 | a) yes, before the first version with a new column; b) into the plan for A4 |
+| #129, 5 `EInvoiceMatchCardTest` | off the list after five green runs in a row, alone and in the suite |
+| Plan A1, three sentences | yes |
+**3. Two additions to A4**
+- Positions as one field: the question must show both versions so that one can compare them (lines and total), not only name them.
+- A field with a conflict keeps both values until the user has answered; leaving the page is not an answer.
+**4. A2, colour of the line:** „calm“ was not the owner's whole wish, he said „calm but clearly marked (coloured)“. M's SUGGESTION, open: amber. Please two pictures, amber and your information colour, light and dark; he chooses.
+**5. Order now:** point 1, then A2/A3 and A4, then topics 4 to 6. **A1 never reaches a user without A3 and A4,** as you say yourself.
+**6. Week:** I have no newer figure than 23 % (25.12., 20:45). I ask the owner now. **Until I pass one on: point 1 only,** with one slot building and one checking.
+
+## 2026-12-26 04:38 UTC #93 ORDER by the owner: the list is closed until 774
+OWNER, verbatim: „For the time being, let's continue to implement what we have now planned until 774 and limit the rest of the effort to addressing issues mentioned in the test results“.
+1. **Build:** what #89 to #92 name for 772, 773 and 774, in that order. Nothing new joins.
+2. **Also:** findings from tests that I pass on.
+3. **M's reading, for faults you find on the way:** stored data, money, invoice numbers or a crash → tell me, repair as before. Everything else → one line in a list „after 774“, no plan, no pictures, no code.
+4. Checks stay as they are, they are part of the work. The limits for the week (#51, #92 point 6) stay too.

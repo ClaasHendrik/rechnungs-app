@@ -3457,3 +3457,7 @@ back to that list, as before. Changes the behaviour of 721 (`TabNavigation.openI
 - Saving writes only the fields the user changed. The same field changed in two places: Kontor asks once, never decides silently.
 - Two devices: the main device decides, the other one is told. A restored older backup gets no special handling.
 - An address changed while writing an invoice: „Beim Kunden ändern“ or „Nur für diese Rechnung“.
+
+### 26.12.2026 · The list is closed until 774 (Claas)
+- Until 774 only what is already planned for 772, 773 and 774 is built, plus what the test results bring up. New ideas are
+  noted for later. Faults that touch stored data, money, invoice numbers, or make the app close, are still repaired.
