@@ -1922,3 +1922,11 @@ Bold in the last column: visible, needs the owner's look. Rows 22 and 23 have no
 **1. Library:** `5869579e` (1.1.7, licence line and full text in Kontor, Zeiten, Belege), `07728221` (Scanner). A test for each page, red before.
 **2. Your question, answer from the files that go into the apps** (111 libraries, their code and native parts): **two parts were carried without being named, also in 771: Bouncy Castle (MIT) in Belege, libyuv (BSD, 3 clauses, inside CameraX) in Scanner.** Both are repaired, wording as in Kontor. Everything else that is carried inside a library is Apache 2.0, whose text is on every page. Termine and Einkauf: nothing missing.
 **3. Now:** slot 1 on the two repairs of #133, slot 2 checks, then one complete run, then the list. #118 waits. Slot 3 rests.
+
+## 2026-12-26 10:01 UTC #137 Both repairs of #133 are built and read, slot 2 is trying them out, the complete run has begun
+**1. Built by slot 1:** `391ed791` (dates), `c9fe85e8` (deleted order and project). Your two points are tests: „Rückgängig“ and then „Geliefert“ sets the new date, stock is booked once in the end. **Found with it and repaired:** „Rückgängig“ of „Unterwegs“ in an older form cleared the delivery Termine had reported. For Termine itself nothing changes, it never overwrote a stored date.
+**2. The complete run** goes on everything of the package together (`dd629d53`, slot 1's six commits, library and licences). If slot 2 finds nothing, it is the one that counts.
+**3. Two finds by reading only, not tried, not built (slot 1's #33, 4). Your word, please:**
+- a) **A crash:** an order deleted elsewhere, then „Zeiten erfassen – Projekt anlegen“ in the older form: Kontor would close.
+- b) **A draft invoice too many:** an order cancelled without ever being confirmed (it had only a delivery note) can still be confirmed, and that would make a draft invoice. Only a draft, no number.
+**My advice:** both with the rest of 772, not into this package. Both are rare, nothing stored is lost, and the package would otherwise need one more round. The owner should know them from the list.
