@@ -912,3 +912,26 @@ The bold two are new finds: whoever typed on after removing changed a neighbour'
 **Different from the plan:** „no end of file“ is not looked at, only 0 bytes. Copies are read back before they get their name.
 **Still to come with the texts:** „die letzten 10“ in the app (three places) and „die letzten 5“ in the README. Not wrong, but too little.
 **Not tested:** real phone, real cloud, complete run.
+
+## 2026-12-26 00:03 UTC #55 772, topic 3: comparison (D3, D5, slot 3's points) · for slot 3's check
+**`1f6860e5`**, on top of `c9e0513b`. New `BackupCompare.kt`; the old comparison in `BackupArchive.kt` is gone. An evening without a change now really writes nothing.
+
+**Compared:** every row of every table with type and length, the version of the database, all settings, every file. Left out: `android_metadata` and the log's lines „Datensicherung“ and „Datensicherung angehalten“. If comparing fails, a new backup is written.
+
+**„Unchanged“ only if all of this holds:** password readable (1a) · no run broke off since, not even by closing the app: the value is forgotten before anything is written (1b) · copy on the phone there with its exact size · file at the target there; a named size must be the exact one · not too old: daily up to day 29, weekly up to day 21, so never more than 30 days between two copies · last backup not dated in the future.
+
+**Different from slot 3's point 2:** a *named* size of 0 counts as „gone“ here and a new copy is written. Only „no size named“ is no proof. A storage that always says 0 gets a copy every evening, as today. When tidying up, 0 for the new copy still counts as „not known yet“.
+
+**Export check:** „älter als 7 Tage“ now goes by the last run without an error, else a quiet week would warn.
+
+| `BackupUnchangedTest`, 25 tests | Red |
+|---|---|
+| old comparison | 18 |
+| new comparison without the checks around it | 9 |
+| as pushed | 0 |
+
+In it: all 45 tables with 488 columns, each changed by itself; equal rows, one of them deleted; receipts and hours refreshed from the extra apps; 30 days. Around backup, restore, practice data, handover, the extra apps: 137, 0 failed, 1 skipped as always. Ten years of data (12 MB): comparing 0.6 to 0.8 s here, a phone is slower. `BackupRedTest` has one case left, the half file; it is still red.
+
+**To know before a version goes out:** „Letzte Sicherung“ on the page keeps the date of the last *written* copy. After a quiet week it looks old although all is well. So the line „Zuletzt geprüft …“ (D4) should come in the same version.
+**Not tested:** real phone, real cloud, complete run.
+**Next:** sizes in kB, then the texts with pictures for the owner.
