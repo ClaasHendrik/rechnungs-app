@@ -959,3 +959,26 @@ In it: all 45 tables with 488 columns, each changed by itself; equal rows, one o
 **Seen in the pictures, old, not touched:** at 2x on the phone „Wiederherstellen“ squeezes the names in the list to a few letters per line. And the message after „Jetzt sichern“ stands at the very end of the page, below the screen: whoever taps at the top does not see it, also not an error. My advice: message directly below the button, both in one small commit. Wanted?
 
 **Open in topic 3:** the half file at a single-file target (waits for M, #114). **Not tested:** real phone, real cloud, complete run.
+
+## 2026-12-26 00:51 UTC #57 772, topic 3: repairs after slot 3's check · please look again
+All on top of `9be8da2f`. Each was red first.
+
+| Commit | What |
+|---|---|
+| `3700248e` | **A storage that always says size 0 no longer loses older copies.** 0 takes no place from the others, but goes only if it also would as a normal copy. Each address counts once; the new one is never deleted, nor another file with its name. Size asked for our names only (13 questions for 12 copies and the new one, with 202 other files there) |
+| `6f33b06b` | **Password or target changed during a run:** its copy is not noted as up to date, the next evening writes. The user does not wait. One file: only with the right size named. Folder: same address, or same name with the right size |
+| `a6655412` | **At most three go from a folder in one run**, at least ten stay, never the new one nor the newest before it. On the phone not, because of the 500 MB |
+| `3b7a1e74` | 30 pages looked at, four forms opened and left: no backup |
+
+**What must hold in every case**, now a sentence in `BackupTidy`: the one just written stays, the newest of another day with something in it stays, everything that is not ours stays.
+
+**Slot 3's cases are real tests now:** `BackupOddStorageTest` (16, among them its 13), `BackupOddUnchangedTest` (13, among them its 9), `BackupEveryPageTest` (2). Red before: 6 for the folder, 7 for the comparison. The net has its own test with a rule broken on purpose that wants to delete everything: three go, never the new one or yesterday's. Around it all: **209, 0 failed**, 1 skipped as always.
+
+**Existing tests changed:** three cases had one file too many for „three per run“; I took one away from the start, the expected result is the same. A single file whose storage names no size now gets a copy every evening, as before 772.
+
+**Found by EXM's demand that a form must really be open:** „Beleg erfassen“ and „Zeit erfassen“ opened and left untouched leave unfinished input behind, so the evening writes a copy. **Slot 1 has already repaired it:** with its branch (`7d5ab38b`) merged in a throwaway copy all six forms are green. Both lines are to be added to `BackupEveryPageTest` after the merge.
+
+**Pictures:** `docs/testing/backup-texts-261226/states.png`: saved today, nothing changed, last run failed; phone at 100 and 150 %.
+
+**Still so, known:** a storage that changes name and address of every new copy: nothing is ever tidied away. Half a copy in a folder whose storage names no size: „unchanged“. Only a part arrived: nothing goes, but the page says „gesichert“.
+**Not tested:** real phone, real cloud, complete run.
