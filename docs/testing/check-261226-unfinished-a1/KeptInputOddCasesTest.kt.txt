@@ -1,0 +1,175 @@
+package de.chc.rechnung.safety
+
+import androidx.compose.foundation.layout.*
+import androidx.compose.material3.*
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.runtime.*
+import androidx.compose.ui.test.*
+import androidx.test.core.app.ApplicationProvider
+import androidx.test.ext.junit.runners.AndroidJUnit4
+import de.chc.rechnung.RechnungApp
+import de.chc.rechnung.belege.Expense
+import de.chc.rechnung.belege.ui.ExpenseEditorScreen
+import de.chc.rechnung.createMainThreadAndroidComposeRule
+import de.chc.rechnung.data.*
+import de.chc.rechnung.domain.backup.BackupService
+import de.chc.rechnung.ui.components.*
+import de.chc.rechnung.ui.screens.OrderEditorScreen
+import de.chc.rechnung.ui.theme.RechnungTheme
+import de.chc.rechnung.zeiten.*
+import de.chc.rechnung.zeiten.ui.*
+import kotlinx.coroutines.*
+import org.junit.*
+import org.junit.Assert.*
+import org.junit.runner.RunWith
+import org.robolectric.annotation.Config
+import java.io.File
+import java.io.ByteArrayInputStream
+import java.io.ByteArrayOutputStream
+import java.io.ObjectInputStream
+import java.io.ObjectOutputStream
+import java.time.LocalDate
+
+@RunWith(AndroidJUnit4::class)
+@Config(sdk = [34], qualifiers = "w411dp-h891dp-xxhdpi")
+class KeptInputOddCasesTest {
+    @get:Rule val compose = createMainThreadAndroidComposeRule<androidx.activity.ComponentActivity>()
+    private val app: RechnungApp get() = ApplicationProvider.getApplicationContext()
+    private val dir get() = File(app.filesDir, "unfinished")
+    private fun say(s: String) = File(System.getenv("ZOUT")!!).appendText(s + "\n")
+    @Before @After fun clear() { if (dir.isFile) dir.delete(); Unfinished.clearAll(app) }
+
+    private var pages: List<Triple<String, Long, String>> by mutableStateOf(emptyList())
+    private var content: @Composable (String, Long, String) -> Unit = { _, _, k -> Form(k) }
+    private var started = false; private var visits = 0
+    private var saves = HashMap<String, CompletableDeferred<Long>>()
+    @Composable private fun Form(tag: String) {
+        var loaded by retain(id = "TEST.Form.loaded") { mutableStateOf(false) }
+        var text by retain(id = "TEST.Form.text") { mutableStateOf("") }
+        val save = rememberOneSave<Long>("TEST.Form", onSaved = {}, onError = {}, onBack = { pages = pages.filter { it.third != tag } })
+        LaunchedEffect(Unit) { loaded = true }
+        DraftBaseline(loaded)
+        Column { OutlinedTextField(text, { text = it }, label = { Text("Feld $tag") }); TextButton({ save.start { saves.getOrPut(tag) { CompletableDeferred() }.await() } }) { Text("Speichern $tag") }
+            TextButton({ save.leave(); pages = pages.filter { it.third != tag } }) { Text("Weg $tag") } }
+    }
+    private fun show(vararg p: Triple<String, Long, String>) {
+        pages = p.toList()
+        if (!started) { started = true; compose.setContent { RechnungTheme { Column { pages.forEach { (t, id, k) -> key(k) { Box(Modifier2.half) { DraftScope(persistAs = t, recordId = id, storeKey = k) { content(t, id, k) } } } } } } } }
+        compose.waitForIdle()
+    }
+    private object Modifier2 { val half = androidx.compose.ui.Modifier.fillMaxWidth().height(androidx.compose.ui.unit.Dp(400f)) }
+    private fun open(id: Long, type: String = "order"): String { val k = "v${++visits}"; show(Triple(type, id, k)); compose.waitUntil(30_000) { asked() || compose.onAllNodes(hasSetTextAction()).fetchSemanticsNodes().isNotEmpty() }; return k }
+    private fun leave() { show() }
+    private fun there(t: String, part: Boolean = false) = compose.onAllNodes(hasText(t, substring = part)).fetchSemanticsNodes().isNotEmpty()
+    private fun asked() = there("Weiter bearbeiten")
+    private fun type(tag: String, t: String) { compose.onNode(hasSetTextAction() and hasText("Feld $tag")).performTextReplacement(t); compose.waitForIdle() }
+    private fun tap(t: String) { compose.onAllNodes(hasText(t))[0].let { runCatching { it.performScrollTo() }; it.performClick() }; compose.waitForIdle() }
+    private fun shown() = compose.onAllNodes(hasSetTextAction()).fetchSemanticsNodes().map { it.config[androidx.compose.ui.semantics.SemanticsProperties.EditableText].text }
+    private fun files() = dir.listFiles().orEmpty().map { it.name }.sorted()
+
+    // ---- a class that changed with an update
+    /** The same bytes as if the class had had another version number when the app before the update wrote them. */
+    private fun olderClass(type: String, field: String, cls: String): Int {
+        val s = Unfinished.list(app, type).single(); var n = 0
+        val rec = s.recordId; val name = cls.toByteArray()
+        fun older(v: ByteArray): ByteArray? { val at = (0..v.size - name.size).firstOrNull { i -> name.indices.all { v[i + it] == name[it] } } ?: return null
+            return v.copyOf().also { it[at + name.size] = (it[at + name.size] + 1).toByte() } }
+        @Suppress("UNCHECKED_CAST") val map = runCatching { java.util.TreeMap(ObjectInputStream(ByteArrayInputStream(s.payload)).readObject() as Map<String, Any?>) }.getOrNull()
+        val out = if (map != null && map.values.all { it is ByteArray }) {
+            for ((k, v) in map.entries.toList()) if (k.substringBeforeLast(':').endsWith(".$field")) older(v as ByteArray)?.let { map[k] = it; n++ }
+            ByteArrayOutputStream().also { b -> ObjectOutputStream(b).use { it.writeObject(map) } }.toByteArray()
+        } else older(s.payload)!!.also { n = 1 }
+        Unfinished.clearAll(app); Unfinished.write(app, Unfinished.Slot(type, rec, s.savedAt, out))
+        return n
+    }
+    private fun form(type: String, id: Long, screen: @Composable () -> Unit, label: String, text: String, field: String, cls: String, save: String, rows: () -> String) {
+        content = { _, _, _ -> screen() }
+        show(Triple(type, id, "a")); compose.waitUntil(30_000) { there(label) }
+        say("$type before: ${rows()}")
+        compose.onNode(hasSetTextAction() and hasText(label)).let { runCatching { it.performScrollTo() }; it.performTextReplacement(text) }; compose.waitForIdle(); leave()
+        say("$type: values made older: ${olderClass(type, field, cls)}")
+        show(Triple(type, id, "b")); compose.waitUntil(30_000) { asked() || there(label) }
+        say("$type offered: ${asked()}, hint: ${there("Einzelne Angaben konnten nicht gemerkt werden", true)}")
+        if (asked()) { tap("Weiter bearbeiten"); compose.waitUntil(30_000) { there(label) }; Thread.sleep(300); compose.waitForIdle() }
+        val b = compose.onAllNodes(hasText(save) and hasClickAction())[0]; val on = runCatching { runCatching { b.performScrollTo() }; b.assertIsEnabled() }.isSuccess; say("$type „$save“ can be tapped: $on")
+        b.performClick(); val end = System.currentTimeMillis() + 5000; while (System.currentTimeMillis() < end) { compose.waitForIdle(); Thread.sleep(100) }
+        say("$type after saving: ${rows()}")
+    }
+    @Test fun older_project() { val id = runBlocking { app.database.projectDao().upsert(Project(name = "TEST Dach")) }
+        form("project", id, { ProjectEditorScreen(id, {}, {}) }, "Name des Projekts *", "TEST Dach Nord", "existing", "de.chc.rechnung.zeiten.Project", "Speichern") { runBlocking { app.database.projectDao().getAll().map { "${it.id} ${it.name}" }.toString() } } }
+    @Test fun older_entry() { val id = runBlocking { val p = app.database.projectDao().upsert(Project(name = "TEST Dach")); app.database.timeEntryDao().upsert(TimeEntry(projectId = p, date = LocalDate.of(2026, 12, 1), minutes = 60, description = "TEST Latten", worker = "TEST Anna", activity = "TEST Arbeit", hourlyRateNet = 45.0)) }
+        form("timeentry", id, { TimeEntryEditorScreen(id, 0L, {}, {}) }, "Was wurde gemacht? (optional)", "TEST Latten und Folie", "existing", "de.chc.rechnung.zeiten.TimeEntry", "Speichern") { runBlocking { app.database.timeEntryDao().getAll().map { "${it.id} ${it.minutes} min ${it.description}" }.toString() } } }
+    @Test fun older_expense() { val id = runBlocking { app.database.expenseDao().upsert(Expense(date = LocalDate.of(2026, 12, 1), supplier = "TEST Tankstelle", gross = 55.0)) }
+        form("expense", id, { ExpenseEditorScreen(id) {} }, "Lieferant / Geschäft", "TEST Tankstelle Nord", "existing", "de.chc.rechnung.belege.Expense", "Beleg speichern") { runBlocking { app.database.query("SELECT id, supplier, gross FROM expenses", null).use { c -> buildList { while (c.moveToNext()) add("${c.getLong(0)} ${c.getString(1)} ${c.getDouble(2)}") }.toString() } } } }
+    @Test fun older_order() { val id = runBlocking { val c = app.database.customerDao().upsert(Customer(name = "TEST Kunde")); app.orderRepository.save(Order(customerId = c, orderDate = LocalDate.of(2026, 12, 1)), listOf(OrderLineItem(orderId = 0, position = 0, description = "TEST Buche", quantity = 2.0, unit = "RM", unitPriceNet = 80.0, taxRateType = TaxRateType.REDUCED))) }
+        form("order", id, { OrderEditorScreen(id, {}) }, "Notizen", "TEST Notiz", "lines", "de.chc.rechnung.ui.screens.EditableOrderLine", "Speichern") { runBlocking { app.orderRepository.getOrderWithLineItems(id)!!.let { (o, l) -> "notes „${o.notes}“, positions ${l.map { it.description }}" } } } }
+
+    // ---- storage full while a save fails after the page was left
+    @Test fun full_savingFailsAfterLeaving() {
+        val k = open(5); type(k, "TEST getippt"); tap("Speichern $k"); tap("Weg $k")
+        Unfinished.clearAll(app); dir.deleteRecursively(); dir.writeText("no place")
+        val r = runCatching { saves.getValue(k).completeExceptionally(IllegalStateException("TEST")); compose.waitForIdle(); Thread.sleep(300); compose.waitForIdle() }
+        say("full, save fails after leaving: ${r.exceptionOrNull()?.let { "CRASH " + it } ?: "no crash"}; message ${org.robolectric.shadows.ShadowToast.getTextOfLatestToast()}")
+    }
+    @Test fun full_whileTyping() {
+        val k = open(5); type(k, "TEST eins"); compose.mainClock.advanceTimeBy(2500); compose.waitForIdle(); val before = files()
+        // A half written file from the moment the storage was full, and one cut off by a power loss.
+        File(dir, "order.5.bin.tmp").writeBytes(ByteArray(7)); File(dir, "order.6.bin").writeBytes(File(dir, "order.5.bin").readBytes().copyOf(60)); File(dir, "order.7.bin").writeBytes(ByteArray(0))
+        leave(); val o = open(5); val a = asked(); if (a) tap("Weiter bearbeiten"); say("half files beside a good one: before $before, offered $a, text ${shown()}"); leave()
+        val x = open(6); say("cut off file: asked ${asked()}"); type(x, "TEST neu sechs"); leave(); open(6); tap("Weiter bearbeiten"); say("typed over the cut off one: ${shown()}, files ${files()}")
+    }
+
+    // ---- the same record open twice
+    @Test fun twice_sideBySide() {
+        show(Triple("order", 5L, "a"), Triple("order", 5L, "b"))
+        for (i in 1..5) { type("a", "TEST a$i"); compose.mainClock.advanceTimeBy(2500); compose.waitForIdle(); type("b", "TEST b$i"); compose.mainClock.advanceTimeBy(2500); compose.waitForIdle() }
+        say("twice, typed in turns 5 times: ${files().size} files"); val s = CompletableDeferred(1L); saves["a"] = s; saves["b"] = CompletableDeferred(1L)
+        tap("Speichern a"); tap("Speichern b"); leave(); open(5); val n = Unfinished.list(app, "order", 5); say("both saved: asked ${asked()}, still kept ${n.size}")
+        if (asked()) { tap("Weiter bearbeiten"); say("   offered: ${shown()}") }
+    }
+    @Test fun refused_thenNewer() {
+        val a = open(5); type(a, "TEST alt"); tap("Speichern $a"); tap("Weg $a")
+        val b = open(5); say("while the save runs: asked ${asked()}"); type(b, "TEST neuer"); leave(); Thread.sleep(20)
+        saves.getValue(a).completeExceptionally(IllegalStateException("TEST")); compose.waitForIdle(); Thread.sleep(200); compose.waitForIdle()
+        open(5); val more = there("Weitere nicht gespeicherte Eingaben: 1"); tap("Weiter bearbeiten"); say("refused, then newer: more $more, offered first ${shown()} (wanted: TEST neuer)")
+    }
+    @Test fun saved_onlyMine() {
+        val a = open(0); type(a, "TEST A"); leave(); Thread.sleep(5)
+        // a second new one beside it: set the first aside in the question by going on with neither
+        Unfinished.keepRefused(app, Unfinished.list(app, "order", 0).single().let { Unfinished.Slot("order", 0, it.savedAt - 5000, it.payload) })
+        for (r in listOf(5L, 6L)) { val k = open(r); type(k, "TEST R$r"); leave() }
+        val k = open(5); tap("Weiter bearbeiten"); saves[k] = CompletableDeferred(1L); tap("Speichern $k"); leave(); say("saved 5: ${files()}")
+    }
+
+    // ---- several, round and round, clock, many
+    @Test fun many_roundAndRound() {
+        val a = open(0); type(a, "TEST vorlage"); leave(); val p = Unfinished.list(app, "order", 0).single().payload; Unfinished.clearAll(app)
+        repeat(4) { Unfinished.keepRefused(app, Unfinished.Slot("order", 0, 1_700_000_000_000 + it * 86_400_000L, p)) }; File(dir, "order.0.9.refused").writeText("broken")
+        open(0); val seen = mutableListOf<String>(); val title = { compose.onAllNodes(hasText("Sie haben hier zuletzt", substring = true)).fetchSemanticsNodes().single().config[androidx.compose.ui.semantics.SemanticsProperties.Text].first().text.substringAfter("am ").take(10) }
+        repeat(9) { seen += title(); tap("Die nächste ansehen") }; say("round: $seen, more 3 ${there("Weitere nicht gespeicherte Eingaben: 3")}")
+        val which = title(); tap("Neu beginnen"); tap("Verwerfen und neu beginnen"); say("started anew at $which: left ${files()}, field ${shown()}")
+    }
+    @Test fun clock_back() {
+        dir.mkdirs(); val a = open(5); type(a, "TEST heute"); leave(); val p = Unfinished.list(app, "order", 5).single()
+        Unfinished.clearAll(app); Unfinished.write(app, Unfinished.Slot("order", 5, p.savedAt + 40L * 86_400_000, p.payload))
+        val b = open(5); tap("Weiter bearbeiten"); type(b, "TEST nach dem Zurückstellen"); leave(); open(5); tap("Weiter bearbeiten"); say("clock put back, same input went on: ${shown()}, files ${files()}")
+        val same = Unfinished.Slot("order", 7, 1_000, p.payload); repeat(3) { Unfinished.keepRefused(app, same) }; say("same moment three times: ${files().filter { ".7." in it }}")
+    }
+    @Test fun many_hundred() { runBlocking { val c = app.database.customerDao().upsert(Customer(name = "TEST Kunde"))
+        content = { _, id, _ -> OrderEditorScreen(id, {}) }; open(0); compose.waitUntil(30_000) { there("Notizen") }; compose.onNode(hasSetTextAction() and hasText("Notizen")).let { runCatching { it.performScrollTo() }; it.performTextReplacement("TEST") }; compose.waitForIdle(); leave()
+        val p = Unfinished.list(app, "order", 0).single().payload; Unfinished.clearAll(app)
+        fun ms(f: () -> Unit): Long { repeat(5) { f() }; val t = System.nanoTime(); repeat(10) { f() }; return (System.nanoTime() - t) / 10_000 }
+        val none = ms { Unfinished.offered(app, "order", 500) }; (1L..100).forEach { Unfinished.write(app, Unfinished.Slot("order", it, it, p)) }
+        say("open a form, nothing kept $none µs; 100 other records kept ${ms { Unfinished.offered(app, "order", 500) }} µs"); Unfinished.clearAll(app)
+        (1L..100).forEach { Unfinished.write(app, Unfinished.Slot("order", 0, it, p)) }; say("   100 new ones kept ${ms { Unfinished.offered(app, "order", 0) }} µs; payload ${p.size} bytes") } }
+
+    // ---- turned, ended by Android
+    @Test fun restore771() { AppDatabase.closeAndReset(); runBlocking { app.database.customerDao().upsert(Customer(name = "TEST Kunde")) }; dir.mkdirs(); fun res(n: String) = javaClass.getResourceAsStream("/unfinished771/$n")!!.readBytes()
+        File(dir, "order.bin").writeBytes(res("order-902.bin")); File(dir, "invoice.0.1798240477841.refused").writeBytes(res("invoice.0.1798240477841.refused")); val f = File(app.cacheDir, "TEST771.zip")
+        runBlocking { BackupService.collect(app).use { BackupService.writeChecked(it, f, null) } }; Unfinished.clearAll(app)
+        val a = open(902); type(a, "TEST neuer als die Sicherung"); leave(); val b = open(3); type(b, "TEST drei"); leave(); say("before the restore ${files()}")
+        runBlocking { BackupService.restore(app, (BackupService.inspect(app, f, null) as BackupService.Inspection.Ok).contents) }
+        say("after it ${files()}"); say("   as listed: orders ${Unfinished.list(app, "order").map { it.recordId }}, invoices ${Unfinished.list(app, "invoice").size}; ${files()}") }
+}

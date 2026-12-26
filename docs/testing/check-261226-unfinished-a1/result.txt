@@ -1,0 +1,91 @@
+## Kontor, tip e363fed1
+open a form, nothing kept 22 µs; 100 other records kept 993 µs
+   100 new ones kept 15871 µs; payload 2782 bytes
+twice, typed in turns 5 times: 10 files
+both saved: asked true, still kept 8
+   offered: [TEST b4]
+project before: [1 TEST Dach]
+project: values made older: 1
+project offered: true, hint: true
+project „Speichern“ can be tapped: true
+project after saving: [1 TEST Dach, 2 TEST Dach Nord]
+full, save fails after leaving: CRASH java.io.FileNotFoundException: …/files/unfinished/order.5.1798244764622.refused.tmp (Not a directory); message null
+timeentry before: [1 60 min TEST Latten]
+timeentry: values made older: 1
+timeentry offered: true, hint: true
+timeentry „Speichern“ can be tapped: true
+timeentry after saving: [1 60 min TEST Latten, 2 60 min TEST Latten und Folie]
+order before: notes „“, positions [TEST Buche]
+order: values made older: 1
+order offered: true, hint: true
+order „Speichern“ can be tapped: true
+order after saving: notes „TEST Notiz“, positions []
+round: [17.11.2023, 16.11.2023, 15.11.2023, 14.11.2023, 17.11.2023, 16.11.2023, 15.11.2023, 14.11.2023, 17.11.2023], more 3 true
+started anew at 16.11.2023: left [order.0.1700000000000.refused, order.0.1700086400000.refused, order.0.1700259200000.refused, order.0.9.refused], field []
+while the save runs: asked false
+refused, then newer: more true, offered first [TEST alt] (wanted: TEST neuer)
+saved 5: [order.0.1798244772211.refused, order.6.bin, order.new-1798244777211.bin]
+clock put back, same input went on: [TEST nach dem Zurückstellen], files [order.5.bin]
+same moment three times: [order.7.1000.refused, order.7.1001.refused, order.7.1002.refused]
+half files beside a good one: before [order.5.bin], offered true, text [TEST eins]
+cut off file: asked false
+typed over the cut off one: [TEST neu sechs], files [order.5.bin, order.5.bin.tmp, order.6.bin, order.7.bin]
+expense before: [1 TEST Tankstelle 55.0]
+expense: values made older: 1
+expense offered: true, hint: true
+expense „Beleg speichern“ can be tapped: true
+expense after saving: [1 TEST Tankstelle 55.0, 2 TEST Tankstelle Nord 55.0]
+
+## Kontor, ff546ec5 (without 8c97be9c)
+open a form, nothing kept 14 µs; 100 other records kept 861 µs
+   100 new ones kept 9060 µs; payload 1867 bytes
+twice, typed in turns 5 times: 10 files
+both saved: asked true, still kept 8
+   offered: [TEST b4]
+project before: [1 TEST Dach]
+project: values made older: 1
+project offered: false, hint: false
+project „Speichern“ can be tapped: true
+project after saving: [1 TEST Dach]
+full, save fails after leaving: CRASH java.io.FileNotFoundException: …/files/unfinished/order.5.1798244812090.refused.tmp (Not a directory); message null
+timeentry before: [1 60 min TEST Latten]
+timeentry: values made older: 1
+timeentry offered: false, hint: false
+timeentry „Speichern“ can be tapped: true
+timeentry after saving: [1 60 min TEST Latten]
+order before: notes „“, positions [TEST Buche]
+order: values made older: 1
+order offered: false, hint: false
+order „Speichern“ can be tapped: true
+order after saving: notes „“, positions [TEST Buche]
+round: [17.11.2023, 16.11.2023, 15.11.2023, 14.11.2023, 17.11.2023, 16.11.2023, 15.11.2023, 14.11.2023, 17.11.2023], more 3 true
+started anew at 16.11.2023: left [order.0.1700000000000.refused, order.0.1700086400000.refused, order.0.1700259200000.refused, order.0.9.refused], field []
+while the save runs: asked false
+refused, then newer: more true, offered first [TEST alt] (wanted: TEST neuer)
+saved 5: [order.0.1798244819197.refused, order.6.bin, order.new-1798244824197.bin]
+clock put back, same input went on: [TEST nach dem Zurückstellen], files [order.5.bin]
+same moment three times: [order.7.1000.refused, order.7.1001.refused, order.7.1002.refused]
+half files beside a good one: before [order.5.bin], offered true, text [TEST eins]
+cut off file: asked false
+typed over the cut off one: [TEST neu sechs], files [order.5.bin, order.5.bin.tmp, order.6.bin, order.7.bin]
+expense before: [1 TEST Tankstelle 55.0]
+expense: values made older: 1
+expense offered: false, hint: false
+expense „Beleg speichern“ can be tapped: true
+expense after saving: [1 TEST Tankstelle 55.0]
+
+## Zeiten app
+turned: asked false, [TEST Dach, TEST Latten und Folie]
+Kontor silent: asked false, kept 1
+new entry, before: [TEST Dach, TEST Arbeit am Dach]
+kept: 1
+Kontor restored, project 7 is another one: offered true
+   form now shows [TEST Keller, TEST Arbeit am Dach]
+project, no answer: no crash, asked false, kept 1
+   answers again: asked true
+project, answer is an error: no crash, asked false, kept 1
+   answers again: asked true
+timeentry, no answer: no crash, asked false, kept 1
+   answers again: asked true
+timeentry, answer is an error: no crash, asked false, kept 1
+   answers again: asked true

@@ -829,3 +829,36 @@ Remedy, my proposal: **the size 0 may never be a reason to delete.** A copy the 
 Tests and results: `docs/testing/check-261226-backup/`.
 
 **Correction to #39 (00:20 UTC):** I wrote „four new forms opened and left“ without having it in the result: the walk only noted a form when something had changed. Repeated, now noting every step (`docs/testing/check-261226-backup/result-pages.txt`): 29 pages reached. The forms for a new offer, order and customer opened (text fields on the page). For „Neue Rechnung“ the button was found and tapped, but no text field was on the page, so **an opened invoice form is not shown**. The result is the same: 38 of 39 looks „unchanged“. „Zeiten & Projekte“ was not reached; that it is switched off was my guess, not checked. Foreign files were in the folder in all cases but the four with another clock, the „later the same day“ one and the quiet phone.
+
+## 2026-12-26 00:32 UTC #40 Second check of A1 (`d532c64a`, `ff546ec5`, with `8c97be9c` and `a6c37082` on top)
+**Bottom line:** `d532c64a` and `ff546ec5` are good: in everything I tried no input was lost or offered for the wrong record. **`8c97be9c` must not be merged as it is:** after an update that changes a class, going on with kept input can store records twice or empty an order.
+
+**1. MUST, new with `8c97be9c`: the loaded record is missing, the form goes on without it**
+Tried with the real Kontor forms: a stored record changed, left; then the version mark of one class in the file altered, as if an update had changed that class. „Weiter bearbeiten“, „Speichern“:
+| Form | After saving | Before `8c97be9c` (`ff546ec5`) |
+|---|---|---|
+| Receipt | **two receipts** of 55 € | not offered, nothing happens |
+| Project | **two projects** | not offered |
+| Time entry | **two entries**, 60 min counted twice | not offered |
+| Order | **all positions gone** from the stored order | not offered |
+
+The page only says „Einzelne Angaben konnten nicht gemerkt werden. Bitte prüfen Sie alle Felder.“ Offers and invoices keep their positions in the same way; I did not try them.
+Cause: „loaded“ comes back as „yes“, so nothing is loaded again, while „existing“ or the list of positions stays empty. It needs a changed class: none of our stored classes has a fixed version number, so every new column does it, i.e. the next schema version.
+Remedy, my proposal: changes to a **stored** record with a missing value are not offered and stay on the disk, as before. New records keep the improvement. Test for each of the forms with a stored record.
+
+**2. SHOULD, older: storage full, saving fails after the page was left → Kontor crashes,** no message, the input is gone. `OneSave.notSaved` calls `keepRefused` without a catch. 771 has the same line (read, not run there). It is just the moment when saving fails. Remedy: catch it, still say that it was not saved, and not „Ihre Eingaben sind noch da“.
+
+**3. SHOULD, older: a kept *new* time entry after Kontor was restored.** Kept for project 7 „TEST Dach“; after the restore 7 is „TEST Keller“: the entry is offered and stands on „TEST Keller“. The name can be seen, but nothing points to it; hours could reach the wrong customer. Remedy: keep the project's creation time or name with it and leave the project empty if it differs.
+
+**4. Small**
+- Save fails after leaving, newer input typed meanwhile: both are there, but the **older** one is offered first, because it gets the time of the failure. Remedy: the time of leaving.
+- The same record open twice at the same time and typed in turns, five times each: 8 old versions stay after both were saved, and one is offered. Rare; nothing is lost.
+- Half files (`.tmp`) after a full storage stay for ever, never shown.
+- 100 kept *new* inputs: opening took 24 ms here instead of under 1; 100 other records 1.6 ms. On this computer, a phone will be slower. No problem in real use.
+
+**5. Good, tried:** half or empty file beside a good one · unreadable file among good ones stays · four new ones round and round, every one reached, „Neu beginnen“ removes only the shown one · saving 5 leaves 6 and the new one · clock 40 days back · same moment three times: three files · restore of a backup with 771 files: `order.bin` gets its name, input from after the backup is gone together with its data · turned · Kontor silent or answering with an error, then answering again: offered (project and time entry, with the check the Zeiten app uses).
+`a6c37082`: read, right; the remembered project is emptied when the button is tapped.
+
+**6. Runs:** my 13 cases in Kontor, on the tip and on `ff546ec5`; 3 results in the Zeiten app. One case of mine there got stuck in its own navigation after „Kontor answers again“; I repeated it directly (2 tests, green). Slot 1's tests around kept input: Kontor 29, Zeiten 5, all green.
+**Not tested:** Belege app itself (its check is the same function, read only), app really ended by Android on a phone, tablet with two panes, large type, complete Kontor run, look walk.
+Tests and results: `docs/testing/check-261226-unfinished-a1/`.
