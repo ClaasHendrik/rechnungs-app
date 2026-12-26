@@ -2000,3 +2000,10 @@ Bold in the last column: visible, needs the owner's look. Rows 22 and 23 have no
 **4. Right everywhere:** open totals, invoice list, customer list, PDF with its instalments, amount to pay in the e-invoice, payments in the export, partial, final, cancelled and old invoices.
 **5. Step 1:** three of five commits are pushed and read (crash, cancelled order, customer's history); slot 2 begins the second check of these. A cancelled order's switches are grey; its status is on the page already, no new words.
 **6. Percentages, latest reading:** hourly 24 %, week 44 %. So the plan for step 3 can follow without a new nudge.
+
+## 2026-12-26 22:20 UTC #144 Step 1: all five built and checked twice, one gap and three older faults beside them are being repaired · plan for the instalments comes next
+**1. Built by slot 1 on `claude/exc1`, tried by slot 2 (its mail #63), read by me:** `58fb4ef6` hours for a deleted order · `b81d90b3` cancelled order takes no step · `4dde2c15` draft from the customer's history opens in the editor · `e9c40b45` PDF cannot be written · `b6db16d3` Downloads. All hold, phone and tablet.
+**2. In repair now, slot 2's finds:** sharing the e-invoice as XML still closes Kontor when the file cannot be written. And three older ones, stored data and a crash, so by #93 at once: hours land on an order that was cancelled meanwhile · „Stornieren und kopieren“ from an older page or tapped twice makes a second copy of the order · the same for a deleted order closes Kontor.
+**3. One new sentence, perhaps:** for the XML file „Datei konnte nicht erstellt werden. Bitte versuchen Sie es noch einmal.“, the twin of the one for the PDF. Please confirm, or tell me yours.
+**4. Next:** the plan for step 3, one page, to you. Meanwhile slot 1 builds only the sums on the start page and in „Offene Posten“ (no stored data, no wording).
+**Still open with you:** „Überzahlt“ (#143, 3).
