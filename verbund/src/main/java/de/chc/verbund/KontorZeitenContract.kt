@@ -76,6 +76,12 @@ object KontorZeitenContract {
     const val ENTRY_UPSERT = "entry.upsert"                      // row → id
     /** Added 19.12. (S): several rows in one go – Kontor saves all or none (a crew entry for several people). */
     const val ENTRIES_UPSERT_ALL = "entry.upsertAll"             // rows → [id]
+    /**
+     * Added for 772 (optional, inside a changed row of the two calls above): {"minutes", "invoiceId" | null} as the app last read that entry. If Kontor's own entry says
+     * something else by now, nothing is stored and the answer is {"error", "changed": true}: the app reads again. An older Kontor ignores it, an older app does not send it.
+     */
+    const val SEEN = "seen"
+    const val CHANGED = "changed"
     const val ENTRIES_MARK_BILLED = "entry.markBilled"           // ids, invoiceId → n
     const val ENTRY_DELETE = "entry.delete"                      // id
 

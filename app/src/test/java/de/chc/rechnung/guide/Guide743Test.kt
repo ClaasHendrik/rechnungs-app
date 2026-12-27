@@ -71,7 +71,7 @@ abstract class Guide743Base : GuideHarness() {
         waitFor(hasContentDescription("Weitere Aktionen"))
         tap(desc("Weitere Aktionen"))
         waitForText("Stornieren …"); tap(text("Stornieren …"))
-        waitForText("Das lässt sich nicht rückgängig machen.")
+        waitForText("Dieser Vorgang lässt sich nicht rückgängig machen.")
         shot(n("N743_05_storno_warnung"), 5, text("Stornorechnung erstellen"))
         tap(text("Abbrechen"))
     }

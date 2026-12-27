@@ -80,6 +80,7 @@ open class Feature07SaveLineAsProductShotTest : GuideHarness() {
         tap(compose.onAllNodes(hasText("TEST Maria Beispiel", substring = true) and hasClickAction())[0])
         waitForText("Sägen vor Ort", substring = true)
         waitForText("Als Artikel speichern")
+        scrollTo(text("Als Artikel speichern"))
         shot("F07_04_freie_position", 1, text("Als Artikel speichern"))
         check(draftId > 0)
     }

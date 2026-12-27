@@ -1,0 +1,207 @@
+package de.chc.rechnung.screens
+
+import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.runtime.*
+import androidx.compose.ui.semantics.getOrNull
+import androidx.compose.ui.test.hasClickAction
+import androidx.compose.ui.test.hasContentDescription
+import androidx.compose.ui.test.hasSetTextAction
+import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.isFocused
+import androidx.compose.ui.test.performTextInput
+import androidx.compose.ui.test.performSemanticsAction
+import androidx.compose.ui.test.performTextReplacement
+import androidx.compose.ui.text.TextRange
+import androidx.test.ext.junit.runners.AndroidJUnit4
+import com.github.takahirom.roborazzi.captureScreenRoboImage
+import de.chc.rechnung.data.OfferLineItem
+import de.chc.rechnung.data.Order
+import de.chc.rechnung.data.OrderLineItem
+import de.chc.rechnung.data.TaxRateType
+import de.chc.rechnung.guide.GuideSeed
+import de.chc.rechnung.ui.screens.InvoiceEditorScreen
+import de.chc.rechnung.ui.screens.OfferEditorScreen
+import de.chc.rechnung.ui.screens.OrderEditorScreen
+import de.chc.rechnung.ui.theme.RechnungTheme
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.runBlocking
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.annotation.Config
+import org.robolectric.annotation.GraphicsMode
+
+/**
+ * A position comes in or goes: the cursor never ends up in the amount of another one, where typing on would change it unseen.
+ * On a document of nine positions, longer than the screen. Offer, invoice and order. Pictures with SHOTS=<folder>.
+ */
+abstract class CursorCheck(private val SEED: Int, private val name: String, override val systemFontScale: Float) : ScreenWalk() {
+    private var visit by mutableIntStateOf(1)
+    private var store: de.chc.rechnung.ui.components.DraftStore? = null
+    private val undo = hasText("Rückgängig") and hasClickAction()
+    private fun save(page: String) = button(if (page == "order") "Speichern" else "Änderungen speichern (noch keine Nummer)").let { scrollTo(it); it.performSemanticsAction(androidx.compose.ui.semantics.SemanticsActions.OnClick); compose.waitForIdle() }
+    private fun keys(): List<Long> = store!!.values.values.filterIsInstance<List<*>>().flatten().mapNotNull { l -> l?.javaClass?.declaredFields?.firstOrNull { it.name == "uiKey" }?.let { it.isAccessible = true; it.getLong(l) } }
+
+    private val amounts = hasText("Menge") and hasSetTextAction()
+    private val descriptions = hasText("Beschreibung") and hasSetTextAction()
+    private val remove = hasContentDescription("Position entfernen") and hasClickAction()
+    private fun texts() = compose.onAllNodes(amounts).fetchSemanticsNodes().map { it.config[SemanticsProperties.EditableText].text }
+    /** The position whose amount has the cursor, counted from 0; -1: none. */
+    private fun cursor() = compose.onAllNodes(amounts).fetchSemanticsNodes().indexOfFirst { it.config.getOrNull(SemanticsProperties.Focused) == true }
+    private fun focused() = compose.onAllNodes(isFocused()).fetchSemanticsNodes().map { it.id }
+    private fun rest() = repeat(20) { compose.mainClock.advanceTimeBy(50); compose.waitForIdle() }
+    private fun enter(i: Int) { val f = compose.onAllNodes(amounts)[i]; scrollTo(f); f.performSemanticsAction(androidx.compose.ui.semantics.SemanticsActions.RequestFocus); rest(); assertEquals("the test has the cursor in $i", i, cursor()) }
+    private fun picture(what: String) { System.getenv("SHOTS")?.let { captureScreenRoboImage("$it/" + name + "_" + what + ".png") } }
+
+    private fun open(page: String, count: Int = 9, visits: Boolean = false, prepare: suspend (customerId: Long) -> Unit = {}): Long {
+        seedCustomer()
+        val n = 1..count
+        fun q(i: Int) = i + 1.5
+        fun p(i: Int) = 9.99 * i
+        val id = runBlocking {
+            val c = app.database.customerDao().observeAll().first().first { it.name == GuideSeed.TEST_MARIA.name }.id
+            prepare(c)
+            when (page) {
+                "offer" -> app.offerRepository.saveDraft(app.offerRepository.newDraft(c), n.map { OfferLineItem(offerId = 0, position = it, description = "TEST Pos $it", quantity = q(it), unit = "Ster", unitPriceNet = p(it), taxRateType = TaxRateType.STANDARD) })
+                "order" -> app.orderRepository.save(Order(customerId = c), n.map { OrderLineItem(orderId = 0, position = it, description = "TEST Pos $it", quantity = q(it), unit = "Ster", unitPriceNet = p(it), taxRateType = TaxRateType.STANDARD) })
+                else -> GuideSeed.draft(app, c).also { id ->
+                    val d = app.invoiceRepository.getInvoiceWithLineItems(id)!!
+                    app.invoiceRepository.saveDraft(d.invoice, n.map { d.lineItems.first().copy(id = 0, position = it, description = "TEST Pos $it", quantity = q(it), unitPriceNet = p(it)) })
+                }
+            }
+        }
+        compose.setContent {
+            RechnungTheme { androidx.compose.runtime.key(visit) { if (visit > 0) de.chc.rechnung.ui.components.DraftScope(persistAs = if (visits) page else null, recordId = id, storeKey = "v$visit") {
+                store = de.chc.rechnung.ui.components.LocalDraftStore.current
+                when (page) {
+                    "offer" -> OfferEditorScreen(id, onDone = {}, onOpenInvoice = {}, onOpenOffer = {})
+                    "order" -> OrderEditorScreen(id, onDone = {})
+                    else -> InvoiceEditorScreen(id, onDone = {}, onPreview = {})
+                }
+            } } }
+        }
+        compose.waitUntil(30_000) { texts().size == count }
+        rest()
+        return id
+    }
+
+    private fun stored(page: String, id: Long): List<String> = runBlocking {
+        when (page) {
+            "offer" -> app.database.offerDao().getWithLineItems(id)!!.lineItems.map { "${it.description}|${it.quantity}|${it.unitPriceNet}" }
+            "order" -> app.orderRepository.getOrderWithLineItems(id)!!.lineItems.map { "${it.description}|${it.quantity}|${it.unitPriceNet}" }
+            else -> app.invoiceRepository.getInvoiceWithLineItems(id)!!.lineItems.map { "${it.description}|${it.quantity}|${it.unitPriceNet}" }
+        }
+    }
+
+
+    /** The bar with „Rückgängig“ can lie over the button. */
+    private fun gone(i: Int) { val b = compose.onAllNodes(remove)[i]; scrollTo(b); b.performSemanticsAction(androidx.compose.ui.semantics.SemanticsActions.OnClick); compose.waitForIdle() }
+    /** Removed and brought back: first, middle, last; the cursor in it, before it, behind it; typed on in between. */
+    private fun everyPlace(page: String) {
+        open(page); val wrong = mutableListOf<String>()
+        for (r in listOf(0, 4, 8)) for (c in listOf(0, 1, 3, 4, 5, 7, 8)) {
+            val old = texts(); enter(c)
+            gone(r); compose.waitUntil(20_000) { texts().size == 8 }; rest()
+            val less = old.filterIndexed { i, _ -> i != r }; if (texts() != less) wrong += "$page removed $r cursor $c: ${texts()}"
+            val want = if (c == r) -1 else if (c > r) c - 1 else c
+            if (cursor() != want) wrong += "$page removed $r cursor $c: cursor in ${cursor()}, expected $want"
+            var now = old
+            if (c != r && cursor() == want) { val v = "${100 + r * 10 + c}"; compose.onNode(isFocused()).performTextReplacement(v); rest(); now = old.mapIndexed { i, t -> if (i == c) v else t } }
+            waitFor(undo); tap(compose.onAllNodes(undo)[0]); compose.waitUntil(20_000) { texts().size == 9 }; rest()
+            if (texts() != now) wrong += "$page back $r cursor $c: ${texts()} expected $now"
+            if (cursor() != (if (c == r) -1 else c)) wrong += "$page back $r cursor $c: cursor in ${cursor()}"
+        }
+        assertEquals(emptyList<String>(), wrong)
+    }
+    /** Two removed one after the other, „Rückgängig“ brings the last one back to its place. */
+    private fun twoGone(page: String) {
+        val id = open(page); val before = stored(page, id); val old = texts()
+        enter(6); gone(2); compose.waitUntil(20_000) { texts().size == 8 }
+        gone(4); compose.waitUntil(20_000) { texts().size == 7 }; rest()
+        assertEquals(old.filterIndexed { i, _ -> i != 2 && i != 5 }, texts()); assertEquals(old[6], texts().getOrNull(cursor()))
+        waitFor(undo); println("CHECK $page undo buttons ${compose.onAllNodes(undo).fetchSemanticsNodes().size}"); tap(compose.onAllNodes(undo)[0]); compose.waitUntil(20_000) { texts().size == 8 }; rest()
+        println("CHECK $page two gone, one back: ${texts()} of $old, cursor ${cursor()}")
+        assertEquals(old[6], texts().getOrNull(cursor())); save(page); waitDb { stored(page, id).size == 8 }
+        assertEquals(before.filterIndexed { i, _ -> i != 2 }, stored(page, id))
+    }
+    /** Left without saving, opened again, continued, then „Frei“ twice: no key twice, the new card is right, nothing else changes. */
+    private fun continued(page: String) {
+        val id = open(page, visits = true); val old = texts()
+        enter(2); compose.onNode(isFocused()).performTextReplacement("55"); rest(); val now = old.mapIndexed { i, t -> if (i == 2) "55" else t }
+        button("Frei").let { scrollTo(it); it.performSemanticsAction(androidx.compose.ui.semantics.SemanticsActions.OnClick) }; compose.waitUntil(20_000) { texts().size == 10 }; rest(); compose.onNode(isFocused()).performTextInput("TEST eins"); rest()
+        visit = 0; compose.waitForIdle(); visit = 2; waitFor(hasText("Weiter bearbeiten")); tap(button("Weiter bearbeiten")); compose.waitUntil(20_000) { texts().size == 10 }; rest()
+        println("CHECK $page cursor after going on: ${cursor()} focused ${focused().size}")
+        enter(3); button("Frei").let { scrollTo(it); it.performSemanticsAction(androidx.compose.ui.semantics.SemanticsActions.OnClick) }; compose.waitUntil(20_000) { texts().size == 11 }; rest()
+        compose.onNode(isFocused()).performTextInput("TEST zwei"); rest(); assertEquals(now + "1" + "1", texts())
+        val k = keys(); assertTrue("keys: $k", k.size >= 11 && k.toSet().size == k.size)
+        save(page); waitDb { stored(page, id).size == 11 }; assertEquals(listOf("TEST eins|1.0|0.0", "TEST zwei|1.0|0.0"), stored(page, id).takeLast(2))
+    }
+    /** Random typing, removing, „Rückgängig“ and „Frei“ against a list kept by hand; stored at the end. */
+    private fun random(page: String) = random(page, kotlin.random.Random(page.hashCode() + SEED))
+    private fun random(page: String, r: kotlin.random.Random) {
+        val id = open(page); val m = texts().mapIndexed { i, t -> "TEST Pos ${i + 1}" to t }.toMutableList(); var gone: Pair<Int, Pair<String, String>>? = null
+        repeat(30) { n ->
+            when (val op = r.nextInt(10)) {
+                in 0..3 -> { val i = r.nextInt(m.size); enter(i); compose.onNode(isFocused()).performTextReplacement("$n,5"); m[i] = m[i].first to "$n,5" }
+                in 4..6 -> if (m.size > 2) { val i = r.nextInt(m.size); gone(i); gone = i to m.removeAt(i) }
+                7, 8 -> gone?.let { (i, x) -> if (compose.onAllNodes(undo).fetchSemanticsNodes().isNotEmpty()) { tap(compose.onAllNodes(undo)[0]); m.add(i.coerceAtMost(m.size), x); gone = null } }
+                else -> { button("Frei").let { scrollTo(it); it.performSemanticsAction(androidx.compose.ui.semantics.SemanticsActions.OnClick) }; compose.waitUntil(20_000) { texts().size == m.size + 1 }; rest(); compose.onNode(isFocused()).performTextInput("TEST neu $n"); m += "TEST neu $n" to "1" }
+            }
+            compose.waitUntil(20_000) { texts().size == m.size }; rest()
+            assertEquals("step $n", m.map { it.second }, texts())
+        }
+        save(page); fun q(t: String) = t.replace(',', '.').toDouble()
+        waitDb { stored(page, id).map { it.split("|").let { p -> p[0] to p[1].toDouble() } } == m.map { it.first to q(it.second) } }
+        println("CHECK $page random ok, ${m.size} positions")
+    }
+    private fun sixty(page: String) {
+        open(page, 60); fun ms(what: String, times: Int, f: (Int) -> Unit): String { val l = (0 until times).map { val t = System.nanoTime(); f(it); (System.nanoTime() - t) / 1_000_000 }.sorted(); return "$what ${l[l.size / 2]} ms" }
+        val f = compose.onAllNodes(amounts)[30]; scrollTo(f); tap(f); rest()
+        val typed = ms("typing", 15) { compose.onNode(isFocused()).performTextReplacement("${it + 1}"); compose.waitForIdle() }
+        val rm = compose.onAllNodes(remove)[0]; scrollTo(rm)
+        val gone = ms("remove first", 9) { n -> compose.onAllNodes(remove)[0].performSemanticsAction(androidx.compose.ui.semantics.SemanticsActions.OnClick); compose.waitForIdle(); assertEquals(59 - n, texts().size) }
+        val frei = button("Frei"); scrollTo(frei)
+        val add = ms("Frei", 9) { frei.performSemanticsAction(androidx.compose.ui.semantics.SemanticsActions.OnClick); compose.waitForIdle() }
+        println("CHECK 60 $page: $typed, $gone, $add")
+    }
+    /** „Frei“ while the bar of a removed position still shows: is the new description above the bar? */
+    private fun freeUnderBar(page: String) {
+        open(page); gone(8); waitFor(undo); button("Frei").let { scrollTo(it); it.performSemanticsAction(androidx.compose.ui.semantics.SemanticsActions.OnClick) }
+        compose.waitUntil(20_000) { texts().size == 9 }; rest()
+        val d = compose.onNode(isFocused()).fetchSemanticsNode().boundsInRoot; val u = compose.onAllNodes(undo).fetchSemanticsNodes().map { it.boundsInRoot }
+        println("CHECK $page Frei with bar: description ${d.top}..${d.bottom}, bar ${u.map { it.top }}"); assertTrue(u.all { d.bottom <= it.top })
+    }
+    /** Two with the same key: forced here, the page must bear it. */
+    @Test fun sameKeyTwice() {
+        val l = mutableStateListOf(1L to "a", 1L to "b", 2L to "c")
+        compose.setContent { androidx.compose.foundation.layout.Column { l.forEachIndexed { i, x -> key(x.first) { androidx.compose.material3.OutlinedTextField(x.second, { l[i] = x.first to it }) } } } }
+        compose.waitForIdle(); l.removeAt(0); compose.waitForIdle(); compose.onAllNodes(hasSetTextAction())[0].performTextReplacement("z"); compose.waitForIdle()
+        assertEquals(listOf(1L to "z", 2L to "c"), l.toList())
+    }
+    @Test fun f1() = freeUnderBar("offer")
+    @Test fun f2() = freeUnderBar("invoice")
+    @Test fun f3() = freeUnderBar("order")
+    @Test fun a1() = everyPlace("offer")
+    @Test fun a2() = everyPlace("invoice")
+    @Test fun a3() = everyPlace("order")
+    @Test fun b1() = twoGone("offer")
+    @Test fun b2() = twoGone("invoice")
+    @Test fun b3() = twoGone("order")
+    @Test fun c1() = continued("offer")
+    @Test fun c2() = continued("invoice")
+    @Test fun c3() = continued("order")
+    @Test fun d1() = random("offer")
+    @Test fun d2() = random("invoice")
+    @Test fun d3() = random("order")
+    @Test fun e1() = sixty("offer")
+    @Test fun e2() = sixty("invoice")
+    @Test fun e3() = sixty("order")
+}
+private const val PHONE = "w360dp-h740dp-xhdpi"
+@RunWith(AndroidJUnit4::class) @GraphicsMode(GraphicsMode.Mode.NATIVE) @Config(sdk = [34], qualifiers = PHONE) class CursorCheck100Test : CursorCheck(0, "p1", 1f)
+@RunWith(AndroidJUnit4::class) @GraphicsMode(GraphicsMode.Mode.NATIVE) @Config(sdk = [34], qualifiers = PHONE) class CursorCheck200Test : CursorCheck(0, "p2", 2f)
+@RunWith(AndroidJUnit4::class) @GraphicsMode(GraphicsMode.Mode.NATIVE) @Config(sdk = [34], qualifiers = "w1333dp-h800dp-land-hdpi") class CursorCheckTabletTest : CursorCheck(0, "t1", 1f)
+@RunWith(AndroidJUnit4::class) @GraphicsMode(GraphicsMode.Mode.NATIVE) @Config(sdk = [34], qualifiers = PHONE) class CursorSeed1Test : CursorCheck(1, "s1", 1f)
+@RunWith(AndroidJUnit4::class) @GraphicsMode(GraphicsMode.Mode.NATIVE) @Config(sdk = [34], qualifiers = PHONE) class CursorSeed2Test : CursorCheck(2, "s2", 1f)
+@RunWith(AndroidJUnit4::class) @GraphicsMode(GraphicsMode.Mode.NATIVE) @Config(sdk = [34], qualifiers = PHONE) class CursorSeed3Test : CursorCheck(3, "s3", 1f)

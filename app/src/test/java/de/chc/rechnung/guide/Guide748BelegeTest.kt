@@ -88,7 +88,8 @@ abstract class Guide748BelegeWalk : Guide748BelegeBase() {
         val link = text("Mehrere Steuersätze auf dem Beleg?")
         scrollTo(link); tap(link)
         waitForText("Doch nur ein Steuersatz")
-        shot(n("N748_01_aufteilung"), 1, text("Doch nur ein Steuersatz"))
+        scrollTo(text("Weiteren Teil hinzufügen"))
+        shot(n("N748_01_aufteilung"), 2, text("Teil 2"), text("Weiteren Teil hinzufügen"))
         tap(compose.onAllNodes(androidx.compose.ui.test.hasContentDescription("Zurück"))[0])
 
         // TF 113: statement lines → Kontoauszüge tab → review; card on Offene Posten.

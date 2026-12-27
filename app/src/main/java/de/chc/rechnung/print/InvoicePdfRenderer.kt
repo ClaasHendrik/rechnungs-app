@@ -121,17 +121,11 @@ object InvoicePdfRenderer {
 
 
 
-    fun render(template: InvoiceTemplate, data: InvoiceRenderData): PdfDocument {
-        val document = PdfDocument()
+    fun render(template: InvoiceTemplate, data: InvoiceRenderData): PdfDocument = newPdf { document ->
         val widthPt = mmToPt(template.pageWidthMm).toInt()
         val heightPt = mmToPt(template.pageHeightMm).toInt()
         val pages = planPages(template, data)
-        pages.forEachIndexed { i, slice ->
-            val page = document.startPage(PdfDocument.PageInfo.Builder(widthPt, heightPt, i + 1).create())
-            drawSlice(page.canvas, template, data, slice)
-            document.finishPage(page)
-        }
-        return document
+        pages.forEachIndexed { i, slice -> document.page(widthPt, heightPt, i + 1) { drawSlice(it, template, data, slice) } }
     }
 
     /** Number of pages this invoice needs (0.9.4: documents run over as many pages as their lines need). */

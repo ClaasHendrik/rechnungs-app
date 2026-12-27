@@ -4,8 +4,11 @@ import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isSelectable
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import de.chc.rechnung.belege.Belege
+import de.chc.rechnung.belege.Expense
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
+import java.time.LocalDate
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.annotation.Config
@@ -18,16 +21,29 @@ private const val TAB96 = "w1333dp-h800dp-land-hdpi"
 open class R096ExportTest : GuideHarness() {
     @Test fun export() {
         seedBase()
-        runBlocking { app.settingsRepository.save(app.settingsRepository.settingsFlow.first().copy(landingPage = "HOME")) }
+        runBlocking {
+            app.settingsRepository.save(app.settingsRepository.settingsFlow.first().copy(landingPage = "HOME"))
+            // Something to hand over: two invoices, one of them paid, and a receipt, all of this year.
+            val c = GuideSeed.addCustomer(app, GuideSeed.TEST_MARIA)
+            val paid = GuideSeed.draft(app, c, qty = 2.0)
+            app.invoiceRepository.finalize(paid)
+            app.invoiceRepository.addPayment(paid, 220.0, LocalDate.now(), "bar")
+            app.invoiceRepository.finalize(GuideSeed.draft(app, c, qty = 3.0))
+            Belege.saveExpense(app, Expense(date = LocalDate.now(), supplier = "TEST Tankstelle", gross = 80.5, category = "FUEL"), null)
+        }
         startApp()
         goTo("Export für Steuerberater")
         waitForText("1 · Zeitraum wählen")
-        shot("R96_Export_01_zeitraum", 1, text("1 · Zeitraum wählen"))
-        scrollTo(text("2 · Vollständigkeit prüfen"))
+        tap(text("Dieses Jahr"))
+        waitForText("2 Rechnungen", substring = true)
+        shot("R96_Export_01_zeitraum", 1, text("Letzter Monat"), text("Letztes Jahr"))
         compose.waitUntil(UI_TIMEOUT_MS) { compose.onAllNodes(hasText("Wird geprüft …")).fetchSemanticsNodes().isEmpty() }
-        shot("R96_Export_02_pruefen", 1, text("2 · Vollständigkeit prüfen"))
-        scrollTo(text("3 · An den Steuerberater senden"))
-        shot("R96_Export_03_senden", 1, text("3 · An den Steuerberater senden"))
+        val finding = text("Es ist keine Datensicherung eingerichtet", substring = true)
+        scrollTo(finding)
+        shot("R96_Export_02_pruefen", 2, finding)
+        // Below the buttons, so that both stand whole in the picture.
+        scrollTo(text("DATEV-Einstellungen"))
+        shot("R96_Export_03_senden", 3, text("Als Datei speichern"), text("Per E-Mail senden"))
     }
 }
 

@@ -5,6 +5,7 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import de.chc.rechnung.RechnungApp
 import de.chc.rechnung.domain.backup.BackupArchive
 import de.chc.rechnung.domain.backup.BackupService
+import de.chc.rechnung.domain.backup.BackupTidy
 import de.chc.rechnung.domain.backup.SegmentedCipher
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertArrayEquals
@@ -149,10 +150,12 @@ class Round770InterruptedRestoreTest {
 
     @Test fun oldCopiesMakeRoom() {
         val dir = File(app.cacheDir, "prune").apply { mkdirs() }
-        fun files() = (1..6).map { File(dir, "k$it").apply { writeBytes(ByteArray(100)) } }
-        BackupService.prune(files(), keep = 5, budget = 1_000)
-        assertEquals(listOf("k2", "k3", "k4", "k5", "k6"), dir.list()!!.sorted())
-        BackupService.prune(files(), keep = 5, budget = 50) // the newest two always stay
-        assertEquals(listOf("k5", "k6"), dir.list()!!.sorted())
+        fun files() = (1..6).map { File(dir, "${BackupService.FILE_PREFIX}2026-12-25_210$it.zip").apply { writeBytes(ByteArray(100)) } }
+        fun tidy(budget: Long) = files().let { f -> BackupTidy.toDelete(f, f.last(), BackupService.FILE_PREFIX, 5, 5, budget, { it.name }, { it.length() }) }.forEach { it.delete() }
+        fun left() = dir.list()!!.map { it.removeSuffix(".zip").last().digitToInt() }.sorted()
+        tidy(budget = 1_000)
+        assertEquals(listOf(2, 3, 4, 5, 6), left())
+        tidy(budget = 50) // the newest two always stay
+        assertEquals(listOf(5, 6), left())
     }
 }

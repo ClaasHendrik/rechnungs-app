@@ -59,10 +59,13 @@ class InvoicePrintDocumentAdapter(
     ) {
         try {
             val document = buildDocument()
-            FileOutputStream(destination.fileDescriptor).use { out ->
-                document.writeTo(out)
+            try {
+                FileOutputStream(destination.fileDescriptor).use { out ->
+                    document.writeTo(out)
+                }
+            } finally {
+                document.close()
             }
-            document.close()
             callback.onWriteFinished(arrayOf(PageRange.ALL_PAGES))
         } catch (e: Exception) {
             callback.onWriteFailed(printProblem(e))
@@ -174,12 +177,11 @@ object InvoicePrinting {
         return FileProvider.getUriForFile(context, context.packageName + ".fileprovider", file)
     }
 
-    /** Writes the invoice PDF to the app's cache and returns a content:// Uri suitable for sharing/viewing. */
+    /** Writes the invoice PDF to the app's cache and returns a content:// Uri suitable for sharing/viewing. Closes [document], also when writing fails. */
     fun exportToUri(context: Context, fileName: String, document: PdfDocument): Uri {
         val dir = File(context.cacheDir, "invoices").apply { mkdirs() }
         val file = File(dir, "$fileName.pdf")
-        FileOutputStream(file).use { document.writeTo(it) }
-        document.close()
+        try { FileOutputStream(file).use { document.writeTo(it) } } finally { document.close() }
         de.chc.rechnung.domain.ExportLog.record(context, "PDF zum Teilen/Senden", "$fileName.pdf", file)
         return FileProvider.getUriForFile(context, context.packageName + ".fileprovider", file)
     }
@@ -190,8 +192,12 @@ object InvoicePrinting {
      * later uninstalled — unlike [exportToUri], which only writes to the
      * app's private cache for a one-off share/print. Returns the resulting
      * Uri (mainly useful for logging; there is no need to keep it around).
+     * Closes [document], also when writing fails.
      */
-    fun saveToDownloads(context: Context, fileName: String, document: PdfDocument): Uri {
+    fun saveToDownloads(context: Context, fileName: String, document: PdfDocument): Uri =
+        try { writeToDownloads(context, fileName, document) } finally { document.close() }
+
+    private fun writeToDownloads(context: Context, fileName: String, document: PdfDocument): Uri {
         de.chc.rechnung.domain.ExportLog.record(context, "PDF in Downloads gespeichert", "$fileName.pdf")
         val safeName = "$fileName.pdf"
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
@@ -204,7 +210,6 @@ object InvoicePrinting {
             val uri = resolver.insert(MediaStore.Downloads.EXTERNAL_CONTENT_URI, values)
                 ?: error("Konnte die Datei nicht im Downloads-Ordner anlegen.")
             resolver.openOutputStream(uri)?.use { out -> document.writeTo(out) }
-            document.close()
             return uri
         } else {
             // Pre-Android-10 devices need the legacy public-storage path plus
@@ -216,7 +221,6 @@ object InvoicePrinting {
             downloadsDir.mkdirs()
             val file = File(downloadsDir, safeName)
             FileOutputStream(file).use { out -> document.writeTo(out) }
-            document.close()
             // Without this, the new file wouldn't show up in Files/Downloads
             // apps until the next full media scan (e.g. a reboot).
             MediaScannerConnection.scanFile(context, arrayOf(file.absolutePath), arrayOf("application/pdf"), null)

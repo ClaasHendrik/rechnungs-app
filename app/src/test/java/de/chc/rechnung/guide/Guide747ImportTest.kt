@@ -42,7 +42,7 @@ abstract class Guide747ImportBase : GuideHarness() {
             ).toByteArray(charset("windows-1252"))
         tap(text("Datei wählen"))
         waitForText("Welche Spalte enthält was?")
-        shot(n("N747_02_import_spalten"), 1, text("Weiter zur Vorschau"))
+        shot(n("N747_02_import_spalten"), 1, text("Name *"), text("PLZ"))
         scrollTo(text("Weiter zur Vorschau")); tap(text("Weiter zur Vorschau"))
         waitForText("Vorschau")
         waitForText("Doppelt:", substring = true)

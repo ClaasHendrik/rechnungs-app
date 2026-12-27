@@ -123,7 +123,9 @@ class ZeitenAppTest {
     @Test fun licenceListNamesFontsAndLibraries() {
         val ctx = ApplicationProvider.getApplicationContext<android.content.Context>()
         val t = ctx.assets.open("licenses/NOTICE.txt").bufferedReader().use { it.readText() }
-        listOf("SIL OPEN FONT LICENSE", "Apache License", "DM Sans", "Atkinson Hyperlegible", "Titan One", "Room").forEach {
+        listOf("SIL OPEN FONT LICENSE", "Apache License", "DM Sans", "Atkinson Hyperlegible", "Titan One", "Room",
+            // Carried inside DataStore: its licence asks for the text in the app.
+            "Protocol Buffers – Google LLC", "Copyright 2008 Google Inc.", "Neither the name of Google Inc.").forEach {
             org.junit.Assert.assertTrue(it, t.contains(it, ignoreCase = true))
         }
     }

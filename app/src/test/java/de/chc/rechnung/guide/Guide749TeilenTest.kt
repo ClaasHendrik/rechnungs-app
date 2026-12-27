@@ -55,7 +55,7 @@ abstract class Guide749TeilenBase : GuideHarness() {
         shot(n("N749_01_teilen_tabelle"), 1, text("Weiter"))
         tap(text("Weiter"))
         waitForText("Welche Spalte enthält was?")
-        shot(n("N749_02_teilen_spalten"), 1, text("Weiter zur Vorschau"))
+        shot(n("N749_02_teilen_spalten"), 2, text("Name *"), text("PLZ"))
     }
 
     @Test fun kontoauszugWirdEingelesen() {

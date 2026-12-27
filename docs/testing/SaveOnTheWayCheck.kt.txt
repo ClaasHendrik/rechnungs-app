@@ -1,0 +1,168 @@
+package de.chc.rechnung.safety
+
+import androidx.compose.runtime.key
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.test.hasAnyAncestor
+import androidx.compose.ui.test.hasClickAction
+import androidx.compose.ui.test.hasSetTextAction
+import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.isDialog
+import androidx.test.ext.junit.runners.AndroidJUnit4
+import de.chc.rechnung.data.InvoiceStatus
+import de.chc.rechnung.guide.PHONE_GUIDE
+import de.chc.rechnung.ui.components.DraftScope
+import de.chc.rechnung.ui.screens.AddPaymentDialog
+import de.chc.rechnung.ui.screens.OrderEditorScreen
+import de.chc.rechnung.ui.theme.RechnungTheme
+import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.runBlocking
+import org.junit.Assert.assertEquals
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.annotation.Config
+import org.robolectric.annotation.GraphicsMode
+import org.robolectric.shadows.ShadowToast
+
+/** A payment on its way and another dialog: page gone, refused, another invoice, a second window. Real dialog, real storing, held by the test. TEST data only. */
+abstract class SaveOnTheWay : OneTapOneRecord() {
+    protected class Window { val page = mutableStateOf(true); val invoice = mutableStateOf<Long?>(null); val visit = mutableStateOf(0); var closedItself = 0 }
+    protected val windows = listOf(Window(), Window())
+    protected val gates = mutableListOf<CompletableDeferred<Boolean>>()
+    protected val save = inDialog("Speichern")
+    protected var a = 0L; protected var b = 0L
+
+    protected fun start() {
+        seedVat(); a = issued(); b = issued()
+        compose.setContent { RechnungTheme { for (w in windows) if (w.page.value) w.invoice.value?.let { id -> key(w, w.visit.value) {
+            AddPaymentDialog(invoiceId = id, onDismiss = { w.invoice.value = null }, onSaved = { w.closedItself++; w.invoice.value = null }, onSave = { amount, date, note, key ->
+                val gate = CompletableDeferred<Boolean>(); gates += gate
+                if (!gate.await()) throw IllegalStateException("TEST")
+                app.invoiceRepository.addPayment(id, amount, date, note, key)
+            })
+        } } } }
+        settle()
+    }
+    protected fun open(w: Window, id: Long) { compose.runOnUiThread { w.visit.value++; w.page.value = true; w.invoice.value = id }; redraw() }
+    protected fun gone(w: Window) { compose.runOnUiThread { w.page.value = false; w.invoice.value = null }; redraw() }
+    protected fun usable(): List<Boolean> { if (shown() == 1) type("Betrag (€)", "1"); return usableNow() }
+    protected fun usableNow() = compose.onAllNodes(save).fetchSemanticsNodes().map { SemanticsProperties.Disabled !in it.config }
+    protected fun pay(amount: String) { type("Betrag (€)", amount); oneTap(save); redraw() }
+    protected fun end(n: Int, stored: Boolean = true) { compose.runOnUiThread { gates[n].complete(stored) }; settle() }
+    protected fun both() = payments(a) to payments(b)
+    protected fun shown() = windows.count { it.invoice.value != null }
+}
+
+@RunWith(AndroidJUnit4::class) @GraphicsMode(GraphicsMode.Mode.NATIVE) @Config(qualifiers = PHONE_GUIDE)
+class OnTheWayLeftoverCheck : SaveOnTheWay() {
+    @Test fun nothingStaysBehind() {
+        start(); val w = windows[0]
+        // stored with the page gone, then on purpose
+        open(w, a); pay("10"); gone(w); end(0)
+        open(w, a); assertEquals("usable", listOf(true), usable()); pay("11"); end(1)
+        assertEquals(listOf(10.0, 11.0) to emptyList<Double>(), both()); assertEquals(0, shown())
+        // refused with the page gone
+        open(w, a); pay("12"); gone(w); end(2, stored = false)
+        open(w, a); assertEquals("usable", listOf(true), usable()); pay("13"); end(3)
+        assertEquals(listOf(10.0, 11.0, 13.0) to emptyList<Double>(), both()); assertEquals(0, shown())
+        // refused in the open dialog, tapped again
+        open(w, a); pay("14"); end(4, stored = false); assertEquals(1, shown()); oneTap(save); redraw(); end(5)
+        assertEquals(listOf(10.0, 11.0, 13.0, 14.0) to emptyList<Double>(), both()); assertEquals(0, shown())
+        // refused while a dialog opened again shows it
+        open(w, a); pay("15"); gone(w); open(w, a); assertEquals("waits", listOf(false), usable()); end(6, stored = false)
+        assertEquals("usable", listOf(true), usable()); pay("16"); end(7)
+        assertEquals(listOf(10.0, 11.0, 13.0, 14.0, 16.0) to emptyList<Double>(), both()); assertEquals(0, shown())
+        // another invoice while the first is on its way
+        open(w, a); pay("17"); gone(w); open(w, b); assertEquals("usable", listOf(true), usable()); pay("20")
+        end(9); assertEquals(0, shown()); open(w, b); pay("21"); end(10); end(8)
+        assertEquals(listOf(10.0, 11.0, 13.0, 14.0, 16.0, 17.0) to listOf(20.0, 21.0), both())
+        open(w, a); assertEquals("usable", listOf(true), usable()); pay("17"); end(11)
+        assertEquals(listOf(10.0, 11.0, 13.0, 14.0, 16.0, 17.0, 17.0) to listOf(20.0, 21.0), both()); assertEquals(0, shown())
+        println("ONTHEWAY sums ${payments(a).sum()} ${payments(b).sum()}")
+    }
+}
+
+@RunWith(AndroidJUnit4::class) @GraphicsMode(GraphicsMode.Mode.NATIVE) @Config(qualifiers = PHONE_GUIDE)
+class OnTheWayOtherAmountCheck : SaveOnTheWay() {
+    /** 10 is on its way; the dialog opened again, 5 typed there. When the 10 is stored, are the 5 gone without a word? */
+    @Test fun anotherAmountTypedMeanwhile() {
+        start(); val w = windows[0]
+        open(w, a); pay("10"); gone(w); open(w, a)
+        val field = hasSetTextAction() and hasText("Betrag (€)", substring = true) and hasAnyAncestor(isDialog())
+        val editable = SemanticsProperties.Disabled !in compose.onAllNodes(field)[0].fetchSemanticsNode().config
+        type("Betrag (€)", "5"); redraw(); val can = usable(); ShadowToast.reset(); end(0)
+        println("ONTHEWAY other amount: field editable $editable, save usable $can, then dialogs open ${shown()}, closed itself ${w.closedItself}, said ${ShadowToast.getTextOfLatestToast()}, stored ${payments(a)}")
+        assertEquals("the 5 are still there to be saved, or said", true, shown() == 1 || ShadowToast.getTextOfLatestToast() != null || !editable)
+    }
+}
+
+@RunWith(AndroidJUnit4::class) @GraphicsMode(GraphicsMode.Mode.NATIVE) @Config(qualifiers = PHONE_GUIDE)
+class OnTheWayTwoWindowsCheck : SaveOnTheWay() {
+    @Test fun openedInASecondWindow() {
+        start(); val (v, w) = windows
+        open(v, a); pay("10"); open(w, a)
+        println("ONTHEWAY two windows, both open: usable ${usable()}"); end(0)
+        println("ONTHEWAY two windows after it: open ${shown()}, usable ${usable()}, stored ${payments(a)}")
+        assertEquals("no dialog hangs for ever", 0, usable().count { !it })
+    }
+}
+
+@RunWith(AndroidJUnit4::class) @GraphicsMode(GraphicsMode.Mode.NATIVE) @Config(qualifiers = PHONE_GUIDE)
+class OnTheWayBothOpenCheck : SaveOnTheWay() {
+    /** Both dialogs open before the first tap: two payments on purpose, in any order of the answers. */
+    @Test fun bothOpenBeforeTheTap() {
+        start(); val (v, w) = windows
+        for ((round, order) in listOf(listOf(0, 1), listOf(1, 0)).withIndex()) {
+            open(v, a); open(w, a); val n = gates.size
+            for (i in 0..1) {
+                val f = hasSetTextAction() and hasText("Betrag (€)", substring = true) and hasAnyAncestor(isDialog())
+                val set = compose.onAllNodes(f)[i].fetchSemanticsNode().config[androidx.compose.ui.semantics.SemanticsActions.SetText].action!!
+                compose.runOnUiThread { set(androidx.compose.ui.text.AnnotatedString("${round + 1}$i")) }; redraw()
+                val tap = compose.onAllNodes(save)[i].fetchSemanticsNode().config[androidx.compose.ui.semantics.SemanticsActions.OnClick].action!!
+                compose.runOnUiThread { tap() }; redraw()
+            }
+            assertEquals(2, gates.size - n); order.forEach { end(n + it) }
+            println("ONTHEWAY both open, answers $order: ${payments(a)}, dialogs ${shown()}")
+            assertEquals(0, shown())
+        }
+        assertEquals(listOf(10.0, 11.0, 20.0, 21.0), payments(a).sorted())
+        open(v, a); assertEquals(listOf(true), usable()); pay("30"); end(4); assertEquals(92.0, payments(a).sum(), 0.0)
+    }
+}
+
+/** An order page that stays after a save (tablet), rebuilt right after it: can it be saved again? */
+@RunWith(AndroidJUnit4::class) @GraphicsMode(GraphicsMode.Mode.NATIVE) @Config(qualifiers = PHONE_GUIDE)
+class OrderStaysCheck : OneTapOneRecord() {
+    private fun orders() = runBlocking { app.database.orderDao().observeAll().first() }
+    @Test fun savedThenRebuilt() {
+        seedVat(); val there = mutableStateOf(true); var done = 0
+        compose.setContent { RechnungTheme { DraftScope(persistAs = "order", storeKey = "TEST") { if (there.value) OrderEditorScreen(orderId = 0L, onDone = { done++ }) } } }
+        press("Kunde auswählen"); val m = hasText("Anna Krüger", substring = true) and hasClickAction()
+        waitFor(m); oneTap(m); compose.waitForIdle(); waitFor(button("Speichern"))
+        compose.mainClock.autoAdvance = false
+        oneTap(button("Speichern"))
+        repeat(100) { if (done == 0) { compose.mainClock.advanceTimeByFrame(); org.robolectric.shadows.ShadowLooper.idleMainLooper(); Thread.sleep(20) } }
+        compose.runOnUiThread { there.value = false }; compose.mainClock.advanceTimeByFrame(); compose.runOnUiThread { there.value = true }
+        compose.mainClock.autoAdvance = true; settle(); compose.mainClock.advanceTimeBy(2_000); settle()
+        val again = compose.onAllNodes(button("Speichern")).fetchSemanticsNodes().firstOrNull()
+        val usable = again != null && SemanticsProperties.Disabled !in again.config
+        println("ONTHEWAY order: done $done, there ${again != null}, usable again $usable, orders ${orders().size}")
+        if (usable) { oneTap(button("Speichern")); settle() }
+        assertEquals("still one order", 1, orders().size)
+        assertEquals("can be saved again", true, usable)
+    }
+}
+
+/** Issued between the look and the writing, on any of the ways: nothing is overwritten. Repository level. */
+@RunWith(AndroidJUnit4::class) @GraphicsMode(GraphicsMode.Mode.NATIVE) @Config(qualifiers = PHONE_GUIDE)
+class IssuedInBetweenCheck : OneTapOneRecord() {
+    @Test fun nothingOverwritten(): Unit = runBlocking {
+        seedVat(); val id = invoiceDraft(); val old = app.invoiceRepository.getInvoiceWithLineItems(id)!!
+        app.invoiceRepository.finalize(id); val before = app.invoiceRepository.getInvoiceWithLineItems(id)
+        val s = runCatching { app.invoiceRepository.saveDraft(old.invoice, old.lineItems, "TEST-k") }; val d = runCatching { app.invoiceRepository.deleteDraft(old.invoice) }
+        println("ONTHEWAY issued in between: save ${s.exceptionOrNull()?.message}, delete ${d.exceptionOrNull()?.message}")
+        assertEquals(before, app.invoiceRepository.getInvoiceWithLineItems(id)); assertEquals(InvoiceStatus.FINALIZED, before!!.invoice.status)
+        assertEquals(true, s.isFailure && d.isFailure)
+    }
+}

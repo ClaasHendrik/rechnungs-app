@@ -5,6 +5,7 @@ import de.chc.rechnung.RechnungApp
 import de.chc.rechnung.belege.BelegeJson as J
 import de.chc.rechnung.belege.BelegeTransfer
 import de.chc.verbund.KontorBelegeContract as C
+import de.chc.verbund.HandbackContent
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.runBlocking
 import org.json.JSONObject
@@ -28,6 +29,8 @@ object KontorHandback {
 
     private const val PREFS = "kontor_handback"
     private const val KEY_BATCH = "batchId"
+    private val RECORDS = listOf("SELECT id, createdAt FROM expenses ORDER BY id", "SELECT id, addedAt FROM bank_statements ORDER BY id",
+        "SELECT dedupeKey, 0 FROM bank_lines ORDER BY dedupeKey")
 
     /** What is still here, or null if the old database is empty. */
     fun pending(context: Context): BelegeTransfer.Summary? {
@@ -36,9 +39,19 @@ object KontorHandback {
         return s.takeUnless { it.counts.values.all { n -> n == 0 } }
     }
 
-    private fun batchId(context: Context): String {
+    /**
+     * 772: number, records and values of this hand-back, see [HandbackContent]. Made from the data themselves: the old data may lie on
+     * two phones after a move; whichever hands them back second, Kontor knows them. An older Kontor looks only at the number, so
+     * another version gets another number: better there twice than lost. Once noted they stay (up to 771: a random number).
+     */
+    private fun JSONObject.withContent(context: Context): JSONObject {
         val p = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
-        return p.getString(KEY_BATCH, null) ?: UUID.randomUUID().toString().also { p.edit().putString(KEY_BATCH, it).apply() }
+        val db = (context.applicationContext as RechnungApp).localDatabase.openHelper.readableDatabase
+        val values = p.getString(HandbackContent.FINGERPRINT, null) ?: HandbackContent.fingerprint(de.chc.rechnung.belege.BelegeBackupPart.TABLES) { db.query(it) }
+        val records = HandbackContent.records("belege", RECORDS) { db.query(it) }
+        val batch = p.getString(KEY_BATCH, null) ?: UUID.nameUUIDFromBytes("$records $values".toByteArray()).toString()
+        p.edit().putString(KEY_BATCH, batch).putString(HandbackContent.FINGERPRINT, values).commit()
+        return put(KEY_BATCH, batch).put(HandbackContent.RECORDS, records).put(HandbackContent.FINGERPRINT, values)
     }
 
     /** Hands everything over; throws [Mismatch] or [KontorRefused] (then nothing here is deleted). Returns the receipts handed back. */
@@ -47,13 +60,16 @@ object KontorHandback {
         val local = pending(context) ?: return@runBlocking 0
         val remote = app.database
         val tookOverAt = KontorHandover.tookOverAt(context)
-        val req = JSONObject().put("batchId", batchId(context))
+        val req = JSONObject().withContent(context)
+        // Kontor may store a file under another name. The local one is renamed only once Kontor has said yes: until then the old data need it.
+        val names = HashMap<String, String>()
+        suspend fun send(name: String?) = remote.copyFile(name).also { if (name != null && it != null && it != name) names[name] = it }
         if (tookOverAt > 0L) {
             req.put("mode", "moved").put("tookOverAt", tookOverAt)
         } else {
             val ldb = app.localDatabase
-            val expenses = ldb.expenseDao().getAll().map { it.copy(fileName = remote.pushFile(it.fileName)) }
-            val statements = ldb.bankStatementDao().getAll().map { it.copy(fileName = remote.pushFile(it.fileName) ?: it.fileName) }
+            val expenses = ldb.expenseDao().getAll().map { it.copy(fileName = send(it.fileName)) }
+            val statements = ldb.bankStatementDao().getAll().map { it.copy(fileName = send(it.fileName) ?: it.fileName) }
             val ids = expenses.map { it.id }
             req.put("mode", "rows")
                 .put("expenses", J.array(expenses, J::expense))
@@ -69,6 +85,7 @@ object KontorHandback {
         val r = o.getJSONObject("ok")
         check(r, local)
         // Everything arrived: empty the old database (the files stay as preview cache), forget the batch and the take-over.
+        names.forEach { (old, new) -> remote.rename(old, new) }
         app.localDatabase.clearAllTables()
         context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().clear().apply()
         context.getSharedPreferences("kontor_handover", Context.MODE_PRIVATE).edit().clear().apply()

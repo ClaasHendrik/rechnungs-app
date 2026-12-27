@@ -95,6 +95,21 @@ class BelegeHandbackTest {
         assertEquals(0, runBlocking { app.localDatabase.expenseDao().getAll().size })
     }
 
+    /** Kontor has another photo of that name and stores this one under a new one: here it keeps its name until Kontor has said yes. */
+    @Test fun aPhotoKeepsItsNameUntilKontorHasEverything() = runBlocking(kotlinx.coroutines.Dispatchers.IO) {
+        val dir = java.io.File(app.filesDir, "belege").apply { deleteRecursively(); mkdirs() }; java.io.File(dir, "TEST-foto.jpg").writeText("TEST Foto")
+        app.localDatabase.openHelper.writableDatabase.execSQL("UPDATE expenses SET fileName = 'TEST-foto.jpg' WHERE id = 7")
+        kontor.storedAs = { it.replace(".jpg", "-1.jpg") }
+        val names = mutableListOf<String>()
+        for (reply in listOf(JSONObject().put("error", "TEST Nein."), null, answer(2, "70.50"))) {
+            assertEquals(listOf("TEST-foto.jpg"), dir.list()!!.toList()); assertEquals("TEST-foto.jpg", app.localDatabase.expenseDao().getById(7)!!.fileName)
+            kontor.handback = { r -> names += r.getJSONArray("expenses").getJSONObject(0).getString("fileName"); reply }
+            runCatching { KontorHandback.run(app) }
+        }
+        assertEquals(List(3) { "TEST-foto-1.jpg" }, names); assertEquals(listOf("TEST-foto-1.jpg"), dir.list()!!.toList())
+        assertEquals(0, app.localDatabase.expenseDao().getAll().size)
+    }
+
     @Test fun newReceiptGoesToKontor() = runBlocking(kotlinx.coroutines.Dispatchers.IO) {
         kontor.handback = { answer(2, "70.50") }
         KontorHandback.run(app)

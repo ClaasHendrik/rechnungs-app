@@ -44,7 +44,7 @@ fun LoudConfirmDialog(
     onDismiss: () -> Unit,
     confirmEnabled: Boolean = true,
     dismissLabel: String = "Abbrechen",
-    /** The consequence, e.g. „Das lässt sich nicht rückgängig machen.“ plus what happens. */
+    /** The consequence, e.g. „Dieser Vorgang lässt sich nicht rückgängig machen.“ plus what happens. */
     content: @Composable () -> Unit
 ) {
     val red = MaterialTheme.colorScheme.error
@@ -95,5 +95,5 @@ fun LoudConfirmDialog(
 /** The standard first sentence of a loud warning. */
 @Composable
 fun CannotBeUndone() {
-    Text("Das lässt sich nicht rückgängig machen.", fontWeight = FontWeight.Bold)
+    Text("Dieser Vorgang lässt sich nicht rückgängig machen.", fontWeight = FontWeight.Bold)
 }

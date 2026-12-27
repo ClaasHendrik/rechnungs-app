@@ -41,8 +41,12 @@ object BankImport {
     data class Result(val added: Int, val skipped: Int, val format: String) {
         /** The [skipped] ones: already stored, shown as „Schon vorhanden“ so the user can add one anyway ([addAnyway]). */
         var known: List<Parsed> = emptyList(); internal set
-        /** Payments of the file the bank has only noted down, not booked („vorgemerkt“): left out, they come with a later statement. */
+        /** Payments of the file the bank has only noted down or announced, not booked („vorgemerkt“): left out, they come with a later statement. */
         var pending: Int = 0; internal set
+        /** Lines that are only information from the bank, never a payment: left out. */
+        var info: Int = 0; internal set
+        /** Ids of a new payment and a stored one from the other format (CSV, CAMT) that nearly match. Both stay, the user is asked to look. */
+        var alike: List<Pair<Long, Long>> = emptyList(); internal set
     }
 
     class NotReadable(message: String) : Exception(message)
@@ -55,10 +59,11 @@ object BankImport {
     }
 
     /** Reads every booking entry (Ntry) of a CAMT.053 statement, any version (001.02 … 001.08), namespace-agnostic. */
-    fun parseCamt(bytes: ByteArray): List<Parsed> = readCamt(bytes).first
+    fun parseCamt(bytes: ByteArray): List<Parsed> = readCamt(bytes).booked
 
-    /** The booked payments, and how many are only noted down. */
-    private fun readCamt(bytes: ByteArray): Pair<List<Parsed>, Int> {
+    /** The booked payments, how many are only noted down, and how many lines are information only. */
+    private class Camt(val booked: List<Parsed>, val pending: Int, val info: Int)
+    private fun readCamt(bytes: ByteArray): Camt {
         if (FileLimits.hasDtd(bytes)) throw NotReadable("Die Datei ist kein lesbarer CAMT-Kontoauszug.")
         val f = DocumentBuilderFactory.newInstance().apply {
             isNamespaceAware = true
@@ -70,9 +75,22 @@ object BankImport {
         val doc = runCatching { f.newDocumentBuilder().parse(ByteArrayInputStream(bytes)) }.getOrElse { throw NotReadable("Die Datei ist kein lesbarer CAMT-Kontoauszug.") }
         val entries = doc.getElementsByTagNameNS("*", "Ntry").let { nl -> (0 until nl.length).map { nl.item(it) as Element } }
         // „PDNG“ stands in Sts itself in older versions, in Sts/Cd in newer ones. Day and text can still change until it is booked.
-        val (pending, booked) = entries.withIndex().partition { (_, e) -> e.child("Sts")?.textContent?.trim() == "PDNG" }
-        return booked.flatMap { (i, e) -> parseEntry(e, i) } to pending.size
+        val byStatus = entries.withIndex().groupBy { (_, e) -> when (e.child("Sts")?.textContent?.trim()) { in NOT_BOOKED -> 1; INFO -> 2; else -> 0 } }
+        return Camt(byStatus[0].orEmpty().flatMap { (i, e) -> parseEntry(e, i) }, byStatus[1].orEmpty().size, byStatus[2].orEmpty().size)
     }
+
+    /** Noted down, or announced for a later day. */
+    private val NOT_BOOKED = setOf("PDNG", "FUTR")
+    /** For information only: no money was or will be booked for this line. */
+    private const val INFO = "INFO"
+
+    /** What was left out and why, "" when nothing was. */
+    internal fun leftOut(pending: Int, info: Int): String = listOfNotNull(
+        when { pending == 1 -> "1 Zahlung ist bei der Bank noch nicht gebucht. Sie kommt mit einem späteren Auszug."
+            pending > 1 -> "$pending Zahlungen sind bei der Bank noch nicht gebucht. Sie kommen mit einem späteren Auszug."; else -> null },
+        when { info == 1 -> "1 Zeile ist nur ein Hinweis der Bank und keine Zahlung. Kontor lässt sie weg."
+            info > 1 -> "$info Zeilen sind nur Hinweise der Bank und keine Zahlungen. Kontor lässt sie weg."; else -> null }).joinToString(" ")
+    private fun nothingBooked(pending: Int, info: Int) = NotReadable("In dieser Datei steht keine gebuchte Zahlung. " + leftOut(pending, info))
 
     /** One booking (Ntry): one line, or one per payment when it is a collective booking whose parts add up to it. */
     private fun parseEntry(e: Element, index: Int): List<Parsed> {
@@ -316,7 +334,7 @@ object BankImport {
         }
         if (isCamt(bytes)) return Opened.Imported(importCamt(app, bytes))
         val csv = parseCsv(bytes)
-        if (csv.rows.isEmpty() && csv.pending > 0) throw NotReadable(ONLY_PENDING)
+        if (csv.rows.isEmpty() && csv.pending > 0) throw nothingBooked(csv.pending, 0)
         if (csv.rows.isEmpty()) throw NotReadable("In dieser Datei stehen keine Buchungen. Vielleicht gab es im gewählten Zeitraum keine.")
         return withContext(StrictReads) { openCsv(app, csv) }
     }
@@ -325,7 +343,6 @@ object BankImport {
         val lines = if (hasWrongAmount(csv, known)) emptyList() else rows(csv, known, earlierMappings(app, csv))
         return if (lines.isEmpty()) Opened.NeedsMapping(csv, last = known) else Opened.Imported(store(app, lines, "CSV").also { it.pending = csv.pending })
     }
-    private const val ONLY_PENDING = "In dieser Datei stehen nur vorgemerkte Buchungen. Die Bank hat sie noch nicht endgültig gebucht. Sie kommen mit dem nächsten Auszug."
 
     /** What makes a payment this payment: date, amount, name and text. */
     private fun content(date: LocalDate, amount: Double, counterparty: String, reference: String) =
@@ -360,11 +377,30 @@ object BankImport {
         // Stored from a CSV with the earlier choice of columns; a CAMT line never had the own bank as payer.
         fun before(p: Parsed) = p.before.any { b -> take(b) { it.dedupeKey.startsWith("CSV:") && it.content == b.content } }
         fun withoutRef(p: Parsed) = take(p) { it.content == p.content && hasNoRef(it) } || (p.bankRef.isEmpty() && take(p) { it.content == p.content })
+        // CSV and CAMT of one bank name the same payment a little differently. Only between the two: inside one format the wording is the same.
+        // For the whole file the closest texts first: of two equal payments, the one that is new must be the one that comes in.
+        fun otherFormat(open: List<Parsed>, there: BooleanArray) = open.indices.filter { !there[it] }.flatMap { i ->
+            left[open[i].date to cents(open[i].amount)].orEmpty()
+                .filter { it.dedupeKey.startsWith("CSV:") != (source == "CSV") && samePayment(it, open[i]) }
+                .map { Triple(i, it, kotlin.math.abs(plain(it.reference).length - plain(open[i].reference).length)) }
+        }.sortedBy { it.third }.forEach { (i, l, _) -> if (!there[i]) there[i] = take(open[i]) { it.id == l.id } }
+        // A CSV has one line without a name for a collective booking. It must say so itself, otherwise both stay.
+        fun wholeInCsv(p: Parsed) = source != "CSV" && take(p) { it.dedupeKey.startsWith("CSV:") && it.counterparty.isBlank() && it.iban.isBlank() && "sammel" in it.reference.lowercase() }
+
+        // The other way round: the parts are stored under one reference of the bank and add up to the line of the CSV.
+        fun partsInCamt(p: Parsed): Boolean {
+            if (source != "CSV" || p.counterparty.isNotBlank() || p.iban.isNotBlank() || "sammel" !in p.reference.lowercase()) return false
+            val day = left.filterKeys { it.first == p.date }.values.flatten()
+            val parts = day.filter { it.dedupeKey.startsWith("BANK:") && !hasNoRef(it) }.map { it.dedupeKey.removePrefix("BANK:") }
+                .firstNotNullOfOrNull { ref -> day.filter { it.hasRef(ref) }.takeIf { l -> l.size > 1 && l.sumOf { cents(it.amount) } == cents(p.amount) } } ?: return false
+            parts.forEach { left.getValue(it.bookingDate to cents(it.amount)).remove(it) }
+            return true
+        }
 
         val known = mutableListOf<Parsed>()
         // A collective booking stored as one line before 770 is not stored again in parts.
         val oldBookings = lines.filter { it.whole != null }.distinctBy { it.booking }
-            .filter { val w = it.whole!!; exactly(w) || byRef(w) || withoutRef(w) }.onEach { known += it.whole!! }.mapTo(HashSet()) { it.booking }
+            .filter { val w = it.whole!!; exactly(w) || byRef(w) || withoutRef(w) || wholeInCsv(w) }.onEach { known += it.whole!! }.mapTo(HashSet()) { it.booking }
         // The same booking twice in one file (same reference, same content) is one payment.
         val seen = HashSet<Triple<String, String, Int>>()
         val open = lines.filter { it.whole == null || it.booking !in oldBookings }
@@ -372,10 +408,93 @@ object BankImport {
         // Best fits first, for the whole file.
         val there = BooleanArray(open.size)
         for (fit in listOf<(Parsed) -> Boolean>(::exactly, ::byRef, ::withoutRef, ::before)) open.forEachIndexed { i, p -> if (!there[i]) there[i] = fit(p) }
+        otherFormat(open, there)
+        open.forEachIndexed { i, p -> if (!there[i]) there[i] = partsInCamt(p) }
         var added = 0
-        open.forEachIndexed { i, p -> if (there[i] || insert(dao, p, source, keys) == null) known += p else added++ }
-        Result(added, known.size, source).also { it.known = known }
+        val new = mutableListOf<Pair<BankLine, Parsed>>()
+        open.forEachIndexed { i, p ->
+            val line = if (there[i]) null else insert(dao, p, source, keys)
+            if (line == null) known += p else { added++; new += line to p }
+        }
+        // What is left now has no counterpart in this file. Without that, two real payments of one customer would look alike, too.
+        val alike = onlyBest(new.flatMap { (line, p) ->
+            left[p.date to cents(p.amount)].orEmpty()
+                .filter { it.dedupeKey.startsWith("CSV:") != (source == "CSV") && !it.addedByHand && nearly(it, p) }.map { Triple(line, it, closeness(it, p)) }
+        })
+        Result(added, known.size, source).also { it.known = known; it.alike = alike }
     }
+
+    /**
+     * The same payment in the other format? Day and amount are the same already. Two different accounts never are; the text must fit,
+     * and without an account on both sides the name, too. In doubt no: a payment too many is seen, a missing one is not.
+     */
+    private fun samePayment(l: BankLine, p: Parsed): Boolean {
+        val a = plain(l.iban); val b = plain(p.iban)
+        if (a.isNotEmpty() && b.isNotEmpty()) return a == b && sameText(l.reference, p.reference)
+        val n = words(l.counterparty).joinToString(""); val m = words(p.counterparty).joinToString("")
+        if (n.isEmpty() || m.isEmpty()) return words(l.reference).joinToString("").let { it.isNotEmpty() && it == words(p.reference).joinToString("") }
+        // Banks cut long names off (at 27 or more characters); a short name inside a longer one is somebody else.
+        val cut = minOf(n.length, m.length) >= 20 && (n.startsWith(m) || m.startsWith(n))
+        return (n == m || cut) && sameText(l.reference, p.reference)
+    }
+
+    /** Same day and amount, but not enough for [samePayment]: worth a look by the user. Two different accounts or names are not. */
+    private fun nearly(l: BankLine, p: Parsed): Boolean {
+        val a = plain(l.iban); val b = plain(p.iban)
+        if (a.isNotEmpty() && b.isNotEmpty()) return a == b
+        val n = words(l.counterparty); val m = words(p.counterparty)
+        if (n.isNotEmpty() && m.isNotEmpty()) return n.containsAll(m) || m.containsAll(n) || n.joinToString("") == m.joinToString("")
+        val x = words(l.reference); val y = words(p.reference)
+        return x.isEmpty() || y.isEmpty() || sameText(l.reference, p.reference) || x.any { it.length >= 4 && it in y }
+    }
+
+    /**
+     * The pairs to point out, as ids of the new and the stored payment; each payment in one pair at most, and the same pairs in
+     * whatever order the payments come. A pair must be the best for both of its sides, and the only best: who follows a wrong
+     * hint leaves out a real payment, so where two different ones fit equally well none is named. Payments with the same content
+     * are one here, it makes no difference which of them is shown.
+     */
+    private fun onlyBest(all: List<Triple<BankLine, BankLine, List<Int>>>): List<Pair<Long, Long>> {
+        class Edge(val new: Any, val stored: Any, val fit: List<Int>, val ids: List<Pair<Long, Long>>)
+        fun same(l: BankLine) = l.content to plain(l.iban)
+        var edges = all.groupBy { (n, o, _) -> same(n) to same(o) }.map { (k, g) ->
+            Edge(k.first, k.second, g[0].third, g.map { it.first.id }.distinct().sorted().zip(g.map { it.second.id }.distinct().sorted()))
+        }
+        val better = Comparator<List<Int>> { a, b -> a.indices.map { a[it].compareTo(b[it]) }.firstOrNull { it != 0 } ?: 0 }
+        val pairs = mutableListOf<Pair<Long, Long>>()
+        while (true) {
+            val best = edges.filter { e -> edges.none { it !== e && (it.new == e.new || it.stored == e.stored) && better.compare(it.fit, e.fit) >= 0 } }
+            if (best.isEmpty()) return pairs.sortedBy { it.first }
+            best.forEach { pairs += it.ids }
+            edges = edges.filter { e -> best.none { it.new == e.new || it.stored == e.stored } }
+        }
+    }
+
+    /** How well two fit, the most important first: the longest run of words in both texts, all words in both (numbers count double), then the names. A similar length says nothing. */
+    private fun closeness(l: BankLine, p: Parsed): List<Int> {
+        fun parts(s: String) = words(s).map { w -> if (w.all(Char::isDigit)) w.trimStart('0') else w } // „2026-002“ is „2026-2“
+        val x = parts(l.reference); val y = parts(p.reference)
+        fun weight(w: String) = if (w.any(Char::isDigit)) 2 else 1
+        var run = 0
+        for (i in x.indices) for (j in y.indices) {
+            var sum = 0; var k = 0
+            while (i + k < x.size && j + k < y.size && x[i + k] == y[j + k]) sum += weight(x[i + k++])
+            run = maxOf(run, sum)
+        }
+        return listOf(run, x.toSet().intersect(y.toSet()).sumOf(::weight),
+            words(l.counterparty).toSet().let { n -> val m = words(p.counterparty).toSet(); 2 * n.intersect(m).size - n.union(m).size })
+    }
+
+    /** Equal but for spaces, or one is a part of the other in whole words: „2026-1“ is no part of „2026-12“. */
+    private fun sameText(a: String, b: String): Boolean {
+        val x = words(a); val y = words(b)
+        if (x.isEmpty() || y.isEmpty()) return false
+        if (x.joinToString("") == y.joinToString("")) return true
+        val (short, long) = if (x.size <= y.size) x to y else y to x
+        return long.windowed(short.size).any { it == short }
+    }
+    private fun words(s: String) = s.lowercase().replace("ä", "ae").replace("ö", "oe").replace("ü", "ue").replace("ß", "ss")
+        .split(Regex("[^\\p{L}\\p{N}]+")).filter { it.isNotEmpty() }
 
     private fun plain(s: String) = s.lowercase().filter { it.isLetterOrDigit() }
 
@@ -425,9 +544,9 @@ object BankImport {
 
     /** CAMT file: stored right away. A CSV needs a mapping (remembered per bank after the first time). */
     suspend fun importCamt(app: RechnungApp, bytes: ByteArray): Result {
-        val (booked, pending) = readCamt(bytes)
-        if (booked.isEmpty() && pending > 0) throw NotReadable(ONLY_PENDING)
-        return store(app, booked, "CAMT").also { it.pending = pending }
+        val f = readCamt(bytes)
+        if (f.booked.isEmpty() && f.pending + f.info > 0) throw nothingBooked(f.pending, f.info)
+        return store(app, f.booked, "CAMT").also { it.pending = f.pending; it.info = f.info }
     }
 
     // ------------------------------------------------------------------ matching + booking

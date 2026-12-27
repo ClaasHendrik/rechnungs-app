@@ -165,7 +165,7 @@ dependencies {
     ksp("androidx.room:room-compiler:2.6.1")
 
     // DataStore for business/app settings
-    implementation("androidx.datastore:datastore-preferences:1.1.1")
+    implementation("androidx.datastore:datastore-preferences:1.1.7")
 
     // Daily automatic backup in the background
     implementation("androidx.work:work-runtime-ktx:2.9.1")

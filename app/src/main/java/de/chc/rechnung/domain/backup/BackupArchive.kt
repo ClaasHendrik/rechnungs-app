@@ -360,22 +360,4 @@ object BackupArchive {
         spec.clearPassword()
         return SecretKeySpec(key, "AES")
     }
-
-    /**
-     * Fingerprint of the actual data (database, settings, files) — NOT of the
-     * manifest, which contains the creation time. Same data → same value, so
-     * the daily backup can skip days without changes.
-     */
-    fun fingerprint(contents: BackupContents): String {
-        val md = MessageDigest.getInstance("SHA-256")
-        fun add(blob: BackupBlob) = blob.open().use { it.forEachChunk { b, n -> md.update(b, 0, n) } }
-        add(contents.database)
-        md.update(0.toByte())
-        md.update(contents.settingsJson.toByteArray())
-        for ((path, data) in contents.files.toSortedMap()) {
-            if (data is FileBlob && !data.file.exists()) continue
-            md.update(0.toByte()); md.update(path.toByteArray()); md.update(0.toByte()); add(data)
-        }
-        return md.digest().joinToString("") { "%02x".format(it) }
-    }
 }

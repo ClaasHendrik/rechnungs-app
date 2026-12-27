@@ -119,10 +119,11 @@ object ImportedInvoices {
     }
 
     private suspend fun uniqueNumber(app: RechnungApp, base: String): String {
-        val taken = app.database.invoiceDao().observeAll().first().mapNotNull { it.invoiceNumber }.toSet()
-        if (base !in taken) return base
+        // Asks for the one number, not for all invoices: a list with 2,000 lines would read all of them 2,000 times.
+        suspend fun taken(number: String) = app.database.invoiceDao().countWithNumber(number) > 0
+        if (!taken(base)) return base
         var n = 2
-        while ("$base ($n)" in taken) n++
+        while (taken("$base ($n)")) n++
         return "$base ($n)"
     }
 

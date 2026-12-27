@@ -70,14 +70,10 @@ object OfferPdfRenderer {
     private const val PAGE_HEIGHT_MM = 297f
 
 
-    fun render(data: OfferRenderData): PdfDocument {
-        val document = PdfDocument()
+    fun render(data: OfferRenderData): PdfDocument = newPdf { document ->
         planPages(data).forEachIndexed { i, slice ->
-            val page = document.startPage(PdfDocument.PageInfo.Builder(mmToPt(PAGE_WIDTH_MM).toInt(), mmToPt(PAGE_HEIGHT_MM).toInt(), i + 1).create())
-            drawSlice(page.canvas, data, slice)
-            document.finishPage(page)
+            document.page(mmToPt(PAGE_WIDTH_MM).toInt(), mmToPt(PAGE_HEIGHT_MM).toInt(), i + 1) { drawSlice(it, data, slice) }
         }
-        return document
     }
 
     fun pageCount(data: OfferRenderData): Int = planPages(data).size

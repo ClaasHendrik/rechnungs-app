@@ -1,0 +1,145 @@
+package de.chc.rechnung.belege.bank
+
+import android.net.Uri
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.material3.Surface
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.test.*
+import androidx.test.core.app.ApplicationProvider
+import androidx.test.ext.junit.runners.AndroidJUnit4
+import de.chc.rechnung.RechnungApp
+import de.chc.rechnung.belege.BankLine
+import de.chc.rechnung.createMainThreadComposeRule
+import de.chc.rechnung.ui.theme.RechnungTheme
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.runBlocking
+import org.junit.*
+import org.junit.Assert.*
+import org.junit.runner.RunWith
+import org.robolectric.annotation.Config
+import org.robolectric.annotation.GraphicsMode
+import java.io.File
+import kotlin.random.Random
+
+@RunWith(AndroidJUnit4::class) @GraphicsMode(GraphicsMode.Mode.NATIVE) @Config(qualifiers = "w411dp-h891dp-mdpi")
+class BankCheckTest {
+    @get:Rule val compose = createMainThreadComposeRule()
+    private val app: RechnungApp get() = ApplicationProvider.getApplicationContext()
+    private val dao get() = app.database.bankLineDao()
+    @Before fun clear() = runBlocking(Dispatchers.IO) { app.database.clearAllTables() }
+
+    data class P(val name: String, val iban: String, val text: String, val ref: String = "", val day: Int = 5, val amount: String = "22.50", val sts: String = "<Sts><Cd>BOOK</Cd></Sts>")
+    private val head = "Auftragskonto;Buchungstag;Verwendungszweck;Beguenstigter/Zahlungspflichtiger;Kontonummer/IBAN;Betrag;Info\n"
+    private fun csv(p: List<P>) = head + p.joinToString("") { "DE00TEST;%02d.12.26;%s;%s;%s;%s;%s\n".format(it.day, it.text, it.name, it.iban, it.amount.replace('.', ','), if ("PDNG" in it.sts) "Umsatz vorgemerkt" else "Umsatz gebucht") }
+    private fun camt(p: List<P>) = "<?xml version=\"1.0\" encoding=\"UTF-8\"?><Document xmlns=\"urn:iso:std:iso:20022:tech:xsd:camt.053.001.08\"><BkToCstmrStmt><Stmt>" + p.joinToString("") {
+        val neg = it.amount.startsWith("-"); val (pt, ac) = if (neg) "Cdtr" to "CdtrAcct" else "Dbtr" to "DbtrAcct"
+        "<Ntry><Amt Ccy=\"EUR\">${it.amount.removePrefix("-")}</Amt><CdtDbtInd>${if (neg) "DBIT" else "CRDT"}</CdtDbtInd>${it.sts}<BookgDt><Dt>2026-12-%02d</Dt></BookgDt><AcctSvcrRef>${it.ref}</AcctSvcrRef><NtryDtls><TxDtls><RltdPties>".format(it.day) +
+            (if (it.name.isEmpty()) "" else "<$pt><Nm>${it.name}</Nm></$pt>") + (if (it.iban.isEmpty()) "" else "<$ac><Id><IBAN>${it.iban}</IBAN></Id></$ac>") +
+            "</RltdPties><RmtInf><Ustrd>${it.text}</Ustrd></RmtInf></TxDtls></NtryDtls></Ntry>" } + "</Stmt></BkToCstmrStmt></Document>"
+    private fun all() = runBlocking(Dispatchers.IO) { dao.getAll() }
+    private fun BankLine.bare() = listOf(bookingDate, amount, counterparty, iban, reference, dedupeKey, source, status)
+
+    private fun new(isCsv: Boolean, t: String): BankImport.Result? = runBlocking {
+        if (!isCsv) runCatching { BankImport.importCamt(app, t.toByteArray()) }.getOrElse { if (it is BankImport.NotReadable) null else throw it }
+        else BankImport.parseCsv(t.toByteArray()).let { c -> if (c.rows.isEmpty()) null else BankImport.importCsv(app, c, BankImport.guessMapping(c.header)!!) } }
+    private fun old(isCsv: Boolean, t: String): OldBankImport.Result? = runBlocking {
+        if (!isCsv) runCatching { OldBankImport.importCamt(app, t.toByteArray()) }.getOrElse { if (it is OldBankImport.NotReadable) null else throw it }
+        else OldBankImport.parseCsv(t.toByteArray()).let { c -> if (c.rows.isEmpty()) null else OldBankImport.importCsv(app, c, OldBankImport.guessMapping(c.header)!!) } }
+
+    /** Random files one after the other, read by the code before and after: stored lines and counts must be equal, pairs must be sound. */
+    @Test fun sameAsBefore() {
+        val a = "DE00TEST0000000001"; val b = "DE00TEST0000000002"
+        val sts = List(12) { "<Sts><Cd>BOOK</Cd></Sts>" } + listOf("", "<Sts>BOOK</Sts>", "<Sts><Cd>INFO</Cd></Sts>", "<Sts>INFO</Sts>", "<Sts><Cd>info</Cd></Sts>", "<Sts><Cd>PDNG</Cd></Sts>", "<Sts>\n <Cd> FUTR </Cd></Sts>", "<Sts><Prtry>X</Prtry></Sts>", "<Sts><Cd>BOOK</Cd></Sts><Sts><Cd>INFO</Cd></Sts>", "<Sts/>")
+        var stored = 0; var pairs = 0; var info = 0; var byHand = 0
+        repeat(1500) { n ->
+            val r = Random(n)
+            fun p() = P(listOf("TEST Bernd", "TEST Bernd Maria", "TEST Maria", "").random(r), listOf(a, a, b, "").random(r), listOf("RE 2026-1", "RE 2026-12", "RE 2026-1 Danke", "Brennholz", "").random(r),
+                listOf("R1", "R2", "R3", "NONREF", "").random(r), listOf(5, 5, 6).random(r), listOf("22.50", "22.50", "80.00", "-22.50").random(r), sts.random(r))
+            val pool = List(r.nextInt(1, 7)) { p() }
+            val files = List(r.nextInt(2, 5)) { val l = List(r.nextInt(1, 7)) { if (r.nextInt(4) > 0) pool.random(r) else p() }; r.nextBoolean().let { it to if (it) csv(l) else camt(l) } }
+            val hand = files.map { r.nextInt(5) == 0 }
+            clear(); val o = files.mapIndexed { i, (c, t) -> val x = old(c, t); if (hand[i]) x?.known?.firstOrNull()?.let { runBlocking { OldBankImport.addAnyway(app, it, x.format) } }; x to all().map { it.bare() } }
+            clear(); files.forEachIndexed { i, (c, t) ->
+                val before = all(); val x = new(c, t); val after = all()
+                x?.alike?.let { al ->
+                    assertEquals(2 * al.size, al.flatMap { it.toList() }.toSet().size)
+                    for ((nw, od) in al) { val w = after.single { it.id == nw }; val q = before.single { it.id == od }
+                        assertTrue(before.none { it.id == nw }); assertEquals(w.bookingDate to w.amount, q.bookingDate to q.amount); assertFalse(q.addedByHand); assertNotEquals(w.source, q.source) }
+                    pairs += al.size }
+                info += x?.info ?: 0
+                if (hand[i]) x?.known?.firstOrNull()?.let { byHand++; runBlocking { BankImport.addAnyway(app, it, x.format) } }
+                val (ox, rows) = o[i]
+                assertEquals("run $n file $i", rows, all().map { it.bare() })
+                assertEquals("run $n file $i", ox?.let { listOf(it.added, it.skipped, it.pending) }, x?.let { listOf(it.added, it.skipped, it.pending + it.info) })
+                assertEquals(rows.sumOf { Math.round((it[1] as Double) * 100) }, all().sumOf { Math.round(it.amount * 100) })
+            }
+            stored += all().size
+        }
+        println("CHECK stored $stored pairs $pairs info $info byHand $byHand")
+        assertTrue(pairs > 100 && info > 100 && byHand > 50)
+    }
+
+    private val a = "DE00TEST0000000001"
+    private fun texts(r: BankImport.Result) = all().associateBy { it.id }.let { m -> r.alike.map { (n, o) -> m.getValue(n).reference to m.getValue(o).reference } }
+
+    /** Several stored with the same day and amount: the closest text must be named. */
+    @Test fun theClosestOfSeveral() {
+        val wrong = mutableListOf<String>()
+        for (rev in listOf(false, true)) for (csvFirst in listOf(true, false)) {
+            clear(); val st = listOf(P("TEST Bernd", a, "RE 2026-7", "R1"), P("TEST Bernd", a, "Rechnung 2026-2 Brennholz", "R2")).let { if (rev) it.reversed() else it }
+            val nw = listOf(P("TEST Bernd", a, "Rechnung 2026-2 vom 1.12.", "R9"))
+            new(csvFirst, if (csvFirst) csv(st) else camt(st)); val r = new(!csvFirst, if (csvFirst) camt(nw) else csv(nw))!!
+            if (texts(r).single().second != "Rechnung 2026-2 Brennholz") wrong += "reversed $rev csvFirst $csvFirst: ${texts(r)}"
+        }
+        println("CHECK closest wrong: $wrong"); assertEquals(emptyList<String>(), wrong)
+    }
+
+    /** Two new ones, one stored: the one that fits better gets it. */
+    @Test fun theBetterOfTwoNew() {
+        new(true, csv(listOf(P("TEST Bernd", a, "Rechnung 2026-2 Brennholz"))))
+        val r = new(false, camt(listOf(P("TEST Bernd", a, "RE 2026-7", "R1"), P("TEST Bernd", a, "Rechnung 2026-2 vom 1.12.", "R2"))))!!
+        println("CHECK better ${texts(r)}"); assertEquals("Rechnung 2026-2 vom 1.12.", texts(r).single().first)
+    }
+
+    private val hint = "Diese beiden Zahlungen sehen gleich aus. Bitte prüfen Sie, ob es dieselbe ist."
+    private fun file(t: String, end: String) = Uri.fromFile(File(app.cacheDir, "TEST-${System.nanoTime()}.$end").apply { writeText(t) })
+    private fun count(t: String) = compose.onAllNodes(hasText(t, substring = true), useUnmergedTree = true).fetchSemanticsNodes().size
+    private fun waitFor(t: String) = compose.waitUntil(60_000) { compose.waitForIdle(); count(t) > 0 }
+    private fun show(u: Uri) = compose.setContent { RechnungTheme { Surface(Modifier.fillMaxSize()) { BankStatementImport(u, onClose = {}) } } }
+
+    /** The stored one has been dealt with (as after booking it to its invoice); the same payment comes in again from the other format. */
+    private fun dealtWith(status: de.chc.rechnung.belege.BankLineStatus) {
+        new(true, csv(listOf(P("TEST Bernd", a, "RE 2026-2"))))
+        runBlocking(Dispatchers.IO) { app.database.openHelper.writableDatabase.execSQL("UPDATE bank_lines SET status = '${status.name}'") }
+        show(file(camt(listOf(P("TEST Bernd", a, "Rechnung vom 1.12.", "R1"))), "xml"))
+        waitFor("1 neue Buchung eingelesen"); waitFor("Rechnung vom 1.12.")
+        println("CHECK $status hint shown: ${count(hint)}"); assertEquals(1, count(hint))
+    }
+    @Test fun storedOneBooked() = dealtWith(de.chc.rechnung.belege.BankLineStatus.BOOKED)
+    @Test fun storedOneIgnored() = dealtWith(de.chc.rechnung.belege.BankLineStatus.IGNORED)
+
+    /** „Ignorieren“ and „Rückgängig“ bring the pair back; „Trotzdem hinzufügen“ of a known one leaves the pair alone and adds one. */
+    @Test fun afterwards() {
+        new(true, csv(listOf(P("TEST Bernd", a, "RE 2026-2"), P("TEST Maria", "", "Brennholz", amount = "80.00"))))
+        show(file(camt(listOf(P("TEST Bernd", a, "Rechnung vom 1.12.", "R1"), P("TEST Maria", "", "Brennholz", "R2", amount = "80.00"))), "xml"))
+        waitFor(hint); compose.onNodeWithText("▸ Schon vorhanden (1)").performClick(); waitFor("Trotzdem hinzufügen")
+        compose.onNodeWithText("Trotzdem hinzufügen").performClick(); waitFor("Zahlung hinzugefügt")
+        compose.waitUntil(30_000) { all().size == 4 }; assertEquals(1, count(hint)); assertEquals(0, count("Schon vorhanden"))
+        assertEquals(20500L, all().sumOf { Math.round(it.amount * 100) })
+    }
+    @Test fun ignoreAndUndo() {
+        new(true, csv(listOf(P("TEST Bernd", a, "RE 2026-2"))))
+        val u = file(camt(listOf(P("TEST Bernd", a, "Rechnung vom 1.12.", "R1"))), "xml"); show(u); waitFor(hint)
+        compose.onAllNodesWithText("Ignorieren")[0].performClick(); compose.waitUntil(30_000) { compose.waitForIdle(); count(hint) == 0 }
+        waitFor("Rückgängig"); compose.onNodeWithText("Rückgängig").performClick(); waitFor(hint); assertEquals(1, count(hint))
+        val again = runBlocking { BankImport.openFrom(app, u) } as BankImport.Opened.Imported
+        assertEquals(0, again.result.added); assertEquals(2, all().size)
+    }
+    /** Small letters, no status, an empty one, several: what is it taken for? */
+    @Test fun statuses() {
+        val got = listOf("", "<Sts/>", "<Sts>info</Sts>", "<Sts><Cd>pdng</Cd></Sts>", "<Sts><Cd>INFO</Cd></Sts>", "<Sts><Cd>INFO</Cd></Sts><Sts><Cd>BOOK</Cd></Sts>", "<Sts><Cd>BOOK</Cd></Sts><Sts><Cd>INFO</Cd></Sts>").map { s ->
+            clear(); val t = camt(listOf(P("TEST Maria", "", "x", "R1", sts = s), P("TEST Maria", "", "x", "R1"), P("TEST Bernd", "", "y", "R2")))
+            val r = new(false, t)!!; val n = all().size; clear(); old(false, t); s to listOf(r.added, r.skipped, r.pending, r.info, n, all().size) }
+        got.forEach { println("CHECK status ${it.first}: added,known,pending,info,rows,rowsBefore = ${it.second}"); assertEquals(2, it.second[4]); assertEquals(2, it.second[5]) }
+    }
+}

@@ -33,9 +33,9 @@ abstract class BelegeLook(private val cfg: String, scale: Float) {
         KontorStatus.probe = { de.chc.verbund.KontorConnection.State.CONNECTED }
         runBlocking {
             val dao = app.database.expenseDao()
-            dao.upsert(Expense(id = 1, date = LocalDate.of(2026, 12, 2), supplier = "TEST Tankstelle", gross = 50.0))
-            dao.upsert(Expense(id = 2, date = LocalDate.of(2026, 12, 3), supplier = "TEST Forstbetriebsgemeinschaft Oberlausitz-Niederschlesien GbR", gross = 12480.55))
-            dao.upsert(Expense(id = 3, date = LocalDate.of(2026, 12, 9), supplier = "TEST Forstbedarf", gross = 118.9))
+            dao.upsert(Expense(date = LocalDate.of(2026, 12, 2), supplier = "TEST Tankstelle", gross = 50.0))
+            dao.upsert(Expense(date = LocalDate.of(2026, 12, 3), supplier = "TEST Forstbetriebsgemeinschaft Oberlausitz-Niederschlesien GbR", gross = 12480.55))
+            dao.upsert(Expense(date = LocalDate.of(2026, 12, 9), supplier = "TEST Forstbedarf", gross = 118.9))
             val statement = app.database.bankStatementDao().upsert(BankStatement(year = 2026, month = 12, fileName = "TEST-auszug.pdf"))
             app.database.bankLineDao().insert(BankLine(bookingDate = LocalDate.of(2026, 12, 4), amount = -118.9,
                 counterparty = "TEST Forstbedarf", reference = "TEST Rechnung 4711", dedupeKey = "TEST-1", source = "CSV"))
@@ -65,16 +65,19 @@ abstract class BelegeLook(private val cfg: String, scale: Float) {
     @Test fun s04() = look("04_beleg_bearbeiten") { list(); tap("TEST Tankstelle"); waitForText("Lieferant") }
     @Test fun s05() = look("05_auszuege") { list(); tap("Kontoauszüge (") }
     @Test fun s06() = look("06_auszug_neu") { list(); tap("Kontoauszüge ("); press("Kontoauszug hinzufügen") }
-    @Test fun s07() = look("07_auszug") { list(); tap("Kontoauszüge ("); tap("12/2026")
-    }
+    @Test fun s07() = look("07_auszug") { list(); tap("Kontoauszüge ("); tap("12/2026"); statement() }
 
     // The dialogs and pages the first walk left out (H3).
     @Test fun s10() = look("10_lizenzen") { list(); tap("Open-Source-Lizenzen") }
     @Test fun s11() = look("11_dialog_uebungsbelege") { list(); tap("Übungsbelege löschen") }
     @Test fun s12() = look("12_dialog_beleg_loeschen") { list(); tap("TEST Tankstelle"); waitForText("Lieferant"); bin("Beleg löschen") }
-    @Test fun s13() = look("13_dialog_auszug_loeschen") { list(); tap("Kontoauszüge ("); tap("12/2026"); waitForText("Kontoauszug speichern"); bin("Kontoauszug löschen") }
+    @Test fun s13() = look("13_dialog_auszug_loeschen") { list(); tap("Kontoauszüge ("); tap("12/2026"); statement(); bin("Kontoauszug löschen") }
     @Test fun s16() = look("16_ohne_kontor") { list(); missingKontor() }
 
+    /** The button is there from the start; it can be tapped only when the statement has loaded. */
+    private fun statement() = compose.waitUntil(30_000) {
+        compose.onAllNodes(hasText("Kontoauszug speichern") and hasClickAction() and isEnabled()).fetchSemanticsNodes().isNotEmpty()
+    }
     private fun bin(name: String) { compose.onAllNodes(hasContentDescription(name)).onFirst().performClick(); compose.waitForIdle() }
     private fun missingKontor() {
         KontorStatus.probe = { de.chc.verbund.KontorConnection.State.MISSING }

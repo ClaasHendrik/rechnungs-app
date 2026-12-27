@@ -1,0 +1,3 @@
+// As one.gradle, but only the class files named in ONLY (comma separated) are looked at: no process for each class filtered out.
+gradle.projectsEvaluated { allprojects { tasks.withType(Test).configureEach { maxParallelForks = 1
+  def o = System.getenv("ONLY"); if (o) { o.split(",").each { include("**/" + it + ".class") } } } } }

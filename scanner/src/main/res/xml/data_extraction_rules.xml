@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- What moves to a new phone (Android 12 and newer copy from phone to phone in spite of allowBackup="false"). No <cloud-backup> block,
+     on purpose: all data stays on the device. Same idea as Kontor's list; ScannerTransferTest checks it.
+     Left behind: the text recognition files (ocr/), the app makes them again. -->
+<data-extraction-rules>
+    <device-transfer>
+        <include domain="sharedpref" path="." />
+        <include domain="file" path="scans/" />
+    </device-transfer>
+</data-extraction-rules>

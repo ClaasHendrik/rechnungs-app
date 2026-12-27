@@ -80,7 +80,7 @@ abstract class ZeitenLook(private val cfg: String, scale: Float) {
     @Test fun s10() = look("10_lizenzen") { list(); tap("Open-Source-Lizenzen") }
     @Test fun s11() = look("11_dialog_rechnung") { list(); tap("AN-1"); tap("Rechnung erstellen") }
     @Test fun s12() = look("12_dialog_projekt_loeschen") { list(); tap("AN-1"); tap("Projekt löschen") }
-    @Test fun s13() = look("13_zeiteintrag") { list(); tap("AN-1"); entry() }
+    @Test fun s13() = look("13_zeiteintrag") { list(); tap("AN-1"); entry(); waitForText("Abrechenbar") }
     @Test fun s14() = look("14_dialog_zeiteintrag_loeschen") { list(); tap("AN-1"); entry(); waitForText("Abrechenbar"); compose.onAllNodes(hasContentDescription("Eintrag löschen")).onFirst().performClick() }
     @Test fun s15() = look("15_ohne_kontor") { list(); missingKontor() }
 

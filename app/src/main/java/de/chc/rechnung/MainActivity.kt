@@ -615,7 +615,7 @@ internal fun RechnungAppRoot() {
                 OrderEditorScreen(
                     orderId = id,
                     onDone = { navController.back() },
-                    onOpenInvoice = { invoiceId -> navController.go(Screen.InvoicePreview.withId(invoiceId)) },
+                    onOpenInvoice = openInvoiceOfOrder(navController),
                     onOpenOrder = { newId -> navController.back(); navController.go(Screen.OrderEditor.withId(newId)) },
                     onOpenProject = { projectId -> navController.go(Screen.ZeitenProject.withId(projectId)) }
                 )
@@ -866,7 +866,7 @@ private fun OrdersTwoPane(navController: NavHostController, listWidth: androidx.
                     PersistentEditor("order", id, { stack.pop() }, storeKey = "draft:orders:$entry") { OrderEditorScreen(
                         orderId = id,
                         onDone = { stack.pop() },
-                        onOpenInvoice = { invoiceId -> navController.go(Screen.InvoicePreview.withId(invoiceId)) },
+                        onOpenInvoice = openInvoiceOfOrder(navController),
                         onOpenOrder = { newId -> stack.reset("editor:$newId") },
                         onOpenProject = { projectId -> navController.go(Screen.ZeitenProject.withId(projectId)) }
                     ) }
@@ -1001,6 +1001,27 @@ private fun InvoiceEditorScreenRoute(navController: NavHostController) {
             navController.go(Screen.InvoicePreview.withId(previewId))
         }
     )
+}
+
+/**
+ * „Rechnung öffnen“ in an order (772): without a number the invoice opens in the editor, where it can be finished; with
+ * one its preview opens. The page of the order can still know a draft that has been deleted since: that one is not opened.
+ */
+@Composable
+private fun openInvoiceOfOrder(navController: NavHostController): (Long) -> Unit {
+    val app = de.chc.rechnung.ui.rechnungApp()
+    val scope = androidx.compose.runtime.rememberCoroutineScope()
+    return { id ->
+        scope.launch {
+            val invoice = app.database.invoiceDao().getById(id)
+            when {
+                invoice == null -> de.chc.rechnung.ui.screens.toastOnMain(app, "Diese Rechnung gibt es nicht mehr.")
+                invoice.isImported -> navController.go(Screen.ImportedInvoice.withId(id)) { launchSingleTop = true }
+                invoice.invoiceNumber == null -> navController.go(Screen.InvoiceEditor.withId(id)) { launchSingleTop = true }
+                else -> navController.go(Screen.InvoicePreview.withId(id)) { launchSingleTop = true }
+            }
+        }
+    }
 }
 
 @Composable

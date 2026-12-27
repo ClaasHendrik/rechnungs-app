@@ -1251,12 +1251,14 @@ der Datenbankdatei, den Einstellungen, den Dateien und einer lesbaren Kopie
 (`daten_lesbar.json`). Mit Passwort: verschlüsselt (AES-256-GCM, Endung `.rabk`).
 
 **Automatisch:** einmal täglich im Hintergrund (Android WorkManager), aber nur
-wenn sich seit der letzten Sicherung etwas geändert hat. Jede Sicherung landet
-1. als Kopie auf dem Gerät (die letzten 5) — hilft bei Fehlbedienung, nicht bei
+wenn sich seit der letzten Sicherung etwas geändert hat, spätestens alle
+30 Tage. Jede Sicherung landet
+1. als Kopie auf dem Gerät (die neuesten 5, dazu die neueste von jedem
+   der letzten 5 Tage mit Sicherung) — hilft bei Fehlbedienung, nicht bei
    Verlust des Handys, und
 2. im gewählten **Backup-Ziel**:
-   - **Ordner** (Handyspeicher, SD-Karte, OneDrive, Nextcloud …): die letzten
-     10 Sicherungen bleiben dort.
+   - **Ordner** (Handyspeicher, SD-Karte, OneDrive, Nextcloud …): mindestens
+     die letzten 10 Sicherungen bleiben dort.
    - **Einzelne Datei**: wird bei jeder Sicherung überschrieben. Das ist der
      Weg für **Google Drive**, das in der Ordnerauswahl von Android oft nicht
      erscheint; Drive bewahrt ältere Versionen der Datei selbst auf.
@@ -1264,8 +1266,8 @@ wenn sich seit der letzten Sicherung etwas geändert hat. Jede Sicherung landet
    Die App speichert kein Cloud-Konto und kein Passwort eines Anbieters — die
    Verbindung läuft über die jeweilige App auf dem Handy (Storage Access
    Framework).
-Schlägt das Schreiben ins Ziel fehl (oder gab es 3 Tage keine erfolgreiche
-Sicherung), erscheint ein roter Hinweis oben in der Rechnungsliste.
+Schlägt das Schreiben ins Ziel fehl (oder ist die geplante Sicherung
+ausgefallen), erscheint ein roter Hinweis oben in der Rechnungsliste.
 
 **Passwort (optional):** empfohlen, sobald die Sicherung in einer Cloud liegt.
 Ohne Passwort kann niemand eine verschlüsselte Sicherung öffnen — auch der
@@ -1319,9 +1321,10 @@ E-Mail) — keine Rechnungen, Beträge, Steuerstatus oder Notizen.
   Kundendatenbank steht (gleicher Name, E-Mail oder Telefonnummer), ist
   markiert und nicht angehakt.
 - **Einzelner Kontakt vom Handy:** beim Anlegen/Bearbeiten eines Kunden (und
-  im Schnell-Dialog „+ Neuer Kunde“) „Aus Telefonkontakten übernehmen“. Die
-  Kontakte-Berechtigung wird erst dabei abgefragt; ohne sie wird nur der Name
-  übernommen. Es wird nur der gewählte Kontakt gelesen, nichts im Hintergrund.
+  im Schnell-Dialog „+ Neuer Kunde“) „Aus Telefonkontakten übernehmen“. Ab
+  Android 17 wählen Sie den Kontakt direkt in Android aus, ohne Berechtigung.
+  Bis Android 16 wird die Kontakte-Berechtigung erst dabei abgefragt; ohne sie
+  wird nur der Name übernommen. Es wird nur der gewählte Kontakt gelesen, nichts im Hintergrund.
 
 ## Export für den Steuerberater (seit 0.5.0)
 

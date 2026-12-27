@@ -117,7 +117,7 @@ open class GuideT05Test : GuideHarness() {
 
         // 6: Als PDF speichern (not tapped: PDF rendering is native-only in the test).
         waitForText("Als PDF speichern")
-        shot("T05_06_als_pdf", 6, compose.onAllNodes(hasText("Als PDF speichern") and hasClickAction())[0])
+        shot("T05_06_als_pdf", 6, menuEntry("Als PDF speichern"))
     }
 }
 
@@ -154,8 +154,10 @@ open class GuideT06Test : GuideHarness() {
         shot("T06_03_vorschlag", 3, compose.onAllNodes(hasText("Offen: 220,00", substring = true)).let { it[it.fetchSemanticsNodes().size - 1] }, betrag())
         betrag().performTextClearance()
         type(betrag(), "110")
-        type(compose.onAllNodes(hasSetTextAction() and hasText("Notiz", substring = true))[0], "bar")
-        shot("T06_04_betrag", 4, betrag(), compose.onAllNodes(hasSetTextAction() and hasText("Notiz", substring = true))[0])
+        // The note of the payment, not „Interne Notiz“ of the invoice behind the dialog.
+        fun note() = compose.onNode(hasSetTextAction() and hasText("Notiz (optional)"))
+        type(note(), "bar")
+        shot("T06_04_betrag", 4, betrag(), note())
 
         // 5: save.
         tap(text("Speichern"))
@@ -208,7 +210,7 @@ open class GuideT18Test : GuideHarness() {
         waitFor(hasContentDescription("Weitere Aktionen"))
         tap(desc("Weitere Aktionen"))
         waitForText("Stornieren …")
-        shot("T18_02_stornieren", 2, compose.onAllNodes(hasText("Stornieren …") and hasClickAction())[0])
+        shot("T18_02_stornieren", 2, menuEntry("Stornieren …"))
         tap(compose.onAllNodes(hasText("Stornieren …") and hasClickAction())[0])
         waitForText("Rechnung stornieren?")
         shot("T18_03_dialog", 3, text("Stornorechnung erstellen"))

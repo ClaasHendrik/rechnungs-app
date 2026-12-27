@@ -8,6 +8,7 @@
     <application
         android:name=".ScannerApplication"
         android:allowBackup="false"
+        android:dataExtractionRules="@xml/data_extraction_rules"
         android:hasFragileUserData="true"
         tools:targetApi="q"
         android:icon="@mipmap/ic_launcher"

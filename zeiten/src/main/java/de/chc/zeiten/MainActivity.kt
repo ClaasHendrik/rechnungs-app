@@ -194,7 +194,7 @@ private fun ZeitenAppPages(onExit: () -> Unit, start: Pair<String, Long>?) {
             onNewEntry = { push(page("entry", 0, ids[0])) }, onOpenEntry = { push(page("entry", it, ids[0])) },
             onOpenInvoice = { openRecord(C.KIND_INVOICE, it) }, onOpenOffer = { openRecord(C.KIND_OFFER, it) }, onOpenOrder = { openRecord(C.KIND_ORDER, it) },
         )
-        "projectEdit" -> KeptEditor("project", ids[0], stack.last(), pop, { app.database.projectDao().getById(it) != null }) {
+        "projectEdit" -> KeptEditor("project", ids[0], stack.last(), pop, { rid, loaded -> app.database.projectDao().getById(rid)?.let { it.createdAt == (loaded as? de.chc.rechnung.zeiten.Project)?.createdAt } == true }) {
             ProjectEditorScreen(
                 id = ids[0],
                 onDone = { saved -> stack = stack.dropLast(1).let { s -> if (ids[0] == 0L && saved != null) s + page("project", saved) else s } },
@@ -202,7 +202,7 @@ private fun ZeitenAppPages(onExit: () -> Unit, start: Pair<String, Long>?) {
             )
         }
         // A billed time entry is locked, so its unfinished changes are dropped.
-        "entry" -> KeptEditor("timeentry", ids[0], stack.last(), pop, { app.database.timeEntryDao().getById(it)?.isBilled == false }) {
+        "entry" -> KeptEditor("timeentry", ids[0], stack.last(), pop, { rid, loaded -> app.database.timeEntryDao().getById(rid)?.let { !it.isBilled && it.createdAt == (loaded as? de.chc.rechnung.zeiten.TimeEntry)?.createdAt } == true }) {
             TimeEntryEditorScreen(id = ids[0], projectId = ids[1], onDone = pop, onNewProject = { push(page("projectEdit", 0)) })
         }
         "open" -> OpenHoursScreen(onBack = pop, onOpenProject = { push(page("project", it)) }, onOpenInvoice = { openRecord(C.KIND_INVOICE, it) })
@@ -212,9 +212,9 @@ private fun ZeitenAppPages(onExit: () -> Unit, start: Pair<String, Long>?) {
 }
 
 @Composable
-private fun KeptEditor(type: String, id: Long, key: String, onBack: () -> Unit, stillEditable: suspend (Long) -> Boolean, content: @Composable () -> Unit) =
+private fun KeptEditor(type: String, id: Long, key: String, onBack: () -> Unit, sameRecord: suspend (Long, Any?) -> Boolean, content: @Composable () -> Unit) =
     androidx.compose.runtime.key(key) {
-        de.chc.rechnung.ui.components.DraftScope(persistAs = type, recordId = id, onBack = onBack, storeKey = key, stillEditable = stillEditable, content = content)
+        de.chc.rechnung.ui.components.DraftScope(persistAs = type, recordId = id, onBack = onBack, storeKey = key, sameRecord = sameRecord, content = content)
     }
 
 /**

@@ -59,7 +59,7 @@ abstract class Guide744Base : GuideHarness() {
         goTo("Rechnungen")
         waitFor(hasContentDescription("Neue Rechnung")); tap(desc("Neue Rechnung"))
         waitForText("Neu beginnen"); tap(text("Neu beginnen"))
-        waitForText("Das lässt sich nicht rückgängig machen.")
+        waitForText("Dieser Vorgang lässt sich nicht rückgängig machen.")
         shot(n("N744_02_neu_beginnen"), 2, text("Verwerfen und neu beginnen"))
         tap(text("Verwerfen und neu beginnen"))
         compose.waitUntil(UI_TIMEOUT_MS) { Unfinished.read(app, "invoice") == null }
@@ -83,7 +83,7 @@ abstract class Guide744Base : GuideHarness() {
         waitForText("Unvollständig")
         tap(text("TEST Unvollständig GmbH"))
         waitForText("Kunde löschen"); scrollTo(text("Kunde löschen")); tap(text("Kunde löschen"))
-        waitForText("Das lässt sich nicht rückgängig machen.")
+        waitForText("Dieser Vorgang lässt sich nicht rückgängig machen.")
         shot(n("N744_04_kunde_loeschen"), 4, compose.onAllNodes(hasText("Kunde löschen"))[1])
         tap(text("Abbrechen"))
     }

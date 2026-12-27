@@ -61,15 +61,13 @@ object PurchaseOrderPdfRenderer {
         )
     }
 
-    fun render(data: PurchaseOrderData): PdfDocument {
-        val doc = PdfDocument()
+    fun render(data: PurchaseOrderData): PdfDocument = newPdf { doc ->
         planPages(data).forEachIndexed { i, slice ->
-            val page = doc.startPage(PdfDocument.PageInfo.Builder(mmToPt(W).toInt(), mmToPt(297f).toInt(), i + 1).create())
-            drawContent(page.canvas, data, slice)
-            InvoicePdfRenderer.drawPageLabel(page.canvas, W, 297f, slice)
-            doc.finishPage(page)
+            doc.page(mmToPt(W).toInt(), mmToPt(297f).toInt(), i + 1) { canvas ->
+                drawContent(canvas, data, slice)
+                InvoicePdfRenderer.drawPageLabel(canvas, W, 297f, slice)
+            }
         }
-        return doc
     }
 
     fun renderBytes(data: PurchaseOrderData): ByteArray {

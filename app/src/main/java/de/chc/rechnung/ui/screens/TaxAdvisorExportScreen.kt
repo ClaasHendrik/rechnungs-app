@@ -15,6 +15,8 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.relocation.BringIntoViewRequester
+import androidx.compose.foundation.relocation.bringIntoViewRequester
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
@@ -39,7 +41,7 @@ import java.util.Locale
 
 private val taxEur = NumberFormat.getCurrencyInstance(Locale.GERMANY)
 
-@OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
+@OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class, androidx.compose.foundation.ExperimentalFoundationApi::class)
 @Composable
 fun TaxAdvisorExportScreen(
     onBack: () -> Unit,
@@ -78,16 +80,17 @@ fun TaxAdvisorExportScreen(
         findings = runCatching { de.chc.rechnung.domain.HandoverCheck.check(app, period) }.getOrDefault(emptyList())
     }
 
-    suspend fun build(): File {
+    /** The file, and what to say about invoices whose PDF is missing in it. */
+    suspend fun build(): Pair<File, String?> {
         val file = ShareHelper.cacheFile(context, TaxAdvisorExport.fileName(period))
-        TaxAdvisorExport.writeZip(app, period, options, file) { id -> InvoiceRenderDataLoader.renderPdf(app, id) }
-        return file
+        val missing = TaxAdvisorExport.writeZip(app, period, options, file) { id -> InvoiceRenderDataLoader.renderPdf(app, id) }
+        return file to TaxAdvisorExport.missingFiles(missing)
     }
 
     val saveLauncher = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/zip")) { uri: Uri? ->
         if (uri != null) scope.launch {
-            busy = true
-            message = runCatching { val f = build(); kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { ShareHelper.copyTo(context, f, uri) }; "Gespeichert: ${f.name}" }
+            busy = true; message = null
+            message = runCatching { val (f, missing) = build(); kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { ShareHelper.copyTo(context, f, uri) }; listOfNotNull("Gespeichert: ${f.name}", missing).joinToString("\n") }
                 .getOrElse { de.chc.rechnung.ui.components.failureText(it, "Export fehlgeschlagen", "Der Export hat nicht geklappt. Bitte versuchen Sie es noch einmal oder wählen Sie einen anderen Speicherort.") }
             busy = false
         }
@@ -184,9 +187,10 @@ fun TaxAdvisorExportScreen(
                 OutlinedButton(
                     onClick = {
                         scope.launch {
-                            busy = true
+                            busy = true; message = null
                             runCatching {
-                                val f = build()
+                                val (f, missing) = build()
+                                message = missing
                                 ShareHelper.share(context, f, "application/zip", "Rechnungsdaten ${period.from.format(dFmt)} – ${period.to.format(dFmt)}",
                                     "Anbei die Rechnungsdaten für den Zeitraum ${period.from.format(dFmt)} bis ${period.to.format(dFmt)}.")
                             }.onFailure { message = de.chc.rechnung.ui.components.failureText(it, "Export fehlgeschlagen", "Der Export hat nicht geklappt. Bitte versuchen Sie es noch einmal oder wählen Sie einen anderen Speicherort.") }
@@ -197,7 +201,10 @@ fun TaxAdvisorExportScreen(
                 ) { Text("Per E-Mail senden") }
             }
             if (busy) LinearProgressIndicator(Modifier.fillMaxWidth())
-            message?.let { Text(it, style = MaterialTheme.typography.bodySmall) }
+            // The buttons are often the last thing on the screen: what is said below them comes into view.
+            val said = remember { BringIntoViewRequester() }
+            message?.let { Text(it, Modifier.bringIntoViewRequester(said), style = MaterialTheme.typography.bodySmall) }
+            LaunchedEffect(message) { if (message != null) { withFrameNanos { }; said.bringIntoView() } }
             val datev by app.settingsRepository.datevFlow.collectAsState(initial = null)
             Text(
                 if (datev?.isConfigured == true) "Enthält DATEV-Dateien (Ordner „DATEV“, Vorschau – bitte mit Ihrem Steuerberater prüfen)."

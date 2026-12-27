@@ -57,14 +57,14 @@ object KontorBelegeHandlers {
         }
     }
 
-    /** Same name and same bytes → nothing to do; name taken by other bytes → a new name. Returns the stored name. */
+    /** Same name and same bytes → nothing to do, also when it got a new name last time; name taken by other bytes → a new name. Returns the stored name. */
     internal fun store(app: RechnungApp, name: String, bytes: ByteArray): String {
         val dir = de.chc.rechnung.belege.BelegeDaoCalls.filesDir(app)
         var target = File(dir, name)
-        if (target.isFile && target.readBytes().contentEquals(bytes)) return target.name
+        fun same() = target.isFile && target.length() == bytes.size.toLong() && target.readBytes().contentEquals(bytes)
         var n = 1
-        while (target.exists()) target = File(dir, name.substringBeforeLast('.') + "-$n" + (name.substringAfterLast('.', "").let { if (it.isEmpty()) "" else ".$it" })).also { n++ }
-        target.writeBytes(bytes)
+        while (target.exists() && !same()) target = File(dir, name.substringBeforeLast('.') + "-$n" + (name.substringAfterLast('.', "").let { if (it.isEmpty()) "" else ".$it" })).also { n++ }
+        if (!target.exists()) target.writeBytes(bytes)
         return target.name
     }
 
@@ -123,8 +123,8 @@ object KontorBelegeHandlers {
     private suspend fun handback(app: RechnungApp, r: JSONObject): JSONObject {
         val batchId = r.optString("batchId").takeIf { it.isNotBlank() } ?: throw IllegalArgumentException("Die Übergabe ist unvollständig.")
         val db = app.database
-        if (r.optString("mode") == "moved") return movedBack(app, batchId, r.optLong("tookOverAt"))
-        val result = Handback.once(db, de.chc.verbund.VerbundChanges.BELEGE, batchId) {
+        if (r.optString("mode") == "moved") return movedBack(app, Handback.Sent(batchId, r), r.optLong("tookOverAt"))
+        val result = Handback.once(db, de.chc.verbund.VerbundChanges.BELEGE, Handback.Sent(batchId, r)) {
             val idMap = HashMap<Long, Long>()
             var gross = BigDecimal.ZERO
             val expenses = J.list(r.optJSONArray("expenses"), J::expense)
@@ -206,18 +206,18 @@ object KontorBelegeHandlers {
      * copy from that app one last time (same pairing rule as the mirror), makes its Belege normal again and answers
      * its whole Belege summary for the app to compare. Done once per batch id.
      */
-    private suspend fun movedBack(app: RechnungApp, batchId: String, tookOverAt: Long): JSONObject {
+    private suspend fun movedBack(app: RechnungApp, sent: Handback.Sent, tookOverAt: Long): JSONObject {
         val db = app.database
-        db.handbackDao().get(batchId)?.let {
+        Handback.known(db, sent)?.let {
             // Stopped after saving the batch: the retry still frees Kontor.
             if (BelegeMoved.movedAt(app) == tookOverAt) free(app)
-            return JSONObject(it.resultJson)
+            return JSONObject(it)
         }
         if (tookOverAt == 0L || BelegeMoved.movedAt(app) != tookOverAt)
             throw IllegalArgumentException("Diese Belege gehören zu einer anderen Kontor-Installation. Bitte wenden Sie sich an den Support.")
         if (!BelegeMirror.refresh(app)) throw IllegalArgumentException("Kontor konnte die Belege nicht lesen. Bitte versuchen Sie es noch einmal.")
         val summary = de.chc.rechnung.belege.BelegeTransfer.summary(db.openHelper.writableDatabase, app.filesDir).toJson().toString()
-        db.handbackDao().insert(HandbackBatch(batchId, de.chc.verbund.VerbundChanges.BELEGE, summary, System.currentTimeMillis()))
+        db.withTransaction { Handback.keep(db, de.chc.verbund.VerbundChanges.BELEGE, sent, summary) }
         free(app)
         return JSONObject(summary)
     }

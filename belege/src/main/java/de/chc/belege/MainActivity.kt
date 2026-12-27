@@ -163,7 +163,7 @@ private fun PracticeFooter() {
         onDismiss = { ask = false }
     ) {
         Text("Gelöscht werden nur Belege, deren Lieferant mit „TEST“ beginnt, mit ihren Fotos. Alle anderen Belege bleiben. " +
-            "Das lässt sich nicht rückgängig machen.")
+            "Dieser Vorgang lässt sich nicht rückgängig machen.")
     }
 }
 
@@ -235,7 +235,7 @@ private fun BelegeScreens(onExit: () -> Unit, startNew: Boolean = false) {
         Page.EXPENSE -> androidx.compose.runtime.key(draftKey) {
             BackHandler(onBack = back)
             de.chc.rechnung.ui.components.DraftScope(persistAs = "expense", recordId = id, onBack = back, storeKey = draftKey,
-                stillEditable = { BelegeEntry.receiptExists(app, it) }) { BelegeEntry.ExpenseEditor(id, onDone = back) }
+                sameRecord = { rid, loaded -> BelegeEntry.sameReceipt(app, rid, loaded) }) { BelegeEntry.ExpenseEditor(id, onDone = back) }
         }
         Page.STATEMENT -> androidx.compose.runtime.key(draftKey) {
             BackHandler(onBack = back)

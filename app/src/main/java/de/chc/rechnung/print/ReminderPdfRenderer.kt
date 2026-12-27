@@ -44,11 +44,7 @@ object ReminderPdfRenderer {
 
     suspend fun render(app: RechnungApp, reminder: Reminder): PdfDocument {
         val (data, previous) = load(app, reminder)
-        val doc = PdfDocument()
-        val page = doc.startPage(PdfDocument.PageInfo.Builder(pageWidthPt, pageHeightPt, 1).create())
-        draw(page.canvas, reminder, data, previous)
-        doc.finishPage(page)
-        return doc
+        return newPdf { doc -> doc.page(pageWidthPt, pageHeightPt, 1) { draw(it, reminder, data, previous) } }
     }
 
     suspend fun load(app: RechnungApp, reminder: Reminder): Pair<InvoiceRenderData, List<Reminder>> {

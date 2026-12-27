@@ -1,0 +1,129 @@
+/* Second check of „Interne Notiz“ stored when the page is left. One test per class. TEST data only. */
+package de.chc.rechnung.safety
+
+import androidx.compose.foundation.layout.Column
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
+import androidx.compose.runtime.mutableLongStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.semantics.SemanticsActions
+import androidx.compose.ui.test.hasClickAction
+import androidx.compose.ui.test.hasSetTextAction
+import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.performTextReplacement
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleOwner
+import androidx.lifecycle.LifecycleRegistry
+import androidx.lifecycle.compose.LocalLifecycleOwner
+import androidx.test.ext.junit.runners.AndroidJUnit4
+import de.chc.rechnung.data.InvoiceStatus
+import de.chc.rechnung.data.OfferLineItem
+import de.chc.rechnung.data.Order
+import de.chc.rechnung.data.OrderLineItem
+import de.chc.rechnung.data.TaxRateType
+import de.chc.rechnung.guide.PHONE_GUIDE
+import de.chc.rechnung.ui.components.InternalNoteCard
+import de.chc.rechnung.ui.screens.InvoicePreviewScreen
+import de.chc.rechnung.ui.screens.OfferEditorScreen
+import de.chc.rechnung.ui.screens.OrderEditorScreen
+import de.chc.rechnung.ui.theme.RechnungTheme
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.async
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.runBlocking
+import org.junit.Assert.assertEquals
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.annotation.Config
+import org.robolectric.annotation.GraphicsMode
+
+abstract class NoteCheck : FormAmounts() {
+    protected val noteField = hasSetTextAction() and hasText("Notiz")
+    protected fun stored(table: String, id: Long) = app.database.openHelper.readableDatabase.query("SELECT internalNote, internalNoteRev FROM $table WHERE id = $id").use { it.moveToFirst(); it.getString(0) to it.getInt(1) }
+    protected fun type(t: String, i: Int = 0) { waitFor(noteField); compose.onAllNodes(noteField)[i].performTextReplacement(t); compose.waitForIdle() }
+    protected val customer by lazy { runBlocking { app.database.customerDao().observeAll().first().first().id } }
+    protected fun ui(f: () -> Unit) { compose.runOnUiThread(f); compose.waitForIdle() }
+    /** The same page shows another document without being left, 12 times: every note stays with its own. */
+    protected fun switching(table: String, ids: List<Long>, page: @androidx.compose.runtime.Composable (Long) -> Unit) {
+        var id by mutableLongStateOf(ids[0])
+        compose.setContent { RechnungTheme { page(id) } }
+        val last = HashMap<Long, String>()
+        repeat(12) { r ->
+            val now = ids[r % ids.size]; last[now]?.let { t -> waitFor(noteField and hasText(t)) }
+            type("TEST $table $now Runde $r"); last[now] = "TEST $table $now Runde $r"
+            compose.runOnUiThread { id = ids[(r + 1) % ids.size] }; compose.waitForIdle()
+            until("TEST $table $now Runde $r") { stored(table, now).first }
+        }
+        ids.forEach { assertEquals(last[it] to 12 / ids.size, stored(table, it)) }
+    }
+}
+
+@RunWith(AndroidJUnit4::class) @GraphicsMode(GraphicsMode.Mode.NATIVE) @Config(qualifiers = PHONE_GUIDE)
+class NoteSwitchOfferCheck : NoteCheck() { @Test fun offers() { seedVat()
+    val l = OfferLineItem(offerId = 0, position = 0, description = "TEST Frei", quantity = 2.0, unit = "Stück", unitPriceNet = 10.0, taxRateType = TaxRateType.STANDARD)
+    switching("offers", List(3) { runBlocking { app.offerRepository.saveDraft(app.offerRepository.newDraft(customer), listOf(l)) } }) { OfferEditorScreen(offerId = it, onDone = {}, onOpenInvoice = {}, onOpenOffer = {}) } } }
+
+@RunWith(AndroidJUnit4::class) @GraphicsMode(GraphicsMode.Mode.NATIVE) @Config(qualifiers = PHONE_GUIDE)
+class NoteSwitchOrderCheck : NoteCheck() { @Test fun orders() { seedVat()
+    val l = OrderLineItem(orderId = 0, position = 0, description = "TEST Frei", quantity = 2.0, unit = "Stück", unitPriceNet = 10.0, taxRateType = TaxRateType.STANDARD)
+    switching("orders", List(3) { runBlocking { app.orderRepository.save(Order(customerId = customer), listOf(l)) } }) { OrderEditorScreen(orderId = it, onDone = {}) } } }
+
+@RunWith(AndroidJUnit4::class) @GraphicsMode(GraphicsMode.Mode.NATIVE) @Config(qualifiers = PHONE_GUIDE)
+class NoteSwitchInvoiceCheck : NoteCheck() { @Test fun invoices() { seedVat()
+    switching("invoices", List(3) { invoiceDraft().also { id -> runBlocking { app.invoiceRepository.finalize(id) } } }) { InvoicePreviewScreen(invoiceId = it, onBack = {}) } } }
+
+/** The invoice is issued in the same moment the page with the typed note is left. */
+@RunWith(AndroidJUnit4::class) @GraphicsMode(GraphicsMode.Mode.NATIVE) @Config(qualifiers = PHONE_GUIDE)
+class NoteWhileIssuingCheck : NoteCheck() { @Test fun issuing() { seedVat()
+    var id by mutableLongStateOf(0L)
+    compose.setContent { RechnungTheme { if (id != 0L) key(id) { InvoicePreviewScreen(invoiceId = id, onBack = {}) } } }
+    val numbers = HashSet<String>()
+    repeat(20) { r ->
+        val i = invoiceDraft(); ui { id = i }; type("TEST Notiz $r")
+        val issue = CoroutineScope(Dispatchers.IO).async { app.invoiceRepository.finalize(i) }
+        Thread.sleep(r * 2L); ui { id = 0L }
+        val done = runBlocking { issue.await() }
+        until("TEST Notiz $r" to 1) { stored("invoices", i) }
+        val now = runBlocking { app.invoiceRepository.getInvoiceWithLineItems(i)!! }
+        assertEquals(InvoiceStatus.FINALIZED, now.invoice.status); assertEquals(done.invoiceNumber, now.invoice.invoiceNumber); assertEquals(1, now.lineItems.size)
+        numbers += now.invoice.invoiceNumber!!
+    }
+    assertEquals(20, numbers.size)
+} }
+
+/** „Notiz speichern“ and left at once; typed on after the tap; put aside and nothing of the app runs any more; open twice. */
+@RunWith(AndroidJUnit4::class) @GraphicsMode(GraphicsMode.Mode.NATIVE) @Config(qualifiers = PHONE_GUIDE)
+class NoteMomentsCheck : NoteCheck() { @Test fun moments() { seedVat()
+    val id = invoiceDraft(); val dao = app.database.invoiceDao()
+    var a by mutableStateOf(true); var b by mutableStateOf(false)
+    val owner = object : LifecycleOwner { override val lifecycle = LifecycleRegistry(this) }
+    compose.runOnUiThread { owner.lifecycle.currentState = Lifecycle.State.RESUMED }
+    compose.setContent { RechnungTheme { CompositionLocalProvider(LocalLifecycleOwner provides owner) { Column {
+        if (a) InternalNoteCard(key = id, load = { dao.getById(id)!!.internalNote }, save = { dao.setInternalNote(id, it) })
+        if (b) InternalNoteCard(key = id, load = { dao.getById(id)!!.internalNote }, save = { dao.setInternalNote(id, it) })
+    } } } }
+    val button = hasText("Notiz speichern") and hasClickAction()
+    var rev = 0
+    repeat(20) { r ->
+        type("TEST getippt $r"); val tap = compose.onNode(button).fetchSemanticsNode().config[SemanticsActions.OnClick].action!!
+        compose.runOnUiThread { tap(); tap(); a = false }; compose.waitForIdle(); rev++
+        until("TEST getippt $r" to rev) { stored("invoices", id) }; ui { a = true }; waitFor(noteField and hasText("TEST getippt $r"))
+        type("TEST erst $r"); press("Notiz speichern"); type("TEST dann $r"); ui { a = false }; rev += 2
+        until("TEST dann $r" to rev) { stored("invoices", id) }; ui { a = true }; waitFor(noteField and hasText("TEST dann $r"))
+    }
+    // Put aside; from here on nothing runs on the main thread, as when Android ends the app right after.
+    type("TEST beiseite"); compose.runOnUiThread { owner.lifecycle.currentState = Lifecycle.State.CREATED }
+    val from = System.nanoTime(); while (stored("invoices", id).first != "TEST beiseite" && System.nanoTime() - from < 3_000_000_000) Thread.sleep(2)
+    println("NOTE aside ${stored("invoices", id).first} after ${(System.nanoTime() - from) / 1_000_000} ms"); assertEquals("TEST beiseite", stored("invoices", id).first)
+    ui { owner.lifecycle.currentState = Lifecycle.State.RESUMED }
+    // Open twice: the one nobody touched changes nothing.
+    ui { b = true }; compose.waitUntil(10_000) { compose.onAllNodes(noteField).fetchSemanticsNodes().size == 2 }
+    type("TEST zweite Seite", 1); ui { b = false }; until("TEST zweite Seite") { stored("invoices", id).first }
+    ui { a = false }; Thread.sleep(200); compose.waitForIdle(); assertEquals("TEST zweite Seite", stored("invoices", id).first)
+    ui { a = true; b = true }; compose.waitUntil(10_000) { compose.onAllNodes(noteField and hasText("TEST zweite Seite")).fetchSemanticsNodes().size == 2 }
+    type("TEST von A", 0); type("TEST von B", 1); ui { b = false }; until("TEST von B") { stored("invoices", id).first }; ui { a = false }; Thread.sleep(300); compose.waitForIdle()
+    println("NOTE both typed, B left first, A last: ${stored("invoices", id).first}")
+} }

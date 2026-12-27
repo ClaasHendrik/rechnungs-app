@@ -35,6 +35,9 @@ class ExmMakeOldData {
         listOf("belege", "scans", "issued", "vordruck", "incoming", "imported_invoices", "vordruck_backgrounds").forEachIndexed { i, d ->
             File(app.filesDir, d).mkdirs(); File(app.filesDir, "$d/TEST-$i.jpg").writeBytes(Random(i).nextBytes(2_000 + i)) }
 
+        // From 771 on: unfinished input as the app keeps it, one file per form type (folder with files the app of 771 wrote).
+        System.getenv("EXM_UNFINISHED")?.let { from -> File(from).listFiles()!!.forEach { it.copyTo(File(app.filesDir, "unfinished/${it.name.substringBefore('-')}.bin").apply { parentFile!!.mkdirs() }) } }
+
         File(out, "figures").mkdirs()
         figures(app).forEach { (k, v) -> File(out, "figures/$k.txt").writeText(v) }
         File(out, "rows").mkdirs()

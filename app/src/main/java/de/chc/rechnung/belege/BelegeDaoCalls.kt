@@ -22,6 +22,9 @@ object BelegeDaoCalls {
 
     private const val LOCKED = "Dieser Beleg wurde schon an den Steuerberater gegeben. Ändern geht nur mit Begründung, löschen nicht."
 
+    /** What an app wants to change was deleted in the other one meanwhile. Stored now it would be there again; a new record has no id yet. */
+    const val DELETED = "Dieser Beleg wurde inzwischen gelöscht. Ihre Eingaben sind nicht gespeichert, sie stehen noch hier."
+
     // 770: the locks of an exported receipt hold here, not only in the screens of the app that asks.
     private suspend fun exported(e: ExpenseDao, id: Long) = e.getById(id)?.takeIf { it.exportedAt != null }
     /** The latest correction of each field: what the receipt is allowed to say now. */
@@ -59,7 +62,7 @@ object BelegeDaoCalls {
         val row = save.row
         if (save.lines != null && save.lines.isNotEmpty() && !Belege.sameCents(save.lines.sumOf { it.gross }, row.gross)) return error("Die Teilbeträge ergeben nicht den Gesamtbetrag.")
         if (save.corrections.any { it.reason.isBlank() }) return error(LOCKED)
-        val stored = if (row.id != 0L) e.getById(row.id) else null
+        val stored = if (row.id != 0L) e.getById(row.id) ?: return error(DELETED) else null
         if (stored?.exportedAt != null) {
             // What the log would say with this save's corrections: the same locks as for the single calls.
             val log = corrected(e, stored.id) + save.corrections.associate { it.field to it.newValue }
@@ -116,7 +119,8 @@ object BelegeDaoCalls {
             C.EXPENSE_UPSERT -> {
                 val row = J.expense(r.getJSONObject("row"))
                 val stored = if (row.id != 0L) exported(e, row.id) else null
-                if (stored != null && uncorrected(corrected(e, stored.id), stored, row)) error(LOCKED)
+                if (row.id != 0L && stored == null && e.getById(row.id) == null) error(DELETED)
+                else if (stored != null && uncorrected(corrected(e, stored.id), stored, row)) error(LOCKED)
                 // The export mark is never taken back.
                 else ok(e.upsert(if (stored != null) row.copy(exportedAt = stored.exportedAt) else row).let { id -> if (id == -1L) row.id else id })
             }

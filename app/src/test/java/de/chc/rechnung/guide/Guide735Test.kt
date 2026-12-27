@@ -65,7 +65,7 @@ abstract class Guide735Base : GuideHarness() {
         waitFor(hasContentDescription("Weitere Aktionen"))
         tap(desc("Weitere Aktionen"))
         waitForText("Als wiederkehrend einrichten …")
-        shot(n("N735_04_menue_wiederkehrend"), 1, compose.onAllNodes(hasText("Als wiederkehrend einrichten …") and hasClickAction())[0])
+        shot(n("N735_04_menue_wiederkehrend"), 1, menuEntry("Als wiederkehrend einrichten …"))
         tap(compose.onAllNodes(hasText("Als wiederkehrend einrichten …") and hasClickAction())[0])
         // 15.12.2026: under Robolectric the dialog sometimes stays on its loading spinner (seen on phone and once on
         // tablet; passed on tablet in another run) - most likely a test-timing artefact; TF 69 checks it on a device.

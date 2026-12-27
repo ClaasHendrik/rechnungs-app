@@ -40,6 +40,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import de.chc.rechnung.belege.BankStatement
 import de.chc.rechnung.belege.Belege
+import de.chc.rechnung.belege.BelegeDaoCalls
 import de.chc.rechnung.belege.Expense
 import de.chc.rechnung.belege.ExpenseCategory
 import de.chc.rechnung.belege.ExpenseLine
@@ -213,7 +214,8 @@ private fun AttachmentCard(
 fun ExpenseEditorScreen(id: Long, onDone: () -> Unit) {
     val app = rechnungApp()
     val scope = rememberCoroutineScope()
-    var loaded by retain(id = "BelegeScreens.ExpenseEditorScreen.loaded") { mutableStateOf(id == 0L) }
+    // Also a new receipt is loaded only once the settings are read: what they set is not the user's input.
+    var loaded by retain(id = "BelegeScreens.ExpenseEditorScreen.loaded") { mutableStateOf(false) }
     var existing by retain(id = "BelegeScreens.ExpenseEditorScreen.existing") { mutableStateOf<Expense?>(null) }
     var date by retain(id = "BelegeScreens.ExpenseEditorScreen.date") { mutableStateOf(LocalDate.now()) }
     var supplier by retain(id = "BelegeScreens.ExpenseEditorScreen.supplier") { mutableStateOf("") }
@@ -227,6 +229,12 @@ fun ExpenseEditorScreen(id: Long, onDone: () -> Unit) {
     var preview by retain(id = "BelegeScreens.ExpenseEditorScreen.preview") { mutableStateOf<Bitmap?>(null) }
     var message by retain(id = "BelegeScreens.ExpenseEditorScreen.message") { mutableStateOf<String?>(null) }
     var saving by retain(id = "BelegeScreens.ExpenseEditorScreen.saving") { mutableStateOf(false) }
+    // Deleted in the other app meanwhile: said over the page, the message above stands far away from the button.
+    var messageDeleted by retain(id = "BelegeScreens.ExpenseEditorScreen.messageDeleted") { mutableStateOf<String?>(null) }
+    fun notSaved(e: Throwable) {
+        if (e.message == BelegeDaoCalls.DELETED) messageDeleted = e.message
+        else message = de.chc.rechnung.ui.components.failureText(e, "Speichern fehlgeschlagen", "Nicht gespeichert. Falls die Datei verschoben oder gelöscht wurde, wählen Sie sie bitte neu aus. Ihre Eingaben stehen noch da.")
+    }
     var confirmDelete by retain(id = "BelegeScreens.ExpenseEditorScreen.confirmDelete") { mutableStateOf(false) }
     var kleinunternehmer by retain(id = "BelegeScreens.ExpenseEditorScreen.kleinunternehmer") { mutableStateOf(true) }
     // Level B item 3: exported receipts – corrections with a reason.
@@ -270,9 +278,9 @@ fun ExpenseEditorScreen(id: Long, onDone: () -> Unit) {
                     withContext(Dispatchers.IO) { BelegeHost.loadPreview(Belege.file(app, name).path) }
                 }
             }
-            loaded = true
         }
         draftLoaded[0] = true
+        loaded = true
     }
     // 744: after coming back from a stored slot the picture is not part of it – load the stored one again.
     LaunchedEffect(existing?.fileName) {
@@ -445,7 +453,7 @@ fun ExpenseEditorScreen(id: Long, onDone: () -> Unit) {
                         runCatching { Belege.saveExpense(app, built(base), attachment, lines = builtLines()) }
                             .onSuccess { discardUnfinished(); onDone() }
                             .onFailure {
-                                if (it is Belege.ReasonRequired) { reason = ""; reasonFor = it.changes } else message = de.chc.rechnung.ui.components.failureText(it, "Speichern fehlgeschlagen", "Nicht gespeichert. Falls die Datei verschoben oder gelöscht wurde, wählen Sie sie bitte neu aus. Ihre Eingaben stehen noch da.")
+                                if (it is Belege.ReasonRequired) { reason = ""; reasonFor = it.changes } else notSaved(it)
                                 saving = false
                             }
                     }
@@ -455,6 +463,7 @@ fun ExpenseEditorScreen(id: Long, onDone: () -> Unit) {
             if (preview == null) Text("Tipp: Mit Foto sieht der Steuerberater den Beleg direkt – sonst fragt er nach.", style = MaterialTheme.typography.bodySmall)
         }
     }
+    messageDeleted?.let { de.chc.rechnung.ui.components.NotSavedDialog(it) { messageDeleted = null } }
     reasonFor?.let { changes ->
         AlertDialog(
             onDismissRequest = { reasonFor = null },
@@ -472,7 +481,7 @@ fun ExpenseEditorScreen(id: Long, onDone: () -> Unit) {
                     scope.launch {
                         runCatching { Belege.saveExpense(app, built(existing!!), attachment, reason, lines = builtLines()) }
                             .onSuccess { discardUnfinished(); onDone() }
-                            .onFailure { message = de.chc.rechnung.ui.components.failureText(it, "Speichern fehlgeschlagen", "Nicht gespeichert. Falls die Datei verschoben oder gelöscht wurde, wählen Sie sie bitte neu aus. Ihre Eingaben stehen noch da."); saving = false }
+                            .onFailure { notSaved(it); saving = false }
                     }
                 }) { Text("Korrektur speichern") }
             },

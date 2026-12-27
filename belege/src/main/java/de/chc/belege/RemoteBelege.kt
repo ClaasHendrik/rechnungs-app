@@ -106,13 +106,20 @@ class RemoteBelegeData(private val context: Context) {
         merge(changes(), KontorConnection.retries.drop(1).map { }).map { runCatching { load() }.getOrDefault(emptyList()) }.flowOn(Dispatchers.IO)
 
     // ---- files ----
-    /** Copies a local receipt file into Kontor; returns the name Kontor stored it under. */
-    suspend fun pushFile(name: String?): String? = withContext(Dispatchers.IO) {
+    /** Copies a local receipt file into Kontor; returns the name Kontor stored it under. The local file then has that name, too. */
+    suspend fun pushFile(name: String?): String? = copyFile(name).also { rename(name, it) }
+
+    fun rename(name: String?, stored: String?) {
+        if (name != null && stored != null && stored != name) File(Belege.dir(context), name).let { if (it.isFile) it.renameTo(File(it.parentFile, stored)) }
+    }
+
+    /** As [pushFile], but the local file keeps its name. */
+    suspend fun copyFile(name: String?): String? = withContext(Dispatchers.IO) {
         if (name == null) return@withContext null
         val f = File(Belege.dir(context), name)
         if (!f.isFile) return@withContext name // already in Kontor (fetched earlier) or no file
         val extras = Bundle().apply { putParcelable(C.KEY_FILE, ParcelFileDescriptor.open(f, ParcelFileDescriptor.MODE_READ_ONLY)) }
-        (answer(call(C.ADD_FILE, name, extras)) as String).also { stored -> if (stored != name) f.renameTo(File(f.parentFile, stored)) }
+        (answer(call(C.ADD_FILE, name, extras)) as String)
     }
 
     /** Makes sure Kontor's file [name] is here for the preview. Never throws. */

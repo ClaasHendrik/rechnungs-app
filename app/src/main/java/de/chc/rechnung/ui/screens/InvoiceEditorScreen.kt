@@ -1,6 +1,9 @@
 package de.chc.rechnung.ui.screens
 
+import de.chc.rechnung.ui.components.NewPosition
 import de.chc.rechnung.ui.components.PositionsHeader
+import de.chc.rechnung.ui.components.rememberPositionPlace
+import de.chc.rechnung.ui.components.QuantityField
 import de.chc.rechnung.ui.components.AttributeSummaryRow
 import de.chc.rechnung.ui.components.counted
 import de.chc.rechnung.ui.components.removeWithUndo
@@ -214,6 +217,7 @@ fun InvoiceEditorScreen(invoiceId: Long, onDone: () -> Unit, onPreview: (Long) -
     var freeLimitInfo by remember { mutableStateOf(false) } // 747: free version note (not retained: transient)
     var showDeleteDialog by retain(id = "InvoiceEditorScreen.InvoiceEditorScreen.showDeleteDialog") { mutableStateOf(false) }
     var showProductPicker by retain(id = "InvoiceEditorScreen.InvoiceEditorScreen.showProductPicker") { mutableStateOf(false) }
+    val newPosition = remember { NewPosition() }
     var showQuickCustomer by retain(id = "InvoiceEditorScreen.InvoiceEditorScreen.showQuickCustomer") { mutableStateOf(false) }
 
     val customers by app.database.customerDao().observeAll().collectAsState(initial = emptyList())
@@ -428,7 +432,9 @@ fun InvoiceEditorScreen(invoiceId: Long, onDone: () -> Unit, onPreview: (Long) -
                 onLabel = { advanceLabel = it },
                 onDeduct = { deductions.clear(); deductions.addAll(it) },
                 onOfferLines = { items ->
+                    val before = lines.size
                     lines.addAll(items.map { it.toEditable().let { l -> if (businessSettings.pricesIncludeVat) l.asGrossEntry(businessSettings.isKleinunternehmer) else l } })
+                    lines.getOrNull(before)?.let { newPosition.added(it.uiKey, NewPosition.Cursor.NONE) }
                 }
             )
 
@@ -563,7 +569,10 @@ fun InvoiceEditorScreen(invoiceId: Long, onDone: () -> Unit, onPreview: (Long) -
             HorizontalDivider()
             PositionsHeader(
                 canAdd = isEditable, hasCatalog = products.isNotEmpty(), onFromCatalog = { showProductPicker = true },
-                onFree = { lines.add(EditableLine().let { if (businessSettings.pricesIncludeVat) it.asGrossEntry(businessSettings.isKleinunternehmer) else it }) }
+                onFree = {
+                    lines.add(EditableLine().let { if (businessSettings.pricesIncludeVat) it.asGrossEntry(businessSettings.isKleinunternehmer) else it })
+                    newPosition.added(lines.last().uiKey, NewPosition.Cursor.DESCRIPTION)
+                }
             )
 
             if (effectiveKleinunternehmer) {
@@ -573,17 +582,18 @@ fun InvoiceEditorScreen(invoiceId: Long, onDone: () -> Unit, onPreview: (Long) -
                 )
             }
 
-            lines.forEachIndexed { index, line ->
+            lines.forEachIndexed { index, line -> key(line.uiKey) {
                 LineItemEditor(
                     line = line,
                     enabled = isEditable,
                     kleinunternehmer = effectiveKleinunternehmer,
                     categories = categories,
                     optionsByCategory = optionsByCategory,
+                    newPosition = newPosition,
                     onChange = { lines[index] = it },
                     onRemove = { scope.launch { snackbar.removeWithUndo(lines, index, canUndo = { status == InvoiceStatus.DRAFT }) } }
                 )
-            }
+            } }
 
             if (deductions.isNotEmpty()) DeductionList(deductions)
             HorizontalDivider()
@@ -795,6 +805,7 @@ fun InvoiceEditorScreen(invoiceId: Long, onDone: () -> Unit, onPreview: (Long) -
                             supportingContent = { ProductPickerSupporting(product, summary) },
                             modifier = Modifier.clickable {
                                 lines.add(EditableLine.fromProduct(product).let { if (businessSettings.pricesIncludeVat) it.asGrossEntry(businessSettings.isKleinunternehmer) else it })
+                                newPosition.added(lines.last().uiKey, NewPosition.Cursor.AMOUNT)
                                 showProductPicker = false
                             }
                         )
@@ -1032,6 +1043,7 @@ private fun LineItemEditor(
     kleinunternehmer: Boolean,
     categories: List<AttributeCategory>,
     optionsByCategory: Map<Long, List<AttributeOption>>,
+    newPosition: NewPosition,
     onChange: (EditableLine) -> Unit,
     onRemove: () -> Unit
 ) {
@@ -1041,11 +1053,12 @@ private fun LineItemEditor(
     }
     var savedAsProduct by remember(line.uiKey) { mutableStateOf(false) }
 
-    de.chc.rechnung.ui.components.AlignedCard {
+    val place = rememberPositionPlace(line.uiKey, newPosition)
+    de.chc.rechnung.ui.components.AlignedCard(place.card) {
         Column(Modifier.padding(horizontal = de.chc.rechnung.ui.components.Gap.cardBleed, vertical = 12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             OutlinedTextField(
                 value = line.description, onValueChange = { onChange(line.copy(description = it)) },
-                label = { Text("Beschreibung") }, enabled = enabled, maxLines = 3, modifier = Modifier.fillMaxWidth()
+                label = { Text("Beschreibung") }, enabled = enabled, maxLines = 3, modifier = place.description.fillMaxWidth()
             )
             if (line.sourceProductId == null && line.description.isNotBlank() && !savedAsProduct) {
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
@@ -1083,14 +1096,7 @@ private fun LineItemEditor(
                 }
             }
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                OutlinedTextField(
-                    value = line.quantity, onValueChange = { onChange(line.copy(quantity = it)) },
-                    label = { Text("Menge") }, enabled = enabled,
-                    isError = line.quantity.isNotBlank() && Amounts.parse(line.quantity) == null,
-                    supportingText = (absurdHint(line.quantity, "Die Menge") ?: Amounts.recognisedHint(line.quantity, asEuro = false))?.let { { Text(it) } },
-                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
-                    modifier = Modifier.weight(1f)
-                )
+                QuantityField(line.quantity, { onChange(line.copy(quantity = it)) }, place.amount.weight(1f), enabled)
                 OutlinedTextField(
                     value = line.unit, onValueChange = { onChange(line.copy(unit = it)) },
                     label = { Text("Einheit") }, enabled = enabled, modifier = Modifier.weight(1f)
