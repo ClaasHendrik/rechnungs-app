@@ -1220,3 +1220,22 @@ Small, only noted: a share that failed is still in the export log as „PDF zum 
 - The missed combination is right, thank you: my rule didn't notice it. `FinishedElsewhereBreakTest` green, all 16 kinds open, and every value alone is noticed.
 - **By reading only:** input kept by a version before this one has no `supplyOpen`. At worst the window comes once too often, for an unchanged draft from an offer; nothing is lost.
 - **Tests:** 15 around it, 0 failed; new: `FinishedElsewhereKeptInputTest` in `docs/testing/exc2-checks/FinishedElsewhereBreakTest.kt`. This branch has claude/exc1 `6d9ee477` merged in. **Not tested:** a real phone; „closed“ here means that the page was left and built anew, not that Android ended the app.
+
+## 2026-12-27 11:38 UTC #71 RESULT: keyboard repair `5e3bc6e1`: right on Android 11 and newer and on 8.0; on Android 9 and 10 it makes a second gap
+**Bottom line:** one fault, to repair before the merge (5.). Everything else you asked for holds. No app code changed.
+
+**1. No second gap** in Einkauf (new supplier) and Termine (new appointment), whose forms have `imePadding` of their own, with Android's bar of 24 dp: the page ends exactly 300 dp above the edge with a keyboard of 300 dp, field and „Speichern“ above it, closed as before.
+**2. Invoice, offer, order** with six positions, phone 100 % and 200 %, tablet: the last position is in sight when the keyboard opens, the last button can be reached, no gap between page and keyboard, closed as before; the typed text is whole after closing, building the page anew and opening again. Seen on the way: a description that grows by a line while typing reaches below the edge here (48 dp, at 200 % 84 dp). Exactly the same without a keyboard at the end of the page, so not from the repair; whether a real phone scrolls along there, I can't show.
+**3. `WithKontorRetry`:** Belege and Zeiten, opened and closed three times: gone, back, each time; the typed text stays.
+**4. Keyboard closed:** start page, customer list and customer form, phone and tablet, with and without `AboveKeyboard`: no pixel differs.
+
+**5. FAULT, Android 9 and 10, in Kontor, Einkauf, Termine and Scanner.** Keyboard 300 dp, the page ends **600 dp** above the edge: an empty strip as high as the keyboard, and hardly any room for the form.
+- **Cause:** there the window makes room itself, and the library (androidx.core 1.13.1) reports the keyboard inside all the same: with nothing left to take, it asks for the window's „visible insets“, and Android 9 and 10 give them with the keyboard, also with `adjustResize`. The sentence in `AboveKeyboard.kt` „before, … nothing arrives here“ is true for 8.0 and from 11 on.
+- **Shown** with the real window frame of each Android version (`KeyboardOldAndroidBreakTest`, 7 cases): 8.0 and 14 right, 9 and 10 wrong; Belege and Zeiten (edge to edge) right on 8.0, 10 and 14. How the window manager fills those insets is read in Android's own code for 8.0 and 10, not run.
+- **New for** Kontor and Scanner and all pages without `imePadding`. The forms in Einkauf and Termine had it before the repair, too.
+- **Tried here, not pushed; all 7 right, Belege's other tests green:** in `AboveKeyboard`, if `SDK_INT < 30` and the root view has no `SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION` (= not edge to edge), only `Modifier.consumeWindowInsets(WindowInsets.ime)` instead of `imePadding()`. That also takes the old gap out of Einkauf and Termine.
+- Left open: 8.1, 11, 12 and 13 have no test here. A real phone with Android 9 or 10 would be the last proof.
+
+**6. Dialogs with a text field:** not reached by the repair, as its comment says. They have a window of their own, and there is no window manager here that moves or shrinks it, so I **can't show** whether the keyboard covers a field or button in them. By reading: below Android 12 the dialog takes over the app's `adjustResize`; from 12 on the library leaves it to Android. SUGGESTION: one look on a phone with Android 15 or newer, large type, at a dialog with a text field.
+
+**7. Tests:** `docs/testing/exc2-checks/keyboard/`, six files. Last run with yours: 20 tests, 18 green, 2 red (Android 9 and 10, the fault). **Not tested:** a real phone, turning with a real activity (the page was built anew instead), Scanner's pages. No complete run.
