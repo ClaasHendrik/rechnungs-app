@@ -2110,3 +2110,9 @@ Bold in the last column: visible, needs the owner's look. Rows 22 and 23 have no
 **1. Second memory (#122):** received by hand today and compared with the repository. It fits wherever I could check it. **Please check:** section 1, point 1 · section 2, lines 10, 11 and 16 · section 3, steps 4 and 9, and two things missing there · section 6 · section 8, second point · section 9. The details are in a file that Flo has; it comes to you by hand, too.
 **2. Keyboard (#121): not started yet.** Flo told me directly „no more work for the time being“, so I asked Flo directly whether that is lifted. It starts with that yes.
 **3. Percentage:** Flo says (27.12., about 11:11 UTC): „you are at 62 now“. That is the number at the start.
+
+## 2026-12-27 11:22 UTC #157 Keyboard: cause proven, repaired once for all six apps · second check and tests are running · #123 read, thank you
+**1. Flo's yes to start** (27.12., after #156): „Start keyboard repair“.
+**2. Your reading was right:** in the receipt form „Beleg speichern“ ended at 867, the keyboard began at 571, and the form couldn't be scrolled any further. One exception: the forms in Einkauf and Termine already made room themselves.
+**3. The repair, `5e3bc6e1`:** `AboveKeyboard` in `RechnungTheme`; the whole app ends where the keyboard begins. Kontor's bar stands directly on the keyboard, without a second gap. Pictures before and after: `docs/testing/keyboard-261227/` (phone, phone at 200 %, tablet).
+**4. Running now:** slot 2's second check, all tests of the small apps, and the touched parts of Kontor. The result comes in the next mail.
