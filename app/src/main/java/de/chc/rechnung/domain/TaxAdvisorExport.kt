@@ -116,7 +116,7 @@ object TaxAdvisorExport {
             "Steuerrelevant", "Kleinunternehmer §19", "Zahlungsart", "Raten",
             "Netto 19 %", "USt 19 %", "Netto 7 %", "USt 7 %", "Netto 0 % steuerfrei", "Netto §13b",
             "Umsatz §19 (ohne USt)", "Rabatt %", "Netto gesamt", "USt gesamt", "Brutto",
-            "Bezahlt bis ${date(periodEnd)}", "Offen", "Letzte Zahlung am"))
+            "Bezahlt bis ${date(periodEnd)}", "Offen", "Letzte Zahlung am", "Überzahlt"))
         for (b in bundles) {
             val inv = b.invoice
             val totals = TaxCalculator.totalsFor(inv, b.items)
@@ -126,6 +126,7 @@ object TaxAdvisorExport {
             fun taxOf(r: TaxRateType) = if (ku || inv.isImported) "" else num(s.tax[r])
             val paid = b.payments.filter { !it.date.isAfter(periodEnd) }.fold(BigDecimal.ZERO) { a, p -> a + BigDecimal.valueOf(p.amount) }
             val open = if (inv.status == InvoiceStatus.CANCELLED) BigDecimal.ZERO else (totals.grossTotal - paid).max(BigDecimal.ZERO)
+            val overpaid = if (inv.status == InvoiceStatus.CANCELLED) BigDecimal.ZERO else (paid - totals.grossTotal).max(BigDecimal.ZERO)
             val c = b.customer
             val address = c?.let { listOf(it.streetLine, "${it.postalCode} ${it.city}".trim(), it.country.takeIf { x -> x != "Deutschland" }.orEmpty()).filter { x -> x.isNotBlank() }.joinToString(", ") }.orEmpty()
             append(row(
@@ -137,7 +138,7 @@ object TaxAdvisorExport {
                 netOf(TaxRateType.ZERO), netOf(TaxRateType.REVERSE_CHARGE),
                 if (ku) num(totals.grossTotal) else "", if (inv.discountPercent > 0) inv.discountPercent.toString() else "",
                 if (inv.isImported) "" else num(totals.netSubtotal), if (inv.isImported) "" else num(totals.taxTotal), num(totals.grossTotal),
-                num(paid), num(open), date(b.payments.filter { !it.date.isAfter(periodEnd) }.maxOfOrNull { it.date })
+                num(paid), num(open), date(b.payments.filter { !it.date.isAfter(periodEnd) }.maxOfOrNull { it.date }), num(overpaid)
             ))
         }
     }
@@ -227,6 +228,7 @@ object TaxAdvisorExport {
         appendLine("- CSV: Trennzeichen Semikolon, Zeichensatz UTF-8, Dezimalkomma, Datum TT.MM.JJJJ.")
         appendLine("- Entwürfe sind nie enthalten. Stornierte Rechnungen stehen mit Status \"Storniert\" in der Liste, werden aber nicht summiert.")
         appendLine("- Bei Kleinunternehmer-Rechnungen (§ 19 UStG) wird keine USt ausgewiesen; der Betrag steht in der Spalte \"Umsatz §19\".")
+        appendLine("- \"Überzahlt\" (letzte Spalte in Rechnungen.csv): was bis zum Ende des Zeitraums über den Rechnungsbetrag hinaus bezahlt wurde.")
         appendLine("- \"Importiert (Altrechnung)\": vor der App geschriebene Rechnung, nur mit Bruttobetrag erfasst (keine Aufteilung nach Steuersätzen).")
         appendLine("- Spalte \"Steuerrelevant\": Markierung aus der App; alle Rechnungen des Zeitraums sind enthalten.")
     }

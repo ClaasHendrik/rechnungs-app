@@ -558,6 +558,7 @@ internal fun PaymentsCard(
                 Text("Bezahlt: ${eurFmt2.format(status.amountPaid)}")
                 if (status.isFullyPaid) {
                     de.chc.rechnung.ui.components.StatusLabel("Vollständig bezahlt", de.chc.rechnung.ui.components.StatusKind.SUCCESS)
+                    if (status.overpaid.signum() > 0) Text("Überzahlt: ${eurFmt2.format(status.overpaid)}")
                 } else {
                     val label = if (status.isOverdue)
                         "Offen: ${eurFmt2.format(status.amountDue)} — davon überfällig ${eurFmt2.format(status.overdueAmount)}"

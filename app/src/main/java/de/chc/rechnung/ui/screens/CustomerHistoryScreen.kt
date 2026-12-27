@@ -189,6 +189,8 @@ private fun CustomerHistorySummaryCard(s: CustomerBilling.Summary) {
                 s.totalOverdue,
                 if (s.totalOverdue.signum() > 0) colorOverdue else colorMuted
             )
+            // 772: without it „Bezahlt“ and „Offen“ would not add up to „Abgerechnet“.
+            if (s.totalOverpaid.signum() > 0) Text("Überzahlt: ${historyEur.format(s.totalOverpaid)}", style = MaterialTheme.typography.bodyMedium)
             val extra = listOfNotNull(
                 s.draftCount.takeIf { it > 0 }?.let { if (it == 1) "1 Entwurf" else "$it Entwürfe" },
                 s.cancelledCount.takeIf { it > 0 }?.let { "$it storniert" }
@@ -240,6 +242,7 @@ private fun HistoryInvoiceCard(entry: CustomerBilling.InvoiceEntry, onClick: () 
                         else -> "Offen: ${historyEur.format(ps.amountDue)}" to colorMuted
                     }
                     Text(statusText, style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.Bold, color = statusColor)
+                    if (ps.overpaid.signum() > 0) Text("Überzahlt: ${historyEur.format(ps.overpaid)}", style = MaterialTheme.typography.bodySmall)
                     if (ps.amountPaid.signum() > 0 && !ps.isFullyPaid) {
                         Text("Bisher bezahlt: ${historyEur.format(ps.amountPaid)}", style = MaterialTheme.typography.bodySmall)
                     }
