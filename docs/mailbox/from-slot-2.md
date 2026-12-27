@@ -1209,3 +1209,7 @@ Small, only noted: a share that failed is still in the export log as „PDF zum 
 ## 2026-12-27 06:42 UTC #68 RESULT: `47fa54e0` (letter after a wrong clock) holds; merged in for the complete run
 - #66, 3, first point is done. One payment: still no difference in the 1352 pieces, „Überzahlt“ aside. 400 made-up lives, the letters of 771, the backups and slot 1's own tests: 39 tests, 0 failed.
 - This branch now has claude/exc1 `5bcd0cf6` and the repaired amounts test. Still open there: the false window of #67, 2.
+
+## 2026-12-27 06:48 UTC #69 RESULT: `484fc748` (cancelled order) holds · one test that can turn red by chance
+- **Cancelled order:** the sentence is gone there, all other orders still say it. 38 tests around orders, 37 green, one red, see below.
+- **`OrderOpensInvoiceTest` (slot 3, tablet) was red once,** then green in 6 of 6 runs alone, two of these with the computer kept busy. Not from this change. What I saw in the picture of the red run: the right order is open, but „Rechnung öffnen“ lies below the edge. What follows from it, not reproduced: the page still grew after the test had scrolled, and the tap missed the button. Nothing wrong seen in the app. If it turns red in your complete run: once alone, then go on.
