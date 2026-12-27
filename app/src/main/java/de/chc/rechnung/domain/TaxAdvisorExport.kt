@@ -126,7 +126,7 @@ object TaxAdvisorExport {
             fun taxOf(r: TaxRateType) = if (ku || inv.isImported) "" else num(s.tax[r])
             val paid = b.payments.filter { !it.date.isAfter(periodEnd) }.fold(BigDecimal.ZERO) { a, p -> a + BigDecimal.valueOf(p.amount) }
             val open = if (inv.status == InvoiceStatus.CANCELLED) BigDecimal.ZERO else (totals.grossTotal - paid).max(BigDecimal.ZERO)
-            val overpaid = if (inv.status == InvoiceStatus.CANCELLED) BigDecimal.ZERO else (paid - totals.grossTotal).max(BigDecimal.ZERO)
+            val overpaid = if (inv.status == InvoiceStatus.CANCELLED) BigDecimal.ZERO else PaymentStatus.overpaid(paid, totals.grossTotal)
             val c = b.customer
             val address = c?.let { listOf(it.streetLine, "${it.postalCode} ${it.city}".trim(), it.country.takeIf { x -> x != "Deutschland" }.orEmpty()).filter { x -> x.isNotBlank() }.joinToString(", ") }.orEmpty()
             append(row(

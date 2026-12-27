@@ -157,26 +157,27 @@ internal fun RechnungAppRoot() {
     // one the user looks at may take a file or a record; before, the hidden one took it and the user saw nothing.
     // And only once the pages exist (they come after the first setup and the settings): Kontor crashed on a jump before that.
     val lifecycle = androidx.lifecycle.compose.LocalLifecycleOwner.current.lifecycle
-    suspend fun seenAndReady(take: () -> Boolean): Boolean { navController.currentBackStackEntryFlow.first(); return lifecycle.withResumed { take() } }
+    // Everything that follows from taking it has to start inside [take]: taking it restarts the effect, which may end right after.
+    suspend fun whenSeenAndReady(take: () -> Unit) { navController.currentBackStackEntryFlow.first(); lifecycle.withResumed { take() } }
     LaunchedEffect(openRecord) {
         val record = openRecord ?: return@LaunchedEffect
-        if (!seenAndReady { de.chc.rechnung.verbund.OpenRecordActivity.pending.compareAndSet(record, null) }) return@LaunchedEffect
         val (kind, id) = record
-        navController.go(when (kind) {
-            de.chc.verbund.KontorZeitenContract.KIND_OFFER -> Screen.OfferEditor.withId(id)
-            de.chc.verbund.KontorZeitenContract.KIND_ORDER -> Screen.OrderEditor.withId(id)
-            de.chc.verbund.KontorZeitenContract.KIND_RECEIVED_INVOICE -> Screen.ReceivedInvoice.withId(id)
-            else -> Screen.InvoiceEditor.withId(id)
-        })
+        whenSeenAndReady {
+            if (de.chc.rechnung.verbund.OpenRecordActivity.pending.compareAndSet(record, null)) navController.go(when (kind) {
+                de.chc.verbund.KontorZeitenContract.KIND_OFFER -> Screen.OfferEditor.withId(id)
+                de.chc.verbund.KontorZeitenContract.KIND_ORDER -> Screen.OrderEditor.withId(id)
+                de.chc.verbund.KontorZeitenContract.KIND_RECEIVED_INVOICE -> Screen.ReceivedInvoice.withId(id)
+                else -> Screen.InvoiceEditor.withId(id)
+            })
+        }
     }
     // The file the user has not decided about yet: offered again if Android ends Kontor in the meantime.
     var openFile by androidx.compose.runtime.saveable.rememberSaveable { androidx.compose.runtime.mutableStateOf<android.net.Uri?>(null) }
     LaunchedEffect(Unit) { openFile?.let { IncomingFiles.uri.compareAndSet(null, it) } }
-    LaunchedEffect(incoming) {
-        val uri = incoming ?: return@LaunchedEffect
-        if (!seenAndReady { IncomingFiles.uri.compareAndSet(uri, null) }) return@LaunchedEffect
+    fun takeFile(uri: android.net.Uri) {
+        if (!IncomingFiles.uri.compareAndSet(uri, null)) return
         openFile = uri
-        // Z 749: resetting the flow above restarts this effect; the read runs in the root scope so it is not cancelled midway.
+        // Z 749: the read runs in the root scope so it is not cancelled midway.
         incomingScope.launch {
             // A file already in the chooser stays the open one.
             fun failed(text: String) { if (openFile == uri) openFile = eingangDatei?.uri; android.widget.Toast.makeText(ctx, text, android.widget.Toast.LENGTH_LONG).show() }
@@ -209,6 +210,7 @@ internal fun RechnungAppRoot() {
             eingangDatei = read
         }
     }
+    LaunchedEffect(incoming) { incoming?.let { uri -> whenSeenAndReady { takeFile(uri) } } }
     eingangDatei?.let { d ->
         de.chc.rechnung.eingang.ui.EingangAuswahl(d, belege = de.chc.rechnung.Modules.belege, onDismiss = { eingangDatei = null; openFile = null }) { ziel ->
             eingangDatei = null
