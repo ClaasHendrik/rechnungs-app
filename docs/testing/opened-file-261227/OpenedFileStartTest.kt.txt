@@ -1,0 +1,60 @@
+package de.chc.rechnung.round772
+
+import android.content.Intent
+import android.net.Uri
+import androidx.activity.ComponentActivity
+import androidx.compose.ui.test.isRoot
+import androidx.compose.ui.test.onAllNodesWithText
+import androidx.compose.ui.test.printToString
+import androidx.test.core.app.ApplicationProvider
+import androidx.test.ext.junit.runners.AndroidJUnit4
+import de.chc.rechnung.IncomingFiles
+import de.chc.rechnung.MainActivity
+import de.chc.rechnung.RechnungApp
+import de.chc.rechnung.createMainThreadAndroidComposeRule
+import de.chc.rechnung.onboarding.ErsterStart
+import de.chc.rechnung.ui.legal.LegalTexts
+import kotlinx.coroutines.runBlocking
+import org.junit.Assert.assertTrue
+import org.junit.Rule
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.Robolectric
+import org.robolectric.Shadows.shadowOf
+import org.robolectric.annotation.Config
+
+/** A file opened with Kontor from another app (Google Drive): the chooser „Datei übernehmen“ appears. TEST data only. */
+@RunWith(AndroidJUnit4::class) @Config(sdk = [34], qualifiers = "w360dp-h740dp-xhdpi")
+class OpenedFileStartTest {
+    @get:Rule val rule = createMainThreadAndroidComposeRule<ComponentActivity>()
+    private val app get() = ApplicationProvider.getApplicationContext<RechnungApp>()
+    private val uri = Uri.parse("content://com.google.android.apps.docs.storage.legacy/enc=TEST")
+    private val csv = "Bezeichnung Auftragskonto;Buchungstag;Valutadatum;Name Zahlungsbeteiligter;Buchungstext;Verwendungszweck;Betrag\r\nTEST;16.12.2026;16.12.2026;TEST Herr Volkmann;TEST;TEST-RE 205;61,00\r\n"
+
+    private fun prepare() = runBlocking {
+        app.settingsRepository.saveConsent(LegalTexts.VERSION)
+        ErsterStart.finish(app)
+        shadowOf(app.contentResolver).registerInputStreamSupplier(uri) { csv.toByteArray().inputStream() }
+    }
+    private fun view() = Intent(Intent.ACTION_VIEW).setClass(app, MainActivity::class.java)
+        .setDataAndType(uri, "text/csv").addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+
+    private fun chooser(): Boolean = runCatching {
+        rule.waitUntil(15_000) { rule.onAllNodesWithText("Datei übernehmen").fetchSemanticsNodes(false).isNotEmpty() }
+    }.isSuccess
+    private fun report(what: String, ok: Boolean) {
+        println("OPENED $what: chooser=$ok waiting=${IncomingFiles.uri.value} toast=${org.robolectric.shadows.ShadowToast.getTextOfLatestToast()}")
+        if (!ok) println(runCatching { rule.onAllNodes(isRoot()).printToString(6).take(2500) }.getOrNull())
+        assertTrue(what, ok)
+    }
+
+    @Test fun freshStart() { prepare()
+        val a = Robolectric.buildActivity(MainActivity::class.java, view()).setup()
+        report("fresh", chooser()); a.close() }
+
+    @Test fun whileKontorIsOpenInTheBackground() { prepare()
+        val old = Robolectric.buildActivity(MainActivity::class.java, Intent(Intent.ACTION_MAIN)).setup()
+        rule.waitForIdle(); old.pause().stop()
+        val a = Robolectric.buildActivity(MainActivity::class.java, view()).setup()
+        report("second", chooser()); a.close(); old.close() }
+}
