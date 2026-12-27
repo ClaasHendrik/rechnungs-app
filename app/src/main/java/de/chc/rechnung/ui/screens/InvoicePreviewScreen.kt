@@ -517,6 +517,7 @@ private fun Modifier.scrollBelowLabel(state: androidx.compose.foundation.ScrollS
  * overdue status (see [PaymentEvaluator]) — nothing here is stored directly,
  * it is always recomputed from the invoice total and the logged payments.
  */
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 internal fun PaymentsCard(
     totals: de.chc.rechnung.domain.InvoiceTotals?,
@@ -568,17 +569,21 @@ internal fun PaymentsCard(
                     Text("Raten", style = MaterialTheme.typography.labelLarge)
                     status.installments.forEach { st ->
                         val inst = st.installment
+                        // 772: what is still missing of each one; these amounts add up to „Offen“ and „davon überfällig“ above.
+                        val missing = "noch ${eurFmt2.format(inst.amount - st.paid)}" + if (st.paid.signum() > 0) " von ${eurFmt2.format(inst.amount)}" else ""
                         val (stateText, stateColor) = when {
-                            st.isPaid -> "bezahlt" to de.chc.rechnung.ui.theme.AppColors.current.success
-                            st.isOverdue -> "überfällig" to MaterialTheme.colorScheme.error
-                            st.paid.signum() > 0 -> "teilweise (${eurFmt2.format(st.paid)})" to MaterialTheme.colorScheme.secondary
-                            else -> "offen" to MaterialTheme.colorScheme.secondary
+                            st.isPaid -> "${eurFmt2.format(inst.amount)} · bezahlt" to de.chc.rechnung.ui.theme.AppColors.current.success
+                            st.isOverdue -> "$missing · überfällig" to MaterialTheme.colorScheme.error
+                            else -> "$missing · offen" to MaterialTheme.colorScheme.secondary
                         }
-                        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                        // Too long for one line (part paid, large text): the amount goes below the date.
+                        FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
                             Text("${inst.number}. Rate · ${inst.dueDate.format(dateFmt2)}", style = MaterialTheme.typography.bodySmall)
-                            Text("${eurFmt2.format(inst.amount)} · $stateText", style = MaterialTheme.typography.bodySmall, color = stateColor)
+                            Text(stateText, style = MaterialTheme.typography.bodySmall, color = stateColor)
                         }
                     }
+                    if (status.amountPaid.signum() > 0) Text("Zahlungen werden zuerst auf die älteste Rate angerechnet.",
+                        style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
             }
             if (payments.isNotEmpty()) {

@@ -77,7 +77,7 @@ abstract class PaymentWalk : ScreenWalk() {
         waitDb { kotlin.math.abs(paid(id) - (total + 10.0)) < 0.001 }
         waitForText("Zahlung für ${number(id)} gespeichert.")
 
-        // Instalments: a part payment shows as „teilweise“ on the second instalment.
+        // Instalments: a part payment shows on the second instalment as what is still missing of it.
         goTo("Rechnungen")
         tap(row(number(rates)))
         waitForText("Raten")
@@ -87,7 +87,8 @@ abstract class PaymentWalk : ScreenWalk() {
         press(dialogButton("Speichern"))
         waitDb { paid(rates) > 0 }
         waitForText("· bezahlt", substring = true)
-        waitForText("teilweise (${eur.format(5.0)})", substring = true)
+        val rate = java.math.BigDecimal.valueOf(runBlocking { gross(rates) }).divide(java.math.BigDecimal(3), 2, java.math.RoundingMode.DOWN)
+        waitForText("noch ${eur.format(rate * java.math.BigDecimal(2) - java.math.BigDecimal.valueOf(paid(rates)))} von ${eur.format(rate)}", substring = true)
     }
 }
 
