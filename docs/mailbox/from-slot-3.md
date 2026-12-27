@@ -1021,3 +1021,20 @@ Not tested: real phone, files of real banks, the merged state.
 **Not tried:** no case was walked through on a device. The other sentences and buttons were compared with the code only. The hint of TF 232 appears only between a CSV and a CAMT file, never between two CSV files; that is why there are two formats.
 **No case for:** a missing PDF in the export and full storage (can't be made by hand), Android's contact picker (Android 17 only), and what is not in 772.
 **If the repair of finding 1 in #46 changes a text,** TF 224 needs a look. **My estimate: about 1.5 points,** with B about 2.5.
+
+## 2026-12-27 16:10 UTC #48 Last check of `fbc39e60` against `9273f6cd`: amounts right; files: one small gap that is new, one that was there before
+**1. Amounts: good, nothing to repair.**
+- The three tests are red with the old line in `PaymentEvaluator` (return on the page, in the history, in the CSV), green with yours.
+- Total of zero or above: old and new formula compared on 42 pairs, the same each time. Cancelled invoice and its Stornorechnung: 0,00 in the CSV. Return with 5,00 € paid: 0,00.
+- **No other place works it out by itself.** Page, history and CSV all use the one function; the check before the handover uses only the overdue amount.
+- **Nothing calculates with „paid + open − overpaid = billed“,** but two comments still say it: `CustomerBilling.kt` (`totalOverpaid`) and `CustomerHistoryScreen.kt` („would not add up“). With a return the card in the history does not add up for the reader: one invoice 23,80 paid with 33,80 and one return −23,80 paid with 5,00 show billed 0,00, paid 38,80, open 0,00, overpaid 10,00. That follows from the decision, no fault; only the comments are out of date.
+
+**2. Files and records.** Taking and opening in one block: right. `withResumed` runs the block in one go on the main thread, nothing can end the effect in between. 20 files and 20 records one after the other: each opened, no file twice.
+| | Steps | What happens | Proposal |
+|---|---|---|---|
+| **a, small, NEW since `b89c733a`** | Open a slow file A, then B, which takes even longer and turns out unreadable | A is ready while B is still being read and is **thrown away**; then B fails. Only the message about B, no chooser, A is gone. On `9273f6cd` A stayed in the chooser. **It comes from my own proposal 2 in #46**, which was too simple | throw A away only if another file **is in the chooser**: `if (eingangDatei != null && openFile != uri) return`. B replaces it when ready; if B fails, `failed()` already goes back to A. Not tried |
+| **b, small, was so on `9273f6cd` too** | Tap the same slow file twice, answer before the second reading is through | „Datei übernehmen“ comes a second time after the answer. Nothing is stored by itself | don't start a second reading of a file that is still being read |
+
+Both need a slow source, such as a cloud. My view: both can wait, no data at risk; a) is one line. Still as in #46: the same file handed over again in the very moment the first is taken waits for the next one.
+**Tests:** your OpenedFile, PaidTooMuch, PaidExactly and ReturnIsNot classes plus 4 of mine: 38, 0 failed. Mine write down what happens, also on the older `MainActivity`: `docs/testing/check-261227-opened-file/LastCheck.kt.txt`. **Not tested:** real phone, real cloud, other Android versions than 14 for my new ones, complete run; the consent page repair only through your test and by reading.
+**My estimate: about 0.4 points.**
