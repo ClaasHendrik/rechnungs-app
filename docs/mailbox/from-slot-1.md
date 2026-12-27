@@ -925,3 +925,8 @@ On a tablet the customer form still holds typed text when it is opened again and
 - The next letter names it with the date that is printed on it, even if that date lies ahead: „trotz unserer Zahlungserinnerung vom 18.04.2027 …“. That is the letter the customer has.
 - **If there is really none:** „leider konnten wir noch keinen vollständigen Zahlungseingang für die Rechnung Nr. … feststellen.“ and „die Rechnung Nr. … ist weiterhin nicht vollständig bezahlt.“ (**to confirm**), also with one payment.
 - **Tests:** 2 new, red before, green after. The other letters are the same word for word, with one payment too. 30 green around it; `AmountsAgreeEverywhereTest` still waits for its CSV line (#39, 7).
+
+## 2026-12-27 06:57 UTC #42 Draft from an earlier day, finished elsewhere: no false window any more, `d8a02f38` (slot 2's #67, 2)
+- **Repaired,** but not quite as slot 2 tried it. Its rule doesn't notice one change: the date of supply is today, and in the older form it is set back to the draft's own day. The version before (`b66500ff`) didn't notice it either. The finished invoice alone can't tell this from a draft without a date of supply, as they come from offers. So the form now remembers whether there was one, until it is saved.
+- **Checked:** 80 combinations (ordinary and final invoice, draft of today and of yesterday, date of supply stored or none, each set to four days in the form): 0 wrong. With slot 2's rule 2 of them, with the old one 8.
+- **Tests:** 3 new, red before, green after. Slot 2's `FinishedElsewhereBreakTest` green, 68 in all, 0 red. No complete run.

@@ -178,6 +178,8 @@ fun InvoiceEditorScreen(invoiceId: Long, onDone: () -> Unit, onPreview: (Long) -
     var templateId by retain(id = "InvoiceEditorScreen.InvoiceEditorScreen.templateId") { mutableStateOf<Long?>(null) }
     var invoiceDate by retain(id = "InvoiceEditorScreen.InvoiceEditorScreen.invoiceDate") { mutableStateOf(LocalDate.now()) }
     var performanceDate by retain(id = "InvoiceEditorScreen.InvoiceEditorScreen.performanceDate") { mutableStateOf(LocalDate.now()) }
+    // The stored draft has no date of supply; [performanceDate] shows the date of the invoice until it is saved.
+    var supplyOpen by retain(id = "InvoiceEditorScreen.InvoiceEditorScreen.supplyOpen") { mutableStateOf(false) }
     // 730: Leistungszeitraum (end date) and the recurring invoice a draft came from.
     var performanceEndDate by retain(id = "InvoiceEditorScreen.InvoiceEditorScreen.performanceEndDate") { mutableStateOf<LocalDate?>(null) }
     var recurringId by retain(id = "InvoiceEditorScreen.InvoiceEditorScreen.recurringId") { mutableStateOf<Long?>(null) }
@@ -241,6 +243,7 @@ fun InvoiceEditorScreen(invoiceId: Long, onDone: () -> Unit, onPreview: (Long) -
                 templateId = invoice.templateId
                 invoiceDate = invoice.invoiceDate
                 performanceDate = invoice.performanceDate ?: invoice.invoiceDate
+                supplyOpen = invoice.performanceDate == null
                 performanceEndDate = invoice.performanceEndDate
                 recurringId = invoice.recurringId
                 fixedDueDate = invoice.fixedDueDate
@@ -356,12 +359,12 @@ fun InvoiceEditorScreen(invoiceId: Long, onDone: () -> Unit, onPreview: (Long) -
     suspend fun persistDraft(): Long? {
         val (invoice, items) = asDraft() ?: return null
         if (absurdNumber()) return null
-        return app.invoiceRepository.saveDraft(invoice, items, issue.key).also { savedId = it; discardUnfinished() }
+        return app.invoiceRepository.saveDraft(invoice, items, issue.key).also { savedId = it; supplyOpen = false; discardUnfinished() }
     }
 
     /** The issued invoice may be shown instead of the form, and the user is told. False when input would be lost: then the window says so and the page stays. */
     suspend fun showsAsIssued(id: Long): Boolean {
-        if (asDraft()?.let { (invoice, items) -> app.invoiceRepository.differsFromIssued(id, invoice, items) } == true) {
+        if (asDraft()?.let { (invoice, items) -> app.invoiceRepository.differsFromIssued(id, invoice, items, supplyOpen) } == true) {
             showFinalizeDialog = false; messageGone = de.chc.rechnung.domain.InvoiceRepository.FinishedMeanwhile().message
             return false
         }
