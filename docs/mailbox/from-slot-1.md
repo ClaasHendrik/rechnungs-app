@@ -894,7 +894,7 @@ On a tablet the customer form still holds typed text when it is opened again and
 **1. Repaired** as on the invoice and order pages (one save at a time, the form's key; no new column). Red before: „Abschließen“ two offers, „PDF speichern“, „Teilen“, „Drucken“ and „PDF speichern“ followed by „Abschließen“ two offers; a stored draft said „… konnte nicht abgeschlossen werden“ although it was. Now one offer, one number, no wrong message.
 - Found beside it and repaired with the same guard: „Änderungen speichern“ tapped twice left the page twice, so Kontor went back two pages.
 
-**2. Tests:** 9 new; 7 of them red before, one green before (second tap while saving), one for the key itself, which is new. Slot 2's `OfferFinishedBreakTest` green on phone and tablet, 192 around it green. No complete run, as ordered.
+**2. Tests:** 9 new; 7 of them red before, one green before (second tap while saving), one for the key itself, which is new. Slot 2's `OfferFinishedBreakTest` green on phone and tablet; 185 in and around it green. No complete run, as ordered.
 **3. Order form: protected.** „Speichern“ twice, „Lieferschein“ twice, both at once: one order each time.
 **4. Not changed, your word:** two taps at once on „Als neues Angebot duplizieren“ make two copies; on „Angebot löschen“ and „Rechnung löschen“ (in the question) the right one is deleted once, but the page is left twice.
 **5. Correction to #37, 1:** nothing changed in the older form and „Änderungen speichern“ tapped: the page closes as always, without a window. Only the other ways show the finished offer.
