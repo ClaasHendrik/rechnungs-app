@@ -62,7 +62,7 @@ object Reminders {
     /** Why no letter can be made yet: an invoice in instalments of which none is overdue. One payment: always possible. */
     fun notYet(status: PaymentStatus): String? =
         if (!status.inInstallments || status.isFullyPaid || status.isOverdue) null
-        else "Es ist noch keine Rate überfällig. Die nächste ist am ${status.dueDate.format(java.time.format.DateTimeFormatter.ofPattern("dd.MM.yyyy"))} fällig."
+        else ReminderWords.notYet(status.dueDate)
 
     /** [formKey]: one opened dialog makes one letter; sent again, the first letter comes back instead of the next stage. */
     suspend fun create(app: RechnungApp, invoiceId: Long, today: LocalDate, deadlineDays: Long, fee: Double, formKey: String? = null): Reminder =

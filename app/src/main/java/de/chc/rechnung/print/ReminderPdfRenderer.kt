@@ -6,7 +6,12 @@ import android.graphics.Paint
 import android.graphics.pdf.PdfDocument
 import de.chc.rechnung.RechnungApp
 import de.chc.rechnung.data.Reminder
+import de.chc.rechnung.domain.InstallmentPlan
+import de.chc.rechnung.domain.ReminderWords
+import de.chc.rechnung.domain.Reminders
+import java.math.BigDecimal
 import java.text.NumberFormat
+import java.time.LocalDate
 import java.time.format.DateTimeFormatter
 import java.util.Locale
 
@@ -22,22 +27,11 @@ object ReminderPdfRenderer {
     fun fileName(reminder: Reminder, invoiceNumber: String?) =
         "${reminder.title.replace(".", "").replace(" ", "_")}_${invoiceNumber ?: reminder.invoiceId}"
 
-    /** The stage's body text (also used in tests). */
-    fun bodyText(r: Reminder, invoiceNumber: String, invoiceDate: String, previous: List<Reminder>): String {
-        val prev = previous.filter { it.level < r.level }.joinToString(" und unserer ") { "${it.title} vom ${it.date.format(df)}" }
-        return when (r.level) {
-            1 -> "sicher ist es Ihrer Aufmerksamkeit entgangen: Für unsere Rechnung Nr. $invoiceNumber vom $invoiceDate ist bis heute " +
-                "keine vollständige Zahlung eingegangen. Bitte überweisen Sie den offenen Betrag bis zum ${r.deadline.format(df)}.\n" +
-                "Sollten Sie die Zahlung inzwischen veranlasst haben, betrachten Sie dieses Schreiben bitte als gegenstandslos."
-            2 -> "leider konnten wir trotz unserer $prev noch keinen vollständigen Zahlungseingang für die Rechnung Nr. $invoiceNumber " +
-                "vom $invoiceDate feststellen. Bitte überweisen Sie den offenen Betrag bis spätestens ${r.deadline.format(df)}.\n" +
-                "Sollten Sie die Zahlung inzwischen veranlasst haben, betrachten Sie dieses Schreiben bitte als gegenstandslos."
-            else -> "trotz unserer $prev ist die Rechnung Nr. $invoiceNumber vom $invoiceDate weiterhin nicht vollständig bezahlt. " +
-                "Wir bitten Sie dringend, den offenen Betrag bis spätestens ${r.deadline.format(df)} zu überweisen. " +
-                "Sollte bis dahin keine Zahlung eingehen, behalten wir uns weitere Schritte vor.\n" +
-                "Sollten Sie die Zahlung inzwischen veranlasst haben, betrachten Sie dieses Schreiben bitte als gegenstandslos."
-        }
-    }
+    /** The letter's text ([ReminderWords]); [previous] as from [load]. */
+    fun bodyText(r: Reminder, invoiceNumber: String, invoiceDate: String, previous: List<Reminder>, dueDates: List<LocalDate> = emptyList()): String =
+        ReminderWords.body(r, invoiceNumber, invoiceDate, if (r.firstInstallment == null) previous.filter { it.level < r.level } else previous, dueDates)
+
+    private fun plan(data: InvoiceRenderData) = InstallmentPlan.schedule(BigDecimal.ZERO, data.installmentCount, data.installmentInterval, data.effectiveFirstDue)
 
     val pageWidthPt get() = mmToPt(210f).toInt()
     val pageHeightPt get() = mmToPt(297f).toInt()
@@ -49,7 +43,12 @@ object ReminderPdfRenderer {
 
     suspend fun load(app: RechnungApp, reminder: Reminder): Pair<InvoiceRenderData, List<Reminder>> {
         val (_, data) = InvoiceRenderDataLoader.load(app, reminder.invoiceId) ?: throw de.chc.rechnung.ui.components.Refusal("Rechnung nicht gefunden.")
-        return data to app.database.reminderDao().getForInvoice(reminder.invoiceId)
+        val all = app.database.reminderDao().getForInvoice(reminder.invoiceId)
+        if (data.installmentCount <= 1) return data to all
+        // In instalments a later letter can have a lower stage: only what was sent before, and only about the same instalment.
+        val before = all.filter { Reminders.inOrder.compare(it, reminder) < 0 }.sortedWith(Reminders.inOrder)
+        val first = reminder.firstInstallment?.let { plan(data)[it - 1] } ?: return data to before
+        return data to before.filter { Reminders.isAbout(it, first) }
     }
 
     /** Draws the letter onto any canvas in PDF points (tests use a bitmap). */
@@ -87,10 +86,10 @@ object ReminderPdfRenderer {
         t(reminder.title, 25f, 105f, p(15f, true))
         var y = 117f
         t("Sehr geehrte Damen und Herren,", 25f, y, p(10.5f)); y += 8f
-        y = para(bodyText(reminder, data.invoiceNumberOrDraftLabel, data.invoiceDate.format(df), previous), 25f, y, 160f, p(10.5f))
+        y = para(bodyText(reminder, data.invoiceNumberOrDraftLabel, data.invoiceDate.format(df), previous, plan(data).map { it.dueDate }), 25f, y, 160f, p(10.5f))
         y += 6f
         // Amounts
-        val rows = mutableListOf("Offener Betrag aus Rechnung ${data.invoiceNumberOrDraftLabel}" to reminder.openAmount)
+        val rows = mutableListOf(ReminderWords.amountLabel(reminder, data.invoiceNumberOrDraftLabel) to reminder.openAmount)
         if (reminder.fee > 0) rows += "Mahngebühr" to reminder.fee
         rows.forEach { (label, v) -> t(label, 25f, y, p(10.5f)); tr(eur.format(v), 185f, y, p(10.5f)); y += 6f }
         cv.drawLine(mmToPt(120f), mmToPt(y - 3.5f), mmToPt(185f), mmToPt(y - 3.5f), p(10f))

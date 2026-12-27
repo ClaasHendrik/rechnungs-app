@@ -83,7 +83,7 @@ fun ReminderCard(invoiceId: Long, invoiceNumber: String?, isOpen: Boolean, isOve
                     Column(Modifier.weight(1f)) {
                         Text("${r.title} vom ${r.date.format(rDate)}", style = MaterialTheme.typography.bodyMedium)
                         Text(
-                            "Frist ${r.deadline.format(rDate)} · offen ${rEur.format(r.openAmount)}" + if (r.fee > 0) " + Gebühr ${rEur.format(r.fee)}" else "",
+                            "Frist ${r.deadline.format(rDate)} · ${de.chc.rechnung.domain.ReminderWords.amountInList(r)}" + if (r.fee > 0) " + Gebühr ${rEur.format(r.fee)}" else "",
                             style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
                     }
