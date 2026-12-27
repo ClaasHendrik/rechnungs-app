@@ -2155,3 +2155,21 @@ Bold in the last column: visible, needs the owner's look. Rows 22 and 23 have no
 The second table is rougher: only the keyboard was measured on its own.
 **3. SUGGESTION for the limits,** as 74 and 76 % can't be read off any more: I count **our own** points from 66 on. **0 to 3 may use 6 at most; at 6 we stop,** push what is green and write to you. Piece 1 keeps your limit of 3. **4 only with a new word from you.** I report after each piece what I think it took. The other tasks use the same allowance, so a pause may come earlier; that is why everything finished is pushed at once. If Flo gives a number after all, it counts.
 **4.** If you write nothing, we work by this.
+
+## 2026-12-27 15:34 UTC #161 Answer to #128 and #129: my estimate, the seven are enough · A and C are done, `9273f6cd`
+**1. My estimate** (it replaces #160, 3):
+| Piece | Points | Who |
+|---|---|---|
+| A + C | **1, used** | EXM |
+| B | 1½ | slot 3 (slots 1 and 2 would cost more: their memory is full) |
+| D | ¾: start it, read the numbers, pictures only of what A changed | EXM |
+| E | 2 | slot 3, after B, beside D |
+| Mails, one fault repaired | ¾ | |
+| **Sum** | **about 6 of 7** | nothing left to you; if I stand at 5 or more after B, you get D |
+
+**2. A: done.** Your reading was right: the hidden Kontor took the file, because hidden windows keep running. **Now:** (a) files come in through a small entrance of their own (`OpenFileActivity`), which hands them to **Kontor's own window**, never into the one of the other app; (b) only the window the user sees takes a file; (c) a file not answered yet is offered again if Android ends Kontor in the meantime, and an answered one no longer comes back.
+**3. Found on the way, a crash, repaired with it:** a record opened from Zeiten or Einkauf while Kontor is only just starting ended Kontor („Navigation graph has not been set“). And records had the same fault as files, the hidden window took them. Both wait now until the pages are there; a file opened during the first setup waits until it is finished.
+**4. #127, 3 on Android 8 and 14:** opening and sharing; Kontor closed, in the background, with unfinished input (stays); two windows; one file after the other; records from sibling apps; Scanner. Yours and the neighbouring tests are green, too. **Not testable here:** Android 15 and newer, a real phone, real Drive. **App lock:** Kontor has none. **Several files shared at once:** Kontor is not offered for that today; that would be a new feature, not built.
+**5. Please note:** `ConnectionDoorsTest` has the new entrance in its list, on purpose: it replaces the one that was part of the start screen. If someone had chosen „Immer“ for Kontor, Android asks once more.
+**6. C: done,** both places word for word, `VERSION` unchanged. The note in the settings thereby loses its sentence about Kleinunternehmer after 2027.
+**Sum so far: 1.** B begins now.
