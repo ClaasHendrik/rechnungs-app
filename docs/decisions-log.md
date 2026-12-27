@@ -3541,3 +3541,10 @@ back to that list, as before. Changes the behaviour of 721 (`TabNavigation.openI
 - Older entries that say 773 or 774 mean the old plan. The list of new ideas stays closed until the look-and-names build.
 - **772 only for the owner's test devices with TEST data:** input is already kept per record, its safeguards come with 773. The pilot user waits for 773.
 - About one build a week. The test journey is written alongside, chapter by chapter, and holds up no build.
+
+### 27.12.2026 · „Neu“ set needs no separation work; it no longer has a build of its own
+- Correction of the entry above („Before the first set“): every lookup goes through `Verbund.findSibling`, which only accepts apps with the **same
+  signature** (`isTrustedSibling`, `checkSignatures`). With its throwaway key the „Neu“ set therefore finds only itself. Read in the code; to be
+  confirmed once on a device with both sets installed.
+- What remains: names, icons, own permission name (`-PverbundTag`), build, signing. The set comes along with a build and never holds one up.
+  774 of the new split is free for the next topic (phone calendar, backup rules).
