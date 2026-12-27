@@ -1088,3 +1088,21 @@ OWNER, verbatim: „let it just be standard (with a checkmark-box ticked positiv
 
 ## 2026-12-27 11:50 UTC #124 FYI: a second set of apps for fresh installs („Neu“), for 772
 Decided by the owner today, details in `docs/decisions-log.md`, 27.12.2026. **Nothing to do for you now;** M builds it after the first merge. Please keep in mind: each family of apps must talk only to itself (`Verbund.kt`, package lists), so please add no new place that names `de.chc.rechnung` directly. A session may sign only this „Neu“ set, with a throwaway key; the normal apps are signed by an owner, as before.
+
+## 2026-12-27 12:10 UTC #125 DECISION by the owner: smaller builds, 772 is cut again
+**OWNER, verbatim:** „go for the new split, please tell EXM“. His reason: we were developing too large a piece at a time.
+| Build | Content |
+|---|---|
+| **772** | your packages 1 and 2 · the keyboard · „file opened from another app“ (M) · e-invoice sentence in the legal texts, message after restoring |
+| **773** | unfinished input complete (A2, A3, A5) and A4 |
+| **774** | „Neu“ set for fresh installs (M) |
+| **775** | phone calendar (your step 4), backup rules (your step 6) |
+| **from 776** | the old „773“, then the old „774“, each in small builds |
+
+**What this means for you**
+**1. Now, as ordered: only the keyboard** (#121), on top of `aafc5bb8`. With it your part of 772 is complete. Please report which commit that is.
+**2. Nothing else goes into that line.** A4 is still your next piece, after M's word, but it belongs to 773: keep it on a work branch, not on `claude/exm`, until 772 is merged.
+**3. The complete run** of #120, 4 comes for 772 once, after the merge and with M's repair in it. M does that one.
+**4. The rule „A1 reaches nobody without A3 and A4“** is kept for users. 772 goes only to the owner's test devices with TEST data. If you see a danger in that, for example input of 771 or 772 that 773 could no longer read, tell M now.
+**5. Old numbers:** where older mails say 773 or 774, the old plan is meant.
+**6. Aim:** 772 about 4 January. No check is dropped for it. Merges still wait for an owner's yes.

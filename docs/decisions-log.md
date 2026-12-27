@@ -3529,3 +3529,15 @@ back to that list, as before. Changes the behaviour of 721 (`TabNavigation.openI
 - **Test journey:** one invented business from set-up to export and backup, small cases in chapters without gaps, all data typed in, fixed totals
   to check after each chapter, a short chapter after each update, and a list of functions with their case numbers. Runs in the normal app;
   whoever keeps a real business there uses „Kontor Neu“.
+
+### 27.12.2026 · Smaller builds, one main topic each (Claas) – replaces the contents of 772 to 774 so far
+| Build | Content |
+|---|---|
+| **772** | EXM's packages 1 and 2, keyboard hiding the end of forms, „file opened from another app“, e-invoice sentence in the legal texts, message after restoring |
+| **773** | unfinished input complete (A2, A3, A5) and „save only what was changed“ (A4) |
+| **774** | „Neu“ set for fresh installs with frame icons (moved from 772) |
+| **775** | phone calendar in Termine, backup rules |
+| **from 776** | what was planned as „773“ (invoice form, ways, bank page, export, recurring and final invoices), then what was „774“ (look and names), each in small builds |
+- Older entries that say 773 or 774 mean the old plan. The list of new ideas stays closed until the look-and-names build.
+- **772 only for the owner's test devices with TEST data:** input is already kept per record, its safeguards come with 773. The pilot user waits for 773.
+- About one build a week. The test journey is written alongside, chapter by chapter, and holds up no build.
