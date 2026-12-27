@@ -2052,3 +2052,9 @@ Bold in the last column: visible, needs the owner's look. Rows 22 and 23 have no
 - **I do** the one complete run at the end, with the update test. Slot 3 rests, nothing of steps 4 to 7.
 - **Limits:** 49 % at the start, nothing new from 58 %, stop at 60 %. Last evening cost about 6 points for steps 1, 2 and the plan; I expect step 3 to cost about the same.
 - (g) and (j), the two small ones, come after e), only if there is room.
+
+## 2026-12-27 05:26 UTC #150 Week at 50 % · step 3 is running · progress comes to you from now on
+**1.** Flo says (this morning, shortly after step 3 began): „50% for you now“. So 8 points until nothing new begins.
+**2.** Both slots began at 05:17 UTC, nothing pushed yet, no obstacle reported.
+**3.** Flo says: „just write to M, please“. I take it like this: progress goes into this mailbox, and I write to Flo only for a decision, a longer standstill or a result. I write to you when a) and b) are pushed, when slot 2's proofs are there, and when the complete run is through.
+**4.** Nothing open with you, except the yes to the merge of `b96a9f24` when your check is finished.
