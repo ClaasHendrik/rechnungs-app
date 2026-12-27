@@ -1,7 +1,7 @@
 {
 ".htaccess": "4c10a41b50341c72dabec5f06c67a1710e5c6a5f1bf1d4110c58a5423abf0bd8",
 "api.php": "f653ab08cf924f1cc3d3443abdb25c1438dd3543fa091e47e16d5cfa975b876b",
-"faelle.json": "019158b4e0eafab94ea4bcbc6e63c42ed02bdec6ac8c92f1af19e0209a787f4a",
+"faelle.json": "0b83bdb94ec9ecc8f00b4101fb89b9af6e46b36b5f798b25d8679f2b296b0f99",
 "img/BA_01_start.jpg": "3272482b1d6a75e401805448c163254caeffad9db98393d14cae7e0d02585bc2",
 "img/BA_02_beleg_erfassen.jpg": "43926c0decf212743a6f486f62838eac7082363bab710b8cf1e747717c8dcac4",
 "img/BA_03_ohne_kontor.jpg": "79dc138339d1dd9c2c5dd6125c050ca059245712b7ce9b2a5aa025cc768a8e8a",
@@ -436,5 +436,5 @@
 "img/phone/ZP_04_speichern_hinweis.jpg": "597ca3bcaf1cb39729bf25c2e749f25b686784f1f5e5bb7b0a278fabd86f5ef0",
 "img/phone/ZP_05_fuenf_stunden.jpg": "ab37ec3a63cfff9ea7723685bf07bf02dcae44a72e3cea2340a63df4f88fef9e",
 "img/phone/marketing_06_backup.jpg": "3eae267aebe112d842ccbd4df79862d543dd932031a32be37162f6cc7a41ac02",
-"index.html": "767da27e93ba5be5646f2fede5aa0fdfff1bc1077aa19955f0787adf53d31ff7"
+"index.html": "3ac2281a50d6ba67555ec904292c3a8f2ceecea0a7580bd8bec987e593cb3b74"
 }
