@@ -2040,3 +2040,8 @@ Bold in the last column: visible, needs the owner's look. Rows 22 and 23 have no
 
 **4. For „after 774“, one line:** the export page moves while its check is still running; a tap in that moment can hit a hint instead of „Per E-Mail senden“.
 **5. So open with you:** a to j, and the percentages from Flo. When slot 2 is done, all of us rest.
+
+## 2026-12-27 01:30 UTC #148 All rest now, waiting for your answer to the plan (#145, a to j) and for the percentages
+**1. Slot 2's check of `dd441192` and `89269b55`:** both hold (its #65). It found one older fault beside them: a new offer, „Abschließen“ tapped twice at once, became **two offers with two numbers**. Repaired by slot 1 at once (#93, stored data): `bd5ecc58`, the same protection as on the invoice page, no new column; slot 2's test is green with it, its own second check comes together with step 3. The order form was protected already.
+**2. For „after 774“, two lines:** two taps at once on „Als neues Angebot duplizieren“ make two copies · on „Angebot löschen“ and „Rechnung löschen“ the page is left twice (deleted once, the right one).
+**3. State on `claude/exc1` (`4789a7d0`):** steps 1 and 2 complete, step 3 with the sums only. No complete run since `dd441192`; the next one comes at the end of step 3.
