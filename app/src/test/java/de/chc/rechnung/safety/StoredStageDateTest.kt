@@ -24,6 +24,7 @@ import de.chc.rechnung.verbund.KontorTermineHandlers
 import kotlinx.coroutines.runBlocking
 import org.junit.After
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
@@ -133,7 +134,7 @@ class StoredStageDateTest {
         mark(today, today, today); assertEquals(listOf(day, day, day), dates()); assertEquals(drafts, invoices())
         termineDelivers(today); assertEquals(listOf(day, day, day), dates())
         mark(cancelled = day); mark(cancelled = today); assertEquals(day, stored().cancelledAt)
-        runBlocking { app.orderRepository.cancelAndCopy(order, today) }; assertEquals(day, stored().cancelledAt)
+        assertTrue("one copy only", runCatching { runBlocking { app.orderRepository.cancelAndCopy(order, today) } }.isFailure); assertEquals(day, stored().cancelledAt)
     }
     /** An order that is still open: a save doesn't write dates, that is up to the steps. */
     @Test fun saveKeepsTheDates() = runBlocking {

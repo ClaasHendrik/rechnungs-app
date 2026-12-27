@@ -158,6 +158,14 @@ class DeletedMeanwhileTest {
         orderOpenAndDeleted(); compose.onAllNodes(isToggleable()).let { all -> all[all.fetchSemanticsNodes().size - 1] }.let { it.performScrollTo(); it.performClick() }; compose.waitForIdle()
         tap("Festschreiben und „Geliefert“"); orderRefused(); assertFalse("no step is shown as set", there("Festgeschrieben"))
     }
+    /** Hours from a form whose order is gone: before, Kontor closed. */
+    @Test fun orderHours() {
+        val before = de.chc.rechnung.Modules.zeiten; de.chc.rechnung.Modules.zeiten = true
+        try {
+            orderOpenAndDeleted(); val n = projects().size
+            repeat(2) { tap("Zeiten erfassen – Projekt anlegen"); orderRefused() }; assertEquals("no project", n, projects().size)
+        } finally { de.chc.rechnung.Modules.zeiten = before }
+    }
     /** A new order, the same one saved again, and a copy after a cancellation have nothing to do with it. */
     @Test fun ordersThatAreNeverRefused() = runBlocking {
         val o = order(); val r = app.orderRepository

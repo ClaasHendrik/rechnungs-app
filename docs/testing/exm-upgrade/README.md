@@ -22,3 +22,6 @@ content, not the name, and each of them must still be offered by its form.
 Control: `770x` is a copy of the folder `770` in which one row of `rows/payments.txt` and one line of `figures/2024-summary.txt` were changed by one cent
 (the bits after `#` too). `ExmBackupControlTest` is green only if exactly these two are found. Left out of the comparison: the time in „Erstellt am“, and after a
 restore `device_info`, because every installation has its own number.
+
+27.12.2026 on the second package (`aafc5bb8`, schema 45): 13 tests, 0 failed. `Rechnungen.csv` has a new last column „Überzahlt“ since then: the test takes it
+off before comparing with the old version and calculates each value itself from „Brutto“ and „Bezahlt“.

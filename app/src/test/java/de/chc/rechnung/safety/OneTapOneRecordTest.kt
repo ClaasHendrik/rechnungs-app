@@ -458,7 +458,7 @@ class TwoRealInvoicesTest : NewInvoice() {
 
 /**
  * The invoice was issued and the app closed before the form knew: the kept input is offered again, with its key. It opens the
- * invoice instead of making a second one, even though the input was changed since.
+ * invoice instead of making a second one. Changed since, a window says that the change is not stored; there is no second one either.
  */
 @RunWith(AndroidJUnit4::class) @GraphicsMode(GraphicsMode.Mode.NATIVE) @Config(qualifiers = PHONE_GUIDE)
 class KeptInputOfAnIssuedInvoiceTest : NewInvoice() {
@@ -474,10 +474,15 @@ class KeptInputOfAnIssuedInvoiceTest : NewInvoice() {
         assertEquals(1, shown)
 
         Unfinished.write(app, kept); compose.runOnUiThread { there.value = 2 }; settle()
-        press("Weiter bearbeiten"); put("Menge", "5")
+        press("Weiter bearbeiten")
         press("Rechnung abschließen (Nummer vergeben)"); yes = inDialog("Abschließen"); waitFor(yes); oneTap(yes); settle()
         assertEquals("Diese Rechnung ist schon abgeschlossen. Sie sehen sie jetzt so, wie sie abgeschlossen wurde.", toast())
         assertEquals("the invoice opens", 2, shown)
+
+        Unfinished.write(app, kept); compose.runOnUiThread { there.value = 3 }; settle()
+        press("Weiter bearbeiten"); put("Menge", "5")
+        press("Rechnung abschließen (Nummer vergeben)"); yes = inDialog("Abschließen"); waitFor(yes); oneTap(yes)
+        waitForText("Diese Rechnung wurde inzwischen abgeschlossen und lässt sich nicht mehr ändern.", substring = true); assertEquals("the page stays", 2, shown)
         assertEquals("one invoice", 1, invoices().size); assertEquals("as it was issued", 20.0, total(), 0.001)
     }
 }

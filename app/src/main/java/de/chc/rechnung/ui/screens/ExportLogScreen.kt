@@ -46,7 +46,7 @@ fun ExportLogScreen(onBack: () -> Unit) {
             actions = {
                 TopBarAction(Icons.Filled.Share, "Protokoll teilen", {
                     val f = ExportLog.file(context)
-                    if (f.exists()) {
+                    if (f.exists()) de.chc.rechnung.ui.pdfOrSay({ toastOnMain(context, it, long = true) }, "Datei") {
                         val copy = ShareHelper.cacheFile(context, "Kontor-Export-Protokoll.txt").apply { writeBytes(f.readBytes()) }
                         ShareHelper.share(context, copy, "text/plain", "Export-Protokoll")
                     }

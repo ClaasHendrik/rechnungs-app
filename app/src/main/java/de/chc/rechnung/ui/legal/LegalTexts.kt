@@ -75,8 +75,8 @@ object LegalTexts {
         "Die Datei enthält personenbezogene Daten Ihrer Kunden. Die Weitergabe erfolgt durch Sie."
 
     const val NOTE_E_INVOICE =
-        "E-Rechnung: Die App erstellt PDF-Rechnungen. Für Kleinunternehmer nach § 19 UStG genügt das auch nach 2027. " +
-            "Ob für Sie eine E-Rechnungspflicht besteht, klären Sie bitte mit Ihrer Steuerberatung."
+        "Die App erzeugt Rechnungen als PDF und auf Wunsch als E-Rechnung (EN 16931). " +
+            "Ob und ab wann Sie E-Rechnungen ausstellen müssen, klären Sie bitte mit Ihrer Steuerberatung."
 
     // ------------------------------------------------------------ documents
 
@@ -92,7 +92,7 @@ object LegalTexts {
 § 2 Leistungsbeschreibung
 (1) Die App ist ein Werkzeug zum Erstellen, Verwalten und Exportieren von Rechnungen und Kundendaten auf dem Gerät des Nutzers.
 (2) Sämtliche Daten werden ausschließlich lokal auf dem Gerät des Nutzers gespeichert. Der Anbieter hat keinen Zugriff auf diese Daten und verarbeitet sie nicht.
-(3) Die App erzeugt Rechnungen im PDF-Format. Sie erzeugt keine E-Rechnungen im Sinne von § 14 Abs. 1 UStG (EN 16931).
+(3) Die App erzeugt Rechnungen als PDF und auf Wunsch als E-Rechnung (EN 16931). Ob und ab wann Sie E-Rechnungen ausstellen müssen, klären Sie bitte mit Ihrer Steuerberatung.
 (4) Die App leistet keine Steuer-, Rechts- oder Buchhaltungsberatung. Vorlagen, Hinweise und Voreinstellungen sind unverbindliche Hilfen. Eine Zusicherung, dass die App bestimmte steuerliche oder handelsrechtliche Anforderungen (z. B. GoBD) im Einzelfall erfüllt, wird nicht abgegeben.
 
 § 3 Pflichten des Nutzers

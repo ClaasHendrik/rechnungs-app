@@ -1,0 +1,356 @@
+2025-001 csv:00465923b2d4 next:03ca913e9141 pdf:ca16e70527cb print:a29d23906d7b xml:41e7f8bdc78d
+2025-002 csv:926657a10b93 next:c9f3063c920a pdf:1f52ca6cc73b xml:20aa054b35a5
+2025-003 csv:acc7f500b58f next:4ec519306e31 pdf:f59bad3dbe8e print:b26b44d27a5b xml:b01fdb64fa99
+2025-004 csv:326511ad2f89 letter1:d16c2085b822 next:96f35b7fd615 pdf:c704936547bd print:d0a409c7664c xml:ebcccf2fd859
+2025-005 csv:b2e5417d57b5 next:fe982382c3f3 pdf:7cc35c1f278d xml:31563d3dfcfb
+2025-006 csv:2fb55543176e letter1:cf39ecf82aa8 next:fe982382c3f3 pdf:421f04e5e4cc print:674486ea3f3f xml:1350877b1304
+2026-001 csv:de4ddcb3e755 next:fe982382c3f3 pdf:648d037342ae print:9a0c13c14240 xml:dc22dd2582c8
+2026-002 csv:f4ae123b5724 next:fe982382c3f3 pdf:4d3957026511 xml:271f6ee36ff7
+2026-003 csv:e804c39285b3 next:fe982382c3f3 pdf:61d835e869a6 print:922d754acf1b xml:714228361b92
+2026-004 csv:638080cb2cbd letter1:9112d2ffebf5 letter2:b77ba0107820 letter3:3a00e29fc4f0 next:fe982382c3f3 pdf:c638a16124f0 print:cbcc6e3f9b92 xml:9b04f1b7e31a
+2026-005 csv:f560e197c6c1 letter1:3dad0b25fcf5 letter2:4f77b83fd545 letter3:4c3182002104 next:58b6cd073cad pdf:9c4b975b9331 xml:c634b7fc4f08
+2026-006 csv:fb1c0cc530a8 letter1:3b742c7b7668 letter2:d62ae88b256a letter3:aec76bdca77f next:58b6cd073cad pdf:a08ff7ae4186 print:748962919a03 xml:4baea99d1847
+2026-007 csv:a2c7ced5a0a6 next:c58e247652b1 pdf:a955a9166e29 print:9c4c092564e5 xml:a41ad98f46e5
+2026-008 csv:074fd5333f73 next:0d758a8b7a0f pdf:a38e9ae7604a xml:261325b48af2
+2026-009 csv:8b1ac9c1ad03 next:c179b62d3485 pdf:a4057967288c print:44f3744adc91 xml:5b84bc38b1d2
+2026-010 csv:d35c76264942 next:fe982382c3f3 pdf:1d82d55ee955 xml:66b705a4c96f
+2026-011 csv:a66095cb39da letter1:8b42690051b1 next:fe982382c3f3 pdf:305980962fba print:a57b7c2ea642 xml:bf072b12588c
+2026-012 csv:96f49d80c96d next:1b3bc5764075 pdf:98a57be14647 print:24abeb3f3f9f xml:d3a31e0925c9
+2026-013 csv:5432e13b4489 next:1b3bc5764075 pdf:8192bc9d0b81 print:d5f17481e8e9 xml:b468efc913b3
+2026-014 csv:98f9f3060976 letter1:aa058ee63ea5 letter2:6f103e8008f6 next:fe982382c3f3 pdf:f609ce2e617b xml:ff32ba778161
+2026-015 csv:e4dece7dc64d next:fe982382c3f3 pdf:3782c58afc02 print:15c0a3f9a521 xml:463f28cf522c
+2026-016 csv:f8deed1e92c8 letter1:e0c95c228b20 letter2:bcf1bbc38ef3 letter3:b57d5962aa14 next:1b3bc5764075 pdf:caaf89f8f29b print:7067d8d08e15 xml:62285bd6bae4
+2026-017 csv:6f8d166657c2 next:1b3bc5764075 pdf:cb788ef7ee50 print:cd4fc0f7e52b xml:139fa3c51bfc
+2026-018 csv:4da5b97b0ecf letter1:2b9d6f2b2cbb letter2:c2e44e3075e5 letter3:ef318c87ca71 next:58b6cd073cad pdf:1aa751abd770 xml:114fc2be53a1
+2026-019 csv:2301c009b5ac next:879b69374666 pdf:107445369b4e print:3027a84af3a3 xml:77c418f7f35f
+2026-020 csv:146c0677048a next:f00c70f546bf pdf:bfc66dc58ab2 xml:4ce1dfc84844
+2026-021 csv:3080ce15f403 next:a71e0405acfa pdf:b98e218352d5 print:a4d263689f24 xml:3ec31fdcc1bb
+2026-022 csv:ab074ca4d105 letter1:442d43002947 next:6b9f5f8f2293 pdf:4707c7ea1165 print:52bb2c3e825f xml:6cfbc4a32ca8
+2026-023 csv:d3265abb6ddf next:fe982382c3f3 pdf:2df9c868c5fd xml:d1ad3acd041f
+2026-024 csv:9bd66c9673b4 letter1:8d6d14adfe48 next:fe982382c3f3 pdf:a2908daba45b print:9c5f9390e3df xml:b935c392ae96
+2026-025 csv:71af07c19f37 next:fe982382c3f3 pdf:205ba7263895 print:3592bb52c129 xml:21066a1b73ec
+2026-026 csv:894b2b3ed639 next:fe982382c3f3 pdf:f9b07effb3e5 xml:4ed018d7d8a8
+2026-027 csv:c785053c81f8 next:fe982382c3f3 pdf:38aee1fadca7 print:26d239624ce7 xml:76c7fd664c2c
+2026-028 csv:bf94ad03ed51 letter1:299049cea740 letter2:8cc04569dc2f letter3:2cce67394bdd next:fe982382c3f3 pdf:12142173367b print:82a29265698a xml:afd38dce65e0
+2026-029 csv:a75996b7bd0d letter1:a62c5cfacf38 letter2:8ac5871fce4a letter3:d914fa85c942 next:58b6cd073cad pdf:7102f19adcae xml:ac67c66e57e4
+2026-030 csv:da49d42dc476 letter1:c5dc31d052b5 letter2:8d1794af444a letter3:2aad93cbfcd5 next:58b6cd073cad pdf:e301c502d671 print:0293e8c88af8 xml:676c4ec3b038
+2026-031 csv:c332fad64cec next:8e0fe34e7243 pdf:3826aafccfd1 print:56bebcdca1b5 xml:e3771aa4fd78
+2026-032 csv:bb4a282eb8a7 next:6fbf97ed772a pdf:6ad861a71f9c xml:b7f994c0b433
+2026-033 csv:c9d25da0be18 next:889fdc4cd1bf pdf:fbb6887e647a print:a89b2675a2e0 xml:1e94ef686b92
+2026-034 csv:c922577b9b9f next:fe982382c3f3 pdf:0542e7003691 print:a2dd3856f80d xml:50bf6197a089
+2026-035 csv:3942ce35d720 letter1:ef3ae2b2c16d next:fe982382c3f3 pdf:8c3dfa6bfb7a print:6909ad5044f9 xml:aa1a3884a104
+2026-036 csv:494fca3e4519 next:fe982382c3f3 pdf:5585a11ee5b7 print:05070140409d xml:0b4209a8991c
+2026-037 csv:eb09a07eca76 letter1:4de6ff3dcd04 letter2:4ae938a07bb2 next:1b3bc5764075 pdf:e0f01aa0eda1 xml:d86243fa403c
+2026-038 csv:0c03b9e8d6ce next:1b3bc5764075 pdf:692d93bd6edb xml:ed1218149d72
+2026-039 csv:b3d54c89a255 next:fe982382c3f3 pdf:118cc3740d06 print:b6c901374751 xml:dacb787625e3
+2026-040 csv:215a1ec01f27 letter1:5df6d845a038 letter2:bc6a3756d4d6 letter3:3697532b0caa next:fe982382c3f3 pdf:4c3974d6c4f0 print:50de21ce5542 xml:8f065fea1bf3
+2026-041 csv:c042caa7165c letter1:15db45cfd490 letter2:82271efcdcea letter3:413be752a18c next:1b3bc5764075 pdf:83de59d8fc53 xml:b1f6d663aa17
+2026-042 csv:766556123dce next:1b3bc5764075 pdf:9a2da1265adc xml:596c0021e2cd
+2026-043 csv:ae94e59610f2 next:fe982382c3f3 pdf:123a590adc2d print:484e8609a9b0 xml:749ba5ac8554
+2026-044 csv:c7f6bfbe8f43 next:245fa372b93f pdf:9b73037da7ab xml:7d5364d53076
+2026-045 csv:ea3edfd2f7bd next:6874da7aa443 pdf:9094e03276bb print:4dbbded894e1 xml:cb8c7c302864
+2026-046 csv:5b3a3e1fa845 letter1:d2fc8cbdda1d next:ba6f96bebaeb pdf:28831323f944 print:777d99fa6657 xml:53b98c6d0014
+2026-047 csv:c838a48aca4e next:fe982382c3f3 pdf:bf0d74f700c6 xml:c4b866a4eb27
+2026-048 csv:8d1500b6ddfe letter1:043d2d454523 next:fe982382c3f3 pdf:28f5618895a6 print:fae4659f4270 xml:836d170ba5c3
+2026-049 csv:c8548b7d25e7 next:fe982382c3f3 pdf:04a55bd875ff print:ffda6344783f xml:55061640c548
+2026-050 csv:fa9fc0995b43 next:fe982382c3f3 pdf:1118a518dbfc xml:010fa475c787
+2026-051 csv:54d45b26e925 next:fe982382c3f3 pdf:68692bd5decf print:53005ce19f36 xml:9e3ec9ddb63d
+2026-052 csv:2033ebddc51a letter1:6c625d15b79b letter2:5972dd79986b letter3:2709e660b06e next:fe982382c3f3 pdf:a6f3475e8d69 print:10e717a4e861 xml:29e5b0818371
+2026-053 csv:763a624a6b16 letter1:42ee047f091d letter2:138ceca3ead5 letter3:a5dbbfb66817 next:58b6cd073cad pdf:0e308858ac45 xml:80849fc29041
+2026-054 csv:44f0f14681d5 letter1:2df8f5d0a94a letter2:0d19addaf775 letter3:928eb2ad9bc0 next:58b6cd073cad pdf:e4f9c5e14d03 print:89891ebbfaed xml:f06daf0aa8aa
+2026-055 csv:9967fb5b4105 next:5dc8e01904d0 pdf:38a4abcc8f65 print:08bfe332028a xml:0e2a618822e7
+2026-056 csv:5e9a7c4a8e37 next:005127711701 pdf:2aa1dfab2d8d xml:2e71b7a5a516
+2026-057 csv:3d472cc6ea4c next:9892bf695d9d pdf:252f51d1b996 print:6a2132f009a1 xml:dafdaaa8252d
+2026-058 csv:57ccf90e38f2 next:fe982382c3f3 pdf:96abc0569dc7 print:d65d16ff81d6 xml:d6667594f5b8
+2026-059 csv:83e1aa396dd4 next:fe982382c3f3 pdf:f4b71d737f96 xml:e93f04fde610
+2026-060 csv:fa4da5dca024 next:fe982382c3f3 pdf:f70b3aaaeecb print:151014131a97 xml:334677326600
+2026-061 csv:cb66a4487379 letter1:777930d6ec21 letter2:b59232b6cbdd next:fe982382c3f3 pdf:80e18f8f9ce9 xml:d4be7daa20bd
+2026-062 csv:9a596e5bd00e next:1b3bc5764075 pdf:fb48feae26b8 print:7145abe9ecff xml:857cfb981abb
+2026-063 csv:a1f4ecb07493 next:1b3bc5764075 pdf:fd10b652cab3 print:b136311c51b9 xml:a2abd79966be
+2026-064 csv:605ac4137098 letter1:b9ee39c93abc letter2:ce99f8dd1210 letter3:d113e4e4d304 next:fe982382c3f3 pdf:316c877395be print:cd8662fb62a0 xml:4be522686837
+2026-065 csv:4c6cb2203be5 letter1:d5a0c260297b letter2:a61766a4191a letter3:edf320892143 next:58b6cd073cad pdf:71368c44f0bc xml:a01a56206f5f
+2026-066 csv:29c7ef54e2fe next:1b3bc5764075 pdf:5d8b61ccb6f0 print:bf7deceaa4aa xml:96c3e2b2162e
+2026-067 csv:66f4e76e10f2 next:1b3bc5764075 pdf:f4ffe92e4d69 print:141c2c493368 xml:569fd3fea2a8
+2026-068 csv:b6cc90d16f95 next:410e0caca404 pdf:27e0990e5556 print:4eb75be18af3 xml:291b9f5d8899
+2026-069 csv:a995885edd32 next:388884334c93 pdf:df805d564b65 print:d3971a03f1e4 xml:c4cc32a25923
+2026-070 csv:0c85439391e9 letter1:05e52df87589 next:95a66d008d4a pdf:abebfd1f6ec7 print:77cf19811374 xml:671eac585cdc
+2026-071 csv:d4698b3af731 next:fe982382c3f3 pdf:a9b56d9e9d0c xml:7394a72f3b30
+2026-072 csv:429be2b650c9 letter1:256a964cd52a next:fe982382c3f3 pdf:4e7ce0d4f6cc print:3dd27a199a9f xml:676dfafe3fef
+2026-073 csv:f3fb1e3f1094 next:fe982382c3f3 pdf:2fe0b3ba0848 print:2739d2793eb4 xml:ed69c50c65b3
+2026-074 csv:e899e78c7e0b next:fe982382c3f3 pdf:ff37cfe8572c xml:2a8d1af2847f
+2026-075 csv:523b2af61c5f next:fe982382c3f3 pdf:ab7b6acf94b6 print:d96539d4b395 xml:91d0867a7815
+2026-076 csv:747b76d360b3 letter1:0466aafcbc70 letter2:22ad84fb6d4e letter3:48aab8efaf1a next:fe982382c3f3 pdf:c9552dc789ec print:c74de6b55e14 xml:420141819473
+2026-077 csv:3b62b0bd50a8 letter1:9af95a1f2a81 letter2:46e5f3dca46b letter3:3b7832c67386 next:58b6cd073cad pdf:b46f35993bb6 xml:c2f8632cfdb6
+2026-078 csv:948b83939e20 letter1:1a5fd0a726a7 letter2:116350671959 letter3:9e2fa41124da next:58b6cd073cad pdf:3cfdeadd7804 print:4918e57f34b6 xml:2ef6832a38a9
+2026-079 csv:91e3f25492d0 next:5d28593ce929 pdf:0cf1582386fb print:8f1a8cabe329 xml:c5e0081a8640
+2026-080 csv:855c445f5259 next:3f474612b457 pdf:a387a88b2878 xml:42615e7472dd
+2026-081 csv:9415b4995f09 next:1457a4b204bc pdf:e54646d98079 print:75d0ff4537e0 xml:28ca3da24d73
+2026-082 csv:b2073a71fd78 next:fe982382c3f3 pdf:4045d26b4c30 print:dc64cbe6b317 xml:39c30a647355
+2026-083 csv:13bef19c8039 next:fe982382c3f3 pdf:3abaf73f8217 xml:f3ed0fc2bf32
+2026-084 csv:1b0393489f90 letter1:7ecfa3071901 next:fe982382c3f3 pdf:51b65865ff28 print:c0da4a40cadc xml:358d871e1588
+2026-085 csv:ad3f7c3b22e0 letter1:5ad642c9e345 letter2:ea7be8da61d3 next:fe982382c3f3 pdf:f8b327234733 xml:53eb1707f1b8
+2026-086 csv:e23da6c14ef9 next:fe982382c3f3 pdf:7d45d4466176 print:71d00d39deab xml:de46e915eb96
+2026-087 csv:43831a712d33 letter1:ac78296cf0c5 letter2:038292648bd7 letter3:154f3c6c6602 next:1b3bc5764075 pdf:2d7b69b9a78a print:9449565fc745 xml:2772310ad819
+2026-088 csv:d68241be6a80 next:1b3bc5764075 pdf:315d5dd7ff8c print:63c410d8106b xml:f09400b14485
+2026-089 csv:f74e8bc19315 letter1:9138ba5a417c letter2:49eb6a5430c0 letter3:a5a6d982439a next:58b6cd073cad pdf:4294a0bfab67 xml:de6f3c1ec507
+2026-090 csv:300a5621ed3e next:fe982382c3f3 pdf:b5fbc5e2db35 print:80b8b2af99b0 xml:2cfe5322f3cc
+2026-091 csv:7dd13ac9ab02 next:1b3bc5764075 pdf:80c3d570b291 print:6d66b6c7a38a xml:0581ae302e4a
+2026-092 csv:650900093d95 next:1b3bc5764075 pdf:58f17e658cc4 print:99ad9f573209 xml:105ff8bae654
+2026-093 csv:d75492d7e3bf next:c637f53f55b3 pdf:f1838e7596f4 xml:b0ee960d62e5
+2026-094 csv:92586de31787 letter1:7f22fe4b794b next:aedf79092ef5 pdf:74ba01f6e994 print:e575a27d4c94 xml:509b3705fe92
+2026-095 csv:50e664a7d500 next:fe982382c3f3 pdf:8e99881091aa xml:9f2d3bf59536
+2026-096 csv:770557d26a9b letter1:91b761937f2f next:fe982382c3f3 pdf:bdd9e6973460 print:f30cc86b706f xml:da2e8735cb41
+2026-097 csv:d459c20d0be9 next:fe982382c3f3 pdf:770cbbedfe19 print:f7c2a3100571 xml:e1fe0410bd52
+2026-098 csv:3fd047a40c68 next:fe982382c3f3 pdf:1c01917f5830 xml:e350734f463f
+2026-099 csv:2c220831c300 next:fe982382c3f3 pdf:bf41f1302984 print:92868f4f98ef xml:6907cbb129e3
+2026-100 csv:f4f1c439c5ae letter1:e881d4d303bc letter2:e761e2d44d79 letter3:7ec37eb83455 next:fe982382c3f3 pdf:57a6db1581ad print:a4d662c294fb xml:4b5ac742b4d6
+2026-101 csv:ac4705a994c4 letter1:a2d8d04132c8 letter2:cd3071e4f428 letter3:b29541ed4a2f next:58b6cd073cad pdf:89cf49a8d37d xml:3111f389db42
+2026-102 csv:313a90fa772f letter1:cdd6118ce54d letter2:773fa9430f05 letter3:becfd0f390f8 next:58b6cd073cad pdf:052cd9eceb1d print:036fa2d95f96 xml:e44668c6fec6
+2026-103 csv:05eae4d7c40a next:dcb39c57bd37 pdf:6a2d87d65b08 print:9dc534dd84f2 xml:0519190085f1
+2026-104 csv:5f0808aa0df3 next:8990a0115a5b pdf:60187fbfa301 xml:415ca24c53ef
+2026-105 csv:f9a0cff898d7 next:8f6687319199 pdf:b5ab1875a8a0 print:7267ed0cd97b xml:12233df328e8
+2026-106 csv:7ef54f2fce07 next:fe982382c3f3 pdf:46285bd73e4d print:cb1211a9b3fe xml:9bdfbb130fa6
+2026-107 csv:fbc90be11b06 next:fe982382c3f3 pdf:783de68b373f xml:c49bc8597eff
+2026-108 csv:f0f9d7e18a30 letter1:d887e8f94c34 next:fe982382c3f3 pdf:62b662d8472c print:f2884c50c698 xml:b060dc9783b5
+2026-109 csv:c60f4e620418 next:fe982382c3f3 pdf:9ea153046958 print:af0b6c80c306 xml:5589f4186dce
+2026-110 csv:cfa502ef7edf next:fe982382c3f3 pdf:8cd6465a2a92 print:80db787ea867 xml:fe1021ad1f64
+2026-111 csv:ccc770e6db8f letter1:13754ddeefe9 letter2:e056e1f73494 letter3:5055a4f5317e next:fe982382c3f3 pdf:eb858329712c print:191f785cdd00 xml:8911285e8d82
+2026-112 csv:fbb75e12cff6 letter1:4beda9dd13df letter2:27514cec2c42 letter3:874e5a477722 next:1b3bc5764075 pdf:a4e7a53e57fc xml:aad272c267b4
+2026-113 csv:120a9c957d29 next:1b3bc5764075 pdf:412c6d2ecebb xml:d459c982a644
+2026-114 csv:8e0f0fda4996 next:fe982382c3f3 pdf:4c01241f30a2 print:41ab1f107216 xml:5e7e4c4e5fc9
+2026-115 csv:1bc8e4fc8b8e next:29bd57d23560 pdf:5e4d8cddbe48 print:4efea50f5d21 xml:1450d5b80629
+2026-116 csv:f5eda3577ef5 next:1b3bc5764075 pdf:9cf730b23dda xml:1161a8ebe9af
+2026-117 csv:8189671279bc next:1b3bc5764075 pdf:49019c7d8936 xml:40810ccaff33
+2026-118 csv:eb85a3e151c4 next:310e2ff07eb0 pdf:7c4f5a1ea222 print:a27162913acd xml:b2d1111c6179
+2026-119 csv:de59be2138cd next:fe982382c3f3 pdf:f9a46b15796d xml:38968bf44bbe
+2026-120 csv:8aacb2e8b2ee letter1:3dcb017d7805 next:fe982382c3f3 pdf:0e18b7e5861a print:6064ebc13f52 xml:46cec90ef76b
+2026-121 csv:1d38cb2687ae next:fe982382c3f3 pdf:eb8f640d2557 print:24d8de62de2c xml:dc4549308122
+2026-122 csv:6d7943ccfb27 next:fe982382c3f3 pdf:e42dfa4fa6c5 xml:ee78a654b452
+2026-123 csv:23fd0d118966 next:fe982382c3f3 pdf:34fe76a70210 print:baccc6c33431 xml:906d4c83fbc7
+2026-124 csv:fc30d767a308 letter1:faa1aa29607c letter2:8378342eebc8 next:fe982382c3f3 pdf:6c99f02cccc8 print:714eac378b39 xml:5d4716c21661
+2026-125 csv:afc582802df6 letter1:0cdfe7191067 letter2:9aded7418f77 letter3:8361e13d58c6 next:58b6cd073cad pdf:4be4cb42f5a0 xml:248ade9bc192
+2026-126 csv:9e06164e27b6 letter1:07118acfe634 letter2:7fd8cb26e73f letter3:bfd1b399278c next:58b6cd073cad pdf:2fceefa59d61 print:e93a86d9ce76 xml:67a6db8fd840
+2026-127 csv:068f4fa89832 next:227a5dec3816 pdf:59a536fa390e print:8b62c19557fd xml:fa53a8ecbcf7
+2026-128 csv:ca39a8283081 next:b9a129f18806 pdf:23261dc1df27 xml:73ee1d49c24f
+2026-129 csv:5af684f73987 next:955c31cc5136 pdf:cbc0162d9a06 print:7c04fe50c4bd xml:590c7ed0a2eb
+2026-130 csv:ec15ba04bcf3 next:fe982382c3f3 pdf:5ff9ee33a3f7 print:b2e9a48f83de xml:7981076bf9bf
+2026-131 csv:133c90d0cc12 next:fe982382c3f3 pdf:ff4e76905374 xml:44c2e94022d9
+2026-132 csv:2de1cf33ed7e letter1:2d0badb48852 next:fe982382c3f3 pdf:ad6ad2fad49b print:cdf7f667e3ac xml:fa4d708e13e7
+2026-133 csv:ed407266fde0 next:fe982382c3f3 pdf:1decf9167660 print:2326b2dffccb xml:93d0d39a6fc9
+2026-134 csv:3dc2cf128768 letter1:be497bf9767d next:fe982382c3f3 pdf:61e067594d0b xml:fe7a8dab3d1b
+2026-135 csv:551f22b91106 letter1:f869780ae3e4 letter2:e3d1c0b1e777 letter3:bcd177d8a8db next:fe982382c3f3 pdf:1eaaad2be6fe print:7711df12182e xml:5ffd7be8c007
+2026-136 csv:eb3251f6b53c letter1:89232e197765 letter2:a254dafaf050 next:cc2084d22549 pdf:9619227c6f61 xml:f637354a27b8
+2026-137 csv:b77947d62ec9 next:1b3bc5764075 pdf:43ce35b045f1 print:1668682b91fe xml:5c4824ae7cd9
+2026-138 csv:aee6824c3f01 next:1b3bc5764075 pdf:0cbf30774778 print:1ea684dc5f20 xml:289d5c76f50c
+2026-139 csv:03f6ffb00753 next:442c083c43d3 pdf:d759bddb8c20 print:4686c4761df8 xml:5db1681a6e7d
+2026-140 csv:c10f138c0847 next:541851a6ab31 pdf:b5ec5206a64d xml:77e0ac4cbc12
+2026-141 csv:fdc3fa4d22ae next:1b3bc5764075 pdf:47a31c028c92 print:cd6aa25b6ca1 xml:069d3f91d32b
+2026-142 csv:46826deff3e9 next:1b3bc5764075 pdf:56ef46844939 print:8c2d268dbd9a xml:b0e6e642f4fe
+2026-143 csv:0f9a19f86a83 letter1:8917d3676ba5 next:c4f22cc13a68 pdf:e01656c9ff4a print:d1cf7a8a91f6 xml:2c4630c7e179
+2026-144 csv:24b739de87b5 letter1:794d4e90f1fd next:fe982382c3f3 pdf:0e6aa20a9180 print:34579cbef59e xml:deeb689db9e3
+2026-145 csv:7f8ac0b41f96 next:fe982382c3f3 pdf:6823df7efb5f print:f298bc9ac66c xml:0a12f0635132
+2026-146 csv:98d18529dfc2 next:fe982382c3f3 pdf:a3170f2d5f21 xml:6ba94543579a
+2026-147 csv:47fc88f4182d next:fe982382c3f3 pdf:59ddbe91bb6a print:ecb2d462ea96 xml:38ce1f7c961d
+2026-148 csv:7b09fd008316 letter1:6ae55a1978e6 letter2:1a8456c541ed letter3:e1336c7d5c0c next:fe982382c3f3 pdf:1b3e8b34da6b print:3409831d0ad3 xml:3218c76a83e9
+2026-149 csv:d44ec12c7e33 next:0449347dca81 pdf:9c6a6b3ccbbb xml:8175955bad09
+2026-150 csv:2eb5cc985abb letter1:1cc9c67f090f letter2:5ddc6e653ed1 next:9831038e7f7e pdf:7ee6a8baf33a print:67885d61d1dd xml:7f0859910e61
+2026-151 csv:e13136e19a88 next:e2332bc634cd pdf:c09d1740588b print:f53a6b6826e2 xml:9b84aa2fcdb5
+2026-152 csv:ce172a7919fe next:830bac9ae8ee pdf:782a71939f62 xml:9a66f3f61405
+2026-153 csv:7ce600d13bc4 next:889cce728f2f pdf:4af1dbead7ae print:8d14a6a76f2f xml:930c352f4c71
+2026-154 csv:589299e4fd5d next:fe982382c3f3 pdf:c947d27f7303 print:4bd38524cec7 xml:76741defff59
+2026-155 csv:9ac595210842 next:fe982382c3f3 pdf:cfc3d89825a6 xml:b5a996cbd510
+2026-156 csv:b80069922a75 letter1:ef22ebd7548a next:fe982382c3f3 pdf:4ac046d0ce1d print:788b8d511602 xml:c29e98f8ed57
+2026-157 csv:70ccac50a0bd next:fe982382c3f3 pdf:39a11f68e4b9 print:c0566b05e096 xml:a5876013f006
+2026-158 csv:8eb327406a1d letter1:fb6cdee460f1 letter2:f1c023053608 next:fe982382c3f3 pdf:a670e1f40bc1 xml:08e936321a46
+2026-159 csv:dda7ddf559d1 next:fe982382c3f3 pdf:ad7c74147821 print:83eb45e223cf xml:c2ec499f3dde
+2026-160 csv:f5fc6ecb7275 letter1:0cb9fb75bfd4 letter2:43f1b04215fa next:ca03dac95882 pdf:84d36c9e2f24 xml:64ad6c2f23f5
+2026-161 csv:08b99e86274c next:fe982382c3f3 pdf:881180ff5967 print:f73d2e103bff xml:dd99ac48eb3c
+2026-162 csv:cff3ca5d9884 next:1b3bc5764075 pdf:bbc75b0f3d02 print:6cbd62995875 xml:ec74a412de47
+2026-163 csv:a765aede628f next:1b3bc5764075 pdf:6b6d4093fbb0 print:b48e5b02011b xml:ca673d4a417a
+2026-164 csv:df576745e089 next:6c222e4812df pdf:a49569a5c595 xml:daa487e7b3dc
+2026-165 csv:08fd0822c1f9 next:8918232ec16f pdf:626db15c063b print:f1c8ef3d990d xml:cd07ae2612b4
+2026-166 csv:e8160e892f22 letter1:a0e705814a3d next:1b3bc5764075 pdf:c18c4a928fde print:3a4cbcba2f07 xml:8442faa77d1f
+2026-167 csv:9ed522977d1e next:1b3bc5764075 pdf:0ae81beb59f9 print:4e40e81af4e1 xml:0f7935be7404
+2026-168 csv:ab1335aa74ad next:fe982382c3f3 pdf:6f16d0d76cbd xml:986c8d366c45
+2026-169 csv:481c4cc62958 next:fe982382c3f3 pdf:d87604ebd4e7 print:d771de5d9011 xml:e931de28a6a8
+2026-170 csv:e208e8cb93b6 next:fe982382c3f3 pdf:d36dd226c92b xml:8c9926d089a5
+2026-171 csv:f17075397c63 next:fe982382c3f3 pdf:6b019ea71787 print:c99df317ae24 xml:26087fa80178
+2026-172 csv:393248d26db0 next:fe982382c3f3 pdf:8bb30b10ef79 print:f43d18ec51a1 xml:15cb7d94a6d9
+2026-173 csv:f27c4ab991ff letter1:028c12ed4b9b letter2:3f6d1178b29a next:04c36c1eb01a pdf:db27b79a676d xml:a84e0db33c9f
+2026-174 csv:9012098ce5c4 next:e17e01503b1b pdf:6d3aa31b597b print:30075e882013 xml:4f2a173c57e3
+2026-175 csv:1fa19d5c5d51 next:a7229f1e1d45 pdf:fc2a4e60e34c print:8a724d681a31 xml:018e8982b819
+2026-176 csv:ec69ef9c36ad next:e377a5c21e9a pdf:8e59a4cd66cd xml:5f9d1a93d978
+2026-177 csv:b1cc2f1a54a7 next:0d6598b3a357 pdf:c12ff59dbc35 print:0c02b5b0f7e6 xml:52208984d539
+2026-178 csv:5eb6406be9da next:fe982382c3f3 pdf:e83bf7737648 print:7618f556dd55 xml:261088484e85
+2026-179 csv:0b03b72a9da4 next:fe982382c3f3 pdf:87ab58088bde xml:d566c564f889
+2027-001 csv:6d404e7ba21a next:fe982382c3f3 pdf:0e09745d62bc print:5bd6e06ac586 xml:94c5d86b2f44
+2027-002 csv:4cc3e666d287 next:fe982382c3f3 pdf:68677ddd6850 print:2b23ba9ea990 xml:aa8b1f7de3a7
+2027-003 csv:bd0ece1b42f4 next:fe982382c3f3 pdf:3bfb1fc12c57 xml:35ca3df0a71e
+2027-004 csv:35cd00231079 next:fe982382c3f3 pdf:232daf76d103 print:253b4043c1e8 xml:813d5f419cf7
+2027-005 csv:ff9cf0d6f698 next:fe982382c3f3 pdf:808508dbb3fc print:5e3d8206846b xml:618fb762b8e6
+2027-006 csv:d2bcf1995fd4 next:fe982382c3f3 pdf:b20ef5d2d808 print:999a36f6d37d xml:e315d6cbfc52
+2027-007 csv:218dd829bc9b next:3937768e65fb pdf:2ad1d7d1378c print:1d7cadf24e2d xml:c5a76950ab51
+2027-008 csv:ff42be0265b7 next:1b3bc5764075 pdf:43692b4300fc xml:7f199387c7ea
+2027-009 csv:6c5d27d74fcf next:1b3bc5764075 pdf:7c86d52010a9 xml:83716537b2d0
+2027-010 csv:2cf32bdb8920 next:34a4e690cc03 pdf:18049461b62a print:6c31167052e3 xml:4edbfcf6ae5b
+2027-011 csv:bb80d13d92f8 next:b326c9923875 pdf:135c1f09ec27 print:684d859af8ee xml:fe4143436a1d
+2027-012 csv:20b3d67d6e7e next:1b3bc5764075 pdf:d2dc368b4a1d xml:c64cbc91d554
+2027-013 csv:315ae95269f2 next:1b3bc5764075 pdf:7d57e41cb182 xml:5094386b5b14
+2027-014 csv:02c306473fbb next:fe982382c3f3 pdf:02a92f0660d2 print:6a9ea11ffda7 xml:41e20fe801d9
+2027-015 csv:57ab2cc72e3d next:fe982382c3f3 pdf:ddfc2a25e9f8 xml:82c2024dac42
+Alt T015 csv:ce9f1b3564e0 next:6f0a6128c0fd pdf:f1a7f4442405 print:1642d9080bc8
+Alt T040 csv:b5ccbdf13387 next:fe982382c3f3 pdf:3337dead34c2 print:0b66c622261f
+Alt T065 csv:2484232dc731 next:fe982382c3f3 pdf:ddf7d80c855d print:0a5d7dfcdbe8
+Alt T090 csv:bdb78dbbd82f next:fe982382c3f3 pdf:25d9ce58ca5f print:af2c4c9075f6
+Alt T115 csv:a6f925406fa3 next:fe982382c3f3 pdf:f1b192ce155a print:87417236c817
+Alt T140 csv:7ed41bf35d5a next:fe982382c3f3 pdf:003b71164896 print:5043af3ed0e0
+Alt T165 csv:d76861fd867d next:fe982382c3f3 pdf:316841850f4e print:214568f8c68a
+Alt T190 csv:3a69b55249fd next:8e7e139c804a pdf:5c89fc5fafd8 print:d1add2f75814
+Entwurf 023 next:1b3bc5764075 pdf:e5a1723091b9 print:6c8091da1525
+Entwurf 048 next:1b3bc5764075 pdf:dd0102fff3b6 print:90a5ccd0054c
+Entwurf 073 next:1b3bc5764075 pdf:a3ac0525aabe
+Entwurf 098 next:1b3bc5764075 pdf:11cc3abd16bc print:4f35074307b9
+Entwurf 123 next:1b3bc5764075 pdf:bee50ed20525 print:d24a84c65f05
+Entwurf 148 next:1b3bc5764075 pdf:06e2f0f1e9bc
+Entwurf 173 next:1b3bc5764075 pdf:f50a92a3a62a print:7fd0a3783241
+Entwurf 198 next:1b3bc5764075 pdf:7bb64d0d724f print:7494792e1411
+Positionen.csv all:a2be37d16830
+Rechnungen.csv head:20f646b64867
+Uebergabe all:309df9cadf09
+Zahlungen.csv all:b64cb0e944f9
+Zusammenfassung.csv all:4a401985cfd2
+
+=== Rechnungen.csv/head
+Rechnungsnummer;Rechnungsdatum;Leistungsdatum;Status;Kunde;Anschrift;USt-IdNr. Kunde;Steuerrelevant;Kleinunternehmer §19;Zahlungsart;Raten;Netto 19 %;USt 19 %;Netto 7 %;USt 7 %;Netto 0 % steuerfrei;Netto §13b;Umsatz §19 (ohne USt);Rabatt %;Netto gesamt;USt gesamt;Brutto;Bezahlt bis 15.01.2027;Offen;Letzte Zahlung am
+
+=== 2026-004/xml
+E-Rechnung_2026-004
+EN16931
+<?xml version="1.0" encoding="UTF-8"?><rsm:CrossIndustryInvoice xmlns:rsm="urn:un:unece:uncefact:data:standard:CrossIndustryInvoice:100" xmlns:qdt="urn:un:unece:uncefact:data:standard:QualifiedDataType:100" xmlns:ram="urn:un:unece:uncefact:data:standard:ReusableAggregateBusinessInformationEntity:100" xmlns:udt="urn:un:unece:uncefact:data:standard:UnqualifiedDataType:100"><rsm:ExchangedDocumentContext><ram:GuidelineSpecifiedDocumentContextParameter><ram:ID>urn:cen.eu:en16931:2017</ram:ID></ram:GuidelineSpecifiedDocumentContextParameter></rsm:ExchangedDocumentContext><rsm:ExchangedDocument><ram:ID>2026-004</ram:ID><ram:TypeCode>380</ram:TypeCode><ram:IssueDateTime><udt:DateTimeString format="102">20260110</udt:DateTimeString></ram:IssueDateTime><ram:IncludedNote><ram:Content>Gemäß § 19 UStG wird keine Umsatzsteuer berechnet.</ram:Content><ram:SubjectCode>REG</ram:SubjectCode></ram:IncludedNote></rsm:ExchangedDocument><rsm:SupplyChainTradeTransaction><ram:IncludedSupplyChainTradeLineItem><ram:AssociatedDocumentLineDocument><ram:LineID>1</ram:LineID></ram:AssociatedDocumentLineDocument><ram:SpecifiedTradeProduct><ram:Name>TEST Buche, ofenfertig, 33 cm</ram:Name></ram:SpecifiedTradeProduct><ram:SpecifiedLineTradeAgreement><ram:NetPriceProductTradePrice><ram:ChargeAmount>110.00</ram:ChargeAmount></ram:NetPriceProductTradePrice></ram:SpecifiedLineTradeAgreement><ram:SpecifiedLineTradeDelivery><ram:BilledQuantity unitCode="MTQ">3</ram:BilledQuantity></ram:SpecifiedLineTradeDelivery><ram:SpecifiedLineTradeSettlement><ram:ApplicableTradeTax><ram:TypeCode>VAT</ram:TypeCode><ram:CategoryCode>E</ram:CategoryCode><ram:RateApplicablePercent>0</ram:RateApplicablePercent></ram:ApplicableTradeTax><ram:SpecifiedTradeSettlementLineMonetarySummation><ram:LineTotalAmount>330.00</ram:LineTotalAmount></ram:SpecifiedTradeSettlementLineMonetarySummation></ram:SpecifiedLineTradeSettlement></ram:IncludedSupplyChainTradeLineItem><ram:ApplicableHeaderTradeAgreement><ram:SellerTradeParty><ram:ID>12/345/67890</ram:ID><ram:Name>Brennholz Mustermann</ram:Name><ram:DefinedTradeContact><ram:PersonName>Max Mustermann</ram:PersonName><ram:TelephoneUniversalCommunication><ram:CompleteNumber>0123 4567890</ram:CompleteNumber></ram:TelephoneUniversalCommunication><ram:EmailURIUniversalCommunication><ram:URIID>info@brennholz-mustermann.example</ram:URIID></ram:EmailURIUniversalCommunication></ram:DefinedTradeContact><ram:PostalTradeAddress><ram:PostcodeCode>29999</ram:PostcodeCode><ram:LineOne>Waldweg 1</ram:LineOne><ram:CityName>Musterdorf</ram:CityName><ram:CountryID>DE</ram:CountryID></ram:PostalTradeAddress><ram:URIUniversalCommunication><ram:URIID schemeID="EM">info@brennholz-mustermann.example</ram:URIID></ram:URIUniversalCommunication><ram:SpecifiedTaxRegistration><ram:ID schemeID="FC">12/345/67890</ram:ID></ram:SpecifiedTaxRegistration></ram:SellerTradeParty><ram:BuyerTradeParty><ram:ID>31010</ram:ID><ram:Name>TEST Eine Zahlung 10</ram:Name><ram:PostalTradeAddress><ram:PostcodeCode>67471</ram:PostcodeCode><ram:LineOne>Prüfweg 10</ram:LineOne><ram:CityName>Elmstein</ram:CityName><ram:CountryID>DE</ram:CountryID></ram:PostalTradeAddress><ram:URIUniversalCommunication><ram:URIID schemeID="EM">test10@example.com</ram:URIID></ram:URIUniversalCommunication></ram:BuyerTradeParty></ram:ApplicableHeaderTradeAgreement><ram:ApplicableHeaderTradeDelivery><ram:ActualDeliverySupplyChainEvent><ram:OccurrenceDateTime><udt:DateTimeString format="102">20260107</udt:DateTimeString></ram:OccurrenceDateTime></ram:ActualDeliverySupplyChainEvent></ram:ApplicableHeaderTradeDelivery><ram:ApplicableHeaderTradeSettlement><ram:PaymentReference>2026-004</ram:PaymentReference><ram:InvoiceCurrencyCode>EUR</ram:InvoiceCurrencyCode><ram:SpecifiedTradeSettlementPaymentMeans><ram:TypeCode>10</ram:TypeCode></ram:SpecifiedTradeSettlementPaymentMeans><ram:ApplicableTradeTax><ram:CalculatedAmount>0.00</ram:CalculatedAmount><ram:TypeCode>VAT</ram:TypeCode><ram:ExemptionReason>Kleinunternehmer gemäß § 19 UStG</ram:ExemptionReason><ram:BasisAmount>313.50</ram:BasisAmount><ram:CategoryCode>E</ram:CategoryCode><ram:RateApplicablePercent>0</ram:RateApplicablePercent></ram:ApplicableTradeTax><ram:SpecifiedTradeAllowanceCharge><ram:ChargeIndicator><udt:Indicator>false</udt:Indicator></ram:ChargeIndicator><ram:CalculationPercent>5</ram:CalculationPercent><ram:BasisAmount>330.00</ram:BasisAmount><ram:ActualAmount>16.50</ram:ActualAmount><ram:Reason>Rabatt 5 %</ram:Reason><ram:CategoryTradeTax><ram:TypeCode>VAT</ram:TypeCode><ram:CategoryCode>E</ram:CategoryCode><ram:RateApplicablePercent>0</ram:RateApplicablePercent></ram:CategoryTradeTax></ram:SpecifiedTradeAllowanceCharge><ram:SpecifiedTradePaymentTerms><ram:Description>Zahlbar bis 24.02.2026 ohne Abzug.</ram:Description><ram:DueDateDateTime><udt:DateTimeString format="102">20260224</udt:DateTimeString></ram:DueDateDateTime></ram:SpecifiedTradePaymentTerms><ram:SpecifiedTradeSettlementHeaderMonetarySummation><ram:LineTotalAmount>330.00</ram:LineTotalAmount><ram:AllowanceTotalAmount>16.50</ram:AllowanceTotalAmount><ram:TaxBasisTotalAmount>313.50</ram:TaxBasisTotalAmount><ram:TaxTotalAmount currencyID="EUR">0.00</ram:TaxTotalAmount><ram:GrandTotalAmount>313.50</ram:GrandTotalAmount><ram:DuePayableAmount>313.50</ram:DuePayableAmount></ram:SpecifiedTradeSettlementHeaderMonetarySummation></ram:ApplicableHeaderTradeSettlement></rsm:SupplyChainTradeTransaction></rsm:CrossIndustryInvoice>
+
+=== 2026-004/letter2
+text 70.86614 62.362206 [14.0 ff000000 1 0.0 FILL LEFT] Brennholz Mustermann
+text 70.86614 79.37008 [9.5 ff000000 0 0.0 FILL LEFT] Max Mustermann
+text 70.86614 92.40945 [9.5 ff000000 0 0.0 FILL LEFT] Waldweg 1
+text 70.86614 105.44882 [9.5 ff000000 0 0.0 FILL LEFT] 29999 Musterdorf
+text 405.4095 79.37008 [9.5 ff000000 0 0.0 FILL LEFT] Tel./WhatsApp 0123 4567890
+text 372.4095 92.40945 [9.5 ff000000 0 0.0 FILL LEFT] info@brennholz-mustermann.example
+text 70.86614 141.73228 [7.0 ff444444 0 0.0 FILL LEFT] Brennholz Mustermann · Waldweg 1 · 29999 Musterdorf
+text 70.86614 161.57481 [11.0 ff000000 0 0.0 FILL LEFT] TEST Eine Zahlung 10
+text 70.86614 175.74803 [11.0 ff000000 0 0.0 FILL LEFT] Prüfweg 10
+text 70.86614 189.92126 [11.0 ff000000 0 0.0 FILL LEFT] 67471 Elmstein
+text 470.4095 260.7874 [10.5 ff000000 0 0.0 FILL LEFT] 16.03.2026
+text 70.86614 297.63782 [15.0 ff000000 1 0.0 FILL LEFT] 1. Mahnung
+text 70.86614 331.65356 [10.5 ff000000 0 0.0 FILL LEFT] Sehr geehrte Damen und Herren,
+text 70.86614 354.33072 [10.5 ff000000 0 0.0 FILL LEFT] leider konnten wir trotz unserer Zahlungserinnerung vom 01.03.2026 noch keinen vollständigen
+text 70.86614 369.07086 [10.5 ff000000 0 0.0 FILL LEFT] Zahlungseingang für die Rechnung Nr. 2026-004 vom 10.01.2026 feststellen. Bitte überweisen Sie den
+text 70.86614 383.811 [10.5 ff000000 0 0.0 FILL LEFT] offenen Betrag bis spätestens 23.03.2026.
+text 70.86614 398.55118 [10.5 ff000000 0 0.0 FILL LEFT] Sollten Sie die Zahlung inzwischen veranlasst haben, betrachten Sie dieses Schreiben bitte als
+text 70.86614 413.29132 [10.5 ff000000 0 0.0 FILL LEFT] gegenstandslos.
+text 70.86614 445.03934 [10.5 ff000000 0 0.0 FILL LEFT] Offener Betrag aus Rechnung 2026-004
+text 484.4095 445.03934 [10.5 ff000000 0 0.0 FILL LEFT] 313,50 €
+text 70.86614 462.0472 [10.5 ff000000 0 0.0 FILL LEFT] Mahngebühr
+text 496.4095 462.0472 [10.5 ff000000 0 0.0 FILL LEFT] 5,00 €
+line 340.1575 469.13382 524.4095 469.13382 [10.0 ff000000 0 0.0 FILL LEFT]
+text 70.86614 481.88974 [11.0 ff000000 1 0.0 FILL LEFT] Zu zahlen bis 23.03.2026
+text 482.4095 481.88974 [11.0 ff000000 1 0.0 FILL LEFT] 318,50 €
+text 70.86614 513.07086 [10.0 ff000000 0 0.0 FILL LEFT] Bankverbindung: Brennholz Mustermann · Musterbank · IBAN DE02 1203 0000 0000 2020 51 · BIC
+text 70.86614 527.811 [10.0 ff000000 0 0.0 FILL LEFT] BYLADEM1001
+text 70.86614 542.55115 [10.0 ff000000 0 0.0 FILL LEFT] Verwendungszweck: Rechnung 2026-004
+text 70.86614 579.96844 [10.5 ff000000 0 0.0 FILL LEFT] Mit freundlichen Grüßen
+text 70.86614 613.9842 [10.5 ff000000 0 0.0 FILL LEFT] Max Mustermann
+text 70.86614 807.874 [8.0 ff444444 0 0.0 FILL LEFT] Steuernummer 12/345/67890
+
+=== 2026-004/next
+Problem: Die Rechnung ist bereits bezahlt.
+
+=== Uebergabe/all
+Entwurf vom 14.01.2027 (TEST Eine Zahlung 11) ist noch nicht abgeschlossen und fehlt im Export.
+Entwurf vom 20.12.2026 (TEST Eine Zahlung 04) ist noch nicht abgeschlossen und fehlt im Export.
+Entwurf vom 25.11.2026 (TEST Eine Zahlung 09) ist noch nicht abgeschlossen und fehlt im Export.
+Entwurf vom 31.10.2026 (TEST Eine Zahlung 02) ist noch nicht abgeschlossen und fehlt im Export.
+Entwurf vom 04.10.2026 (TEST Eine Zahlung 07) ist noch nicht abgeschlossen und fehlt im Export.
+Entwurf vom 21.07.2026 (TEST Eine Zahlung 12) ist noch nicht abgeschlossen und fehlt im Export.
+Entwurf vom 07.05.2026 (TEST Eine Zahlung 05) ist noch nicht abgeschlossen und fehlt im Export.
+Entwurf vom 21.02.2026 (TEST Eine Zahlung 09) ist noch nicht abgeschlossen und fehlt im Export.
+Es ist keine Datensicherung eingerichtet – die Daten liegen nur auf diesem Gerät.
+Rechnung 2027-012: E-Rechnungsangaben unvollständig (Für Reverse Charge (§ 13b) ist Ihre USt-IdNr. nötig. …).
+Rechnung 2026-173: E-Rechnungsangaben unvollständig (Für Reverse Charge (§ 13b) ist Ihre USt-IdNr. nötig. …).
+Rechnung 2026-164: E-Rechnungsangaben unvollständig (Für Reverse Charge (§ 13b) ist Ihre USt-IdNr. nötig. …).
+Rechnung 2026-136: E-Rechnungsangaben unvollständig (Für Reverse Charge (§ 13b) ist Ihre USt-IdNr. nötig. …).
+Rechnung 2026-128: E-Rechnungsangaben unvollständig (Für Reverse Charge (§ 13b) ist Ihre USt-IdNr. nötig. …).
+Rechnung 2026-101: E-Rechnungsangaben unvollständig (Für Reverse Charge (§ 13b) ist Ihre USt-IdNr. nötig. …).
+Rechnung 2026-083: E-Rechnungsangaben unvollständig (Für Reverse Charge (§ 13b) ist Ihre USt-IdNr. nötig. …).
+Rechnung 2026-074: E-Rechnungsangaben unvollständig (Für Reverse Charge (§ 13b) ist Ihre USt-IdNr. nötig.).
+Rechnung 2026-065: E-Rechnungsangaben unvollständig (Für Reverse Charge (§ 13b) ist Ihre USt-IdNr. nötig. …).
+Rechnung 2026-047: E-Rechnungsangaben unvollständig (Für Reverse Charge (§ 13b) ist Ihre USt-IdNr. nötig. …).
+Rechnung 2026-037: E-Rechnungsangaben unvollständig (Für Reverse Charge (§ 13b) ist Ihre USt-IdNr. nötig.).
+Rechnung 2026-020: E-Rechnungsangaben unvollständig (Für Reverse Charge (§ 13b) ist Ihre USt-IdNr. nötig. …).
+Rechnung 2026-010: E-Rechnungsangaben unvollständig (Für Reverse Charge (§ 13b) ist Ihre USt-IdNr. nötig. …).
+Rechnung 2027-011 (TEST Eine Zahlung 08) ist überfällig: noch 50.779,36 € offen.
+Rechnung 2026-176 (TEST Eine Zahlung 09) ist überfällig: noch 123,00 € offen.
+Rechnung 2026-175 (TEST Eine Zahlung 04) ist überfällig: noch 280,50 € offen.
+Rechnung 2026-174 (TEST Eine Zahlung 10) ist überfällig: noch 80,21 € offen.
+Rechnung 2026-173 (TEST Eine Zahlung 05) ist überfällig: noch 3.888,90 € offen.
+Rechnung 2026-165 (TEST Eine Zahlung 01) ist überfällig: noch 53,34 € offen.
+Rechnung 2026-160 (TEST Eine Zahlung 04) ist überfällig: noch 546,10 € offen.
+Rechnung 2026-153 (TEST Eine Zahlung 12) ist überfällig: noch 512,30 € offen.
+Rechnung 2026-152 (TEST Eine Zahlung 07) ist überfällig: noch 500,27 € offen.
+Rechnung 2026-151 (TEST Eine Zahlung 02) ist überfällig: noch 790,33 € offen.
+Rechnung 2026-150 (TEST Eine Zahlung 08) ist überfällig: noch 94,30 € offen.
+Rechnung 2026-143 (TEST Eine Zahlung 04) ist überfällig: noch 693,00 € offen.
+Rechnung 2026-140 (TEST Eine Zahlung 06) ist überfällig: noch 227,30 € offen.
+Rechnung 2026-139 (TEST Eine Zahlung 01) ist überfällig: noch 353,10 € offen.
+Rechnung 2026-136 (TEST Eine Zahlung 02) ist überfällig: noch 4.104,95 € offen.
+Rechnung 2026-129 (TEST Eine Zahlung 10) ist überfällig: noch 56,15 € offen.
+Rechnung 2026-128 (TEST Eine Zahlung 05) ist überfällig: noch 4.321,00 € offen.
+Rechnung 2026-127 (TEST Eine Zahlung 12) ist überfällig: noch 72.541,94 € offen.
+Rechnung 2026-126 (TEST Eine Zahlung 06) ist überfällig: noch 704,11 € offen.
+Rechnung 2026-125 (TEST Eine Zahlung 01) ist überfällig: noch 642,50 € offen.
+Rechnung 2026-118 (TEST Eine Zahlung 09) ist überfällig: noch 461,07 € offen.
+Rechnung 2026-115 (TEST Eine Zahlung 11) ist überfällig: noch 831,93 € offen.
+Rechnung 2026-105 (TEST Eine Zahlung 05) ist überfällig: noch 508,13 € offen.
+Rechnung 2026-104 (TEST Eine Zahlung 03) ist überfällig: noch 267,43 € offen.
+Rechnung 2026-103 (TEST Eine Zahlung 10) ist überfällig: noch 317,79 € offen.
+Rechnung 2026-102 (TEST Eine Zahlung 04) ist überfällig: noch 76,19 € offen.
+Rechnung 2026-101 (TEST Eine Zahlung 11) ist überfällig: noch 4.321,00 € offen.
+Rechnung 2026-094 (TEST Eine Zahlung 12) ist überfällig: noch 231,00 € offen.
+Rechnung 2026-093 (TEST Eine Zahlung 02) ist überfällig: noch 2.160,50 € offen.
+Rechnung 2026-089 (TEST Eine Zahlung 10) ist überfällig: noch 500,27 € offen.
+Rechnung 2026-081 (TEST Eine Zahlung 04) ist überfällig: noch 488,14 € offen.
+Rechnung 2026-080 (TEST Eine Zahlung 04) ist überfällig: noch 696,15 € offen.
+Rechnung 2026-079 (TEST Eine Zahlung 08) ist überfällig: noch 990,00 € offen.
+Rechnung 2026-078 (TEST Eine Zahlung 02) ist überfällig: noch 56,11 € offen.
+Rechnung 2026-077 (TEST Eine Zahlung 09) ist überfällig: noch 227,30 € offen.
+Rechnung 2026-070 (TEST Eine Zahlung 10) ist überfällig: noch 589,05 € offen.
+Rechnung 2026-069 (TEST Eine Zahlung 05) ist überfällig: noch 78,56 € offen.
+Rechnung 2026-068 (TEST Eine Zahlung 07) ist überfällig: noch 335,45 € offen.
+Rechnung 2026-065 (TEST Eine Zahlung 08) ist überfällig: noch 4.321,00 € offen.
+Rechnung 2026-057 (TEST Eine Zahlung 03) ist überfällig: noch 1.358,70 € offen.
+Rechnung 2026-056 (TEST Eine Zahlung 03) ist überfällig: noch 561,00 € offen.
+Rechnung 2026-055 (TEST Eine Zahlung 03) ist überfällig: noch 560,00 € offen.
+Rechnung 2026-054 (TEST Eine Zahlung 12) ist überfällig: noch 745,54 € offen.
+Rechnung 2026-053 (TEST Eine Zahlung 07) ist überfällig: noch 610,35 € offen.
+Rechnung 2026-046 (TEST Eine Zahlung 08) ist überfällig: noch 96.480,78 € offen.
+Rechnung 2026-045 (TEST Eine Zahlung 03) ist überfällig: noch 579,86 € offen.
+Rechnung 2026-044 (TEST Eine Zahlung 10) ist überfällig: noch 642,47 € offen.
+Rechnung 2026-033 (TEST Eine Zahlung 02) ist überfällig: noch 59,41 € offen.
+Rechnung 2026-032 (TEST Eine Zahlung 02) ist überfällig: noch 1.966,00 € offen.
+Rechnung 2026-031 (TEST Eine Zahlung 02) ist überfällig: noch 536,00 € offen.
+Rechnung 2026-030 (TEST Eine Zahlung 02) ist überfällig: noch 535,00 € offen.
+Rechnung 2026-029 (TEST Eine Zahlung 05) ist überfällig: noch 2.160,50 € offen.
+Rechnung 2026-022 (TEST Eine Zahlung 06) ist überfällig: noch 123,59 € offen.
+Rechnung 2026-021 (TEST Eine Zahlung 01) ist überfällig: noch 47,73 € offen.
+Rechnung 2026-020 (TEST Eine Zahlung 08) ist überfällig: noch 4.321,00 € offen.
+Rechnung 2026-019 (TEST Eine Zahlung 03) ist überfällig: noch 130.575,49 € offen.
+Rechnung 2026-018 (TEST Eine Zahlung 04) ist überfällig: noch 642,47 € offen.
+Rechnung 2026-009 (TEST Eine Zahlung 12) ist überfällig: noch 579,86 € offen.
+Rechnung 2026-008 (TEST Eine Zahlung 07) ist überfällig: noch 321,24 € offen.
+Rechnung 2026-007 (TEST Eine Zahlung 01) ist überfällig: noch 2.369,29 € offen.
+Rechnung 2026-006 (TEST Eine Zahlung 01) ist überfällig: noch 608,09 € offen.
+Rechnung 2026-005 (TEST Eine Zahlung 01) ist überfällig: noch 606,90 € offen.
+Rechnung 2025-004 (TEST Eine Zahlung 04) ist überfällig: noch 524,12 € offen.
+Rechnung 2025-003 (TEST Eine Zahlung 11) ist überfällig: noch 62,72 € offen.
+Rechnung 2025-002 (TEST Eine Zahlung 06) ist überfällig: noch 246,00 € offen.
+Rechnung 2025-001 (TEST Eine Zahlung 01) ist überfällig: noch 330,00 € offen.
+DATEV-Datei wird nicht erstellt: Berater- und Mandantennummer fehlen (Mehr → DATEV-Einstellungen). Die übrigen Listen sind trotzdem dabei.

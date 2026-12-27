@@ -174,6 +174,11 @@ private fun OpenItemCard(
             color = if (filled) MaterialTheme.colorScheme.onErrorContainer else if (item.overdue) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant,
             fontWeight = if (filled) FontWeight.Bold else null
         )
+        // 772: only a part is overdue (instalments): how much, in the words of the invoice list.
+        if (item.overdue && item.status.overdueAmount.compareTo(item.open) != 0) Text(
+            "Überfällig: ${opEur.format(item.status.overdueAmount)} (offen ${opEur.format(item.open)})", style = MaterialTheme.typography.bodyMedium,
+            color = if (filled) MaterialTheme.colorScheme.onErrorContainer else MaterialTheme.colorScheme.error
+        )
         if (onDunning != null) Text(
             item.lastReminder?.let { "Zuletzt: ${it.title} vom ${it.date.format(opDate)}" } ?: "Noch nicht gemahnt",
             style = MaterialTheme.typography.bodySmall, color = muted
@@ -185,6 +190,6 @@ private fun OpenItemCard(
                 Text(if (dunningShown) "Mahnen schließen" else "Mahnen", textAlign = androidx.compose.ui.text.style.TextAlign.Center)
             }
         }
-        if (dunningShown) ReminderCard(item.invoice.id, item.invoice.invoiceNumber, isOpen = true, isOverdue = true, onMessage = onMessage)
+        if (dunningShown) ReminderCard(item.invoice.id, item.invoice.invoiceNumber, isOpen = true, isOverdue = true, onMessage = onMessage, status = item.status)
     }
 }

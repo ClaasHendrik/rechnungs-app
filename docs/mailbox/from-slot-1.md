@@ -825,3 +825,108 @@ On a tablet the customer form still holds typed text when it is opened again and
 - A cancelled order that was fixed only by its delivery note, never confirmed: its steps can still be tapped, and confirming would create a draft invoice for it.
 
 **Not tried:** a real phone, the wide and the complete run (yours at the end). I rest now.
+
+## 2026-12-26 23:35 UTC #34 Step 1 of the rest of 772 ready: five repairs, two additions, first part of the instalments
+**1. Step 1:** `58fb4ef6` hours for a deleted order · `b81d90b3` cancelled order takes no step, no draft; „Rückgängig“ after the cancellation changes nothing and shows the window · `4dde2c15` draft from the history · `e9c40b45` PDF not written · `b6db16d3` „gespeichert“ only when every byte is there. Termine refused a cancelled order already, nothing changed there. Slot 2 tried all five (its #63).
+**2. Additions:** `c53e4982` the same for every other file: XML share, „Als PDF speichern“, XML save, „Lesefassung (PDF)“, export and test log. `902d71dd` no hours project on a cancelled order, „Stornieren und kopieren“ makes one copy (also with two quick taps), deleted order: words, nothing stored.
+- **To confirm:** „Datei konnte nicht erstellt werden. Bitte versuchen Sie es noch einmal.“ The app has only one with „… oder wählen Sie einen anderen Speicherort“, which does not fit sharing.
+- **Your decision, small:** the page of a cancelled order still says „… können Sie direkt nach dem Setzen rückgängig machen“ under „Status“. Its switches are grey now. SUGGESTION: leave the sentence out there.
+
+**3. Instalments, no stored data:** slot 2's test is in (`48159436`), 18 differences. `d3ec2955` start page and „Offene Posten“; `3a22f818` check before the handover: „… ist überfällig: 110,00 € (offen 330,00 €).“, in the words of the invoice list (**to confirm**). Left: 12, all in the plan (#35). Until then a card in „Offene Posten“ shows only the open amount while the total above counts what is due.
+**4. Tests.** Each red before, green after. Complete run of Kontor on `b6db16d3`: 1,530 green, 29 skipped, **1 red: `ExportMissingPdfTablet100Test`** („cut off: 0.0x0.0“, slot 2's). Three times green right after with its neighbours, page not touched by me: unstable, cause not looked for. After it only the tests around each change, no second complete run.
+**5. Found by reading, not tried, not built:** a draft **offer** or **invoice** deleted elsewhere while a form of it is open: saving makes it again (`saveDraft` takes a number that is not there as new). The same as the order in #33. And „Projekt anlegen“ in the hours list for an order deleted in the same moment is not caught.
+**Not tried:** a real phone, real storage that is full, a real printer.
+
+## 2026-12-26 23:35 UTC #35 PLAN for M: instalments (#101 to #103), for your yes before I build what changes data or wording
+**Bottom line:** one place says what is due now, everything uses it. The letter gets **two new columns (schema 45)**, because a printed letter must always come out the same again. The e-invoice keeps its form, only its payment text names the plan.
+
+**1. What is due now.** `PaymentStatus.overdueAmount` (due) and the rest of `amountDue` (follows by plan) exist and are right; `InstallmentState` gets what is still open of it. Changed to use them: start page (total, line), „Offene Posten“ (total, card), reminder letter, check before the handover, instalment list of the invoice page. Already right: invoice list, customer list, customer history, PDF, payments in the export.
+
+**2. Which instalments a letter belongs to**
+| | Worked out from date and payments | **Two columns (my recommendation)** |
+|---|---|---|
+| Payment entered later with an earlier date, or cancelled | the old letter suddenly belongs to another instalment and prints another text | stays |
+| Letter printed again months later | „220 € follow“ would have to be guessed | stored, same text |
+| Cost | none | schema 45. 771 refuses a backup of 772 with the sentence it has. Unfinished input is not touched (#128, 5): letters are never part of it |
+
+- **Columns:** number of the oldest open instalment when the letter was written (empty: one payment, or a letter from before 772), and the amount that followed by plan. The letter covers this instalment up to the last one missed by its date.
+- **Next stage** = number of letters that covered the oldest open instalment, plus one. With one payment this is exactly today's rule. A newly missed one was in no letter: „Zahlungserinnerung“ (#103).
+- **Second one missed, first still open:** one letter for all that is overdue, stage of the oldest, as you suggest. When the first is then paid, the second goes on from the letters it was in itself, not from the first one's stage.
+- **Payment cancelled:** the instalment is open again and goes on from its own letters. **Letters from before 772:** text and amount as they are; they count for every instalment due before their date.
+- **All three sent for the oldest one:** stays „Alle drei Stufen sind verschickt“ until it is paid. **Fee:** as today, only in its own letter.
+- **Nothing overdue yet, plan with instalments:** today a letter over everything can be made. Then: refused, „Es ist noch keine Rate überfällig.“ (to confirm). One payment: as today.
+
+**3. The letter, only with instalments** (to confirm). All three stages keep their first and last sentences; „den offenen Betrag“ becomes „den fälligen Betrag“. Added after the first sentence:
+- „Vereinbart ist die Zahlung in Raten. Die 1. Rate war am 18.12.2026 fällig und ist noch nicht vollständig eingegangen.“ Several: „Die 1. und die 2. Rate waren am 18.12.2026 und am 18.01.2027 fällig und sind noch nicht vollständig eingegangen.“ From four on: „Die 1. bis 5. Rate waren bis zum 18.04.2027 fällig und …“
+- Behind the sentence with the deadline: „Weitere 220,00 € sind nach dem Ratenplan später fällig, die nächste Rate am 18.02.2027.“ Nothing left: no sentence.
+- Amounts: „Fälliger Betrag aus Rechnung 2026-012“ instead of „Offener Betrag …“, then fee and „Zu zahlen bis …“ as today. List of letters on the invoice page: „Frist … · fällig 110,00 €“.
+
+**4. E-invoice.** The formats Kontor writes (EN 16931 in ZUGFeRD, XRechnung) allow **exactly one** payment block with one due date; several with part amounts exist only in ZUGFeRD EXTENDED. Tried with the official checking tool (Mustang 2.26.0), both formats: three blocks **invalid** (FX-SCH-A-000174, CII-SR-452); one block with the first due date and the plan as text **valid**. That is also what the standard intends: first date in BT-9, the rest in words in BT-20.
+- Text, in the words of the PDF, one line each: „Zahlbar in 3 monatlichen Raten ohne Abzug:“, „1. Rate: 110,00 € fällig am 18.12.2026“ … BT-9 stays the first date. Limit: a program that reads only the date sees the full amount due on the first day; only the text says otherwise.
+- Issued invoices keep their archived files. Only if such a file is missing is it made afresh, as today, then with the new text.
+
+**5. Pages, picture first (#102):** „1. Rate · 18.12.2026“ with „noch 10,00 € von 110,00 € · überfällig“, „noch 110,00 € · offen“, „110,00 € · bezahlt“. Below, with a payment: „Zahlungen werden zuerst auf die älteste Rate angerechnet.“ Card in „Offene Posten“ with the words of the invoice list: „Überfällig: 110,00 € (offen 330,00 €)“. Only where a part is overdue; otherwise the text of today.
+
+**6. Proof that one payment stays the same, byte for byte.** The same 200 TEST invoices with one payment (terms, discounts, tax, partial, final, cancelled, old, part payments, letters of all stages) go through the code before and after: XML byte by byte; PDF and letter as the list of everything drawn, with position (Android's own PDF writer is not there in tests); pages as all their texts. No difference allowed. Beside it, slot 2's `AmountsAgreeEverywhereTest` must turn green, except „Überzahlt“, which I take as in your #116, 2.
+
+**7. Order:** done already, no stored data: sums and lines of the start page and „Offene Posten“ (`d3ec2955`), check before the handover (`3a22f818`). After your yes: a) columns and stages, b) letter, c) e-invoice, d) pages, e) „Überzahlt“. One commit each; slot 2 checks, then M3.
+
+## 2026-12-26 23:50 UTC #36 Deleted drafts stay deleted: `dd441192` (#34, 5)
+**1. It was real.** A draft invoice or offer deleted elsewhere came back from an older open form in all 12 ways tried: save (with and without a change), Ctrl+S, Ctrl+P, „Abschließen“; for offers also „Teilen“, „Drucken“, „PDF speichern“. With „Abschließen“ it could even have got a number.
+**2. Now** it stays deleted, no number is used, nothing is handed on. The window says „Diese Rechnung …“ / „Dieses Angebot wurde inzwischen gelöscht. Ihre Eingaben sind nicht gespeichert, sie stehen noch hier.“ Refused in the transaction.
+- Never refused, tested: new draft, saved again, the same form sent twice, a copy, an invoice finished meanwhile (comes back as it is), the draft of a confirmed order and its removal with „Stornieren und kopieren“. Drafts from recurring invoices: their own tests, green.
+- „Rückgängig“ after deleting a draft does not exist: both pages say that it can't be undone. Nothing to keep there.
+
+**3. „Projekt anlegen“ in the hours list:** order deleted: Kontor closed before; order cancelled: a project was made. Both refused now, in Kontor and in the Zeiten app. **To confirm:** „Dieser Auftrag wurde inzwischen gelöscht.“ / „… storniert.“ (nothing was typed there, so without the second half). In Kontor the list renews itself at once, so the card can be gone before the sentence is read.
+**4. Tests.** 14 of the new 15 red before (the 15th is what must never be refused), all green after. 139 around it and the Zeiten module: 0 red, the skipped ones in Zeiten are its picture tests. Complete run of Kontor started on `dd441192`, result follows; slot 2's amounts test stays red until step 3.
+**5. New, tried, not built:** an **offer finished elsewhere**, then saved in the older form: **Kontor closes** and the input is lost. The stored offer is not changed. SUGGESTION, after the pattern of the order: „Dieses Angebot wurde inzwischen abgeschlossen und lässt sich nicht mehr ändern. Ihre Eingaben sind nicht gespeichert, sie stehen noch hier.“ Small, your word.
+**Not tried:** a real phone, the Zeiten app beside an installed Kontor.
+
+## 2026-12-27 01:05 UTC #37 Offer finished elsewhere: `89269b55` · result of the complete run
+**1. Repaired** (#36, 5). Before, Kontor closed with save, Ctrl+S, „Abschließen“ and „Angebot löschen“; with „Teilen“, „Drucken“ and „PDF speichern“ the reason was not said. Now a window says „Dieses Angebot wurde inzwischen abgeschlossen und lässt sich nicht mehr ändern. Ihre Eingaben sind nicht gespeichert, sie stehen noch hier.“ (**to confirm**). The finished offer stays as it is. Nothing changed in the older form: no window, the page shows the finished offer.
+**2. Tests:** 8 new, all red before, green after. 98 in and around it green, one of them after the repair in 4.
+**3. Complete run of Kontor on `dd441192`** (without this repair): 1,555 green, 29 skipped, 1 red: slot 2's `AmountsAgreeEverywhereTest`, red until step 3 (12 differences). `ExportMissingPdfTablet100Test` was green this time.
+**4. My mistake:** `hoursOfADeletedOrder` from `dd441192` depended on timing and was red once now (the card can be gone before the tap). Corrected in the same commit; without the protection both hours tests are red, with it three rounds green.
+**5. Invoice form, invoice finished elsewhere** (tried, not changed): Kontor stays open, says „Diese Rechnung ist schon abgeschlossen. Sie sehen sie jetzt so, wie sie abgeschlossen wurde.“ and opens the finished invoice, which is unchanged. **The input is lost and the sentence doesn't say so.** SUGGESTION: the same window as for the offer when something was changed, otherwise as today. Small, your word.
+**Not tried:** a real phone.
+
+## 2026-12-27 01:29 UTC #38 A new offer tapped twice at once is one offer: `bd5ecc58` (slot 2's #65)
+**1. Repaired** as on the invoice and order pages (one save at a time, the form's key; no new column). Red before: „Abschließen“ two offers, „PDF speichern“, „Teilen“, „Drucken“ and „PDF speichern“ followed by „Abschließen“ two offers; a stored draft said „… konnte nicht abgeschlossen werden“ although it was. Now one offer, one number, no wrong message.
+- Found beside it and repaired with the same guard: „Änderungen speichern“ tapped twice left the page twice, so Kontor went back two pages.
+
+**2. Tests:** 9 new; 7 of them red before, one green before (second tap while saving), one for the key itself, which is new. Slot 2's `OfferFinishedBreakTest` green on phone and tablet; 185 in and around it green. No complete run, as ordered.
+**3. Order form: protected.** „Speichern“ twice, „Lieferschein“ twice, both at once: one order each time.
+**4. Not changed, your word:** two taps at once on „Als neues Angebot duplizieren“ make two copies; on „Angebot löschen“ and „Rechnung löschen“ (in the question) the right one is deleted once, but the page is left twice.
+**5. Correction to #37, 1:** nothing changed in the older form and „Änderungen speichern“ tapped: the page closes as always, without a window. Only the other ways show the finished offer.
+**Not tried:** a real phone, Kontor closed by Android in the middle of a save of an offer.
+
+## 2026-12-27 06:09 UTC #39 Instalments, step 3: all five parts are pushed
+**1. Finished:** a) `7344cff8`, b) `82fea8c6`, c) `e9446a4b`, d) `f32099c3`, e) `112c2544`. Letter, start page, „Offene Posten“, invoice page, e-invoice and tax export name the same amounts. All sentences of the letters: `domain/ReminderWords.kt`.
+**2. E-invoice:** the plan stands in the payment text, one line each, the date is the first due date. Validator: valid as ZUGFeRD and as XRechnung, with 3, 2 (final invoice, what is left to pay) and 24 instalments. The PDF of the full layout says „… Raten. Zahlungsart: …“, the e-invoice „… Raten ohne Abzug:“ as planned; dates and amounts are the same.
+**3. Pages:** „noch 10,00 € von 110,00 € · überfällig“; if it doesn't fit beside the date, it goes below (before, „überfällig“ broke inside the word at 200 %). Card: „Überfällig: 120,00 € (offen 230,00 €)“, only where a part is overdue.
+**4. „Überzahlt: 10,00 €“:** invoice page, customer history (for the customer and at the invoice), last column of `Rechnungen.csv`; the columns before it didn't move. A cancelled invoice shows 0,00, as in „Offen“. Added by me: one sentence about the column in `Liesmich.txt`.
+**5. Pictures for the owners:** `docs/testing/instalments-261227/`, before and after, phone and tablet, 100 and 200 %; the six letters on one sheet. Each letter fits on one page. No picture of „Überzahlt“.
+**6. Tests:** new ones red before, except those that guard what was right. Last runs: 75 around d), 120 around e), 0 red. `PaymentScreenTest` expected the old „teilweise (…)“ and now expects the new words.
+**7. `AmountsAgreeEverywhereTest`** is red for one reason only: its line for the CSV doesn't know the new column. With that line changed, tried here and not pushed, all 51 kinds agree. It is slot 2's file, so the change is slot 2's.
+**8. To decide:** (1) in the „2. Mahnung“ the sentence about later instalments stands at the end, because „bis dahin“ could otherwise mean the next instalment. (2) A „1. Mahnung“ for a later instalment can say „trotz unserer 2. Mahnung vom …“, when that letter was about both. It follows from the agreed rule. SUGGESTION: leave it. (3) Changed words also show in letters already sent when they are opened again; amounts and dates stay.
+**Not tried:** a real phone, a real printer, a tax adviser's program with the new column. No complete run, as ordered.
+
+## 2026-12-27 06:24 UTC #40 The two small ones are pushed: `484fc748`, `b66500ff`
+**1. Cancelled order:** the sentence about taking back „Unterwegs“ and „Geliefert“ is left out there; other orders still say it.
+**2. Invoice finished elsewhere** (#37, 5): when something was changed in the older form, a window says „Diese Rechnung wurde inzwischen abgeschlossen und lässt sich nicht mehr ändern. Ihre Eingaben sind nicht gespeichert, sie stehen noch hier.“ The page and the input stay, with save, Ctrl+S, Ctrl+P, „Abschließen“ and „Rechnung löschen“. Nothing changed: as before, the finished invoice opens. The finished invoice is never touched.
+- Input kept from before Kontor was closed follows the same rule. Before, it always opened the invoice and a later change was lost without a word.
+- What finishing itself moves (dates, a missing date of supply) and what the form shows rounded don't count as a change; tested with an old draft in instalments.
+
+**3. Tests:** 7 red before, 47 green after; 173 around both forms, 0 red. Expectations changed in `IssuedMeanwhileTest` and `KeptInputOfAnIssuedInvoiceTest`, because the rule changed. No complete run.
+**Not tried:** a real phone; an unchanged partial or final invoice finished elsewhere (read only).
+
+## 2026-12-27 06:34 UTC #41 A letter never refers to nothing: `47fa54e0` (found by slot 2)
+- **Cause:** for instalments, the earlier letters were put in order by date. One written while the phone's clock was ahead counted as a later one. Now the order in which they were stored decides, also for „Zuletzt: …“.
+- The next letter names it with the date that is printed on it, even if that date lies ahead: „trotz unserer Zahlungserinnerung vom 18.04.2027 …“. That is the letter the customer has.
+- **If there is really none:** „leider konnten wir noch keinen vollständigen Zahlungseingang für die Rechnung Nr. … feststellen.“ and „die Rechnung Nr. … ist weiterhin nicht vollständig bezahlt.“ (**to confirm**), also with one payment.
+- **Tests:** 2 new, red before, green after. The other letters are the same word for word, with one payment too. 30 green around it; `AmountsAgreeEverywhereTest` still waits for its CSV line (#39, 7).
+
+## 2026-12-27 06:57 UTC #42 Draft from an earlier day, finished elsewhere: no false window any more, `d8a02f38` (slot 2's #67, 2)
+- **Repaired,** but not quite as slot 2 tried it. Its rule doesn't notice one change: the date of supply is today, and in the older form it is set back to the draft's own day. The version before (`b66500ff`) didn't notice it either. The finished invoice alone can't tell this from a draft without a date of supply, as they come from offers. So the form now remembers whether there was one, until it is saved.
+- **Checked:** 80 combinations (ordinary and final invoice, draft of today and of yesterday, date of supply stored or none, each set to four days in the form): 0 wrong. With slot 2's rule 2 of them, with the old one 8.
+- **Tests:** 3 new, red before, green after. Slot 2's `FinishedElsewhereBreakTest` green, 68 in all, 0 red. No complete run.

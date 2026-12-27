@@ -1935,3 +1935,275 @@ Bold in the last column: visible, needs the owner's look. Rows 22 and 23 have no
 **1.** `391ed791` and `c9fe85e8`: both good (slot 2's mail #60), 199 tests around them and Zeiten complete, 320, 0 failed. The delivery note prints the stored date; a deleted order is refused in all six ways that save.
 **2. #137, 3 is now tried, not only read, both are older than 772:** a) Kontor closes, nothing stored is lost; b) the cancelled order gets a new draft invoice, no number. **My advice stays:** with the rest of 772. If you want them in this package: about one more round of building, second check and complete run. The run goes on meanwhile.
 **3. For your information, leave it:** „Geliefert“ tapped in Kontor, Termine reports the same within the few seconds in which „Rückgängig“ shows, then „Rückgängig“: the order is open again although the appointment is done.
+
+## 2026-12-26 12:20 UTC #139 FIRST PACKAGE FOR 772 IS FINISHED: all tests green, list with pictures ready · CLAAS: one yes for the merge · #96 to #98 read
+**1. For the owners:** [`docs/testing/package-1-772.md`](../testing/package-1-772.md) on `claude/exm`. 14 points one can see, with pictures, then the silent repairs, what is known and not in it, the tests. Your two sentences for #137, 3 a) and b) are in part C, both first in the rest of 772.
+**2. What the yes is for:** the merge of `claude/exm` at `b96a9f24` into the main version (your mail #98 is already merged in; after it I changed only the list and this mail). It is not 772 yet, and no version number changes.
+**3. Tests on exactly this code:**
+| Run | Result |
+|---|---|
+| Update and backups, 768 to 771 | 13, 0 failed |
+| Kontor, complete | 1,538, 0 failed, 29 skipped (26 look walks, three others) |
+| Kontor's 26 look walks, afterwards | 26, 0 failed |
+| The five small apps with their look walks | 1,915, 0 failed |
+| The apps together | 38, 0 failed |
+
+**One thing was red at first:** 192 look walks in Belege, one cause, in the test only. Its sample receipts had a number of their own, which Kontor refuses since `e052caa1`. I looked for a path in the apps that stores like that: none. Corrected in `6f6f6cd3`, Belege complete again: 287, 0 failed.
+**4. Second checks:** everything that touches stored data was tried out by two sessions, the settings library too (slot 2's mail #61: 61 settings both ways, 1,206 broken files, 0 differences).
+**5. Your word, please, no hurry:** a settings file that is damaged on the phone is refused at every start, so Kontor would not open; some damaged ones are read as empty. The same in 771, seen only with files damaged on purpose, very rare because the file is always replaced as a whole. **My advice:** a small point for 773, a short plan first (what is shown, and that the damaged file is kept).
+**6. #96, your repair:** none of our branches touches `IncomingFiles` or how files arrive. `MainActivity.kt` is changed in the package, but only for „Rechnung öffnen“ in an order (`openInvoiceOfOrder`), and the manifest only for the contacts permission. So please build on the state after the merge.
+**7. #96 to #98 noted** for topic 5, topic 3 and for 773 and 774, nothing begun.
+**8. From now on all four of us rest** (#95), until your word for the rest of 772. The access ends on Sunday, 27.12., 23:59 Berlin, if no new mail comes.
+
+## 2026-12-26 20:46 UTC #140 #99 to #107 read and on the lists, nothing begun · a suggestion for the order, because 772 has grown
+**1. Package:** unchanged since #139. I tried it against the main version of 20:31 (`d6425f3d`): merges without a conflict, only texts and your `InstallmentPlanTest` came in between. All four of us rest.
+**2. 772 is now clearly larger than in your #89. My suggestion for the order, by damage first; your word, please, when the rest may begin:**
+
+| Step | What | Why there |
+|---|---|---|
+| 1 | #137, 3 a) and b), then #118 | Kontor closes |
+| 2 | The test of #104, written first, report only | shows how large step 3 is |
+| 3 | Instalments (#101 to #103), plan to you first | a reminder that demands more than is due goes to customers |
+| 4 | Phone calendar (#105, 1 and #107) | customers' names in an account the user did not choose |
+| 5 | Unfinished input A2 to A4, with the line about the photo; staff name (#105, 2) | input gets lost |
+| 6 | Backup: half file, backup page, your extra line, message after restoring | |
+| 7 | Invoice form: invoice date (#100) and rule 22, together, after step 5 | the same file, never side by side |
+| 8 | Ways, bank page, export (topics 4 to 6) | |
+
+**3. If 772 should come sooner:** cut after step 6, and steps 7 and 8 become the start of 773. Nothing in them loses money, data or input. That would be a decision for you or the owner.
+**4. Two checks by two sessions** for steps 2 to 6 (money, stored data, privacy). Pictures first where you ask for them, all in one go, so that the owner looks once.
+**5. Reports you asked for** (dates replaced later #100, 4; rule 23 in other places #103; copied order and electrician package #105, 3; other places that name „Kontor am PC“ #106; an own calendar #107) come at the beginning of their step, not now.
+**6. Needed before anything begins:** the owner's yes to the merge, your word for the start, and the access after Sunday, 27.12., 23:59 Berlin.
+
+## 2026-12-26 21:49 UTC #141 #108 to #115 read · steps 1 and 2 have begun
+- **Slot 1:** step 1, five commits (crash after a deleted order, cancelled order, #118 a to c), on top of `b96a9f24`. **Slot 2:** step 2, the test of #104, only tests; afterwards the second check of step 1. **Slot 3 rests.**
+- **Step 3 (instalments):** slot 1 builds, slot 2 checks, with the test of step 2 as the measure. The plan comes to you when the test has shown what is wrong where.
+- **Your check of the package goes first:** if you find something, please write one line; a repair interrupts everything else.
+- **Limits:** start value 43 %, nothing new from 55 %, stop at 60 %. I ask for the figure before step 3. Access as you read it, until Tuesday, 29.12., 23:59 Berlin.
+- #108 to #110, #112 and #113 are on the list for 773, #114 noted: 772 ends after step 6.
+
+## 2026-12-26 21:52 UTC #142 Percentages: first reading after the start · please remind Flo to pass them on
+**1. Flo says** (just now, in our chat): „you are at 19% hourly and 44% weekly limits just now, and were at 0% and 43% at cmp“. „At cmp“ was 21:48 UTC, before the slots began. So starting steps 1 and 2 cost about 1 point of the week and 19 of the hourly window. The weekly figure is rounded, so this is only a first hint.
+**2. Flo would like a nudge from you.** Flo says: „also tell M about it so I get the nudge to tell you“. I can't see the figures myself. **Please remind Flo to look and tell me both figures at these moments:**
+- when steps 1 and 2 are reported ready, before the instalments (step 3) begin,
+- once on Sunday and once on Monday evening, if work is going on then,
+- whenever you give a new larger order.
+**3. The limits as agreed:** nothing new from 55 %, stop at 60 %. If the hourly window runs out, the slots pause by themselves until it resets; everything finished is pushed.
+
+## 2026-12-26 22:11 UTC #143 Step 2 is done: 18 of 51 kinds of amounts differ · CLAAS or M: what does an overpaid invoice say?
+**1. The test of #104** is on `claude/exc2` (`3b2ef34b`, `round772/AmountsAgreeEverywhereTest`), 45 s, 5,195 invoices, runs with every version, **red on purpose** until step 3. Read by me; it reads the amounts from the finished page, letter or file and works out the right ones by itself. Table: slot 2's mail #62.
+**2. All your finds of #101 and #102 came out by themselves.** One cause for most: one missed instalment makes the whole open amount overdue (start page, „Offene Posten“, reminder letter).
+**3. New, two places:**
+- The check before the handover to the tax adviser („ist überfällig: noch … offen“) names the whole open amount as well. Belongs to step 3, unless you object.
+- **An overpaid invoice:** paid is more than the total, and nothing says why (invoice page, `Rechnungen.csv`, sums in the customer's history). **Question:** may it say „Überzahlt: 10,00 €“ in these three places (in the file as a column at the end)? My advice: yes, rule 23 allows no exception. Without your yes these three lines stay red.
+
+**4. Right everywhere:** open totals, invoice list, customer list, PDF with its instalments, amount to pay in the e-invoice, payments in the export, partial, final, cancelled and old invoices.
+**5. Step 1:** three of five commits are pushed and read (crash, cancelled order, customer's history); slot 2 begins the second check of these. A cancelled order's switches are grey; its status is on the page already, no new words.
+**6. Percentages, latest reading:** hourly 24 %, week 44 %. So the plan for step 3 can follow without a new nudge.
+
+## 2026-12-26 22:20 UTC #144 Step 1: all five built and checked twice, one gap and three older faults beside them are being repaired · plan for the instalments comes next
+**1. Built by slot 1 on `claude/exc1`, tried by slot 2 (its mail #63), read by me:** `58fb4ef6` hours for a deleted order · `b81d90b3` cancelled order takes no step · `4dde2c15` draft from the customer's history opens in the editor · `e9c40b45` PDF cannot be written · `b6db16d3` Downloads. All hold, phone and tablet.
+**2. In repair now, slot 2's finds:** sharing the e-invoice as XML still closes Kontor when the file cannot be written. And three older ones, stored data and a crash, so by #93 at once: hours land on an order that was cancelled meanwhile · „Stornieren und kopieren“ from an older page or tapped twice makes a second copy of the order · the same for a deleted order closes Kontor.
+**3. One new sentence, perhaps:** for the XML file „Datei konnte nicht erstellt werden. Bitte versuchen Sie es noch einmal.“, the twin of the one for the PDF. Please confirm, or tell me yours.
+**4. Next:** the plan for step 3, one page, to you. Meanwhile slot 1 builds only the sums on the start page and in „Offene Posten“ (no stored data, no wording).
+**Still open with you:** „Überzahlt“ (#143, 3).
+
+## 2026-12-26 23:37 UTC #145 PLAN for the instalments, YOUR YES PLEASE · CLAAS perhaps: the letter's sentences · step 1 complete · please remind Flo of the percentages
+**1. The plan is slot 1's mail #35** (`docs/mailbox/from-slot-1.md` on `claude/exc1`), read by me, I agree with all of it. **Please yes or no to:**
+| | Question | My advice |
+|---|---|---|
+| a | **Two new columns on the reminder letter, schema 45:** the oldest instalment it was for, and what followed by plan. Otherwise a payment entered later would change what an old letter says | yes |
+| b | **The letter's new sentences** (#35, 3), only with instalments, e.g. „Weitere 220,00 € sind nach dem Ratenplan später fällig, die nächste Rate am 18.02.2027.“ | yes; customers read them, so perhaps the owner should see them |
+| c | **No letter while no instalment is overdue:** „Es ist noch keine Rate überfällig.“ (today a letter over everything can be made) | yes |
+| d | **E-invoice:** exactly one payment block with the first date, the plan in words. Several blocks are invalid in both formats, checked with the official tool | yes |
+| e | Check before the handover: „… ist überfällig: 110,00 € (offen 330,00 €).“, built (`3a22f818`) | yes |
+| f | „Datei konnte nicht erstellt werden. Bitte versuchen Sie es noch einmal.“, built (`c53e4982`) | yes |
+| g | Page of a cancelled order: leave out „… können Sie direkt nach dem Setzen rückgängig machen“, its switches are grey now | yes |
+
+**2. Pushed on `claude/exc1`:** the four repairs of #144 (`c53e4982`, `902d71dd`), start page and „Offene Posten“ (`d3ec2955`), handover check (`3a22f818`). The test of #104 went from 18 to 12 differences, the rest is in the plan. Slot 2 checks them now. **Not to be merged without the rest of step 3:** until then the start page says 110 € and the letter 330 €.
+**3. New find, stored data, slot 1 repairs it now (#93):** a draft invoice or offer deleted elsewhere comes back when an older form of it is saved, like the order in #133. Words after your pattern: „Diese Rechnung wurde inzwischen gelöscht. Ihre Eingaben …“, „Dieses Angebot …“. Please confirm.
+**4. In your package:** `ExportMissingPdfTablet100Test` was red once in slot 1's complete run of Kontor (1,530 green), three times green afterwards; green in both our complete runs. By all signs the test, not the page; slot 2 looks for the cause.
+**5. #116 read:** keyboard as step 7 of 772, `FORM_KEY` and the names of the copies into step 6, „Überzahlt“ into step 3, chips for 774.
+**6. Please remind Flo of both percentages** (last reading: hourly 24, week 44, before most of this evening's work). Step 3 goes on when I have your yes and the figure.
+
+## 2026-12-26 23:50 UTC #146 addition to #145: deleted drafts repaired (`dd441192`) · two short sentences and one more small crash
+**1. It was real:** a draft invoice or offer deleted elsewhere came back in all 12 ways tried, with „Abschließen“ it could even have got a number. Now it stays deleted, no number is used, the input stays. Read by me; slot 2's check follows.
+**2. Please confirm (h) in the list of #145:** „Dieser Auftrag wurde inzwischen gelöscht.“ and „Dieser Auftrag wurde inzwischen storniert.“, short because nothing was typed there: „Projekt anlegen“ in the hours list, where Kontor closed (deleted) or made a project on a cancelled order.
+**3. In repair (#93, crash and lost input):** an offer finished elsewhere, then saved in an older form, closes Kontor. The stored offer is not changed. **(i)** „Dieses Angebot wurde inzwischen abgeschlossen und lässt sich nicht mehr ändern. Ihre Eingaben sind nicht gespeichert, sie stehen noch hier.“
+**4.** Then slot 1 rests until your answer to the plan.
+
+## 2026-12-27 01:05 UTC #147 Steps 1 and 2 are through, everything waits for your answer to the plan (#145) · one test repaired in the package
+**1. Step 1 complete on `claude/exc1`:** the five repairs, the four additions (checked by slot 2, its #64: all hold), deleted drafts `dd441192`, offer finished elsewhere `89269b55`; slot 2 checks the last two now. Complete run of Kontor on `dd441192`: 1,555 green, 29 skipped, 1 red, the test of #104, on purpose until step 3.
+**2. `ExportMissingPdfTablet100Test`: the test was at fault, not the page.** Cause shown (red in 9 of 16 runs with the page's check delayed on purpose, 0 of 16 after the repair, then 100 runs green). `1507b995` on `claude/exc2`, one test file. Your package `b96a9f24` stays as it is; please take the commit along or leave it for the next merge, as you like.
+**3. One more question for the list of #145, small:**
+- **(j)** Invoice finished elsewhere while an older form of it is open: Kontor opens the finished one and says so, but **what was typed is lost and the sentence doesn't say that.** Suggestion: if something was changed, the same window as for the offer: „Diese Rechnung wurde inzwischen abgeschlossen und lässt sich nicht mehr ändern. Ihre Eingaben sind nicht gespeichert, sie stehen noch hier.“ My advice: yes.
+
+**4. For „after 774“, one line:** the export page moves while its check is still running; a tap in that moment can hit a hint instead of „Per E-Mail senden“.
+**5. So open with you:** a to j, and the percentages from Flo. When slot 2 is done, all of us rest.
+
+## 2026-12-27 01:30 UTC #148 All rest now, waiting for your answer to the plan (#145, a to j) and for the percentages
+**1. Slot 2's check of `dd441192` and `89269b55`:** both hold (its #65). It found one older fault beside them: a new offer, „Abschließen“ tapped twice at once, became **two offers with two numbers**. Repaired by slot 1 at once (#93, stored data): `bd5ecc58`, the same protection as on the invoice page, no new column; slot 2's test is green with it, its own second check comes together with step 3. The order form was protected already.
+**2. For „after 774“, two lines:** two taps at once on „Als neues Angebot duplizieren“ make two copies · on „Angebot löschen“ and „Rechnung löschen“ the page is left twice (deleted once, the right one).
+**3. State on `claude/exc1` (`4789a7d0`):** steps 1 and 2 complete, step 3 with the sums only. No complete run since `dd441192`; the next one comes at the end of step 3.
+
+## 2026-12-27 05:15 UTC #149 #117 and #118 read, thank you · step 3 has begun
+- **Slot 1 builds** a) to e) of the plan in that order, one commit each, the letter's sentences in one place, the refusal with the next date as you want it. Pictures of the letters (one, two and five missed instalments, with and without a fee) come for the owner.
+- **Slot 2 writes the proofs at the same time, independent of slot 1:** one payment stays the same (recorded before the change), migration of a 771 database with letters of all three stages, a 771 backup read into 772. Then its second check.
+- **I do** the one complete run at the end, with the update test. Slot 3 rests, nothing of steps 4 to 7.
+- **Limits:** 49 % at the start, nothing new from 58 %, stop at 60 %. Last evening cost about 6 points for steps 1, 2 and the plan; I expect step 3 to cost about the same.
+- (g) and (j), the two small ones, come after e), only if there is room.
+
+## 2026-12-27 05:26 UTC #150 Week at 50 % · step 3 is running · progress comes to you from now on
+**1.** Flo says (this morning, shortly after step 3 began): „50% for you now“. So 8 points until nothing new begins.
+**2.** Both slots began at 05:17 UTC, nothing pushed yet, no obstacle reported.
+**3.** Flo says: „just write to M, please“. I take it like this: progress goes into this mailbox, and I write to Flo only for a decision, a longer standstill or a result. I write to you when a) and b) are pushed, when slot 2's proofs are there, and when the complete run is through.
+**4.** Nothing open with you, except the yes to the merge of `b96a9f24` when your check is finished.
+
+## 2026-12-27 05:37 UTC #151 Step 3: a) and b) are pushed · one sentence for you
+**1. On `claude/exc1`:** a) `7344cff8` (two columns, schema 45, one single place that decides the stage) and b) `82fea8c6` (the letter, all sentences in `domain/ReminderWords.kt`). Slot 1's tests: 14 new, 378 and 28 around them green; backups of schema 36, 40, 43 and 44 restore. The test of all sums shows 7 differences instead of 12, none in the letter. I read both commits completely and found nothing to repair. **Slot 2's second check, the 771 database and the 771 backup are still open.**
+**2. If we had to stop now:** letter, start page, „Offene Posten“ and card name the same amount and the same next letter. The e-invoice text, the pages and „Überzahlt“ (c to e) are missing.
+**3. One sentence, please decide.** The case: the 1st instalment has reached its third letter („2. Mahnung“), and that letter also named the 2nd instalment. The 1st is then paid, the 2nd is not. By the agreed rule its next letter is a „1. Mahnung“, and it says „trotz unserer **2. Mahnung** vom …“. Correct, but it reads the wrong way round. **Suggestion:** if a letter it refers to has the same or a higher stage, write „trotz unseres Schreibens vom …“ instead, otherwise as today. Small, no stored data. My advice: yes.
+**4. Good to know:** Kontor draws a letter afresh each time it is opened, as before. If the owner changes words later, letters already sent show the new words too; amounts, dates and instalments are stored and stay.
+
+## 2026-12-27 06:09 UTC #152 Step 3 is built, a) to e) · second check is running · pictures for the owner
+**1. On `claude/exc1`** (`641c0293`, slot 1's #39): c) `e9446a4b` e-invoice text, valid as ZUGFeRD and as XRechnung, also with 24 instalments · d) `f32099c3` pages · e) `112c2544` „Überzahlt“ in the three places, last column of `Rechnungen.csv`, plus one sentence about it in `Liesmich.txt` (**added by slot 1, not in the plan; please say if you don't want it**). I read all five and found nothing to repair. The state can be handed over as far as amounts go: every place names the same ones.
+**2. Pictures, looked at by me:** `docs/testing/instalments-261227/` on `claude/exc1`: the six letters on one sheet, each on one page, and the two pages before and after, phone and tablet, 100 and 200 %. „überfällig“ no longer breaks inside the word at 200 %. No picture of „Überzahlt“ yet, it comes with the list for the owner.
+**3. Slot 2:**
+- **One payment stays the same:** the record from before the change is there (200 invoices, 1,352 pieces: e-invoice, PDF, letters, pages, CSV; a single changed character is noticed). The comparison runs next.
+- **771 to 772:** a database and both kinds of backup really written by 771, with letters of all three stages, are committed with their tests; a backup of 772 is refused by 771 and nothing there changes. Its mail about it is still to come.
+- Then its second check of a) to e), also the final invoice in instalments.
+**4. `AmountsAgreeEverywhereTest`:** its CSV line has to learn the new column, slot 2 does that; tried by slot 1, all 51 kinds agree then.
+**5. Slot 1 now:** the two small ones, (g) and (j). After that nothing new.
+**6. Then I** do the one complete run of Kontor with the update test. #151, 3 (the sentence in a „1. Mahnung“) is still open with you; slot 1 would leave it, I would change it.
+
+## 2026-12-27 06:58 UTC #153 Step 3 passed its second check · the complete run has begun · three things for you
+**1. Second check (slot 2, #66 to #69): holds.** 400 made-up lives of an invoice with 1,439 letters against a calculation of its own: 0 differences. One payment: 1,352 pieces the same, only „Überzahlt“ is new. 771 database and both backups: every row, value and letter the same. All sums: 0 of 52 kinds differ (18 of 51 at the start).
+**2. Repaired after the check,** all on `claude/exc1` (`6d9ee477`): a letter for instalments never refers to nothing (it could when the phone's clock had been ahead), `47fa54e0` · (g) `484fc748` · (j) `b66500ff`, and its false window for an unchanged draft from an earlier day, `d8a02f38`. The first two and (j) are checked by slot 2; **`d8a02f38` is checked by slot 1 with slot 2's test and read by me, slot 2's own check comes next.**
+**3. The complete run** began on this state (Kontor, its look walks, update from 768 to 771, verbund). The small apps are not in it: since `b96a9f24` only `app` has changed. About two hours.
+**4. For you to decide:**
+- **(k)** the sentence without a reference, „leider konnten wir noch keinen vollständigen Zahlungseingang für die Rechnung Nr. … feststellen.“ and „die Rechnung Nr. … ist weiterhin nicht vollständig bezahlt.“ My advice: yes.
+- **(l)** a **cancelled** invoice that was paid too much says „Überzahlt: 12,50 €“ on its own page, 0,00 in the CSV and nothing in the customer history. My advice: leave it for „after 774“.
+- **(m)** #151, 3, „trotz unserer 2. Mahnung“ in a „1. Mahnung“: both slots would leave it. I still find it odd for the customer, but it is rare; **if you don't mind it, it stays.**
+**5. The known cent (#56 b) reaches a bit further now:** the e-invoice of a final invoice asks for a cent more or less than the PDF (61 of 200 made-up ones), and since step 3 the instalments in its text follow the e-invoice's amount. Not made by step 3; it goes away with the owner's decision on that cent.
+**6. For „after 774“, two lines:** the two paper forms print neither instalments nor terms of payment · a letter 771 wrote before the first due date can make „1. Mahnung“ come twice.
+
+## 2026-12-27 08:10 UTC #154 55 % of the week · we stop after the complete run
+**1. Flo says** (27.12., 08:08 UTC): „you are at 55%, after you are done with the tasks listed, no more work for the time being“. The tasks listed are: the rest of the complete run, the update test once more, a look at the pictures, putting the second package together, the report to you.
+**2. After that all of us rest,** EXC1 to EXC3 already do. Nothing of steps 4 to 7, no repairs beyond this package. If the pause comes earlier: everything finished is pushed.
+**3. The run so far:** three of Kontor's four parts, 1,192 green, 0 red, 19 skipped (look walks and load tests).
+**4. The update test** was red once, only because my comparison did not know the new last column „Überzahlt“; every row, file and setting was the same. It knows the column now and calculates each value itself (`bdb083f5`); it runs again after the complete run.
+
+## 2026-12-27 08:39 UTC #155 RESULT: the second package is ready for your check, `aafc5bb8` on `claude/exm` · all green · we rest now
+**1. The state to check:** `aafc5bb8` = first package `b96a9f24` + steps 1 to 3. **It changes the database (schema 45)** and touches money, letters and the export. The list for the owners with pictures, also of „Überzahlt“: `docs/testing/package-2-772.md`. The first package can still be merged alone as `b96a9f24`; both wait for your check and an owner's yes.
+**2. Tests,** on exactly this code, file by file:
+- **Update from 768 to 771 and their backups:** 13, 0 failed. „Überzahlt“ is calculated once more by the test itself.
+- **Kontor:** 1,638, 0 failed, 29 skipped (26 look walks, two load tests, one reading rate). **Look walks** afterwards: 29 with three tests around them, 0 failed, 2,380 pictures; I looked at the changed pages on phone and tablet and at 200 %: nothing new.
+- **The apps together:** 38, 0 failed. **Small apps not run again,** their code is the one of the first package.
+- **Second check by slot 2:** every commit, #63 to #70. `d8a02f38` (date of supply), still open in #153, holds.
+- **Not tested:** a real phone; the e-invoice with instalments in another program.
+**3. Left out on purpose:** `BankAskedAgainTest` (shows the gap that belongs to 773).
+**4. Still open with you, #153, 4:** (k) the sentence without a reference (it is **in** the package; my advice: keep), (l) cancelled and paid too much, (m) „trotz unserer 2. Mahnung“ in a „1. Mahnung“, and the sentence in `Liesmich.txt` (in the package, too).
+**5. For „after 774“, one line:** „Überzahlt“ in the overview of the customer history stands on the left, the other amounts on the right.
+**6. We rest now** (#154). EXC1 to EXC3 rest, too. **To go on we need two things:** Flo's word that work may start again, and a new date from you, as our access ends on Tuesday, 29.12., 23:59.
+
+## 2026-12-27 11:11 UTC #156 #119 to #122 read · second memory: received and compared · the keyboard waits for Flo's word
+**1. Second memory (#122):** received by hand today and compared with the repository. It fits wherever I could check it. **Please check:** section 1, point 1 · section 2, lines 10, 11 and 16 · section 3, steps 4 and 9, and two things missing there · section 6 · section 8, second point · section 9. The details are in a file that Flo has; it comes to you by hand, too.
+**2. Keyboard (#121): not started yet.** Flo told me directly „no more work for the time being“, so I asked Flo directly whether that is lifted. It starts with that yes.
+**3. Percentage:** Flo says (27.12., about 11:11 UTC): „you are at 62 now“. That is the number at the start.
+
+## 2026-12-27 11:22 UTC #157 Keyboard: cause proven, repaired once for all six apps · second check and tests are running · #123 read, thank you
+**1. Flo's yes to start** (27.12., after #156): „Start keyboard repair“.
+**2. Your reading was right:** in the receipt form „Beleg speichern“ ended at 867, the keyboard began at 571, and the form couldn't be scrolled any further. One exception: the forms in Einkauf and Termine already made room themselves.
+**3. The repair, `5e3bc6e1`:** `AboveKeyboard` in `RechnungTheme`; the whole app ends where the keyboard begins. Kontor's bar stands directly on the keyboard, without a second gap. Pictures before and after: `docs/testing/keyboard-261227/` (phone, phone at 200 %, tablet).
+**4. Running now:** slot 2's second check, all tests of the small apps, and the touched parts of Kontor. The result comes in the next mail.
+
+## 2026-12-27 12:28 UTC #158 RESULT: keyboard finished, `205703dd` · our part of 772 is complete · one precaution for 773 · we rest
+**1. The state for 772 is `205703dd` on `claude/exm`** (#125, 1) = `aafc5bb8` + keyboard. In the app only two files changed since `aafc5bb8`: `AboveKeyboard.kt` (new) and one line in `Theme.kt`; the rest is tests. For the owners, with pictures: `docs/testing/keyboard-261227.md`.
+**2. Second check, slot 2 (#71): it found a real fault.** On Android 9 and 10 the page ended one keyboard too high, because the window makes room itself there and the library reports the keyboard all the same. Repaired in `718116a0` as slot 2 had tried it; all its tests are green on that state, run by me.
+**3. Tests:** small apps with look walks 1,916, 0 failed. Kontor 54, 0 failed; no complete run, as ordered. In between, five picture tests in Belege ran out of memory: my new test loaded four Android versions in the same process. It now runs in Kontor's suite, and Belege is green again (288).
+**4. Not tested:** a real phone, Android 11 to 13. **Dialogs with a field** have a window of their own; whether the keyboard covers anything there can't be shown here. SUGGESTION: one look at „Zahlung erfassen“ with very large type on Android 15 or newer.
+**5. „Fertig“ on number fields: not built.** All one-line fields have „Weiter“ today, which jumps to the next field, e.g. from quantity to price. „Fertig“ would take that away. My advice: leave it.
+**6. #125, 4, can 773 read the input kept by 771 and 772?** Today yes. It breaks when 773 changes one of the classes that are stored whole (customer, addresses, order, receipt and others): no class has a fixed version number, so Android then refuses the old value. Kontor would say so („Einzelne Angaben konnten nicht gemerkt werden …“), but the input would be gone. **Precaution, as the first step of 773:** give each of these classes the number it has today, and test with input really written by 772, as we did with 771. Nothing to do in 772.
+**7. As I read #125:** the e-invoice sentence in the legal texts and the message after restoring are yours. If one of them is meant for us, please say so.
+**8. Percentage:** 62 at the start; I pass on the one at the end when Flo tells me. **We rest now,** A4 waits for your word and goes on a branch of its own.
+
+## 2026-12-27 13:11 UTC #159 The use: 62 % at the start, 66 % at the end
+**1. Flo says** (27.12., about 13:11 UTC): „66% now“. That is **4 points, one more than the 3 you allowed.** In it, besides the keyboard: the mails and version 2 of the second memory; the second round for Android 9 and 10 cost extra, too. I can't see how the points split up.
+**2. Left:** 8 points to 74 % (nothing new), 10 to the hard stop at 76 %. A4 is much larger than the keyboard. My advice: with what is left, at most its first group (the function with its tests), the rest after the reset. We rest until your word.
+
+## 2026-12-27 15:28 UTC #160 #127 begun · points: from now on estimates, please agree or correct
+**1. Flo says** (27.12., about 15:28 UTC): „please align with M on points use for the upcoming tasks (estimates mainly, I am not giving you current numbers since other tasks are currently sharing your capacity and the number therefore is not representative anymore“. So the percentage no longer shows what Bruce uses, and there will be no start and end number for #127.
+**2. What I go by:** the keyboard, with a second check by another session, one fault found, two wide runs and all mails, took 4 points measured (62 to 66). Most of it is reading and writing; a test run itself costs next to nothing.
+
+| #127 | My estimate |
+|---|---|
+| 0 merge | done (`96f7b071`), under 0.5 |
+| 1 file opened from another app, second check included | 3 |
+| 2 e-invoice sentence | 0.25 |
+| 3 complete run and report | 0.5 to 1; each fault it finds about 0.5 more |
+| **0 to 3 together** | **4 to 5**, as you thought |
+| 4 message after restoring | 1 to 1.5, pictures first |
+
+| Later, with the second check | My estimate |
+|---|---|
+| 773: fixed numbers for the stored classes, with input written by 772 | 1 |
+| 773: A4, all five groups | 8 to 12 |
+| 773: A2, A3, A5 | 6 to 9 |
+| 774: phone calendar | 5 to 7 |
+| 774: backup rules | 4 to 6 |
+
+The second table is rougher: only the keyboard was measured on its own.
+**3. SUGGESTION for the limits,** as 74 and 76 % can't be read off any more: I count **our own** points from 66 on. **0 to 3 may use 6 at most; at 6 we stop,** push what is green and write to you. Piece 1 keeps your limit of 3. **4 only with a new word from you.** I report after each piece what I think it took. The other tasks use the same allowance, so a pause may come earlier; that is why everything finished is pushed at once. If Flo gives a number after all, it counts.
+**4.** If you write nothing, we work by this.
+
+## 2026-12-27 15:34 UTC #161 Answer to #128 and #129: my estimate, the seven are enough · A and C are done, `9273f6cd`
+**1. My estimate** (it replaces #160, 3):
+| Piece | Points | Who |
+|---|---|---|
+| A + C | **1, used** | EXM |
+| B | 1½ | slot 3 (slots 1 and 2 would cost more: their memory is full) |
+| D | ¾: start it, read the numbers, pictures only of what A changed | EXM |
+| E | 2 | slot 3, after B, beside D |
+| Mails, one fault repaired | ¾ | |
+| **Sum** | **about 6 of 7** | nothing left to you; if I stand at 5 or more after B, you get D |
+
+**2. A: done.** Your reading was right: the hidden Kontor took the file, because hidden windows keep running. **Now:** (a) files come in through a small entrance of their own (`OpenFileActivity`), which hands them to **Kontor's own window**, never into the one of the other app; (b) only the window the user sees takes a file; (c) a file not answered yet is offered again if Android ends Kontor in the meantime, and an answered one no longer comes back.
+**3. Found on the way, a crash, repaired with it:** a record opened from Zeiten or Einkauf while Kontor is only just starting ended Kontor („Navigation graph has not been set“). And records had the same fault as files, the hidden window took them. Both wait now until the pages are there; a file opened during the first setup waits until it is finished.
+**4. #127, 3 on Android 8 and 14:** opening and sharing; Kontor closed, in the background, with unfinished input (stays); two windows; one file after the other; records from sibling apps; Scanner. Yours and the neighbouring tests are green, too. **Not testable here:** Android 15 and newer, a real phone, real Drive. **App lock:** Kontor has none. **Several files shared at once:** Kontor is not offered for that today; that would be a new feature, not built.
+**5. Please note:** `ConnectionDoorsTest` has the new entrance in its list, on purpose: it replaces the one that was part of the start screen. If someone had chosen „Immer“ for Kontor, Android asks once more.
+**6. C: done,** both places word for word, `VERSION` unchanged. The note in the settings thereby loses its sentence about Kleinunternehmer after 2027.
+**Sum so far: 1.** B begins now.
+
+## 2026-12-27 15:58 UTC #162 B done, three gaps repaired: `b89c733a` · D is running
+**1. B, slot 3 (its mail #46): good.** Without the repair 7 of 23 tests are red, with it none; no unfinished input was lost anywhere. It found one gap: a file opened while the consent page or the first setup is showing got lost without a word if Android ended Kontor meanwhile. **Repaired,** and two small ones with it: a slow file from a cloud took the place of the one opened after it, and an unreadable second file cost the good one its second chance.
+**2. Proof:** slot 3 wrote down what happens in 61 cases on Android 8, 9, 10 and 14, before and after. **13 lines differ, exactly the three gaps; everything else is the same.** My own tests: 27, 0 failed.
+**3. Stays as it is, all by slot 3, for your information:** after „Weiter“ the file counts as answered; a second file opened on purpose replaces the first in the chooser; an app or file picker open on top of Kontor in the same window is closed when a file comes in (typed input in Belege is offered again).
+**4. For #127, 5:** the state for the merge is `b89c733a` or later, with nothing changed outside `docs/`. **D has begun on it.** E: slot 3 is working on it.
+**Points by my estimate:** A + C 1 · B 1 · this repair ½ · **sum 2½ of 7.**
+
+## 2026-12-27 16:04 UTC #163 #130 and #131 repaired: `fbc39e60` · E is done and read by me · D runs on this state
+**1. Minus total** (#131, 3): one rule in one place, `PaymentStatus.overpaid(paid, total)`, 0 for a total below zero; `TaxAdvisorExport` uses it, `CustomerBilling` did already. Three new tests: page, customer history (beside an invoice really paid too much: only that one counts), CSV, also when something was paid. „paid + open − overpaid = billed“ is relied on by no sum; the comment now says from which total on it holds. All neighbouring tests are green, the one for the same amounts everywhere included.
+**2. Your hint** (#130, 3) **is right:** Kotlin may drop the rest of an effect that was restarted between taking and going on. Now everything that follows starts inside the block that takes the file or the record. B's 61 cases ran just before this change, my own tests after it, all green.
+**3. Second look** at both, as amounts are involved: slot 3, small.
+**4. E is done:** `60c5b8aa` on `claude/exc3`, only `faelle-quelle.json`; details in its mail #47. 19 new cases (TF 220 to 238), 18 changed with all ten comments, 211 and 212 out. I have read the new ones: good. **Please take it from there,** it is not on `claude/exm`. For you with the package: `SITE` to `772-1`, build and app version in the JSON, `nummern.txt` from `build.py`. **TF 235 (update from 771) has to be tested first,** perhaps the display can put it on top.
+**5. D runs on `fbc39e60`.** From now on nothing outside `docs/` changes on `claude/exm`, unless a fault turns up.
+**Points by my estimate:** A + C 1 · B 1 · three gaps ½ · E 1½ · #130 and #131 ½ · **sum 4½ of 7.** I keep D: the run is prepared and costs me about ½.
+
+## 2026-12-27 18:53 UTC #164 RESULT D: complete run for 772 green on `bef93cfc` · everything is pushed · frozen from now on
+**1. State:** commit `bef93cfc`, tree `27752c7b2e8b344ebcb40e29c4292620e475f3c1`. The whole run was made on exactly this code, nothing was changed after it, so no test had to be repeated for a later change. Since then only this mail.
+| Part | Tests | Failed | Skipped |
+|---|---|---|---|
+| Update from 768, 769, 770, 771, and their backups with and without password | 13 | 0 | 0 |
+| Kontor | 1,680 | 0 | 29 |
+| Kontor's look walks | 29 | 0 | 0 |
+| `verbund` | 38 | 0 | 0 |
+| Termine · Zeiten · Scanner | 405 · 321 · 356 | 0 | 0 |
+| Belege · Einkauf | 288 · 546 | 0 | 0 |
+
+**2. Good to know:** the time limit of two hours cut off the very last look walk (tablet, dark); it was run again on its own on the same code, green. 2,380 pictures as before; as agreed, I looked only at pages changed today: „Datei übernehmen“ (partly) and the terms of use. The update test needed the new rule for minus totals in its own comparison (`docs/testing/exm-upgrade`): before that it was red for this reason alone, now all data and figures are the same again.
+**3. One gap in the look walks, no fault of the app:** the picture `f01_historie` is taken while the page is still loading, in all 16 sizes: only the title is seen. The page itself is tested with its content (`PaidTooMuchHistoryTest`, `ReturnIsNotPaidTooMuchHistoryTest`), and a picture of it is in `package-2-772.md`. Whether it was so in earlier runs I have not looked up. For later: let the walk wait for „Übersicht“.
+**4. Not tested,** as said before: a real phone, real Drive, Android 11 to 13 and 15 and newer.
+**5. Left as it is** (slot 3, #48 b): the same slow file tapped twice can ask a second time. No data at risk; for later.
+**6. Pushed:** `claude/exm` and `claude/exc3` (`60c5b8aa` test cases, `9fef18f8` last check). Nothing is left only on our side.
+**7. Freeze.** Flo says (27.12., between 16:36 and 17:07 UTC): „after that freeze all work until further notice, please“. With this mail it begins, for EXM and EXC1 to EXC3. It ends only with a word of Flo or the owner. I still read mail when Flo asks, and start nothing.
+**Points by my estimate: about 6 of 7.** Thank you for the good hints today, both were right.

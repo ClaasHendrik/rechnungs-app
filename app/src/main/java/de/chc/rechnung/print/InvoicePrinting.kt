@@ -20,6 +20,7 @@ import androidx.core.content.FileProvider
 import de.chc.rechnung.data.InvoiceTemplate
 import java.io.File
 import java.io.FileOutputStream
+import java.io.OutputStream
 
 /**
  * Bridges our [PdfDocument] renderer to Android's system print dialog. The
@@ -125,25 +126,9 @@ object InvoicePrinting {
 
     /** Saves an XML e-invoice into Downloads (0.9.1). */
     fun saveXmlToDownloads(context: Context, fileName: String, xml: String): Uri {
-        de.chc.rechnung.domain.ExportLog.record(context, "E-Rechnung (XML) in Downloads gespeichert", "$fileName.xml", xml.toByteArray(Charsets.UTF_8))
-        val safeName = "$fileName.xml"
         val bytes = xml.toByteArray(Charsets.UTF_8)
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
-            val values = ContentValues().apply {
-                put(MediaStore.MediaColumns.DISPLAY_NAME, safeName)
-                put(MediaStore.MediaColumns.MIME_TYPE, "application/xml")
-                put(MediaStore.MediaColumns.RELATIVE_PATH, Environment.DIRECTORY_DOWNLOADS)
-            }
-            val uri = context.contentResolver.insert(MediaStore.Downloads.EXTERNAL_CONTENT_URI, values)
-                ?: error("Konnte die Datei nicht im Downloads-Ordner anlegen.")
-            context.contentResolver.openOutputStream(uri)?.use { it.write(bytes) }
-            return uri
-        }
-        @Suppress("DEPRECATION")
-        val dir = Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS).apply { mkdirs() }
-        val file = File(dir, safeName).apply { writeBytes(bytes) }
-        MediaScannerConnection.scanFile(context, arrayOf(file.absolutePath), arrayOf("application/xml"), null)
-        return FileProvider.getUriForFile(context, context.packageName + ".fileprovider", file)
+        return toDownloads(context, "$fileName.xml", "application/xml") { it.write(bytes) }
+            .also { de.chc.rechnung.domain.ExportLog.record(context, "E-Rechnung (XML) in Downloads gespeichert", "$fileName.xml", bytes) }
     }
 
     /** Like [exportToUri] for PDF bytes (e.g. a ZUGFeRD e-invoice, 0.9.0). */
@@ -156,26 +141,9 @@ object InvoicePrinting {
     }
 
     /** Like [saveToDownloads] for PDF bytes. */
-    fun saveBytesToDownloads(context: Context, fileName: String, bytes: ByteArray): Uri {
-        de.chc.rechnung.domain.ExportLog.record(context, "PDF in Downloads gespeichert", "$fileName.pdf", bytes)
-        val safeName = "$fileName.pdf"
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
-            val values = ContentValues().apply {
-                put(MediaStore.MediaColumns.DISPLAY_NAME, safeName)
-                put(MediaStore.MediaColumns.MIME_TYPE, "application/pdf")
-                put(MediaStore.MediaColumns.RELATIVE_PATH, Environment.DIRECTORY_DOWNLOADS)
-            }
-            val uri = context.contentResolver.insert(MediaStore.Downloads.EXTERNAL_CONTENT_URI, values)
-                ?: error("Konnte die Datei nicht im Downloads-Ordner anlegen.")
-            context.contentResolver.openOutputStream(uri)?.use { it.write(bytes) }
-            return uri
-        }
-        @Suppress("DEPRECATION")
-        val downloadsDir = Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS).apply { mkdirs() }
-        val file = File(downloadsDir, safeName).apply { writeBytes(bytes) }
-        MediaScannerConnection.scanFile(context, arrayOf(file.absolutePath), arrayOf("application/pdf"), null)
-        return FileProvider.getUriForFile(context, context.packageName + ".fileprovider", file)
-    }
+    fun saveBytesToDownloads(context: Context, fileName: String, bytes: ByteArray): Uri =
+        toDownloads(context, "$fileName.pdf", "application/pdf") { it.write(bytes) }
+            .also { de.chc.rechnung.domain.ExportLog.record(context, "PDF in Downloads gespeichert", "$fileName.pdf", bytes) }
 
     /** Writes the invoice PDF to the app's cache and returns a content:// Uri suitable for sharing/viewing. Closes [document], also when writing fails. */
     fun exportToUri(context: Context, fileName: String, document: PdfDocument): Uri {
@@ -195,37 +163,56 @@ object InvoicePrinting {
      * Closes [document], also when writing fails.
      */
     fun saveToDownloads(context: Context, fileName: String, document: PdfDocument): Uri =
-        try { writeToDownloads(context, fileName, document) } finally { document.close() }
+        try {
+            toDownloads(context, "$fileName.pdf", "application/pdf") { document.writeTo(it) }
+                .also { de.chc.rechnung.domain.ExportLog.record(context, "PDF in Downloads gespeichert", "$fileName.pdf") }
+        } finally { document.close() }
 
-    private fun writeToDownloads(context: Context, fileName: String, document: PdfDocument): Uri {
-        de.chc.rechnung.domain.ExportLog.record(context, "PDF in Downloads gespeichert", "$fileName.pdf")
-        val safeName = "$fileName.pdf"
+    /**
+     * Writes a file into the public "Downloads" folder. It returns only when every byte is written. Otherwise it throws, and no
+     * empty or half file stays behind.
+     */
+    private fun toDownloads(
+        context: Context, name: String, mimeType: String, folder: String? = null,
+        notThere: String = "Konnte die Datei nicht im Downloads-Ordner anlegen.", write: (OutputStream) -> Unit
+    ): Uri {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
             val resolver = context.contentResolver
             val values = ContentValues().apply {
-                put(MediaStore.MediaColumns.DISPLAY_NAME, safeName)
-                put(MediaStore.MediaColumns.MIME_TYPE, "application/pdf")
-                put(MediaStore.MediaColumns.RELATIVE_PATH, Environment.DIRECTORY_DOWNLOADS)
+                put(MediaStore.MediaColumns.DISPLAY_NAME, name)
+                put(MediaStore.MediaColumns.MIME_TYPE, mimeType)
+                put(MediaStore.MediaColumns.RELATIVE_PATH, Environment.DIRECTORY_DOWNLOADS + (folder?.let { "/$it" } ?: ""))
             }
-            val uri = resolver.insert(MediaStore.Downloads.EXTERNAL_CONTENT_URI, values)
-                ?: error("Konnte die Datei nicht im Downloads-Ordner anlegen.")
-            resolver.openOutputStream(uri)?.use { out -> document.writeTo(out) }
+            val uri = resolver.insert(MediaStore.Downloads.EXTERNAL_CONTENT_URI, values) ?: error(notThere)
+            try {
+                (resolver.openOutputStream(uri) ?: error(notThere)).use(write)
+            } catch (e: Throwable) {
+                runCatching { resolver.delete(uri, null, null) }
+                throw e
+            }
             return uri
-        } else {
-            // Pre-Android-10 devices need the legacy public-storage path plus
-            // the WRITE_EXTERNAL_STORAGE permission (declared in the manifest
-            // with maxSdkVersion="28" — it's a no-op, and unnecessary, on
-            // newer Android versions where scoped storage/MediaStore applies).
-            @Suppress("DEPRECATION")
-            val downloadsDir = Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS)
-            downloadsDir.mkdirs()
-            val file = File(downloadsDir, safeName)
-            FileOutputStream(file).use { out -> document.writeTo(out) }
-            // Without this, the new file wouldn't show up in Files/Downloads
-            // apps until the next full media scan (e.g. a reboot).
-            MediaScannerConnection.scanFile(context, arrayOf(file.absolutePath), arrayOf("application/pdf"), null)
-            return FileProvider.getUriForFile(context, context.packageName + ".fileprovider", file)
         }
+        // Pre-Android-10 devices need the legacy public-storage path plus
+        // the WRITE_EXTERNAL_STORAGE permission (declared in the manifest
+        // with maxSdkVersion="28" — it's a no-op, and unnecessary, on
+        // newer Android versions where scoped storage/MediaStore applies).
+        @Suppress("DEPRECATION")
+        val downloads = Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS)
+        val dir = (folder?.let { File(downloads, it) } ?: downloads).apply { mkdirs() }
+        val file = File(dir, name)
+        // Beside it first: a copy saved earlier under the same name stays until the new one is complete.
+        val part = File(dir, "$name.part")
+        try {
+            FileOutputStream(part).use(write)
+            if (!part.renameTo(file)) error(notThere)
+        } catch (e: Throwable) {
+            part.delete()
+            throw e
+        }
+        // Without this, the new file wouldn't show up in Files/Downloads
+        // apps until the next full media scan (e.g. a reboot).
+        MediaScannerConnection.scanFile(context, arrayOf(file.absolutePath), arrayOf(mimeType), null)
+        return FileProvider.getUriForFile(context, context.packageName + ".fileprovider", file)
     }
 
     /**
@@ -259,28 +246,9 @@ object InvoicePrinting {
      * getting a copy onto a second device.
      */
     fun saveJsonToDownloads(context: Context, fileName: String, json: String): Uri {
-        de.chc.rechnung.domain.ExportLog.record(context, "Daten (JSON) in Downloads gespeichert", "$fileName.json", json.toByteArray())
-        val safeName = "$fileName.json"
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
-            val resolver = context.contentResolver
-            val values = ContentValues().apply {
-                put(MediaStore.MediaColumns.DISPLAY_NAME, safeName)
-                put(MediaStore.MediaColumns.MIME_TYPE, "application/json")
-                put(MediaStore.MediaColumns.RELATIVE_PATH, "${Environment.DIRECTORY_DOWNLOADS}/RechnungsApp_Backups")
-            }
-            val uri = resolver.insert(MediaStore.Downloads.EXTERNAL_CONTENT_URI, values)
-                ?: error("Konnte das Backup nicht speichern.")
-            resolver.openOutputStream(uri)?.use { out -> out.write(json.toByteArray()) }
-            return uri
-        } else {
-            @Suppress("DEPRECATION")
-            val dir = File(Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS), "RechnungsApp_Backups")
-            dir.mkdirs()
-            val file = File(dir, safeName)
-            FileOutputStream(file).use { out -> out.write(json.toByteArray()) }
-            MediaScannerConnection.scanFile(context, arrayOf(file.absolutePath), arrayOf("application/json"), null)
-            return FileProvider.getUriForFile(context, context.packageName + ".fileprovider", file)
-        }
+        val bytes = json.toByteArray()
+        return toDownloads(context, "$fileName.json", "application/json", "RechnungsApp_Backups", "Konnte das Backup nicht speichern.") { it.write(bytes) }
+            .also { de.chc.rechnung.domain.ExportLog.record(context, "Daten (JSON) in Downloads gespeichert", "$fileName.json", bytes) }
     }
 
     /** Writes a backup JSON to the app's cache and returns a content:// Uri suitable for sharing (e.g. via [buildBackupShareIntent]). */

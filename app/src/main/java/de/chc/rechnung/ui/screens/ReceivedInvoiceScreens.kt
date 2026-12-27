@@ -171,8 +171,8 @@ fun ReceivedInvoiceScreen(id: Long, onBack: () -> Unit) {
                         // 722: print view of the e-invoice (an XRechnung is XML nobody can read).
                         TopBarAction(Icons.Filled.Print, "Lesefassung (PDF)", {
                             scope.launch {
-                                val bytes = withContext(Dispatchers.IO) { ReceivedInvoices.printView(app, r) }
-                                if (bytes != null) {
+                                de.chc.rechnung.ui.pdfOrSay({ toastOnMain(context, it, long = true) }) {
+                                    val bytes = withContext(Dispatchers.IO) { ReceivedInvoices.printView(app, r) } ?: error("no print view")
                                     val f = ShareHelper.cacheFile(context, de.chc.rechnung.print.ReceivedInvoicePdfRenderer.fileName(r.storedName)).apply { writeBytes(bytes) }
                                     ShareHelper.share(context, f, "application/pdf", "Lesefassung Rechnung ${r.number} – ${r.sellerName}")
                                 }

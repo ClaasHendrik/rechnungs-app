@@ -243,13 +243,14 @@ fun OrderEditorScreen(orderId: Long, onDone: () -> Unit, onOpenInvoice: (Long) -
                 app.orderRepository.step(id, today.takeIf { confirmed }, today.takeIf { onWay }, today.takeIf { delivered }).also { showStages(it.after); discardUnfinished() }
             }.getOrElse { e ->
                 if (e is kotlin.coroutines.cancellation.CancellationException) throw e
+                if (e is de.chc.rechnung.domain.OrderRepository.NotChanged) { messageFixed = e.message; return@launch }
                 android.widget.Toast.makeText(context, de.chc.rechnung.ui.components.failureText(e, "Status nicht gesetzt", "Status nicht gesetzt. Bitte versuchen Sie es noch einmal."), android.widget.Toast.LENGTH_LONG).show()
                 return@launch
             }
             // Outside the block above: leaving the page while the message shows is no failed status. A date that was there already: nothing to take back.
             if (undoMessage != null && step.after != step.before) snackbar.showUndo(undoMessage, onFailed = {
                 android.widget.Toast.makeText(context, "Rückgängig machen hat nicht geklappt", android.widget.Toast.LENGTH_LONG).show()
-            }) { app.orderRepository.undo(step)?.let(::showStages) }
+            }) { try { app.orderRepository.undo(step)?.let(::showStages) } catch (e: de.chc.rechnung.domain.OrderRepository.NotChanged) { messageFixed = e.message } }
         }
     }
 
@@ -276,20 +277,22 @@ fun OrderEditorScreen(orderId: Long, onDone: () -> Unit, onOpenInvoice: (Long) -
                     if (customerId != null && lines.isNotEmpty()) {
                         de.chc.rechnung.ui.components.TopBarAction(androidx.compose.material.icons.Icons.Filled.Description, "Lieferschein", {
                             scope.launch {
-                                val id = persistOrSay() ?: return@launch
-                                val data = de.chc.rechnung.print.DeliveryNotePdfRenderer.load(app, id) ?: return@launch
-                                if (deliveryNoteNumber == null) {
-                                    deliveryNoteNumber = data.number
-                                    discardUnfinished()
-                                    android.widget.Toast.makeText(context, "Lieferschein ${data.number} erstellt – der Auftrag ist jetzt festgeschrieben.", android.widget.Toast.LENGTH_LONG).show()
+                                de.chc.rechnung.ui.pdfOrSay({ android.widget.Toast.makeText(context, it, android.widget.Toast.LENGTH_LONG).show() }) {
+                                    val id = persistOrSay() ?: return@launch
+                                    val data = de.chc.rechnung.print.DeliveryNotePdfRenderer.load(app, id) ?: return@launch
+                                    if (deliveryNoteNumber == null) {
+                                        deliveryNoteNumber = data.number
+                                        discardUnfinished()
+                                        android.widget.Toast.makeText(context, "Lieferschein ${data.number} erstellt – der Auftrag ist jetzt festgeschrieben.", android.widget.Toast.LENGTH_LONG).show()
+                                    }
+                                    val uri = de.chc.rechnung.print.InvoicePrinting.exportToUri(context, data.fileBaseName, de.chc.rechnung.print.DeliveryNotePdfRenderer.render(data))
+                                    val intent = android.content.Intent(android.content.Intent.ACTION_SEND).apply {
+                                        type = "application/pdf"
+                                        putExtra(android.content.Intent.EXTRA_STREAM, uri)
+                                        addFlags(android.content.Intent.FLAG_GRANT_READ_URI_PERMISSION)
+                                    }
+                                    context.startActivity(android.content.Intent.createChooser(intent, "Lieferschein drucken oder teilen"))
                                 }
-                                val uri = de.chc.rechnung.print.InvoicePrinting.exportToUri(context, data.fileBaseName, de.chc.rechnung.print.DeliveryNotePdfRenderer.render(data))
-                                val intent = android.content.Intent(android.content.Intent.ACTION_SEND).apply {
-                                    type = "application/pdf"
-                                    putExtra(android.content.Intent.EXTRA_STREAM, uri)
-                                    addFlags(android.content.Intent.FLAG_GRANT_READ_URI_PERMISSION)
-                                }
-                                context.startActivity(android.content.Intent.createChooser(intent, "Lieferschein drucken oder teilen"))
                             }
                         })
                     }
@@ -375,12 +378,12 @@ fun OrderEditorScreen(orderId: Long, onDone: () -> Unit, onOpenInvoice: (Long) -
             if (savedId != 0L) {
                 HorizontalDivider()
                 Text("Status", fontWeight = FontWeight.Bold)
-                Text("Die Bestätigung lässt sich nicht zurücknehmen. „Unterwegs“ und „Geliefert“ können Sie direkt nach dem Setzen rückgängig machen.", style = MaterialTheme.typography.bodySmall)
-                StageRow("Bestätigt (festschreiben)", bestaetigtAt) { pendingStage = null; showFixDialog = true }
-                StageRow("Unterwegs", unterwegsAt) {
+                if (cancelledAt == null) Text("Die Bestätigung lässt sich nicht zurücknehmen. „Unterwegs“ und „Geliefert“ können Sie direkt nach dem Setzen rückgängig machen.", style = MaterialTheme.typography.bodySmall)
+                StageRow("Bestätigt (festschreiben)", bestaetigtAt, cancelledAt == null) { pendingStage = null; showFixDialog = true }
+                StageRow("Unterwegs", unterwegsAt, cancelledAt == null) {
                     if (bestaetigtAt == null) { pendingStage = "Unterwegs"; showFixDialog = true } else markStage("Als unterwegs markiert", onWay = true)
                 }
-                StageRow("Geliefert", geliefertAt) {
+                StageRow("Geliefert", geliefertAt, cancelledAt == null) {
                     if (bestaetigtAt == null) { pendingStage = "Geliefert"; showFixDialog = true } else markStage("Als geliefert markiert", delivered = true)
                 }
                 if (invoiceId != null) {
@@ -402,7 +405,11 @@ fun OrderEditorScreen(orderId: Long, onDone: () -> Unit, onOpenInvoice: (Long) -
                     OutlinedButton(
                         onClick = {
                             if (zeitenMoved && projectId == null) de.chc.rechnung.verbund.ZeitenMoved.openZeitenApp(zCtx, orderId = savedId)
-                            else scope.launch { val pid = projectId ?: de.chc.rechnung.zeiten.Zeiten.projectFromOrder(app, savedId); kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Main) { onOpenProject(pid) } }
+                            else scope.launch {
+                                val pid = projectId ?: try { app.orderRepository.from(savedId) { de.chc.rechnung.zeiten.Zeiten.projectFromOrder(app, savedId) } }
+                                    catch (e: de.chc.rechnung.domain.OrderRepository.NotChanged) { messageFixed = e.message; return@launch }
+                                kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Main) { onOpenProject(pid) }
+                            }
                         },
                         modifier = Modifier.actionButton()
                     ) { de.chc.rechnung.ui.components.FitText(if (projectId != null) "Projekt öffnen (Zeiten)" else if (zeitenMoved) "In Zeiten & Projekte erfassen" else "Zeiten erfassen – Projekt anlegen") }
@@ -457,13 +464,14 @@ fun OrderEditorScreen(orderId: Long, onDone: () -> Unit, onOpenInvoice: (Long) -
             title = "Stornieren und als neuen Auftrag kopieren?",
             confirmLabel = "Stornieren und kopieren",
             onConfirm = {
-                showCancelDialog = false
-                scope.launch {
-                    val r = app.orderRepository.cancelAndCopy(savedId)
+                // The second of two quick taps comes before the page is drawn again.
+                if (showCancelDialog) scope.launch {
+                    val r = try { app.orderRepository.cancelAndCopy(savedId) } catch (e: de.chc.rechnung.domain.OrderRepository.NotChanged) { messageFixed = e.message; return@launch }
                     discardUnfinished()
                     if (r.issuedInvoiceId != null) android.widget.Toast.makeText(context, "Die Rechnung zu diesem Auftrag ist schon abgeschlossen. Bitte unter Rechnungen stornieren.", android.widget.Toast.LENGTH_LONG).show()
                     onOpenOrder(r.newOrderId)
                 }
+                showCancelDialog = false
             },
             onDismiss = { showCancelDialog = false }
         ) {
@@ -560,14 +568,15 @@ private fun FixedOrderLine(line: EditableOrderLine) {
     }
 }
 
+/** [possible]: a cancelled order takes no step any more. */
 @Composable
-private fun StageRow(label: String, at: LocalDate?, onMark: () -> Unit) {
+private fun StageRow(label: String, at: LocalDate?, possible: Boolean, onMark: () -> Unit) {
     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
         Column {
             Text(label)
             at?.let { Text(it.format(java.time.format.DateTimeFormatter.ofPattern("dd.MM.yyyy")), style = MaterialTheme.typography.bodySmall) }
         }
-        Switch(checked = at != null, enabled = at == null, onCheckedChange = { if (it) onMark() })
+        Switch(checked = at != null, enabled = possible && at == null, onCheckedChange = { if (it) onMark() })
     }
 }
 

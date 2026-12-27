@@ -1,5 +1,6 @@
 package de.chc.rechnung.data
 
+import androidx.room.ColumnInfo
 import androidx.room.Dao
 import androidx.room.Entity
 import androidx.room.ForeignKey
@@ -30,8 +31,12 @@ data class Reminder(
     val deadline: LocalDate,
     /** Reminder fee requested in the letter (0 = none). Not added to the invoice itself. */
     val fee: Double = 0.0,
-    /** Open amount of the invoice when the letter was written (as printed). */
-    val openAmount: Double = 0.0
+    /** What the letter asks for without the fee (as printed): the open amount of the invoice, with instalments only what was due. */
+    val openAmount: Double = 0.0,
+    /** Schema 45: the oldest open instalment when the letter was written. Empty: one payment, or a letter from before. */
+    @ColumnInfo(defaultValue = "NULL") val firstInstallment: Int? = null,
+    /** Schema 45: what was open beside [openAmount] and by plan only due later (as printed). */
+    @ColumnInfo(defaultValue = "0") val laterAmount: Double = 0.0
 ) {
     val title: String get() = levelTitle(level)
 

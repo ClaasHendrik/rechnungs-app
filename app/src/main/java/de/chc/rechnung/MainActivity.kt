@@ -14,6 +14,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.lifecycle.lifecycleScope
+import androidx.lifecycle.withResumed
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import androidx.compose.material.icons.Icons
@@ -66,7 +67,10 @@ class MainActivity : ComponentActivity() {
         // Re-add before public launch (see docs/decisions-log.md, 21.11.2026) - needs
         // `import android.view.WindowManager` back plus:
         // window.setFlags(WindowManager.LayoutParams.FLAG_SECURE, WindowManager.LayoutParams.FLAG_SECURE)
-        IncomingFiles.offer(intent)
+        // 772: only on a real start. Android repeats the old request when it rebuilds the window or reopens it from the
+        // overview; a file still waiting for an answer comes back through „openFile“ in RechnungAppRoot.
+        if (savedInstanceState == null) { if ((intent.flags and android.content.Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY) == 0) offerFile(IncomingFiles.fileOf(intent)) }
+        else offerFile(IncomingFiles.waitingIn(savedInstanceState))
         // 745: module switch „Belege & Ausgaben“ (stored choice, or "auto" = on if receipts already exist).
         lifecycleScope.launch {
             val a = application as RechnungApp
@@ -98,7 +102,17 @@ class MainActivity : ComponentActivity() {
 
     override fun onNewIntent(intent: android.content.Intent) {
         super.onNewIntent(intent)
-        IncomingFiles.offer(intent)
+        offerFile(IncomingFiles.fileOf(intent))
+    }
+
+    /** The file this window brought along. */
+    private var broughtFile: android.net.Uri? = null
+    private fun offerFile(uri: android.net.Uri?) { if (uri != null) { broughtFile = uri; IncomingFiles.uri.value = uri } }
+
+    /** Nobody has taken the file yet (consent page, first setup): it must not get lost if Android ends Kontor now. */
+    override fun onSaveInstanceState(outState: Bundle) {
+        super.onSaveInstanceState(outState)
+        if (broughtFile != null && broughtFile == IncomingFiles.uri.value) outState.putParcelable(IncomingFiles.EXTRA_FILE, broughtFile)
     }
 
     override fun dispatchKeyEvent(event: KeyEvent): Boolean {
@@ -139,23 +153,36 @@ internal fun RechnungAppRoot() {
     val incomingScope = androidx.compose.runtime.rememberCoroutineScope()
     // A sibling app (Zeiten) asked to open one record (S, verbund/OpenRecordActivity; checked there).
     val openRecord by de.chc.rechnung.verbund.OpenRecordActivity.pending.collectAsState()
+    // 772: there can be two Kontor windows (its own and one inside a sibling app). Hidden windows keep running, so only the
+    // one the user looks at may take a file or a record; before, the hidden one took it and the user saw nothing.
+    // And only once the pages exist (they come after the first setup and the settings): Kontor crashed on a jump before that.
+    val lifecycle = androidx.lifecycle.compose.LocalLifecycleOwner.current.lifecycle
+    // Everything that follows from taking it has to start inside [take]: taking it restarts the effect, which may end right after.
+    suspend fun whenSeenAndReady(take: () -> Unit) { navController.currentBackStackEntryFlow.first(); lifecycle.withResumed { take() } }
     LaunchedEffect(openRecord) {
-        val (kind, id) = openRecord ?: return@LaunchedEffect
-        de.chc.rechnung.verbund.OpenRecordActivity.pending.value = null
-        navController.go(when (kind) {
-            de.chc.verbund.KontorZeitenContract.KIND_OFFER -> Screen.OfferEditor.withId(id)
-            de.chc.verbund.KontorZeitenContract.KIND_ORDER -> Screen.OrderEditor.withId(id)
-            de.chc.verbund.KontorZeitenContract.KIND_RECEIVED_INVOICE -> Screen.ReceivedInvoice.withId(id)
-            else -> Screen.InvoiceEditor.withId(id)
-        })
+        val record = openRecord ?: return@LaunchedEffect
+        val (kind, id) = record
+        whenSeenAndReady {
+            if (de.chc.rechnung.verbund.OpenRecordActivity.pending.compareAndSet(record, null)) navController.go(when (kind) {
+                de.chc.verbund.KontorZeitenContract.KIND_OFFER -> Screen.OfferEditor.withId(id)
+                de.chc.verbund.KontorZeitenContract.KIND_ORDER -> Screen.OrderEditor.withId(id)
+                de.chc.verbund.KontorZeitenContract.KIND_RECEIVED_INVOICE -> Screen.ReceivedInvoice.withId(id)
+                else -> Screen.InvoiceEditor.withId(id)
+            })
+        }
     }
-    LaunchedEffect(incoming) {
-        val uri = incoming ?: return@LaunchedEffect
-        IncomingFiles.uri.value = null
-        // Z 749: resetting the flow above restarts this effect; the read runs in the root scope so it is not cancelled midway.
+    // The file the user has not decided about yet: offered again if Android ends Kontor in the meantime.
+    var openFile by androidx.compose.runtime.saveable.rememberSaveable { androidx.compose.runtime.mutableStateOf<android.net.Uri?>(null) }
+    LaunchedEffect(Unit) { openFile?.let { IncomingFiles.uri.compareAndSet(null, it) } }
+    fun takeFile(uri: android.net.Uri) {
+        if (!IncomingFiles.uri.compareAndSet(uri, null)) return
+        openFile = uri
+        // Z 749: the read runs in the root scope so it is not cancelled midway.
         incomingScope.launch {
+            // A file already in the chooser stays the open one.
+            fun failed(text: String) { if (openFile == uri) openFile = eingangDatei?.uri; android.widget.Toast.makeText(ctx, text, android.widget.Toast.LENGTH_LONG).show() }
             if (uri.scheme != android.content.ContentResolver.SCHEME_CONTENT) {
-                android.widget.Toast.makeText(ctx, "Diese Datei kann nicht übernommen werden. Bitte über „Teilen“ aus der anderen App senden.", android.widget.Toast.LENGTH_LONG).show()
+                failed("Diese Datei kann nicht übernommen werden. Bitte über „Teilen“ aus der anderen App senden.")
                 return@launch
             }
             val (bytes, name) = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
@@ -172,16 +199,23 @@ internal fun RechnungAppRoot() {
                 b to n
             }
             if (bytes == null) {
-                android.widget.Toast.makeText(ctx, "Die Datei konnte nicht gelesen werden (oder ist größer als 20 MB).", android.widget.Toast.LENGTH_LONG).show()
+                failed("Die Datei konnte nicht gelesen werden (oder ist größer als 20 MB).")
                 return@launch
             }
             // ---- Z 749 (M #12): any shared file – Kontor guesses what it is, the user picks where it goes.
-            eingangDatei = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Default) { de.chc.rechnung.eingang.ui.eingangLesen(uri, name, bytes) }
+            val read = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Default) { de.chc.rechnung.eingang.ui.eingangLesen(uri, name, bytes) }
+            // A slow file must not replace the one opened after it. While that one is still being read, it is shown until then:
+            // the later one may turn out unreadable.
+            if (eingangDatei != null && openFile != uri) return@launch
+            if (openFile == null) openFile = uri
+            eingangDatei = read
         }
     }
+    LaunchedEffect(incoming) { incoming?.let { uri -> whenSeenAndReady { takeFile(uri) } } }
     eingangDatei?.let { d ->
-        de.chc.rechnung.eingang.ui.EingangAuswahl(d, belege = de.chc.rechnung.Modules.belege, onDismiss = { eingangDatei = null }) { ziel ->
+        de.chc.rechnung.eingang.ui.EingangAuswahl(d, belege = de.chc.rechnung.Modules.belege, onDismiss = { eingangDatei = null; openFile = null }) { ziel ->
             eingangDatei = null
+            openFile = null
             val E = de.chc.rechnung.eingang.Eingang
             when (ziel) {
                 de.chc.rechnung.eingang.Eingang.Ziel.E_RECHNUNG -> incomingScope.launch {
@@ -615,7 +649,7 @@ internal fun RechnungAppRoot() {
                 OrderEditorScreen(
                     orderId = id,
                     onDone = { navController.back() },
-                    onOpenInvoice = openInvoiceOfOrder(navController),
+                    onOpenInvoice = openStoredInvoice(navController),
                     onOpenOrder = { newId -> navController.back(); navController.go(Screen.OrderEditor.withId(newId)) },
                     onOpenProject = { projectId -> navController.go(Screen.ZeitenProject.withId(projectId)) }
                 )
@@ -640,7 +674,7 @@ internal fun RechnungAppRoot() {
                 CustomerHistoryScreen(
                     customerId = id,
                     onBack = { navController.back() },
-                    onOpenInvoice = { invoiceId -> navController.go(Screen.InvoicePreview.withId(invoiceId)) },
+                    onOpenInvoice = openStoredInvoice(navController),
                     onOpenImported = { invoiceId -> navController.go(Screen.ImportedInvoice.withId(invoiceId)) },
                     onImport = { cid -> navController.go(Screen.ImportInvoice.withCustomer(cid)) },
                     onOpenProject = { projectId -> navController.go(Screen.ZeitenProject.withId(projectId)) },
@@ -866,7 +900,7 @@ private fun OrdersTwoPane(navController: NavHostController, listWidth: androidx.
                     PersistentEditor("order", id, { stack.pop() }, storeKey = "draft:orders:$entry") { OrderEditorScreen(
                         orderId = id,
                         onDone = { stack.pop() },
-                        onOpenInvoice = openInvoiceOfOrder(navController),
+                        onOpenInvoice = openStoredInvoice(navController),
                         onOpenOrder = { newId -> stack.reset("editor:$newId") },
                         onOpenProject = { projectId -> navController.go(Screen.ZeitenProject.withId(projectId)) }
                     ) }
@@ -905,7 +939,7 @@ private fun CustomersTwoPane(navController: NavHostController, listWidth: androi
                         "history" -> CustomerHistoryScreen(
                             customerId = id,
                             onBack = { stack.pop() },
-                            onOpenInvoice = { invoiceId -> navController.go(Screen.InvoicePreview.withId(invoiceId)) },
+                            onOpenInvoice = openStoredInvoice(navController),
                             onOpenImported = { invoiceId -> navController.go(Screen.ImportedInvoice.withId(invoiceId)) },
                             onImport = { cid -> navController.go(Screen.ImportInvoice.withCustomer(cid)) },
                             onOpenProject = { projectId -> navController.go(Screen.ZeitenProject.withId(projectId)) },
@@ -1004,11 +1038,11 @@ private fun InvoiceEditorScreenRoute(navController: NavHostController) {
 }
 
 /**
- * „Rechnung öffnen“ in an order (772): without a number the invoice opens in the editor, where it can be finished; with
- * one its preview opens. The page of the order can still know a draft that has been deleted since: that one is not opened.
+ * An invoice opened from an order or from a customer's history (772): without a number it opens in the editor, where it can be
+ * finished; with one its preview opens. The page can still know a draft that has been deleted since: that one is not opened.
  */
 @Composable
-private fun openInvoiceOfOrder(navController: NavHostController): (Long) -> Unit {
+private fun openStoredInvoice(navController: NavHostController): (Long) -> Unit {
     val app = de.chc.rechnung.ui.rechnungApp()
     val scope = androidx.compose.runtime.rememberCoroutineScope()
     return { id ->
@@ -1085,19 +1119,30 @@ internal object IncomingFiles {
     /** Reads at most [max] bytes; null if the stream is longer. */
     fun readCapped(input: java.io.InputStream, max: Long = MAX_BYTES): ByteArray? = de.chc.rechnung.data.FileLimits.readCapped(input, max)
 
+    /** A file handed on by [OpenFileActivity]. */
+    const val EXTRA_FILE = "de.chc.kontor.extra.FILE"
+
+    /** The file saved by a Kontor window that Android ended before anybody took it. */
+    fun waitingIn(saved: Bundle): android.net.Uri? =
+        if (android.os.Build.VERSION.SDK_INT >= 33) saved.getParcelable(EXTRA_FILE, android.net.Uri::class.java)
+        else @Suppress("DEPRECATION") saved.getParcelable(EXTRA_FILE)
+
+    /** Waits here until the Kontor window the user looks at takes it. */
     val uri = kotlinx.coroutines.flow.MutableStateFlow<android.net.Uri?>(null)
 
-    fun offer(intent: android.content.Intent?) {
-        intent ?: return
-        val u: android.net.Uri? = when (intent.action) {
+    fun offer(intent: android.content.Intent?) { fileOf(intent)?.let { uri.value = it } }
+
+    /** The file an intent brings along; null if it brings none. */
+    fun fileOf(intent: android.content.Intent?): android.net.Uri? = runCatching {
+        fun extra(name: String): android.net.Uri? =
+            if (android.os.Build.VERSION.SDK_INT >= 33) intent?.getParcelableExtra(name, android.net.Uri::class.java)
+            else @Suppress("DEPRECATION") intent?.getParcelableExtra(name)
+        when (intent?.action) {
             android.content.Intent.ACTION_VIEW -> intent.data
-            android.content.Intent.ACTION_SEND ->
-                if (android.os.Build.VERSION.SDK_INT >= 33) intent.getParcelableExtra(android.content.Intent.EXTRA_STREAM, android.net.Uri::class.java)
-                else @Suppress("DEPRECATION") intent.getParcelableExtra(android.content.Intent.EXTRA_STREAM)
-            else -> null
+            android.content.Intent.ACTION_SEND -> extra(android.content.Intent.EXTRA_STREAM)
+            else -> extra(EXTRA_FILE)
         }
-        if (u != null) uri.value = u
-    }
+    }.getOrNull()
 }
 
 /** Icons of the extra apps in Mehr › Zusatz-Apps (storyboard proposal 4). */

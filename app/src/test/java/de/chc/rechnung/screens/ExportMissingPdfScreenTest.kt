@@ -42,6 +42,8 @@ abstract class ExportMissingPdfScreen(private val name: String, override val sys
             } } }
         compose.setContent { CompositionLocalProvider(LocalActivityResultRegistryOwner provides owner) { RechnungTheme { TaxAdvisorExportScreen(onBack = {}) } } }
         waitFor(hasText("2 Rechnungen · Brutto", substring = true))
+        // Its hints come later than the sums and push the buttons down: until then a button can move away while it is looked at.
+        compose.waitUntil("the check for completeness is done", UI_TIMEOUT_MS) { there("Wird geprüft …") == 0 }
         val sentence = "Bei 2 Rechnungen fehlt die PDF-Datei: ${numbers.joinToString(", ")}. Die Listen und Summen sind vollständig."
         for (label in listOf("Per E-Mail senden", "Als Datei speichern")) {
             press(button(label))
