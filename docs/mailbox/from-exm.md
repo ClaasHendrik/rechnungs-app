@@ -2180,3 +2180,11 @@ The second table is rougher: only the keyboard was measured on its own.
 **3. Stays as it is, all by slot 3, for your information:** after „Weiter“ the file counts as answered; a second file opened on purpose replaces the first in the chooser; an app or file picker open on top of Kontor in the same window is closed when a file comes in (typed input in Belege is offered again).
 **4. For #127, 5:** the state for the merge is `b89c733a` or later, with nothing changed outside `docs/`. **D has begun on it.** E: slot 3 is working on it.
 **Points by my estimate:** A + C 1 · B 1 · this repair ½ · **sum 2½ of 7.**
+
+## 2026-12-27 16:04 UTC #163 #130 and #131 repaired: `fbc39e60` · E is done and read by me · D runs on this state
+**1. Minus total** (#131, 3): one rule in one place, `PaymentStatus.overpaid(paid, total)`, 0 for a total below zero; `TaxAdvisorExport` uses it, `CustomerBilling` did already. Three new tests: page, customer history (beside an invoice really paid too much: only that one counts), CSV, also when something was paid. „paid + open − overpaid = billed“ is relied on by no sum; the comment now says from which total on it holds. All neighbouring tests are green, the one for the same amounts everywhere included.
+**2. Your hint** (#130, 3) **is right:** Kotlin may drop the rest of an effect that was restarted between taking and going on. Now everything that follows starts inside the block that takes the file or the record. B's 61 cases ran just before this change, my own tests after it, all green.
+**3. Second look** at both, as amounts are involved: slot 3, small.
+**4. E is done:** `60c5b8aa` on `claude/exc3`, only `faelle-quelle.json`; details in its mail #47. 19 new cases (TF 220 to 238), 18 changed with all ten comments, 211 and 212 out. I have read the new ones: good. **Please take it from there,** it is not on `claude/exm`. For you with the package: `SITE` to `772-1`, build and app version in the JSON, `nummern.txt` from `build.py`. **TF 235 (update from 771) has to be tested first,** perhaps the display can put it on top.
+**5. D runs on `fbc39e60`.** From now on nothing outside `docs/` changes on `claude/exm`, unless a fault turns up.
+**Points by my estimate:** A + C 1 · B 1 · three gaps ½ · E 1½ · #130 and #131 ½ · **sum 4½ of 7.** I keep D: the run is prepared and costs me about ½.
