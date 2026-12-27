@@ -1,0 +1,738 @@
+=== 1 2026-002 1 2026-07-20
+70.86614 62.362206 14.0 Brennholz Mustermann
+70.86614 79.37008 9.5 Max Mustermann
+70.86614 92.40945 9.5 Waldweg 1
+70.86614 105.44882 9.5 29999 Musterdorf
+405.4095 79.37008 9.5 Tel./WhatsApp 0123 4567890
+372.4095 92.40945 9.5 info@brennholz-mustermann.example
+70.86614 141.73228 7.0 Brennholz Mustermann · Waldweg 1 · 29999 Musterdorf
+70.86614 161.57481 11.0 TEST Kunde 771 02
+70.86614 175.74803 11.0 Testweg 2
+70.86614 189.92126 11.0 67471 Elmstein
+470.4095 260.7874 10.5 20.07.2026
+70.86614 297.63782 15.0 Zahlungserinnerung
+70.86614 331.65356 10.5 Sehr geehrte Damen und Herren,
+70.86614 354.33072 10.5 sicher ist es Ihrer Aufmerksamkeit entgangen: Für unsere Rechnung Nr. 2026-002 vom 01.07.2026 ist
+70.86614 369.07086 10.5 bis heute keine vollständige Zahlung eingegangen. Bitte überweisen Sie den offenen Betrag bis zum
+70.86614 383.811 10.5 30.07.2026.
+70.86614 398.55118 10.5 Sollten Sie die Zahlung inzwischen veranlasst haben, betrachten Sie dieses Schreiben bitte als
+70.86614 413.29132 10.5 gegenstandslos.
+70.86614 445.03934 10.5 Offener Betrag aus Rechnung 2026-002
+484.4095 445.03934 10.5 330,00 €
+340.1575 452.12595 524.4095 452.12595 line
+70.86614 464.88187 11.0 Zu zahlen bis 30.07.2026
+482.4095 464.88187 11.0 330,00 €
+70.86614 496.06296 10.0 Bankverbindung: Brennholz Mustermann · Musterbank · IBAN DE02 1203 0000 0000 2020 51 · BIC
+70.86614 510.8031 10.0 BYLADEM1001
+70.86614 525.5433 10.0 Verwendungszweck: Rechnung 2026-002
+70.86614 562.9606 10.5 Mit freundlichen Grüßen
+70.86614 596.9763 10.5 Max Mustermann
+70.86614 807.874 8.0 Steuernummer 12/345/67890
+=== 2 2026-003 1 2026-07-20
+70.86614 62.362206 14.0 Brennholz Mustermann
+70.86614 79.37008 9.5 Max Mustermann
+70.86614 92.40945 9.5 Waldweg 1
+70.86614 105.44882 9.5 29999 Musterdorf
+405.4095 79.37008 9.5 Tel./WhatsApp 0123 4567890
+372.4095 92.40945 9.5 info@brennholz-mustermann.example
+70.86614 141.73228 7.0 Brennholz Mustermann · Waldweg 1 · 29999 Musterdorf
+70.86614 161.57481 11.0 TEST Kunde 771 03
+70.86614 175.74803 11.0 Testweg 3
+70.86614 189.92126 11.0 67471 Elmstein
+470.4095 260.7874 10.5 20.07.2026
+70.86614 297.63782 15.0 Zahlungserinnerung
+70.86614 331.65356 10.5 Sehr geehrte Damen und Herren,
+70.86614 354.33072 10.5 sicher ist es Ihrer Aufmerksamkeit entgangen: Für unsere Rechnung Nr. 2026-003 vom 01.07.2026 ist
+70.86614 369.07086 10.5 bis heute keine vollständige Zahlung eingegangen. Bitte überweisen Sie den offenen Betrag bis zum
+70.86614 383.811 10.5 30.07.2026.
+70.86614 398.55118 10.5 Sollten Sie die Zahlung inzwischen veranlasst haben, betrachten Sie dieses Schreiben bitte als
+70.86614 413.29132 10.5 gegenstandslos.
+70.86614 445.03934 10.5 Offener Betrag aus Rechnung 2026-003
+484.4095 445.03934 10.5 330,00 €
+340.1575 452.12595 524.4095 452.12595 line
+70.86614 464.88187 11.0 Zu zahlen bis 30.07.2026
+482.4095 464.88187 11.0 330,00 €
+70.86614 496.06296 10.0 Bankverbindung: Brennholz Mustermann · Musterbank · IBAN DE02 1203 0000 0000 2020 51 · BIC
+70.86614 510.8031 10.0 BYLADEM1001
+70.86614 525.5433 10.0 Verwendungszweck: Rechnung 2026-003
+70.86614 562.9606 10.5 Mit freundlichen Grüßen
+70.86614 596.9763 10.5 Max Mustermann
+70.86614 807.874 8.0 Steuernummer 12/345/67890
+=== 3 2026-003 2 2026-08-05
+70.86614 62.362206 14.0 Brennholz Mustermann
+70.86614 79.37008 9.5 Max Mustermann
+70.86614 92.40945 9.5 Waldweg 1
+70.86614 105.44882 9.5 29999 Musterdorf
+405.4095 79.37008 9.5 Tel./WhatsApp 0123 4567890
+372.4095 92.40945 9.5 info@brennholz-mustermann.example
+70.86614 141.73228 7.0 Brennholz Mustermann · Waldweg 1 · 29999 Musterdorf
+70.86614 161.57481 11.0 TEST Kunde 771 03
+70.86614 175.74803 11.0 Testweg 3
+70.86614 189.92126 11.0 67471 Elmstein
+470.4095 260.7874 10.5 05.08.2026
+70.86614 297.63782 15.0 1. Mahnung
+70.86614 331.65356 10.5 Sehr geehrte Damen und Herren,
+70.86614 354.33072 10.5 leider konnten wir trotz unserer Zahlungserinnerung vom 20.07.2026 noch keinen vollständigen
+70.86614 369.07086 10.5 Zahlungseingang für die Rechnung Nr. 2026-003 vom 01.07.2026 feststellen. Bitte überweisen Sie den
+70.86614 383.811 10.5 offenen Betrag bis spätestens 15.08.2026.
+70.86614 398.55118 10.5 Sollten Sie die Zahlung inzwischen veranlasst haben, betrachten Sie dieses Schreiben bitte als
+70.86614 413.29132 10.5 gegenstandslos.
+70.86614 445.03934 10.5 Offener Betrag aus Rechnung 2026-003
+484.4095 445.03934 10.5 330,00 €
+70.86614 462.0472 10.5 Mahngebühr
+496.4095 462.0472 10.5 2,50 €
+340.1575 469.13382 524.4095 469.13382 line
+70.86614 481.88974 11.0 Zu zahlen bis 15.08.2026
+482.4095 481.88974 11.0 332,50 €
+70.86614 513.07086 10.0 Bankverbindung: Brennholz Mustermann · Musterbank · IBAN DE02 1203 0000 0000 2020 51 · BIC
+70.86614 527.811 10.0 BYLADEM1001
+70.86614 542.55115 10.0 Verwendungszweck: Rechnung 2026-003
+70.86614 579.96844 10.5 Mit freundlichen Grüßen
+70.86614 613.9842 10.5 Max Mustermann
+70.86614 807.874 8.0 Steuernummer 12/345/67890
+=== 4 2026-004 1 2026-07-20
+70.86614 62.362206 14.0 Brennholz Mustermann
+70.86614 79.37008 9.5 Max Mustermann
+70.86614 92.40945 9.5 Waldweg 1
+70.86614 105.44882 9.5 29999 Musterdorf
+405.4095 79.37008 9.5 Tel./WhatsApp 0123 4567890
+372.4095 92.40945 9.5 info@brennholz-mustermann.example
+70.86614 141.73228 7.0 Brennholz Mustermann · Waldweg 1 · 29999 Musterdorf
+70.86614 161.57481 11.0 TEST Kunde 771 04
+70.86614 175.74803 11.0 Testweg 4
+70.86614 189.92126 11.0 67471 Elmstein
+470.4095 260.7874 10.5 20.07.2026
+70.86614 297.63782 15.0 Zahlungserinnerung
+70.86614 331.65356 10.5 Sehr geehrte Damen und Herren,
+70.86614 354.33072 10.5 sicher ist es Ihrer Aufmerksamkeit entgangen: Für unsere Rechnung Nr. 2026-004 vom 01.07.2026 ist
+70.86614 369.07086 10.5 bis heute keine vollständige Zahlung eingegangen. Bitte überweisen Sie den offenen Betrag bis zum
+70.86614 383.811 10.5 30.07.2026.
+70.86614 398.55118 10.5 Sollten Sie die Zahlung inzwischen veranlasst haben, betrachten Sie dieses Schreiben bitte als
+70.86614 413.29132 10.5 gegenstandslos.
+70.86614 445.03934 10.5 Offener Betrag aus Rechnung 2026-004
+484.4095 445.03934 10.5 330,00 €
+340.1575 452.12595 524.4095 452.12595 line
+70.86614 464.88187 11.0 Zu zahlen bis 30.07.2026
+482.4095 464.88187 11.0 330,00 €
+70.86614 496.06296 10.0 Bankverbindung: Brennholz Mustermann · Musterbank · IBAN DE02 1203 0000 0000 2020 51 · BIC
+70.86614 510.8031 10.0 BYLADEM1001
+70.86614 525.5433 10.0 Verwendungszweck: Rechnung 2026-004
+70.86614 562.9606 10.5 Mit freundlichen Grüßen
+70.86614 596.9763 10.5 Max Mustermann
+70.86614 807.874 8.0 Steuernummer 12/345/67890
+=== 5 2026-004 2 2026-08-05
+70.86614 62.362206 14.0 Brennholz Mustermann
+70.86614 79.37008 9.5 Max Mustermann
+70.86614 92.40945 9.5 Waldweg 1
+70.86614 105.44882 9.5 29999 Musterdorf
+405.4095 79.37008 9.5 Tel./WhatsApp 0123 4567890
+372.4095 92.40945 9.5 info@brennholz-mustermann.example
+70.86614 141.73228 7.0 Brennholz Mustermann · Waldweg 1 · 29999 Musterdorf
+70.86614 161.57481 11.0 TEST Kunde 771 04
+70.86614 175.74803 11.0 Testweg 4
+70.86614 189.92126 11.0 67471 Elmstein
+470.4095 260.7874 10.5 05.08.2026
+70.86614 297.63782 15.0 1. Mahnung
+70.86614 331.65356 10.5 Sehr geehrte Damen und Herren,
+70.86614 354.33072 10.5 leider konnten wir trotz unserer Zahlungserinnerung vom 20.07.2026 noch keinen vollständigen
+70.86614 369.07086 10.5 Zahlungseingang für die Rechnung Nr. 2026-004 vom 01.07.2026 feststellen. Bitte überweisen Sie den
+70.86614 383.811 10.5 offenen Betrag bis spätestens 15.08.2026.
+70.86614 398.55118 10.5 Sollten Sie die Zahlung inzwischen veranlasst haben, betrachten Sie dieses Schreiben bitte als
+70.86614 413.29132 10.5 gegenstandslos.
+70.86614 445.03934 10.5 Offener Betrag aus Rechnung 2026-004
+484.4095 445.03934 10.5 330,00 €
+70.86614 462.0472 10.5 Mahngebühr
+496.4095 462.0472 10.5 2,50 €
+340.1575 469.13382 524.4095 469.13382 line
+70.86614 481.88974 11.0 Zu zahlen bis 15.08.2026
+482.4095 481.88974 11.0 332,50 €
+70.86614 513.07086 10.0 Bankverbindung: Brennholz Mustermann · Musterbank · IBAN DE02 1203 0000 0000 2020 51 · BIC
+70.86614 527.811 10.0 BYLADEM1001
+70.86614 542.55115 10.0 Verwendungszweck: Rechnung 2026-004
+70.86614 579.96844 10.5 Mit freundlichen Grüßen
+70.86614 613.9842 10.5 Max Mustermann
+70.86614 807.874 8.0 Steuernummer 12/345/67890
+=== 6 2026-004 3 2026-08-20
+70.86614 62.362206 14.0 Brennholz Mustermann
+70.86614 79.37008 9.5 Max Mustermann
+70.86614 92.40945 9.5 Waldweg 1
+70.86614 105.44882 9.5 29999 Musterdorf
+405.4095 79.37008 9.5 Tel./WhatsApp 0123 4567890
+372.4095 92.40945 9.5 info@brennholz-mustermann.example
+70.86614 141.73228 7.0 Brennholz Mustermann · Waldweg 1 · 29999 Musterdorf
+70.86614 161.57481 11.0 TEST Kunde 771 04
+70.86614 175.74803 11.0 Testweg 4
+70.86614 189.92126 11.0 67471 Elmstein
+470.4095 260.7874 10.5 20.08.2026
+70.86614 297.63782 15.0 2. Mahnung
+70.86614 331.65356 10.5 Sehr geehrte Damen und Herren,
+70.86614 354.33072 10.5 trotz unserer Zahlungserinnerung vom 20.07.2026 und unserer 1. Mahnung vom 05.08.2026 ist die
+70.86614 369.07086 10.5 Rechnung Nr. 2026-004 vom 01.07.2026 weiterhin nicht vollständig bezahlt. Wir bitten Sie dringend,
+70.86614 383.811 10.5 den offenen Betrag bis spätestens 30.08.2026 zu überweisen. Sollte bis dahin keine Zahlung eingehen,
+70.86614 398.55118 10.5 behalten wir uns weitere Schritte vor.
+70.86614 413.29132 10.5 Sollten Sie die Zahlung inzwischen veranlasst haben, betrachten Sie dieses Schreiben bitte als
+70.86614 428.03146 10.5 gegenstandslos.
+70.86614 459.77948 10.5 Offener Betrag aus Rechnung 2026-004
+484.4095 459.77948 10.5 330,00 €
+70.86614 476.78735 10.5 Mahngebühr
+496.4095 476.78735 10.5 5,00 €
+340.1575 483.87396 524.4095 483.87396 line
+70.86614 496.62988 11.0 Zu zahlen bis 30.08.2026
+482.4095 496.62988 11.0 335,00 €
+70.86614 527.811 10.0 Bankverbindung: Brennholz Mustermann · Musterbank · IBAN DE02 1203 0000 0000 2020 51 · BIC
+70.86614 542.55115 10.0 BYLADEM1001
+70.86614 557.29126 10.0 Verwendungszweck: Rechnung 2026-004
+70.86614 594.7086 10.5 Mit freundlichen Grüßen
+70.86614 628.72437 10.5 Max Mustermann
+70.86614 807.874 8.0 Steuernummer 12/345/67890
+=== 7 2026-005 1 2026-07-20
+70.86614 62.362206 14.0 Brennholz Mustermann
+70.86614 79.37008 9.5 Max Mustermann
+70.86614 92.40945 9.5 Waldweg 1
+70.86614 105.44882 9.5 29999 Musterdorf
+405.4095 79.37008 9.5 Tel./WhatsApp 0123 4567890
+372.4095 92.40945 9.5 info@brennholz-mustermann.example
+70.86614 141.73228 7.0 Brennholz Mustermann · Waldweg 1 · 29999 Musterdorf
+70.86614 161.57481 11.0 TEST Kunde 771 05
+70.86614 175.74803 11.0 Testweg 5
+70.86614 189.92126 11.0 67471 Elmstein
+470.4095 260.7874 10.5 20.07.2026
+70.86614 297.63782 15.0 Zahlungserinnerung
+70.86614 331.65356 10.5 Sehr geehrte Damen und Herren,
+70.86614 354.33072 10.5 sicher ist es Ihrer Aufmerksamkeit entgangen: Für unsere Rechnung Nr. 2026-005 vom 02.07.2026 ist
+70.86614 369.07086 10.5 bis heute keine vollständige Zahlung eingegangen. Bitte überweisen Sie den offenen Betrag bis zum
+70.86614 383.811 10.5 30.07.2026.
+70.86614 398.55118 10.5 Sollten Sie die Zahlung inzwischen veranlasst haben, betrachten Sie dieses Schreiben bitte als
+70.86614 413.29132 10.5 gegenstandslos.
+70.86614 445.03934 10.5 Offener Betrag aus Rechnung 2026-005
+484.4095 445.03934 10.5 330,00 €
+340.1575 452.12595 524.4095 452.12595 line
+70.86614 464.88187 11.0 Zu zahlen bis 30.07.2026
+482.4095 464.88187 11.0 330,00 €
+70.86614 496.06296 10.0 Bankverbindung: Brennholz Mustermann · Musterbank · IBAN DE02 1203 0000 0000 2020 51 · BIC
+70.86614 510.8031 10.0 BYLADEM1001
+70.86614 525.5433 10.0 Verwendungszweck: Rechnung 2026-005
+70.86614 562.9606 10.5 Mit freundlichen Grüßen
+70.86614 596.9763 10.5 Max Mustermann
+70.86614 807.874 8.0 Steuernummer 12/345/67890
+=== 8 2026-006 1 2026-07-20
+70.86614 62.362206 14.0 Brennholz Mustermann
+70.86614 79.37008 9.5 Max Mustermann
+70.86614 92.40945 9.5 Waldweg 1
+70.86614 105.44882 9.5 29999 Musterdorf
+405.4095 79.37008 9.5 Tel./WhatsApp 0123 4567890
+372.4095 92.40945 9.5 info@brennholz-mustermann.example
+70.86614 141.73228 7.0 Brennholz Mustermann · Waldweg 1 · 29999 Musterdorf
+70.86614 161.57481 11.0 TEST Kunde 771 06
+70.86614 175.74803 11.0 Testweg 6
+70.86614 189.92126 11.0 67471 Elmstein
+470.4095 260.7874 10.5 20.07.2026
+70.86614 297.63782 15.0 Zahlungserinnerung
+70.86614 331.65356 10.5 Sehr geehrte Damen und Herren,
+70.86614 354.33072 10.5 sicher ist es Ihrer Aufmerksamkeit entgangen: Für unsere Rechnung Nr. 2026-006 vom 02.07.2026 ist
+70.86614 369.07086 10.5 bis heute keine vollständige Zahlung eingegangen. Bitte überweisen Sie den offenen Betrag bis zum
+70.86614 383.811 10.5 30.07.2026.
+70.86614 398.55118 10.5 Sollten Sie die Zahlung inzwischen veranlasst haben, betrachten Sie dieses Schreiben bitte als
+70.86614 413.29132 10.5 gegenstandslos.
+70.86614 445.03934 10.5 Offener Betrag aus Rechnung 2026-006
+484.4095 445.03934 10.5 330,00 €
+340.1575 452.12595 524.4095 452.12595 line
+70.86614 464.88187 11.0 Zu zahlen bis 30.07.2026
+482.4095 464.88187 11.0 330,00 €
+70.86614 496.06296 10.0 Bankverbindung: Brennholz Mustermann · Musterbank · IBAN DE02 1203 0000 0000 2020 51 · BIC
+70.86614 510.8031 10.0 BYLADEM1001
+70.86614 525.5433 10.0 Verwendungszweck: Rechnung 2026-006
+70.86614 562.9606 10.5 Mit freundlichen Grüßen
+70.86614 596.9763 10.5 Max Mustermann
+70.86614 807.874 8.0 Steuernummer 12/345/67890
+=== 9 2026-006 2 2026-08-10
+70.86614 62.362206 14.0 Brennholz Mustermann
+70.86614 79.37008 9.5 Max Mustermann
+70.86614 92.40945 9.5 Waldweg 1
+70.86614 105.44882 9.5 29999 Musterdorf
+405.4095 79.37008 9.5 Tel./WhatsApp 0123 4567890
+372.4095 92.40945 9.5 info@brennholz-mustermann.example
+70.86614 141.73228 7.0 Brennholz Mustermann · Waldweg 1 · 29999 Musterdorf
+70.86614 161.57481 11.0 TEST Kunde 771 06
+70.86614 175.74803 11.0 Testweg 6
+70.86614 189.92126 11.0 67471 Elmstein
+470.4095 260.7874 10.5 10.08.2026
+70.86614 297.63782 15.0 1. Mahnung
+70.86614 331.65356 10.5 Sehr geehrte Damen und Herren,
+70.86614 354.33072 10.5 leider konnten wir trotz unserer Zahlungserinnerung vom 20.07.2026 noch keinen vollständigen
+70.86614 369.07086 10.5 Zahlungseingang für die Rechnung Nr. 2026-006 vom 02.07.2026 feststellen. Bitte überweisen Sie den
+70.86614 383.811 10.5 offenen Betrag bis spätestens 20.08.2026.
+70.86614 398.55118 10.5 Sollten Sie die Zahlung inzwischen veranlasst haben, betrachten Sie dieses Schreiben bitte als
+70.86614 413.29132 10.5 gegenstandslos.
+70.86614 445.03934 10.5 Offener Betrag aus Rechnung 2026-006
+484.4095 445.03934 10.5 230,00 €
+340.1575 452.12595 524.4095 452.12595 line
+70.86614 464.88187 11.0 Zu zahlen bis 20.08.2026
+482.4095 464.88187 11.0 230,00 €
+70.86614 496.06296 10.0 Bankverbindung: Brennholz Mustermann · Musterbank · IBAN DE02 1203 0000 0000 2020 51 · BIC
+70.86614 510.8031 10.0 BYLADEM1001
+70.86614 525.5433 10.0 Verwendungszweck: Rechnung 2026-006
+70.86614 562.9606 10.5 Mit freundlichen Grüßen
+70.86614 596.9763 10.5 Max Mustermann
+70.86614 807.874 8.0 Steuernummer 12/345/67890
+=== 10 2026-008 1 2026-09-05
+70.86614 62.362206 14.0 Brennholz Mustermann
+70.86614 79.37008 9.5 Max Mustermann
+70.86614 92.40945 9.5 Waldweg 1
+70.86614 105.44882 9.5 29999 Musterdorf
+405.4095 79.37008 9.5 Tel./WhatsApp 0123 4567890
+372.4095 92.40945 9.5 info@brennholz-mustermann.example
+70.86614 141.73228 7.0 Brennholz Mustermann · Waldweg 1 · 29999 Musterdorf
+70.86614 161.57481 11.0 TEST Kunde 771 08
+70.86614 175.74803 11.0 Testweg 8
+70.86614 189.92126 11.0 67471 Elmstein
+470.4095 260.7874 10.5 05.09.2026
+70.86614 297.63782 15.0 Zahlungserinnerung
+70.86614 331.65356 10.5 Sehr geehrte Damen und Herren,
+70.86614 354.33072 10.5 sicher ist es Ihrer Aufmerksamkeit entgangen: Für unsere Rechnung Nr. 2026-008 vom 15.08.2026 ist
+70.86614 369.07086 10.5 bis heute keine vollständige Zahlung eingegangen. Bitte überweisen Sie den offenen Betrag bis zum
+70.86614 383.811 10.5 15.09.2026.
+70.86614 398.55118 10.5 Sollten Sie die Zahlung inzwischen veranlasst haben, betrachten Sie dieses Schreiben bitte als
+70.86614 413.29132 10.5 gegenstandslos.
+70.86614 445.03934 10.5 Offener Betrag aus Rechnung 2026-008
+484.4095 445.03934 10.5 330,00 €
+340.1575 452.12595 524.4095 452.12595 line
+70.86614 464.88187 11.0 Zu zahlen bis 15.09.2026
+482.4095 464.88187 11.0 330,00 €
+70.86614 496.06296 10.0 Bankverbindung: Brennholz Mustermann · Musterbank · IBAN DE02 1203 0000 0000 2020 51 · BIC
+70.86614 510.8031 10.0 BYLADEM1001
+70.86614 525.5433 10.0 Verwendungszweck: Rechnung 2026-008
+70.86614 562.9606 10.5 Mit freundlichen Grüßen
+70.86614 596.9763 10.5 Max Mustermann
+70.86614 807.874 8.0 Steuernummer 12/345/67890
+=== 11 2026-009 1 2026-09-05
+70.86614 62.362206 14.0 Brennholz Mustermann
+70.86614 79.37008 9.5 Max Mustermann
+70.86614 92.40945 9.5 Waldweg 1
+70.86614 105.44882 9.5 29999 Musterdorf
+405.4095 79.37008 9.5 Tel./WhatsApp 0123 4567890
+372.4095 92.40945 9.5 info@brennholz-mustermann.example
+70.86614 141.73228 7.0 Brennholz Mustermann · Waldweg 1 · 29999 Musterdorf
+70.86614 161.57481 11.0 TEST Kunde 771 09
+70.86614 175.74803 11.0 Testweg 9
+70.86614 189.92126 11.0 67471 Elmstein
+470.4095 260.7874 10.5 05.09.2026
+70.86614 297.63782 15.0 Zahlungserinnerung
+70.86614 331.65356 10.5 Sehr geehrte Damen und Herren,
+70.86614 354.33072 10.5 sicher ist es Ihrer Aufmerksamkeit entgangen: Für unsere Rechnung Nr. 2026-009 vom 15.08.2026 ist
+70.86614 369.07086 10.5 bis heute keine vollständige Zahlung eingegangen. Bitte überweisen Sie den offenen Betrag bis zum
+70.86614 383.811 10.5 15.09.2026.
+70.86614 398.55118 10.5 Sollten Sie die Zahlung inzwischen veranlasst haben, betrachten Sie dieses Schreiben bitte als
+70.86614 413.29132 10.5 gegenstandslos.
+70.86614 445.03934 10.5 Offener Betrag aus Rechnung 2026-009
+484.4095 445.03934 10.5 330,00 €
+340.1575 452.12595 524.4095 452.12595 line
+70.86614 464.88187 11.0 Zu zahlen bis 15.09.2026
+482.4095 464.88187 11.0 330,00 €
+70.86614 496.06296 10.0 Bankverbindung: Brennholz Mustermann · Musterbank · IBAN DE02 1203 0000 0000 2020 51 · BIC
+70.86614 510.8031 10.0 BYLADEM1001
+70.86614 525.5433 10.0 Verwendungszweck: Rechnung 2026-009
+70.86614 562.9606 10.5 Mit freundlichen Grüßen
+70.86614 596.9763 10.5 Max Mustermann
+70.86614 807.874 8.0 Steuernummer 12/345/67890
+=== 12 2026-009 2 2026-10-05
+70.86614 62.362206 14.0 Brennholz Mustermann
+70.86614 79.37008 9.5 Max Mustermann
+70.86614 92.40945 9.5 Waldweg 1
+70.86614 105.44882 9.5 29999 Musterdorf
+405.4095 79.37008 9.5 Tel./WhatsApp 0123 4567890
+372.4095 92.40945 9.5 info@brennholz-mustermann.example
+70.86614 141.73228 7.0 Brennholz Mustermann · Waldweg 1 · 29999 Musterdorf
+70.86614 161.57481 11.0 TEST Kunde 771 09
+70.86614 175.74803 11.0 Testweg 9
+70.86614 189.92126 11.0 67471 Elmstein
+470.4095 260.7874 10.5 05.10.2026
+70.86614 297.63782 15.0 1. Mahnung
+70.86614 331.65356 10.5 Sehr geehrte Damen und Herren,
+70.86614 354.33072 10.5 leider konnten wir trotz unserer Zahlungserinnerung vom 05.09.2026 noch keinen vollständigen
+70.86614 369.07086 10.5 Zahlungseingang für die Rechnung Nr. 2026-009 vom 15.08.2026 feststellen. Bitte überweisen Sie den
+70.86614 383.811 10.5 offenen Betrag bis spätestens 15.10.2026.
+70.86614 398.55118 10.5 Sollten Sie die Zahlung inzwischen veranlasst haben, betrachten Sie dieses Schreiben bitte als
+70.86614 413.29132 10.5 gegenstandslos.
+70.86614 445.03934 10.5 Offener Betrag aus Rechnung 2026-009
+484.4095 445.03934 10.5 330,00 €
+70.86614 462.0472 10.5 Mahngebühr
+496.4095 462.0472 10.5 2,50 €
+340.1575 469.13382 524.4095 469.13382 line
+70.86614 481.88974 11.0 Zu zahlen bis 15.10.2026
+482.4095 481.88974 11.0 332,50 €
+70.86614 513.07086 10.0 Bankverbindung: Brennholz Mustermann · Musterbank · IBAN DE02 1203 0000 0000 2020 51 · BIC
+70.86614 527.811 10.0 BYLADEM1001
+70.86614 542.55115 10.0 Verwendungszweck: Rechnung 2026-009
+70.86614 579.96844 10.5 Mit freundlichen Grüßen
+70.86614 613.9842 10.5 Max Mustermann
+70.86614 807.874 8.0 Steuernummer 12/345/67890
+=== 13 2026-010 1 2026-09-05
+70.86614 62.362206 14.0 Brennholz Mustermann
+70.86614 79.37008 9.5 Max Mustermann
+70.86614 92.40945 9.5 Waldweg 1
+70.86614 105.44882 9.5 29999 Musterdorf
+405.4095 79.37008 9.5 Tel./WhatsApp 0123 4567890
+372.4095 92.40945 9.5 info@brennholz-mustermann.example
+70.86614 141.73228 7.0 Brennholz Mustermann · Waldweg 1 · 29999 Musterdorf
+70.86614 161.57481 11.0 TEST Kunde 771 10
+70.86614 175.74803 11.0 Testweg 10
+70.86614 189.92126 11.0 67471 Elmstein
+470.4095 260.7874 10.5 05.09.2026
+70.86614 297.63782 15.0 Zahlungserinnerung
+70.86614 331.65356 10.5 Sehr geehrte Damen und Herren,
+70.86614 354.33072 10.5 sicher ist es Ihrer Aufmerksamkeit entgangen: Für unsere Rechnung Nr. 2026-010 vom 15.08.2026 ist
+70.86614 369.07086 10.5 bis heute keine vollständige Zahlung eingegangen. Bitte überweisen Sie den offenen Betrag bis zum
+70.86614 383.811 10.5 15.09.2026.
+70.86614 398.55118 10.5 Sollten Sie die Zahlung inzwischen veranlasst haben, betrachten Sie dieses Schreiben bitte als
+70.86614 413.29132 10.5 gegenstandslos.
+70.86614 445.03934 10.5 Offener Betrag aus Rechnung 2026-010
+484.4095 445.03934 10.5 330,00 €
+340.1575 452.12595 524.4095 452.12595 line
+70.86614 464.88187 11.0 Zu zahlen bis 15.09.2026
+482.4095 464.88187 11.0 330,00 €
+70.86614 496.06296 10.0 Bankverbindung: Brennholz Mustermann · Musterbank · IBAN DE02 1203 0000 0000 2020 51 · BIC
+70.86614 510.8031 10.0 BYLADEM1001
+70.86614 525.5433 10.0 Verwendungszweck: Rechnung 2026-010
+70.86614 562.9606 10.5 Mit freundlichen Grüßen
+70.86614 596.9763 10.5 Max Mustermann
+70.86614 807.874 8.0 Steuernummer 12/345/67890
+=== 14 2026-010 2 2026-09-20
+70.86614 62.362206 14.0 Brennholz Mustermann
+70.86614 79.37008 9.5 Max Mustermann
+70.86614 92.40945 9.5 Waldweg 1
+70.86614 105.44882 9.5 29999 Musterdorf
+405.4095 79.37008 9.5 Tel./WhatsApp 0123 4567890
+372.4095 92.40945 9.5 info@brennholz-mustermann.example
+70.86614 141.73228 7.0 Brennholz Mustermann · Waldweg 1 · 29999 Musterdorf
+70.86614 161.57481 11.0 TEST Kunde 771 10
+70.86614 175.74803 11.0 Testweg 10
+70.86614 189.92126 11.0 67471 Elmstein
+470.4095 260.7874 10.5 20.09.2026
+70.86614 297.63782 15.0 1. Mahnung
+70.86614 331.65356 10.5 Sehr geehrte Damen und Herren,
+70.86614 354.33072 10.5 leider konnten wir trotz unserer Zahlungserinnerung vom 05.09.2026 noch keinen vollständigen
+70.86614 369.07086 10.5 Zahlungseingang für die Rechnung Nr. 2026-010 vom 15.08.2026 feststellen. Bitte überweisen Sie den
+70.86614 383.811 10.5 offenen Betrag bis spätestens 30.09.2026.
+70.86614 398.55118 10.5 Sollten Sie die Zahlung inzwischen veranlasst haben, betrachten Sie dieses Schreiben bitte als
+70.86614 413.29132 10.5 gegenstandslos.
+70.86614 445.03934 10.5 Offener Betrag aus Rechnung 2026-010
+484.4095 445.03934 10.5 330,00 €
+70.86614 462.0472 10.5 Mahngebühr
+496.4095 462.0472 10.5 2,50 €
+340.1575 469.13382 524.4095 469.13382 line
+70.86614 481.88974 11.0 Zu zahlen bis 30.09.2026
+482.4095 481.88974 11.0 332,50 €
+70.86614 513.07086 10.0 Bankverbindung: Brennholz Mustermann · Musterbank · IBAN DE02 1203 0000 0000 2020 51 · BIC
+70.86614 527.811 10.0 BYLADEM1001
+70.86614 542.55115 10.0 Verwendungszweck: Rechnung 2026-010
+70.86614 579.96844 10.5 Mit freundlichen Grüßen
+70.86614 613.9842 10.5 Max Mustermann
+70.86614 807.874 8.0 Steuernummer 12/345/67890
+=== 15 2026-010 3 2026-11-05
+70.86614 62.362206 14.0 Brennholz Mustermann
+70.86614 79.37008 9.5 Max Mustermann
+70.86614 92.40945 9.5 Waldweg 1
+70.86614 105.44882 9.5 29999 Musterdorf
+405.4095 79.37008 9.5 Tel./WhatsApp 0123 4567890
+372.4095 92.40945 9.5 info@brennholz-mustermann.example
+70.86614 141.73228 7.0 Brennholz Mustermann · Waldweg 1 · 29999 Musterdorf
+70.86614 161.57481 11.0 TEST Kunde 771 10
+70.86614 175.74803 11.0 Testweg 10
+70.86614 189.92126 11.0 67471 Elmstein
+470.4095 260.7874 10.5 05.11.2026
+70.86614 297.63782 15.0 2. Mahnung
+70.86614 331.65356 10.5 Sehr geehrte Damen und Herren,
+70.86614 354.33072 10.5 trotz unserer Zahlungserinnerung vom 05.09.2026 und unserer 1. Mahnung vom 20.09.2026 ist die
+70.86614 369.07086 10.5 Rechnung Nr. 2026-010 vom 15.08.2026 weiterhin nicht vollständig bezahlt. Wir bitten Sie dringend,
+70.86614 383.811 10.5 den offenen Betrag bis spätestens 15.11.2026 zu überweisen. Sollte bis dahin keine Zahlung eingehen,
+70.86614 398.55118 10.5 behalten wir uns weitere Schritte vor.
+70.86614 413.29132 10.5 Sollten Sie die Zahlung inzwischen veranlasst haben, betrachten Sie dieses Schreiben bitte als
+70.86614 428.03146 10.5 gegenstandslos.
+70.86614 459.77948 10.5 Offener Betrag aus Rechnung 2026-010
+484.4095 459.77948 10.5 330,00 €
+70.86614 476.78735 10.5 Mahngebühr
+496.4095 476.78735 10.5 5,00 €
+340.1575 483.87396 524.4095 483.87396 line
+70.86614 496.62988 11.0 Zu zahlen bis 15.11.2026
+482.4095 496.62988 11.0 335,00 €
+70.86614 527.811 10.0 Bankverbindung: Brennholz Mustermann · Musterbank · IBAN DE02 1203 0000 0000 2020 51 · BIC
+70.86614 542.55115 10.0 BYLADEM1001
+70.86614 557.29126 10.0 Verwendungszweck: Rechnung 2026-010
+70.86614 594.7086 10.5 Mit freundlichen Grüßen
+70.86614 628.72437 10.5 Max Mustermann
+70.86614 807.874 8.0 Steuernummer 12/345/67890
+=== 16 2026-011 1 2026-09-05
+70.86614 62.362206 14.0 Brennholz Mustermann
+70.86614 79.37008 9.5 Max Mustermann
+70.86614 92.40945 9.5 Waldweg 1
+70.86614 105.44882 9.5 29999 Musterdorf
+405.4095 79.37008 9.5 Tel./WhatsApp 0123 4567890
+372.4095 92.40945 9.5 info@brennholz-mustermann.example
+70.86614 141.73228 7.0 Brennholz Mustermann · Waldweg 1 · 29999 Musterdorf
+70.86614 161.57481 11.0 TEST Kunde 771 11
+70.86614 175.74803 11.0 Testweg 11
+70.86614 189.92126 11.0 67471 Elmstein
+470.4095 260.7874 10.5 05.09.2026
+70.86614 297.63782 15.0 Zahlungserinnerung
+70.86614 331.65356 10.5 Sehr geehrte Damen und Herren,
+70.86614 354.33072 10.5 sicher ist es Ihrer Aufmerksamkeit entgangen: Für unsere Rechnung Nr. 2026-011 vom 16.08.2026 ist
+70.86614 369.07086 10.5 bis heute keine vollständige Zahlung eingegangen. Bitte überweisen Sie den offenen Betrag bis zum
+70.86614 383.811 10.5 15.09.2026.
+70.86614 398.55118 10.5 Sollten Sie die Zahlung inzwischen veranlasst haben, betrachten Sie dieses Schreiben bitte als
+70.86614 413.29132 10.5 gegenstandslos.
+70.86614 445.03934 10.5 Offener Betrag aus Rechnung 2026-011
+484.4095 445.03934 10.5 330,00 €
+340.1575 452.12595 524.4095 452.12595 line
+70.86614 464.88187 11.0 Zu zahlen bis 15.09.2026
+482.4095 464.88187 11.0 330,00 €
+70.86614 496.06296 10.0 Bankverbindung: Brennholz Mustermann · Musterbank · IBAN DE02 1203 0000 0000 2020 51 · BIC
+70.86614 510.8031 10.0 BYLADEM1001
+70.86614 525.5433 10.0 Verwendungszweck: Rechnung 2026-011
+70.86614 562.9606 10.5 Mit freundlichen Grüßen
+70.86614 596.9763 10.5 Max Mustermann
+70.86614 807.874 8.0 Steuernummer 12/345/67890
+=== 17 2026-011 2 2026-10-05
+70.86614 62.362206 14.0 Brennholz Mustermann
+70.86614 79.37008 9.5 Max Mustermann
+70.86614 92.40945 9.5 Waldweg 1
+70.86614 105.44882 9.5 29999 Musterdorf
+405.4095 79.37008 9.5 Tel./WhatsApp 0123 4567890
+372.4095 92.40945 9.5 info@brennholz-mustermann.example
+70.86614 141.73228 7.0 Brennholz Mustermann · Waldweg 1 · 29999 Musterdorf
+70.86614 161.57481 11.0 TEST Kunde 771 11
+70.86614 175.74803 11.0 Testweg 11
+70.86614 189.92126 11.0 67471 Elmstein
+470.4095 260.7874 10.5 05.10.2026
+70.86614 297.63782 15.0 1. Mahnung
+70.86614 331.65356 10.5 Sehr geehrte Damen und Herren,
+70.86614 354.33072 10.5 leider konnten wir trotz unserer Zahlungserinnerung vom 05.09.2026 noch keinen vollständigen
+70.86614 369.07086 10.5 Zahlungseingang für die Rechnung Nr. 2026-011 vom 16.08.2026 feststellen. Bitte überweisen Sie den
+70.86614 383.811 10.5 offenen Betrag bis spätestens 15.10.2026.
+70.86614 398.55118 10.5 Sollten Sie die Zahlung inzwischen veranlasst haben, betrachten Sie dieses Schreiben bitte als
+70.86614 413.29132 10.5 gegenstandslos.
+70.86614 445.03934 10.5 Offener Betrag aus Rechnung 2026-011
+484.4095 445.03934 10.5 220,00 €
+340.1575 452.12595 524.4095 452.12595 line
+70.86614 464.88187 11.0 Zu zahlen bis 15.10.2026
+482.4095 464.88187 11.0 220,00 €
+70.86614 496.06296 10.0 Bankverbindung: Brennholz Mustermann · Musterbank · IBAN DE02 1203 0000 0000 2020 51 · BIC
+70.86614 510.8031 10.0 BYLADEM1001
+70.86614 525.5433 10.0 Verwendungszweck: Rechnung 2026-011
+70.86614 562.9606 10.5 Mit freundlichen Grüßen
+70.86614 596.9763 10.5 Max Mustermann
+70.86614 807.874 8.0 Steuernummer 12/345/67890
+=== 18 2026-012 1 2026-09-08
+70.86614 62.362206 14.0 Brennholz Mustermann
+70.86614 79.37008 9.5 Max Mustermann
+70.86614 92.40945 9.5 Waldweg 1
+70.86614 105.44882 9.5 29999 Musterdorf
+405.4095 79.37008 9.5 Tel./WhatsApp 0123 4567890
+372.4095 92.40945 9.5 info@brennholz-mustermann.example
+70.86614 141.73228 7.0 Brennholz Mustermann · Waldweg 1 · 29999 Musterdorf
+70.86614 161.57481 11.0 TEST Kunde 771 12
+70.86614 175.74803 11.0 Testweg 12
+70.86614 189.92126 11.0 67471 Elmstein
+470.4095 260.7874 10.5 08.09.2026
+70.86614 297.63782 15.0 Zahlungserinnerung
+70.86614 331.65356 10.5 Sehr geehrte Damen und Herren,
+70.86614 354.33072 10.5 sicher ist es Ihrer Aufmerksamkeit entgangen: Für unsere Rechnung Nr. 2026-012 vom 16.08.2026 ist
+70.86614 369.07086 10.5 bis heute keine vollständige Zahlung eingegangen. Bitte überweisen Sie den offenen Betrag bis zum
+70.86614 383.811 10.5 18.09.2026.
+70.86614 398.55118 10.5 Sollten Sie die Zahlung inzwischen veranlasst haben, betrachten Sie dieses Schreiben bitte als
+70.86614 413.29132 10.5 gegenstandslos.
+70.86614 445.03934 10.5 Offener Betrag aus Rechnung 2026-012
+484.4095 445.03934 10.5 283,33 €
+340.1575 452.12595 524.4095 452.12595 line
+70.86614 464.88187 11.0 Zu zahlen bis 18.09.2026
+482.4095 464.88187 11.0 283,33 €
+70.86614 496.06296 10.0 Bankverbindung: Brennholz Mustermann · Musterbank · IBAN DE02 1203 0000 0000 2020 51 · BIC
+70.86614 510.8031 10.0 BYLADEM1001
+70.86614 525.5433 10.0 Verwendungszweck: Rechnung 2026-012
+70.86614 562.9606 10.5 Mit freundlichen Grüßen
+70.86614 596.9763 10.5 Max Mustermann
+70.86614 807.874 8.0 Steuernummer 12/345/67890
+=== 19 2026-013 1 2026-09-01
+70.86614 62.362206 14.0 Brennholz Mustermann
+70.86614 79.37008 9.5 Max Mustermann
+70.86614 92.40945 9.5 Waldweg 1
+70.86614 105.44882 9.5 29999 Musterdorf
+405.4095 79.37008 9.5 Tel./WhatsApp 0123 4567890
+372.4095 92.40945 9.5 info@brennholz-mustermann.example
+70.86614 141.73228 7.0 Brennholz Mustermann · Waldweg 1 · 29999 Musterdorf
+70.86614 161.57481 11.0 TEST Kunde 771 13
+70.86614 175.74803 11.0 Testweg 13
+70.86614 189.92126 11.0 67471 Elmstein
+470.4095 260.7874 10.5 01.09.2026
+70.86614 297.63782 15.0 Zahlungserinnerung
+70.86614 331.65356 10.5 Sehr geehrte Damen und Herren,
+70.86614 354.33072 10.5 sicher ist es Ihrer Aufmerksamkeit entgangen: Für unsere Rechnung Nr. 2026-013 vom 16.08.2026 ist
+70.86614 369.07086 10.5 bis heute keine vollständige Zahlung eingegangen. Bitte überweisen Sie den offenen Betrag bis zum
+70.86614 383.811 10.5 11.09.2026.
+70.86614 398.55118 10.5 Sollten Sie die Zahlung inzwischen veranlasst haben, betrachten Sie dieses Schreiben bitte als
+70.86614 413.29132 10.5 gegenstandslos.
+70.86614 445.03934 10.5 Offener Betrag aus Rechnung 2026-013
+475.4095 445.03934 10.5 1.000,00 €
+340.1575 452.12595 524.4095 452.12595 line
+70.86614 464.88187 11.0 Zu zahlen bis 11.09.2026
+473.4095 464.88187 11.0 1.000,00 €
+70.86614 496.06296 10.0 Bankverbindung: Brennholz Mustermann · Musterbank · IBAN DE02 1203 0000 0000 2020 51 · BIC
+70.86614 510.8031 10.0 BYLADEM1001
+70.86614 525.5433 10.0 Verwendungszweck: Rechnung 2026-013
+70.86614 562.9606 10.5 Mit freundlichen Grüßen
+70.86614 596.9763 10.5 Max Mustermann
+70.86614 807.874 8.0 Steuernummer 12/345/67890
+=== 20 2026-014 1 2026-12-05
+70.86614 62.362206 14.0 Brennholz Mustermann
+70.86614 79.37008 9.5 Max Mustermann
+70.86614 92.40945 9.5 Waldweg 1
+70.86614 105.44882 9.5 29999 Musterdorf
+405.4095 79.37008 9.5 Tel./WhatsApp 0123 4567890
+372.4095 92.40945 9.5 info@brennholz-mustermann.example
+70.86614 141.73228 7.0 Brennholz Mustermann · Waldweg 1 · 29999 Musterdorf
+70.86614 161.57481 11.0 TEST Kunde 771 14
+70.86614 175.74803 11.0 Testweg 14
+70.86614 189.92126 11.0 67471 Elmstein
+470.4095 260.7874 10.5 05.12.2026
+70.86614 297.63782 15.0 Zahlungserinnerung
+70.86614 331.65356 10.5 Sehr geehrte Damen und Herren,
+70.86614 354.33072 10.5 sicher ist es Ihrer Aufmerksamkeit entgangen: Für unsere Rechnung Nr. 2026-014 vom 15.11.2026 ist
+70.86614 369.07086 10.5 bis heute keine vollständige Zahlung eingegangen. Bitte überweisen Sie den offenen Betrag bis zum
+70.86614 383.811 10.5 15.12.2026.
+70.86614 398.55118 10.5 Sollten Sie die Zahlung inzwischen veranlasst haben, betrachten Sie dieses Schreiben bitte als
+70.86614 413.29132 10.5 gegenstandslos.
+70.86614 445.03934 10.5 Offener Betrag aus Rechnung 2026-014
+484.4095 445.03934 10.5 330,00 €
+340.1575 452.12595 524.4095 452.12595 line
+70.86614 464.88187 11.0 Zu zahlen bis 15.12.2026
+482.4095 464.88187 11.0 330,00 €
+70.86614 496.06296 10.0 Bankverbindung: Brennholz Mustermann · Musterbank · IBAN DE02 1203 0000 0000 2020 51 · BIC
+70.86614 510.8031 10.0 BYLADEM1001
+70.86614 525.5433 10.0 Verwendungszweck: Rechnung 2026-014
+70.86614 562.9606 10.5 Mit freundlichen Grüßen
+70.86614 596.9763 10.5 Max Mustermann
+70.86614 807.874 8.0 Steuernummer 12/345/67890
+=== 21 2026-014 2 2027-01-08
+70.86614 62.362206 14.0 Brennholz Mustermann
+70.86614 79.37008 9.5 Max Mustermann
+70.86614 92.40945 9.5 Waldweg 1
+70.86614 105.44882 9.5 29999 Musterdorf
+405.4095 79.37008 9.5 Tel./WhatsApp 0123 4567890
+372.4095 92.40945 9.5 info@brennholz-mustermann.example
+70.86614 141.73228 7.0 Brennholz Mustermann · Waldweg 1 · 29999 Musterdorf
+70.86614 161.57481 11.0 TEST Kunde 771 14
+70.86614 175.74803 11.0 Testweg 14
+70.86614 189.92126 11.0 67471 Elmstein
+470.4095 260.7874 10.5 08.01.2027
+70.86614 297.63782 15.0 1. Mahnung
+70.86614 331.65356 10.5 Sehr geehrte Damen und Herren,
+70.86614 354.33072 10.5 leider konnten wir trotz unserer Zahlungserinnerung vom 05.12.2026 noch keinen vollständigen
+70.86614 369.07086 10.5 Zahlungseingang für die Rechnung Nr. 2026-014 vom 15.11.2026 feststellen. Bitte überweisen Sie den
+70.86614 383.811 10.5 offenen Betrag bis spätestens 18.01.2027.
+70.86614 398.55118 10.5 Sollten Sie die Zahlung inzwischen veranlasst haben, betrachten Sie dieses Schreiben bitte als
+70.86614 413.29132 10.5 gegenstandslos.
+70.86614 445.03934 10.5 Offener Betrag aus Rechnung 2026-014
+484.4095 445.03934 10.5 330,00 €
+70.86614 462.0472 10.5 Mahngebühr
+496.4095 462.0472 10.5 2,50 €
+340.1575 469.13382 524.4095 469.13382 line
+70.86614 481.88974 11.0 Zu zahlen bis 18.01.2027
+482.4095 481.88974 11.0 332,50 €
+70.86614 513.07086 10.0 Bankverbindung: Brennholz Mustermann · Musterbank · IBAN DE02 1203 0000 0000 2020 51 · BIC
+70.86614 527.811 10.0 BYLADEM1001
+70.86614 542.55115 10.0 Verwendungszweck: Rechnung 2026-014
+70.86614 579.96844 10.5 Mit freundlichen Grüßen
+70.86614 613.9842 10.5 Max Mustermann
+70.86614 807.874 8.0 Steuernummer 12/345/67890
+=== 22 2026-015 1 2026-12-10
+70.86614 62.362206 14.0 Brennholz Mustermann
+70.86614 79.37008 9.5 Max Mustermann
+70.86614 92.40945 9.5 Waldweg 1
+70.86614 105.44882 9.5 29999 Musterdorf
+405.4095 79.37008 9.5 Tel./WhatsApp 0123 4567890
+372.4095 92.40945 9.5 info@brennholz-mustermann.example
+70.86614 141.73228 7.0 Brennholz Mustermann · Waldweg 1 · 29999 Musterdorf
+70.86614 161.57481 11.0 TEST Kunde 771 15
+70.86614 175.74803 11.0 Testweg 15
+70.86614 189.92126 11.0 67471 Elmstein
+470.4095 260.7874 10.5 10.12.2026
+70.86614 297.63782 15.0 Zahlungserinnerung
+70.86614 331.65356 10.5 Sehr geehrte Damen und Herren,
+70.86614 354.33072 10.5 sicher ist es Ihrer Aufmerksamkeit entgangen: Für unsere Rechnung Nr. 2026-015 vom 16.11.2026 ist
+70.86614 369.07086 10.5 bis heute keine vollständige Zahlung eingegangen. Bitte überweisen Sie den offenen Betrag bis zum
+70.86614 383.811 10.5 20.12.2026.
+70.86614 398.55118 10.5 Sollten Sie die Zahlung inzwischen veranlasst haben, betrachten Sie dieses Schreiben bitte als
+70.86614 413.29132 10.5 gegenstandslos.
+70.86614 445.03934 10.5 Offener Betrag aus Rechnung 2026-015
+484.4095 445.03934 10.5 220,00 €
+340.1575 452.12595 524.4095 452.12595 line
+70.86614 464.88187 11.0 Zu zahlen bis 20.12.2026
+482.4095 464.88187 11.0 220,00 €
+70.86614 496.06296 10.0 Bankverbindung: Brennholz Mustermann · Musterbank · IBAN DE02 1203 0000 0000 2020 51 · BIC
+70.86614 510.8031 10.0 BYLADEM1001
+70.86614 525.5433 10.0 Verwendungszweck: Rechnung 2026-015
+70.86614 562.9606 10.5 Mit freundlichen Grüßen
+70.86614 596.9763 10.5 Max Mustermann
+70.86614 807.874 8.0 Steuernummer 12/345/67890
+=== 23 2026-016 1 2026-12-05
+70.86614 62.362206 14.0 Brennholz Mustermann
+70.86614 79.37008 9.5 Max Mustermann
+70.86614 92.40945 9.5 Waldweg 1
+70.86614 105.44882 9.5 29999 Musterdorf
+405.4095 79.37008 9.5 Tel./WhatsApp 0123 4567890
+372.4095 92.40945 9.5 info@brennholz-mustermann.example
+70.86614 141.73228 7.0 Brennholz Mustermann · Waldweg 1 · 29999 Musterdorf
+70.86614 161.57481 11.0 TEST Kunde 771 16
+70.86614 175.74803 11.0 Testweg 16
+70.86614 189.92126 11.0 67471 Elmstein
+470.4095 260.7874 10.5 05.12.2026
+70.86614 297.63782 15.0 Zahlungserinnerung
+70.86614 331.65356 10.5 Sehr geehrte Damen und Herren,
+70.86614 354.33072 10.5 sicher ist es Ihrer Aufmerksamkeit entgangen: Für unsere Rechnung Nr. 2026-016 vom 17.11.2026 ist
+70.86614 369.07086 10.5 bis heute keine vollständige Zahlung eingegangen. Bitte überweisen Sie den offenen Betrag bis zum
+70.86614 383.811 10.5 15.12.2026.
+70.86614 398.55118 10.5 Sollten Sie die Zahlung inzwischen veranlasst haben, betrachten Sie dieses Schreiben bitte als
+70.86614 413.29132 10.5 gegenstandslos.
+70.86614 445.03934 10.5 Offener Betrag aus Rechnung 2026-016
+484.4095 445.03934 10.5 330,00 €
+340.1575 452.12595 524.4095 452.12595 line
+70.86614 464.88187 11.0 Zu zahlen bis 15.12.2026
+482.4095 464.88187 11.0 330,00 €
+70.86614 496.06296 10.0 Bankverbindung: Brennholz Mustermann · Musterbank · IBAN DE02 1203 0000 0000 2020 51 · BIC
+70.86614 510.8031 10.0 BYLADEM1001
+70.86614 525.5433 10.0 Verwendungszweck: Rechnung 2026-016
+70.86614 562.9606 10.5 Mit freundlichen Grüßen
+70.86614 596.9763 10.5 Max Mustermann
+70.86614 807.874 8.0 Steuernummer 12/345/67890
+=== 24 2026-016 2 2026-12-20
+70.86614 62.362206 14.0 Brennholz Mustermann
+70.86614 79.37008 9.5 Max Mustermann
+70.86614 92.40945 9.5 Waldweg 1
+70.86614 105.44882 9.5 29999 Musterdorf
+405.4095 79.37008 9.5 Tel./WhatsApp 0123 4567890
+372.4095 92.40945 9.5 info@brennholz-mustermann.example
+70.86614 141.73228 7.0 Brennholz Mustermann · Waldweg 1 · 29999 Musterdorf
+70.86614 161.57481 11.0 TEST Kunde 771 16
+70.86614 175.74803 11.0 Testweg 16
+70.86614 189.92126 11.0 67471 Elmstein
+470.4095 260.7874 10.5 20.12.2026
+70.86614 297.63782 15.0 1. Mahnung
+70.86614 331.65356 10.5 Sehr geehrte Damen und Herren,
+70.86614 354.33072 10.5 leider konnten wir trotz unserer Zahlungserinnerung vom 05.12.2026 noch keinen vollständigen
+70.86614 369.07086 10.5 Zahlungseingang für die Rechnung Nr. 2026-016 vom 17.11.2026 feststellen. Bitte überweisen Sie den
+70.86614 383.811 10.5 offenen Betrag bis spätestens 30.12.2026.
+70.86614 398.55118 10.5 Sollten Sie die Zahlung inzwischen veranlasst haben, betrachten Sie dieses Schreiben bitte als
+70.86614 413.29132 10.5 gegenstandslos.
+70.86614 445.03934 10.5 Offener Betrag aus Rechnung 2026-016
+484.4095 445.03934 10.5 330,00 €
+70.86614 462.0472 10.5 Mahngebühr
+496.4095 462.0472 10.5 2,50 €
+340.1575 469.13382 524.4095 469.13382 line
+70.86614 481.88974 11.0 Zu zahlen bis 30.12.2026
+482.4095 481.88974 11.0 332,50 €
+70.86614 513.07086 10.0 Bankverbindung: Brennholz Mustermann · Musterbank · IBAN DE02 1203 0000 0000 2020 51 · BIC
+70.86614 527.811 10.0 BYLADEM1001
+70.86614 542.55115 10.0 Verwendungszweck: Rechnung 2026-016
+70.86614 579.96844 10.5 Mit freundlichen Grüßen
+70.86614 613.9842 10.5 Max Mustermann
+70.86614 807.874 8.0 Steuernummer 12/345/67890
