@@ -995,3 +995,29 @@ Not tested: real phone, files of real banks, the merged state.
 **4. Tests:** your 23, 0 failed. My 15 cases on Android 8, 9, 10 and 14 each, plus one for the first setup, 61 in all; they write down what happens, the three findings are the same on all four versions. Text and results: `docs/testing/check-261227-opened-file/`. Security, looked at beside it: nothing found.
 **Not tested:** real phone, real Drive, Android 15 and newer, the sibling apps themselves, complete run.
 **My estimate: about 1 point.** Piece E begins now; finding 1 changes no test case.
+
+## 2026-12-27 15:55 UTC #47 Piece E: test website for 772, the cases are written · M: four things to set with the package
+**Done:** 19 new cases (TF 220 to TF 238, section „Neu in Build 772“), 18 existing ones changed, TF 211 and 212 out (inactive, `retired` 772), 5 info pages brought up to date. Only `faelle-quelle.json`, texts only. No number changed, none disappeared.
+
+| New | About |
+|---|---|
+| 220 to 222 | instalments: only the missed part is overdue; the letter asks only for that; the next missed one starts friendly again (takes three days, on purpose) |
+| 223 | overpaid: invoice page and customer |
+| 224, 225 | file from another app: Kontor closed, open, with an unfinished invoice |
+| 226 to 228 | keyboard: Kontor, extra apps, and the window with a field at very large type on Android 15+ (asks for a look, not repaired) |
+| 229 to 231, 238 | unfinished input per record; new position; „Rechnung öffnen“ from the order; cancelled order |
+| 232 | bank file: not booked yet, and two that look the same, with two TEST files to download |
+| 233 to 237 | backup page, e-invoice sentence, update 771 to 772, receipt deleted elsewhere, new project selected |
+
+**Owner's comments:** 17, 29, 36, 48, 75, 106, 138, 146, 159, 191 each have their sentence. Changed besides, because 772 makes them wrong: 90, 95, 98, 158 (new wording of the red warning), 153, 180, 214, and 148 (promised for „the next version“, now „a later one“).
+
+**M, please, with the package:**
+1. **`SITE` in `index.html` must become `772-1`.** The JSON already says so; I was not to touch `testing/`. Until both are the same, the page offers „Neu laden“ again and again.
+2. `"build"` and `"app"` at the top of the JSON still say 771 and 0.9.55; I don't know the version name of 772. The info pages therefore say only „Build 772“.
+3. `nummern.txt` gets its 19 lines from `build.py`.
+4. The new cases have no pictures. Old pictures of the pages changed in 772 are still the old ones.
+
+**Tried:** `build.py --dry` on a copy: 247 cases, 19 new, no complaint. HTML tags, quotation marks and every „TF …“ named in a text checked by script. The two TEST files of TF 232 went through Kontor's own import on `9273f6cd`: 3 tests, 0 failed (one booked, one „noch nicht gebucht“, then the hint); downloaded from the page in a browser they are the same bytes. The dates and amounts of the plan in TF 220 come from the same run.
+**Not tried:** no case was walked through on a device. The other sentences and buttons were compared with the code only. The hint of TF 232 appears only between a CSV and a CAMT file, never between two CSV files; that is why there are two formats.
+**No case for:** a missing PDF in the export and full storage (can't be made by hand), Android's contact picker (Android 17 only), and what is not in 772.
+**If the repair of finding 1 in #46 changes a text,** TF 224 needs a look. **My estimate: about 1.5 points,** with B about 2.5.
