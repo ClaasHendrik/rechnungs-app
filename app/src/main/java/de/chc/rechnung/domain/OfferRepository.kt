@@ -113,18 +113,35 @@ class OfferRepository(
         )
     }
 
-    /** The draft was deleted meanwhile. Stored now it would be there again. */
-    class DeletedMeanwhile : de.chc.rechnung.ui.components.Refusal("Dieses Angebot wurde inzwischen gelöscht. Ihre Eingaben sind nicht gespeichert, sie stehen noch hier."),
+    /** What this form holds can't be stored any more. The page says why and keeps the input. */
+    sealed class NotChanged(what: String) : de.chc.rechnung.ui.components.Refusal("Dieses Angebot wurde inzwischen $what. Ihre Eingaben sind nicht gespeichert, sie stehen noch hier."),
         de.chc.rechnung.ui.components.NotOfferedAgain
 
+    /** The draft was deleted meanwhile. Stored now it would be there again. */
+    class DeletedMeanwhile : NotChanged("gelöscht")
+
+    /** The offer has its number since. */
+    class FinishedMeanwhile : NotChanged("abgeschlossen und lässt sich nicht mehr ändern")
+
+    /** Does what the form holds differ from the finished offer? Only what the form can change; [finalize] moves both dates, never their distance. */
+    private suspend fun differs(stored: Offer, offer: Offer, lineItems: List<OfferLineItem>): Boolean {
+        fun lines(l: List<OfferLineItem>) = l.map { it.copy(id = 0, offerId = 0, position = 0, attributeValuesJson = "") to de.chc.rechnung.data.AttributeJson.decode(it.attributeValuesJson) }
+        return stored.copy(customerId = offer.customerId, introText = offer.introText, closingText = offer.closingText, notes = offer.notes,
+            deliveryAddressEnabled = offer.deliveryAddressEnabled, deliveryName = offer.deliveryName, deliveryStreet = offer.deliveryStreet,
+            deliveryHouseNumber = offer.deliveryHouseNumber, deliveryPostalCode = offer.deliveryPostalCode, deliveryCity = offer.deliveryCity) != stored ||
+            ChronoUnit.DAYS.between(stored.offerDate, stored.validUntil) != ChronoUnit.DAYS.between(offer.offerDate, offer.validUntil) ||
+            lines(db.offerDao().getWithLineItems(stored.id)?.lineItems.orEmpty().sortedBy { it.position }) != lines(lineItems)
+    }
+
     /**
-     * Creates or updates a draft and replaces its line items in one transaction. A finalized offer is locked. One with an id that is
-     * not there any more: [DeletedMeanwhile]. A new one has none.
+     * Creates or updates a draft and replaces its line items in one transaction. A finalized offer is locked: nothing is
+     * written, and if something would be lost, [FinishedMeanwhile] says so. One with an id that is not there any more: [DeletedMeanwhile].
+     * A new one has none.
      */
     suspend fun saveDraft(offer: Offer, lineItems: List<OfferLineItem>): Long = db.withTransaction {
         val stored = if (offer.id == 0L) null else db.offerDao().getById(offer.id) ?: throw DeletedMeanwhile()
-        check(stored?.isDraft != false) { "Only a draft offer can be edited" }
         check(offer.isDraft) { "Only a draft offer can be edited" }
+        if (stored?.isDraft == false) { if (differs(stored, offer, lineItems)) throw FinishedMeanwhile(); return@withTransaction stored.id }
         // Level B: the internal note is changed only through setInternalNote, never by a (possibly stale) editor copy.
         val returned = db.offerDao().upsert(offer.copy(internalNote = stored?.internalNote ?: ""))
         val id = if (offer.id != 0L) offer.id else returned
@@ -136,7 +153,7 @@ class OfferRepository(
     /** Only drafts can be deleted; a numbered offer stays (reject it instead). */
     suspend fun deleteDraft(offerId: Long) = db.withTransaction {
         val offer = db.offerDao().getById(offerId) ?: return@withTransaction
-        check(offer.isDraft) { "Only a draft offer can be deleted" }
+        if (!offer.isDraft) throw FinishedMeanwhile()
         db.offerDao().delete(offer)
     }
 

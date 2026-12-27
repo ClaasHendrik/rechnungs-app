@@ -49,7 +49,7 @@ import java.time.LocalDate
 
 /**
  * A draft invoice or offer is open in a form and deleted in another place meanwhile: it stays deleted, the page and the input stay, and no
- * number is used. A new draft, and those Kontor makes itself, are never refused. TEST data only.
+ * number is used. The same for an offer that is finished meanwhile: it stays as it was finished. A new draft, and those Kontor makes itself, are never refused. TEST data only.
  */
 @RunWith(AndroidJUnit4::class)
 @Config(sdk = [34], qualifiers = "w411dp-h891dp-xxhdpi")
@@ -70,7 +70,7 @@ class DraftDeletedMeanwhileTest {
     @After fun clear() = Unfinished.clearAll(app)
 
     private fun until(c: () -> Boolean) = compose.waitUntil(30_000) { Shadows.shadowOf(android.os.Looper.getMainLooper()).idle(); c() }
-    private fun there(t: String) = compose.onAllNodes(hasText(t)).fetchSemanticsNodes().isNotEmpty()
+    private fun there(t: String, part: Boolean = false) = compose.onAllNodes(hasText(t, substring = part)).fetchSemanticsNodes().isNotEmpty()
     private fun tap(t: String) { until { there(t) }; compose.onNodeWithText(t).let { runCatching { it.performScrollTo() }; it.performClick() }; compose.waitForIdle() }
     private fun shortcut(s: Shortcut) { compose.runOnUiThread { assertTrue(keys.dispatch(s)) }; compose.waitForIdle() }
     private fun form(type: String, id: Long, exists: suspend (Long) -> Boolean, content: @Composable () -> Unit) {
@@ -129,6 +129,48 @@ class DraftDeletedMeanwhileTest {
     @Test fun offerPrinted() = offer { tap("Drucken") }
     @Test fun offerToFile() = offer { tap("PDF speichern") }
 
+    // The offer is finished in another place meanwhile.
+    private val finished = "Dieses Angebot wurde inzwischen abgeschlossen und lässt sich nicht mehr ändern. Ihre Eingaben sind nicht gespeichert, sie stehen noch hier."
+    private fun finishedOffer(): Long {
+        val id = offerDraft()
+        form("offer", id, { app.database.offerDao().getById(it)?.isDraft == true }) { OfferEditorScreen(id, { done++ }, { opened++ }, { opened++ }) }
+        type("TEST neu")
+        runBlocking { app.offerRepository.finalize(id) }; return id
+    }
+    private fun offerLocked(act: () -> Unit) {
+        val id = finishedOffer(); val before = runBlocking { app.offerRepository.getOfferWithLineItems(id) }; val all = offers()
+        repeat(2) {
+            act(); until { there(finished) }; assertTrue(compose.onNodeWithText(finished).isDisplayed())
+            tap("OK"); assertFalse(there(finished)); assertTrue("the input stays", there("TEST neu")); assertEquals("the page stays", 0, done + opened)
+            assertNull("nothing is handed on", Shadows.shadowOf(compose.activity).nextStartedActivity)
+        }
+        assertEquals("as it was finished", before, runBlocking { app.offerRepository.getOfferWithLineItems(id) }); assertEquals(all, offers())
+        visit = 0; compose.waitForIdle(); visit = 2; until { there(before!!.offer.offerNumber!!, part = true) }; assertFalse("not offered again", there("Weiter bearbeiten"))
+    }
+    @Test fun finishedThenSaved() = offerLocked { tap(save) }
+    @Test fun finishedThenKeyboard() = offerLocked { shortcut(Shortcut.SAVE) }
+    @Test fun finishedThenFinished() = offerLocked { tap("Angebot abschließen"); tap("Abschließen") }
+    @Test fun finishedThenShared() = offerLocked { tap("Teilen") }
+    @Test fun finishedThenPrinted() = offerLocked { tap("Drucken") }
+    @Test fun finishedThenToFile() = offerLocked { tap("PDF speichern") }
+    @Test fun finishedThenDeleted() = offerLocked { tap("Angebot löschen"); compose.onAllNodes(hasText("Angebot löschen")).let { it[it.fetchSemanticsNodes().size - 1].performClick() }; compose.waitForIdle() }
+    /** Nothing typed, or „Abschließen“ tapped twice: nothing is lost and nothing is refused, the page shows the finished offer. */
+    @Test fun finishedNothingTyped() {
+        for (act in listOf({ shortcut(Shortcut.SAVE) }, { tap("Angebot abschließen"); tap("Abschließen") })) {
+            org.robolectric.shadows.ShadowToast.reset()
+            val id = offerDraft(); form2(id); runBlocking { app.offerRepository.finalize(id) }; val before = runBlocking { app.offerRepository.getOfferWithLineItems(id)!! }
+            act(); until { there(before.offer.offerNumber!!, part = true) }; assertFalse(there(finished)); assertFalse(there(save))
+            assertNull("no message of a failure", org.robolectric.shadows.ShadowToast.getTextOfLatestToast())
+            assertEquals(before, runBlocking { app.offerRepository.getOfferWithLineItems(id) })
+        }
+    }
+    private var second by mutableStateOf(0L)
+    private fun form2(id: Long) {
+        if (second == 0L) { second = id; compose.setContent { RechnungTheme { CompositionLocalProvider(LocalShortcuts provides keys) { key(second) { OfferEditorScreen(second, { done++ }, { opened++ }, { opened++ }) } } } } }
+        else second = id
+        until { there(save) && there("TEST alt") }
+    }
+
     /** Never refused: new, saved again, the same form sent twice, a copy, and the drafts Kontor makes and takes back with the steps of an order. */
     @Test fun everythingElseIsSaved() = runBlocking<Unit> {
         val r = app.invoiceRepository; val id = invoiceDraft(); val stored = r.getInvoiceWithLineItems(id)!!
@@ -151,12 +193,13 @@ class DraftDeletedMeanwhileTest {
 
     /** The list of hours has not heard of it yet (written past Room's own notice, as from another app). */
     private fun hours(change: String) {
-        app.database.openHelper.writableDatabase.execSQL("DELETE FROM orders") // of the other tests
+        app.database.openHelper.writableDatabase.run { execSQL("DELETE FROM orders"); execSQL("DELETE FROM offers") } // of the other tests
         val id = order(); val before = runBlocking { app.database.projectDao().getAll().size }
         compose.setContent { RechnungTheme { ZeitenScreen({ done++ }, { opened++ }, {}, {}) } }
         until { there("Projekt anlegen") }
-        val button = compose.onNodeWithText("Projekt anlegen"); button.performScrollTo()
-        app.database.openHelper.writableDatabase.execSQL("$change WHERE id = $id"); button.performClick(); compose.waitForIdle()
+        val tapped = compose.onNodeWithText("Projekt anlegen").performScrollTo().fetchSemanticsNode().config[androidx.compose.ui.semantics.SemanticsActions.OnClick].action!!
+        // In one go: the list renews itself at once, and then the card is gone before the tap.
+        compose.runOnUiThread { app.database.openHelper.writableDatabase.execSQL("$change WHERE id = $id"); tapped() }; compose.waitForIdle()
         repeat(20) { Shadows.shadowOf(android.os.Looper.getMainLooper()).idle(); Thread.sleep(50) }
         assertEquals("no project", before, runBlocking { app.database.projectDao().getAll().size }); assertEquals("the page stays", 0, done + opened)
     }

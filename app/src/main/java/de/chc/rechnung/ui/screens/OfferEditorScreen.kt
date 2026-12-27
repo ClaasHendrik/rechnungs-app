@@ -190,9 +190,12 @@ fun OfferEditorScreen(offerId: Long, onDone: () -> Unit, onOpenInvoice: (Long) -
         return app.offerRepository.saveDraft(offer, lines.mapIndexed { i, l -> l.toOfferLineItem(i) }).also { savedId = it; discardUnfinished() }
     }
 
-    // Why nothing was saved, when the offer is gone.
-    var messageGone by retain(id = "OfferEditorScreen.OfferEditorScreen.messageGone") { mutableStateOf<String?>(null) }
-    suspend fun persistOrSay(): Long? = try { persist() } catch (e: de.chc.rechnung.domain.OfferRepository.DeletedMeanwhile) { messageGone = e.message; null }
+    // Why nothing was saved, when the offer is gone or finished.
+    var messageNotSaved by retain(id = "OfferEditorScreen.OfferEditorScreen.messageNotSaved") { mutableStateOf<String?>(null) }
+    /** For the buttons. Finished elsewhere and nothing changed here: the page shows the offer as it is now. */
+    suspend fun persistOrSay(): Long? = try {
+        persist()?.also { id -> if (app.offerRepository.getOfferWithLineItems(id)?.offer?.isDraft == false) reload(id) }
+    } catch (e: de.chc.rechnung.domain.OfferRepository.NotChanged) { messageNotSaved = e.message; null }
 
     var actionProblem by remember { mutableStateOf<String?>(null) }
 
@@ -248,7 +251,7 @@ fun OfferEditorScreen(offerId: Long, onDone: () -> Unit, onOpenInvoice: (Long) -
 
     de.chc.rechnung.ui.input.OnShortcut(de.chc.rechnung.ui.input.Shortcut.SAVE, enabled = loaded && !locked && savedId != 0L) {
         scope.launch {
-            if (persistOrSay() != null) toast("Änderungen gespeichert")
+            if (persistOrSay() != null) { if (current?.isDraft != false) toast("Änderungen gespeichert") }
             else if (customerId == null) toast("Bitte zuerst einen Kunden wählen")
         }
     }
@@ -530,6 +533,7 @@ fun OfferEditorScreen(offerId: Long, onDone: () -> Unit, onOpenInvoice: (Long) -
                     showFinalizeDialog = false
                     scope.launch {
                         val id = persistOrSay() ?: return@launch
+                        if (current?.isDraft == false) return@launch
                         val problem = runCatching { app.offerRepository.finalize(id) }.exceptionOrNull()?.let { de.chc.rechnung.ui.components.ownReason(it) ?: "Das Angebot konnte nicht abgeschlossen werden. Bitte versuchen Sie es noch einmal." }
                         if (problem != null) android.widget.Toast.makeText(context, problem, android.widget.Toast.LENGTH_LONG).show()
                         reload(id)
@@ -551,7 +555,7 @@ fun OfferEditorScreen(offerId: Long, onDone: () -> Unit, onOpenInvoice: (Long) -
         )
     }
 
-    messageGone?.let { de.chc.rechnung.ui.components.NotSavedDialog(it) { messageGone = null } }
+    messageNotSaved?.let { de.chc.rechnung.ui.components.NotSavedDialog(it) { messageNotSaved = null } }
 
     if (showDeleteDialog) {
         de.chc.rechnung.ui.components.LoudConfirmDialog(
@@ -559,7 +563,10 @@ fun OfferEditorScreen(offerId: Long, onDone: () -> Unit, onOpenInvoice: (Long) -
             confirmLabel = if (savedId != 0L) "Angebot löschen" else "Eingaben verwerfen",
             onConfirm = {
                 showDeleteDialog = false
-                scope.launch { if (savedId != 0L) app.offerRepository.deleteDraft(savedId); discardUnfinished(); onDone() }
+                scope.launch {
+                    try { if (savedId != 0L) app.offerRepository.deleteDraft(savedId) } catch (e: de.chc.rechnung.domain.OfferRepository.NotChanged) { messageNotSaved = e.message; return@launch }
+                    discardUnfinished(); onDone()
+                }
             },
             onDismiss = { showDeleteDialog = false }
         ) {
