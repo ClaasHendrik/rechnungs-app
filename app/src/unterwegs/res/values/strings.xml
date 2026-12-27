@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- 751: only used by `-Punterwegs` builds (separate test app while the release key is not at hand). -->
+<!-- „Neu“ set for fresh installs, only in `-Punterwegs` builds (decisions log, 27.12.2026). -->
 <resources>
-    <string name="app_name">Kontor</string>
-    <string name="app_name_full">Kontor</string>
+    <string name="app_name">Kontor Neu</string>
+    <string name="app_name_full">Kontor Neu</string>
 </resources>

@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- „Neu“ set: the family's coloured bar as a closed frame; rounded inside, so round masks don't cut it apart. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp" android:height="108dp" android:viewportWidth="108" android:viewportHeight="108">
+    <path android:fillColor="#6FB8F0" android:pathData="M0,0 h108 v108 h-108 Z" />
+    <path android:fillColor="#101A33" android:pathData="M40.9,26.9 H67.1 A14,14 0 0 1 81.1,40.9 V67.1 A14,14 0 0 1 67.1,81.1 H40.9 A14,14 0 0 1 26.9,67.1 V40.9 A14,14 0 0 1 40.9,26.9 Z" />
+</vector>

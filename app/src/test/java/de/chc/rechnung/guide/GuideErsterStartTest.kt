@@ -45,7 +45,7 @@ abstract class GuideErsterStartBase : GuideHarness() {
         typeNoFocus(field("Ihr Beruf oder Ihre Branche"), "Kaminholz")
         waitForText("Brennholz & Heizmaterial")
         tap(text("Brennholz & Heizmaterial"))
-        tap(text("Ja – ich berechne keine Umsatzsteuer"))
+        tap(text("Ja – ich bin umsatzsteuerbefreit"))
         // A brand-new database answers the first queries a little later: wait for the preview.
         waitForText("Das ändert sich")
         scrollTo(text("Paket übernehmen")); tap(text("Paket übernehmen"))

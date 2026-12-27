@@ -65,12 +65,12 @@ android {
     buildTypes {
         release {
             if (keystorePropsFile.exists()) signingConfig = signingConfigs.getByName("release")
-            // 751 (Claas 18.12., M #27): `-Punterwegs` builds a separate test app („Kontor (Test unterwegs)“, id
-            // de.chc.rechnung.unterwegs) for days without the release key – it installs next to the normal app and
+            // 751 (Claas 18.12., M #27): `-Punterwegs` builds a separate app (since 27.12. „Kontor Neu“, id
+            // de.chc.rechnung.unterwegs) for fresh installs, signed with a throwaway key – it installs next to the normal app and
             // never touches its data. Normal builds (no property) are unchanged.
             if (project.hasProperty("unterwegs")) {
                 applicationIdSuffix = ".unterwegs"
-                versionNameSuffix = "-unterwegs"
+                versionNameSuffix = "-neu"
             }
             isMinifyEnabled = false
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
@@ -85,7 +85,7 @@ android {
         jvmTarget = "17"
     }
 
-    // 751: names of the „unterwegs“ test app (overrides the main strings only with -Punterwegs).
+    // Names and icons of the „Neu“ set (fresh installs, decisions log 27.12.2026), only with -Punterwegs.
     if (project.hasProperty("unterwegs")) sourceSets.getByName("release").res.srcDir("src/unterwegs/res")
 
     buildFeatures {

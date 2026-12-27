@@ -80,7 +80,7 @@ abstract class Guide742Base : GuideHarness() {
         waitForText("Brennholz & Heizmaterial")
         tap(text("Brennholz & Heizmaterial"))
         waitForText("Was verkaufen Sie außer Brennholz?")
-        tap(text("Ja – ich berechne keine Umsatzsteuer"))
+        tap(text("Ja – ich bin umsatzsteuerbefreit"))
         scrollTo(text("Holzbriketts")); tap(text("Holzbriketts"))
         val before = runBlocking { app.database.productDao().getAll().filter { it.defaultUnitPriceNet > 0 }.map { it.id to it.defaultUnitPriceNet } }
         shot(n("N742_10_brennholz_fragen"), 2, text("Was verkaufen Sie außer Brennholz?"))

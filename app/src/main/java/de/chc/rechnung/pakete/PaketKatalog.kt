@@ -26,7 +26,7 @@ object PaketKatalog {
     private val kuQuestion = SetupFrage(
         id = KU,
         text = "Sind Sie Kleinunternehmer nach § 19 UStG?",
-        options = listOf(SetupFrage.Option("ja", "Ja – ich berechne keine Umsatzsteuer"), SetupFrage.Option("nein", "Nein – ich berechne Umsatzsteuer")),
+        options = listOf(SetupFrage.Option("ja", "Ja – ich bin umsatzsteuerbefreit"), SetupFrage.Option("nein", "Nein – ich berechne Umsatzsteuer")),
         default = null,
         help = "Wenn Sie unsicher sind, fragen Sie Ihren Steuerberater. Sie können das später unter Einstellungen ändern."
     )

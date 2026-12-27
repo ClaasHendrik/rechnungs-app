@@ -54,6 +54,9 @@ val syncKontorShared by tasks.registering(Sync::class) {
 }
 
 android {
+    // Names and icons of the „Neu“ set (fresh installs, decisions log 27.12.2026).
+    if (project.hasProperty("unterwegs")) sourceSets.getByName("release").res.srcDir("src/unterwegs/res")
+
     namespace = "de.chc.rechnung"
     compileSdk = 36
 
@@ -72,7 +75,7 @@ android {
             // Same opt-in as Kontor (751): a separate test app next to the real one.
             if (project.hasProperty("unterwegs")) {
                 applicationIdSuffix = ".unterwegs"
-                versionNameSuffix = "-unterwegs"
+                versionNameSuffix = "-neu"
             }
         }
     }

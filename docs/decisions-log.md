@@ -3512,3 +3512,43 @@ back to that list, as before. Changes the behaviour of 721 (`TabNavigation.openI
 ### 26.12.2026 · 772 made smaller (Claas)
 - Invoice form (fixed date, rule 22), ways, bank page and export move from 772 to the start of **773**. 772 keeps everything that protects
   data, money and typed input.
+
+### 27.12.2026 · Access of the external sessions has no end date any more (Claas)
+- EXM and EXC1–EXC3 keep their access until an owner ends it. The regular confirmation with an end date is dropped.
+- Unchanged: own branches only, second check, an owner's yes before every merge, no keys or passwords, the usage limits.
+
+### 27.12.2026 · „Neu“ apps next to the normal ones, and a gapless test journey (Claas, for 772)
+- **Two sets on one device:** the normal apps are always updated over the old version; a second set („Kontor Neu“, „Belege Neu“, „Zeiten Neu“,
+  „Scanner Neu“, „Einkauf Neu“, „Termine Neu“) is only for fresh installs: set-up, industry package, walkthrough. Own app ids, own data,
+  own permission name. Built from the same code with a build option (basis: `-Punterwegs`), never a second code line.
+- **Signing:** only the „Neu“ set is signed by a session (M or EXM), with a throwaway key per round, the same for all six. The release key is never
+  used for them, a throwaway key never for a normal app id. Key files stay out of repo and storage. Old „Neu“ apps are uninstalled first.
+- **Before the first set:** each family talks only to itself. Today `Verbund.kt` lists the normal package first, so mixed pairs are possible
+  (read, not tried). Needs a test for provider calls and for intents.
+- **Icons:** the coloured bar becomes a closed frame, inner tile 26.9 to 81.1 of 108 with radius 14, so it survives round and square masks.
+- **Test journey:** one invented business from set-up to export and backup, small cases in chapters without gaps, all data typed in, fixed totals
+  to check after each chapter, a short chapter after each update, and a list of functions with their case numbers. Runs in the normal app;
+  whoever keeps a real business there uses „Kontor Neu“.
+
+### 27.12.2026 · Smaller builds, one main topic each (Claas) – replaces the contents of 772 to 774 so far
+| Build | Content |
+|---|---|
+| **772** | EXM's packages 1 and 2, keyboard hiding the end of forms, „file opened from another app“, e-invoice sentence in the legal texts, message after restoring |
+| **773** | unfinished input complete (A2, A3, A5) and „save only what was changed“ (A4) |
+| **774** | „Neu“ set for fresh installs with frame icons (moved from 772) |
+| **775** | phone calendar in Termine, backup rules |
+| **from 776** | what was planned as „773“ (invoice form, ways, bank page, export, recurring and final invoices), then what was „774“ (look and names), each in small builds |
+- Older entries that say 773 or 774 mean the old plan. The list of new ideas stays closed until the look-and-names build.
+- **772 only for the owner's test devices with TEST data:** input is already kept per record, its safeguards come with 773. The pilot user waits for 773.
+- About one build a week. The test journey is written alongside, chapter by chapter, and holds up no build.
+
+### 27.12.2026 · „Neu“ set needs no separation work; it no longer has a build of its own
+- Correction of the entry above („Before the first set“): every lookup goes through `Verbund.findSibling`, which only accepts apps with the **same
+  signature** (`isTrustedSibling`, `checkSignatures`). With its throwaway key the „Neu“ set therefore finds only itself. Read in the code; to be
+  confirmed once on a device with both sets installed.
+- What remains: names, icons, own permission name (`-PverbundTag`), build, signing. The set comes along with a build and never holds one up.
+  774 of the new split is free for the next topic (phone calendar, backup rules).
+
+**27.12.2026, first setup, wording (Claas, found with „Kontor Neu“):** the top answer to „Sind Sie Kleinunternehmer nach § 19 UStG?“ reads
+„Ja – ich bin umsatzsteuerbefreit“ instead of „Ja – ich berechne keine Umsatzsteuer“; the two answers were too alike („Ja … keine“, „Nein … “).
+One line for all industry packages (`PaketKatalog.kt`). Comes with 772.
