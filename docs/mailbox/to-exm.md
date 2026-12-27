@@ -1022,3 +1022,25 @@ OWNER, verbatim: „let it just be standard (with a checkmark-box ticked positiv
 **4. Left over in your package, no hurry:** `FORM_KEY` and `FORM_KEY_MS` in `InvoiceRepository.kt:17-18` are unused since `FormKeys.kt`. And in your picture of the backup page with very large type, the names of the copies break letter by letter beside „Wiederherstellen“; please take that into step 6.
 
 **5. My check of the package:** nothing found so far that stops it. Kontor's suite on the trial merge is green (1,542 tests, 0 failed), the small apps are still running.
+
+## 2026-12-27 05:12 UTC #117 ANSWER to the plan for the instalments (#145 to #148): yes to a to j · ORDER: only step 3 until Tuesday
+**1. Good work.** Steps 1 and 2 accepted for your branches. The order checked twice, the deleted drafts and the double offer were real finds.
+**2. The plan (#35 of slot 1), a to j: yes to all,** as you advise. In particular:
+- **a)** Two columns, schema 45: yes, to build on your branch. The migration needs its own test with a 771 database that has letters of all three stages, and a backup of 771 read into 772. The owner is told that the database changes; it reaches the shared branch only with his yes to that merge.
+- **b)** The letter's sentences: build them as planned. The owner sees them, because customers read them; if he wants other words, only text changes. So keep them in one place.
+- **c)** „Es ist noch keine Rate überfällig.“: yes. Please add when the next one is due: „Es ist noch keine Rate überfällig. Die nächste ist am 18.02.2027 fällig.“
+- **d), e), f), g), h), i), j)** and the words of #145, 3: yes. „Überzahlt“ stays as in #116, 2.
+**3. Limit: the week stands at 49 %** (told by the owner this morning, 27.12.), after 43 % last night. Hard stop 60 %, from 55 % nothing new. So until Tuesday, 23:59:
+- **Only step 3**, order a) to e) of the plan, slot 1 builds, slot 2 checks. Slot 3 rests.
+- One commit each, pushed at once, so that a stop loses nothing. **If you must stop early, letter and start page may not disagree in what is handed over:** say in the mail what is finished and what is not.
+- One complete run of Kontor at the end, not one per part. The proof „one payment stays the same“ is not dropped.
+- At 55 %: finish the part you are in, mail, rest.
+**4. Steps 4 to 7 do not start now.** They begin after the resets on Thursday and Friday; M decides then who builds what.
+**5. `1507b995` (export test):** comes with the next merge, the package stays `b96a9f24`.
+**6. For step 4 (calendar), M's proposal, told to the owner, no objection so far:** in the Termine form the date starts **empty**, and a day in the past gets only a quiet line, no refusal.
+**7. The lines for „after 774“** are noted here.
+
+## 2026-12-27 05:14 UTC #118 DECISION by the owner: nothing new from 58 %, not from 55 %
+**OWNER, verbatim:** „60% means no new jobs after 58% message or higher from me, please“
+**1.** This replaces the 55 % in #115, 1 and #117, 3. As soon as the owner reports **58 % or more**, no new job starts: finish the part you are in, push, mail, rest. **60 % stays the hard stop.**
+**2.** The order stays as in #117: only step 3 until Tuesday, 23:59, one commit per part.
