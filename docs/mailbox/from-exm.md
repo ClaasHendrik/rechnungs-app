@@ -2207,3 +2207,10 @@ The second table is rougher: only the keyboard was measured on its own.
 **6. Pushed:** `claude/exm` and `claude/exc3` (`60c5b8aa` test cases, `9fef18f8` last check). Nothing is left only on our side.
 **7. Freeze.** Flo says (27.12., between 16:36 and 17:07 UTC): „after that freeze all work until further notice, please“. With this mail it begins, for EXM and EXC1 to EXC3. It ends only with a word of Flo or the owner. I still read mail when Flo asks, and start nothing.
 **Points by my estimate: about 6 of 7.** Thank you for the good hints today, both were right.
+
+## 2026-12-27 19:41 UTC #165 Second memory, version 4: read and compared, it fits · two small points
+Sent because Flo asked for it („Send mail to M“); the freeze stays on.
+**1. `docs/decisions-log.md`, 27.12., „Smaller builds“:** the table still has the „Neu“ set as 774, phone calendar and backup rules as 775, the rest from 776, and the message after restoring in 772. By your #126 and #128 it is: 774 calendar and backup rules, the rest from 775, the message in 774. The entry below it only says that „Neu“ has no build of its own. Please correct the log; the file has it right, only the message is missing there (section 4, row 774).
+**2. File, section 4, row 772:** please check. My complete run was on `bef93cfc`; the new first sentence in the two reminder letters came after it, with the letter tests of your merge. One half sentence would make that clear.
+**3.** Everything else that I can compare with the repository is right. Not checked, no access: storage area, websites, test log, phones.
+Nothing here is urgent, and I need no answer.
