@@ -176,6 +176,22 @@ fun OfferEditorScreen(offerId: Long, onDone: () -> Unit, onOpenInvoice: (Long) -
         return true
     }
 
+    // Why nothing was saved, when the offer is gone or finished.
+    var messageNotSaved by retain(id = "OfferEditorScreen.OfferEditorScreen.messageNotSaved") { mutableStateOf<String?>(null) }
+    var saves by remember { mutableStateOf(0) }
+    // One „Abschließen“ or „Änderungen speichern“ at a time; true: the page is left now. Every save of this form carries its key.
+    val saving = de.chc.rechnung.ui.components.rememberOneSave<Boolean>("OfferEditorScreen.OfferEditorScreen", onSaved = { saves++; if (it) onDone() }, onError = {
+        toastOnMain(context, de.chc.rechnung.ui.components.ownReason(it) ?: "Das hat nicht geklappt. Bitte versuchen Sie es noch einmal.", long = true)
+    })
+
+    // Still here a moment after a save: the form can be saved again. While the page goes, nothing can be tapped.
+    val lifecycle = androidx.lifecycle.compose.LocalLifecycleOwner.current.lifecycle
+    LaunchedEffect(saves) {
+        if (saves == 0) return@LaunchedEffect
+        kotlinx.coroutines.delay(500)
+        if (lifecycle.currentState.isAtLeast(androidx.lifecycle.Lifecycle.State.RESUMED)) saving.ready()
+    }
+
     suspend fun persist(): Long? {
         val cust = customerId ?: return null
         if (absurdNumber()) return null
@@ -187,11 +203,9 @@ fun OfferEditorScreen(offerId: Long, onDone: () -> Unit, onOpenInvoice: (Long) -
             deliveryPostalCode = deliveryPostalCode, deliveryCity = deliveryCity,
             deliveryPostalConfirmed = de.chc.rechnung.ui.components.PostalCheck.toStore("Deutschland", deliveryPostalCode, deliveryCity, deliveryPostalConfirmed)
         )
-        return app.offerRepository.saveDraft(offer, lines.mapIndexed { i, l -> l.toOfferLineItem(i) }).also { savedId = it; discardUnfinished() }
+        return app.offerRepository.saveDraft(offer, lines.mapIndexed { i, l -> l.toOfferLineItem(i) }, saving.key).also { savedId = it; discardUnfinished() }
     }
 
-    // Why nothing was saved, when the offer is gone or finished.
-    var messageNotSaved by retain(id = "OfferEditorScreen.OfferEditorScreen.messageNotSaved") { mutableStateOf<String?>(null) }
     /** For the buttons. Finished elsewhere and nothing changed here: the page shows the offer as it is now. */
     suspend fun persistOrSay(): Long? = try {
         persist()?.also { id -> if (app.offerRepository.getOfferWithLineItems(id)?.offer?.isDraft == false) reload(id) }
@@ -348,8 +362,8 @@ fun OfferEditorScreen(offerId: Long, onDone: () -> Unit, onOpenInvoice: (Long) -
                     "Ihre Eingaben werden automatisch gemerkt – auch wenn Sie die Seite verlassen. Eine Nummer bekommt das Angebot erst beim Abschließen.",
                     style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant
                 ) else OutlinedButton(
-                    onClick = { scope.launch { if (persistOrSay() != null) onDone() } },
-                    enabled = customerId != null,
+                    onClick = { saving.start { persistOrSay()?.let { true } } },
+                    enabled = customerId != null && !saving.running,
                     modifier = Modifier.actionButton()
                 ) { de.chc.rechnung.ui.components.FitText("Änderungen speichern (noch keine Nummer)", fontWeight = FontWeight.Bold) }
                 Button(
@@ -531,13 +545,14 @@ fun OfferEditorScreen(offerId: Long, onDone: () -> Unit, onOpenInvoice: (Long) -
             confirmButton = {
                 TextButton(onClick = {
                     showFinalizeDialog = false
-                    scope.launch {
-                        val id = persistOrSay() ?: return@launch
-                        if (current?.isDraft == false) return@launch
+                    saving.start {
+                        val id = persistOrSay() ?: return@start null
+                        if (current?.isDraft == false) return@start false
                         val problem = runCatching { app.offerRepository.finalize(id) }.exceptionOrNull()?.let { de.chc.rechnung.ui.components.ownReason(it) ?: "Das Angebot konnte nicht abgeschlossen werden. Bitte versuchen Sie es noch einmal." }
                         if (problem != null) android.widget.Toast.makeText(context, problem, android.widget.Toast.LENGTH_LONG).show()
                         reload(id)
                         discardUnfinished()
+                        if (problem == null) false else null
                     }
                 }) { Text("Abschließen") }
             },

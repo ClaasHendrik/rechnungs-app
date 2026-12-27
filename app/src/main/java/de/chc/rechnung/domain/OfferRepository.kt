@@ -136,9 +136,11 @@ class OfferRepository(
     /**
      * Creates or updates a draft and replaces its line items in one transaction. A finalized offer is locked: nothing is
      * written, and if something would be lost, [FinishedMeanwhile] says so. One with an id that is not there any more: [DeletedMeanwhile].
-     * A new one has none.
+     * A new one has none. [formKey] belongs to the opened form: what is saved from the same form again is the same offer, never a second one.
      */
-    suspend fun saveDraft(offer: Offer, lineItems: List<OfferLineItem>): Long = db.withTransaction {
+    suspend fun saveDraft(input: Offer, lineItems: List<OfferLineItem>, formKey: String? = null): Long = db.withTransaction {
+        val same = FormKeys.stored(db, formKey)?.takeIf { input.id == 0L && db.offerDao().getById(it) != null }
+        val offer = if (same != null) input.copy(id = same) else input
         val stored = if (offer.id == 0L) null else db.offerDao().getById(offer.id) ?: throw DeletedMeanwhile()
         check(offer.isDraft) { "Only a draft offer can be edited" }
         if (stored?.isDraft == false) { if (differs(stored, offer, lineItems)) throw FinishedMeanwhile(); return@withTransaction stored.id }
@@ -147,6 +149,7 @@ class OfferRepository(
         val id = if (offer.id != 0L) offer.id else returned
         db.offerLineItemDao().deleteForOffer(id)
         db.offerLineItemDao().upsertAll(lineItems.mapIndexed { index, item -> item.copy(offerId = id, position = index) })
+        FormKeys.remember(db, formKey, "offer", id)
         id
     }
 
