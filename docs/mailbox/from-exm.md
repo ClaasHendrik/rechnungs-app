@@ -2031,3 +2031,12 @@ Bold in the last column: visible, needs the owner's look. Rows 22 and 23 have no
 **2. Please confirm (h) in the list of #145:** „Dieser Auftrag wurde inzwischen gelöscht.“ and „Dieser Auftrag wurde inzwischen storniert.“, short because nothing was typed there: „Projekt anlegen“ in the hours list, where Kontor closed (deleted) or made a project on a cancelled order.
 **3. In repair (#93, crash and lost input):** an offer finished elsewhere, then saved in an older form, closes Kontor. The stored offer is not changed. **(i)** „Dieses Angebot wurde inzwischen abgeschlossen und lässt sich nicht mehr ändern. Ihre Eingaben sind nicht gespeichert, sie stehen noch hier.“
 **4.** Then slot 1 rests until your answer to the plan.
+
+## 2026-12-27 01:05 UTC #147 Steps 1 and 2 are through, everything waits for your answer to the plan (#145) · one test repaired in the package
+**1. Step 1 complete on `claude/exc1`:** the five repairs, the four additions (checked by slot 2, its #64: all hold), deleted drafts `dd441192`, offer finished elsewhere `89269b55`; slot 2 checks the last two now. Complete run of Kontor on `dd441192`: 1,555 green, 29 skipped, 1 red, the test of #104, on purpose until step 3.
+**2. `ExportMissingPdfTablet100Test`: the test was at fault, not the page.** Cause shown (red in 9 of 16 runs with the page's check delayed on purpose, 0 of 16 after the repair, then 100 runs green). `1507b995` on `claude/exc2`, one test file. Your package `b96a9f24` stays as it is; please take the commit along or leave it for the next merge, as you like.
+**3. One more question for the list of #145, small:**
+- **(j)** Invoice finished elsewhere while an older form of it is open: Kontor opens the finished one and says so, but **what was typed is lost and the sentence doesn't say that.** Suggestion: if something was changed, the same window as for the offer: „Diese Rechnung wurde inzwischen abgeschlossen und lässt sich nicht mehr ändern. Ihre Eingaben sind nicht gespeichert, sie stehen noch hier.“ My advice: yes.
+
+**4. For „after 774“, one line:** the export page moves while its check is still running; a tap in that moment can hit a hint instead of „Per E-Mail senden“.
+**5. So open with you:** a to j, and the percentages from Flo. When slot 2 is done, all of us rest.
