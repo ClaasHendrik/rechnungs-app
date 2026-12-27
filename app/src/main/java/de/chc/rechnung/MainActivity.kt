@@ -69,7 +69,8 @@ class MainActivity : ComponentActivity() {
         // window.setFlags(WindowManager.LayoutParams.FLAG_SECURE, WindowManager.LayoutParams.FLAG_SECURE)
         // 772: only on a real start. Android repeats the old request when it rebuilds the window or reopens it from the
         // overview; a file still waiting for an answer comes back through „openFile“ in RechnungAppRoot.
-        if (savedInstanceState == null && (intent.flags and android.content.Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY) == 0) IncomingFiles.offer(intent)
+        if (savedInstanceState == null) { if ((intent.flags and android.content.Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY) == 0) offerFile(IncomingFiles.fileOf(intent)) }
+        else offerFile(IncomingFiles.waitingIn(savedInstanceState))
         // 745: module switch „Belege & Ausgaben“ (stored choice, or "auto" = on if receipts already exist).
         lifecycleScope.launch {
             val a = application as RechnungApp
@@ -101,7 +102,17 @@ class MainActivity : ComponentActivity() {
 
     override fun onNewIntent(intent: android.content.Intent) {
         super.onNewIntent(intent)
-        IncomingFiles.offer(intent)
+        offerFile(IncomingFiles.fileOf(intent))
+    }
+
+    /** The file this window brought along. */
+    private var broughtFile: android.net.Uri? = null
+    private fun offerFile(uri: android.net.Uri?) { if (uri != null) { broughtFile = uri; IncomingFiles.uri.value = uri } }
+
+    /** Nobody has taken the file yet (consent page, first setup): it must not get lost if Android ends Kontor now. */
+    override fun onSaveInstanceState(outState: Bundle) {
+        super.onSaveInstanceState(outState)
+        if (broughtFile != null && broughtFile == IncomingFiles.uri.value) outState.putParcelable(IncomingFiles.EXTRA_FILE, broughtFile)
     }
 
     override fun dispatchKeyEvent(event: KeyEvent): Boolean {
@@ -167,7 +178,8 @@ internal fun RechnungAppRoot() {
         openFile = uri
         // Z 749: resetting the flow above restarts this effect; the read runs in the root scope so it is not cancelled midway.
         incomingScope.launch {
-            fun failed(text: String) { openFile = null; android.widget.Toast.makeText(ctx, text, android.widget.Toast.LENGTH_LONG).show() }
+            // A file already in the chooser stays the open one.
+            fun failed(text: String) { if (openFile == uri) openFile = eingangDatei?.uri; android.widget.Toast.makeText(ctx, text, android.widget.Toast.LENGTH_LONG).show() }
             if (uri.scheme != android.content.ContentResolver.SCHEME_CONTENT) {
                 failed("Diese Datei kann nicht übernommen werden. Bitte über „Teilen“ aus der anderen App senden.")
                 return@launch
@@ -190,7 +202,11 @@ internal fun RechnungAppRoot() {
                 return@launch
             }
             // ---- Z 749 (M #12): any shared file – Kontor guesses what it is, the user picks where it goes.
-            eingangDatei = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Default) { de.chc.rechnung.eingang.ui.eingangLesen(uri, name, bytes) }
+            val read = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Default) { de.chc.rechnung.eingang.ui.eingangLesen(uri, name, bytes) }
+            // A slow file must not replace the one opened after it.
+            if (openFile != null && openFile != uri) return@launch
+            openFile = uri
+            eingangDatei = read
         }
     }
     eingangDatei?.let { d ->
@@ -1102,6 +1118,11 @@ internal object IncomingFiles {
 
     /** A file handed on by [OpenFileActivity]. */
     const val EXTRA_FILE = "de.chc.kontor.extra.FILE"
+
+    /** The file saved by a Kontor window that Android ended before anybody took it. */
+    fun waitingIn(saved: Bundle): android.net.Uri? =
+        if (android.os.Build.VERSION.SDK_INT >= 33) saved.getParcelable(EXTRA_FILE, android.net.Uri::class.java)
+        else @Suppress("DEPRECATION") saved.getParcelable(EXTRA_FILE)
 
     /** Waits here until the Kontor window the user looks at takes it. */
     val uri = kotlinx.coroutines.flow.MutableStateFlow<android.net.Uri?>(null)

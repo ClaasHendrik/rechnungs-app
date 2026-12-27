@@ -122,6 +122,35 @@ abstract class OpenedFile : OpenedFileBase() {
         val overview = kontor(Intent(i).addFlags(Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY)); noChooser(); overview.close()
     }
 
+    /** Android ends Kontor before the user has agreed to the terms: the file still waits after that. */
+    @Test fun notLostWhenAndroidEndedKontorOnTheConsentPage() {
+        runBlocking { app.settingsRepository.saveConsent(0) }
+        val i = handedOn(opened())
+        val first = kontor(i); noChooser()
+        val saved = Bundle().also { first.saveInstanceState(it) }; first.close(); IncomingFiles.uri.value = null
+        val second = Robolectric.buildActivity(MainActivity::class.java, i).setup(saved); noChooser()
+        runBlocking { app.settingsRepository.saveConsent(LegalTexts.VERSION) }; chooser()
+        tap(hasText("Abbrechen")); rule.waitUntil(5_000) { count(CHOOSER) == 0 }
+        val answered = Bundle().also { second.saveInstanceState(it) }; second.close()
+        val third = Robolectric.buildActivity(MainActivity::class.java, i).setup(answered); noChooser(); third.close()
+    }
+
+    @Test fun slowOrUnreadableFilesDoNotReplaceTheOneInTheChooser() {
+        val slow = Uri.parse("content://test.slow/TEST-langsam.pdf"); val go = java.util.concurrent.CountDownLatch(1)
+        val broken = Uri.parse("content://test.broken/TEST-kaputt.csv")
+        shadowOf(app.contentResolver).registerInputStreamSupplier(slow) { go.await(10, java.util.concurrent.TimeUnit.SECONDS); "%PDF-1.4 TEST".toByteArray().inputStream() }
+        shadowOf(app.contentResolver).registerInputStreamSupplier(broken) { throw java.io.FileNotFoundException("TEST") }
+        val a = kontor(handedOn(opened(slow))); rule.waitUntil(10_000) { IncomingFiles.uri.value == null }
+        a.hide().comesBackWith(handedOn(opened())); chooser(); waitFor(hasText("Kontor erkennt eine Tabelle", substring = true))
+        go.countDown(); repeat(20) { rule.waitForIdle(); Thread.sleep(50) }
+        assertEquals("still the table", 1, rule.onAllNodesWithText("Kontor erkennt eine Tabelle", substring = true).fetchSemanticsNodes(false).size)
+        a.hide().comesBackWith(handedOn(opened(broken)))
+        rule.waitUntil(10_000) { org.robolectric.shadows.ShadowToast.getTextOfLatestToast()?.startsWith("Die Datei konnte nicht gelesen werden") == true }
+        val asked = Bundle().also { a.saveInstanceState(it) }; a.close()
+        val again = Robolectric.buildActivity(MainActivity::class.java, Intent(Intent.ACTION_MAIN)).setup(asked)
+        chooser(); waitFor(hasText("Kontor erkennt eine Tabelle", substring = true)); again.close()
+    }
+
     @Test fun recordFromASiblingAppOpensInTheWindowTheUserSees() {
         val id = runBlocking {
             val c = app.database.customerDao().upsert(Customer(name = "TEST Kundin"))
