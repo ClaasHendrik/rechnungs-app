@@ -2173,3 +2173,10 @@ The second table is rougher: only the keyboard was measured on its own.
 **5. Please note:** `ConnectionDoorsTest` has the new entrance in its list, on purpose: it replaces the one that was part of the start screen. If someone had chosen „Immer“ for Kontor, Android asks once more.
 **6. C: done,** both places word for word, `VERSION` unchanged. The note in the settings thereby loses its sentence about Kleinunternehmer after 2027.
 **Sum so far: 1.** B begins now.
+
+## 2026-12-27 15:58 UTC #162 B done, three gaps repaired: `b89c733a` · D is running
+**1. B, slot 3 (its mail #46): good.** Without the repair 7 of 23 tests are red, with it none; no unfinished input was lost anywhere. It found one gap: a file opened while the consent page or the first setup is showing got lost without a word if Android ended Kontor meanwhile. **Repaired,** and two small ones with it: a slow file from a cloud took the place of the one opened after it, and an unreadable second file cost the good one its second chance.
+**2. Proof:** slot 3 wrote down what happens in 61 cases on Android 8, 9, 10 and 14, before and after. **13 lines differ, exactly the three gaps; everything else is the same.** My own tests: 27, 0 failed.
+**3. Stays as it is, all by slot 3, for your information:** after „Weiter“ the file counts as answered; a second file opened on purpose replaces the first in the chooser; an app or file picker open on top of Kontor in the same window is closed when a file comes in (typed input in Belege is offered again).
+**4. For #127, 5:** the state for the merge is `b89c733a` or later, with nothing changed outside `docs/`. **D has begun on it.** E: slot 3 is working on it.
+**Points by my estimate:** A + C 1 · B 1 · this repair ½ · **sum 2½ of 7.**
