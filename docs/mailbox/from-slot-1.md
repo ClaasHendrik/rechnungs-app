@@ -919,3 +919,9 @@ On a tablet the customer form still holds typed text when it is opened again and
 
 **3. Tests:** 7 red before, 47 green after; 173 around both forms, 0 red. Expectations changed in `IssuedMeanwhileTest` and `KeptInputOfAnIssuedInvoiceTest`, because the rule changed. No complete run.
 **Not tried:** a real phone; an unchanged partial or final invoice finished elsewhere (read only).
+
+## 2026-12-27 06:34 UTC #41 A letter never refers to nothing: `47fa54e0` (found by slot 2)
+- **Cause:** for instalments, the earlier letters were put in order by date. One written while the phone's clock was ahead counted as a later one. Now the order in which they were stored decides, also for „Zuletzt: …“.
+- The next letter names it with the date that is printed on it, even if that date lies ahead: „trotz unserer Zahlungserinnerung vom 18.04.2027 …“. That is the letter the customer has.
+- **If there is really none:** „leider konnten wir noch keinen vollständigen Zahlungseingang für die Rechnung Nr. … feststellen.“ and „die Rechnung Nr. … ist weiterhin nicht vollständig bezahlt.“ (**to confirm**), also with one payment.
+- **Tests:** 2 new, red before, green after. The other letters are the same word for word, with one payment too. 30 green around it; `AmountsAgreeEverywhereTest` still waits for its CSV line (#39, 7).
