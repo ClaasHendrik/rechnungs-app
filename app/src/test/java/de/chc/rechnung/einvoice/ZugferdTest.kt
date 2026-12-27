@@ -9,6 +9,7 @@ import de.chc.rechnung.data.InvoiceLineItem
 import de.chc.rechnung.data.PaymentTerms
 import de.chc.rechnung.data.TaxRateType
 import de.chc.rechnung.print.InvoiceRenderData
+import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -65,6 +66,8 @@ class ZugferdTest {
         } finally { Thread.currentThread().contextClassLoader = prev }
     }
 
+    private fun xrLike(biz: BusinessSettings) = data(false, listOf(line("Brennholz Buche", 4.0, "Ster", 95.0, TaxRateType.REDUCED)), biz = biz)
+
     @Test fun allScenarios() {
         val results = mutableListOf<Pair<String, String>>()
         results += "ku" to check("ku", data(true, listOf(line("Buche, ofenfertig 33 cm", 2.0, "Ster", 110.0, TaxRateType.REDUCED), line("Lieferung bis 25 km", 1.0, "pauschal", 25.0, TaxRateType.REDUCED))))
@@ -100,6 +103,17 @@ class ZugferdTest {
         results += "gross" to check("gross", data(false, grossLines, biz = vatBiz))
         results += "gross-discount" to check("gross-discount", data(false, grossLines, discount = 10, biz = vatBiz))
         assertTrue(ZugferdXml.build(data(false, grossLines, biz = vatBiz), ZugferdXml.Extras()).contains("<ram:GrandTotalAmount>185.90</ram:GrandTotalAmount>"))
+        // 772: the instalments stand in the payment text, in the words of the PDF; the date is the first due date (only one is allowed). A final invoice: what is left to pay.
+        fun terms(xml: String) = xml.substringAfter("<ram:SpecifiedTradePaymentTerms>").substringBefore("</ram:SpecifiedTradePaymentTerms>")
+        val inThree = xrLike(vatBiz).copy(installmentCount = 3, firstDueDate = LocalDate.of(2026, 12, 31))
+        assertEquals("<ram:Description>Zahlbar in 3 monatlichen Raten ohne Abzug:\n1. Rate: 135,53 € fällig am 31.12.2026\n2. Rate: 135,53 € fällig am 31.01.2027\n3. Rate: 135,54 € fällig am 28.02.2027</ram:Description>" +
+            "<ram:DueDateDateTime><udt:DateTimeString format=\"102\">20261231</udt:DateTimeString></ram:DueDateDateTime>", terms(ZugferdXml.build(inThree)))
+        assertTrue(terms(ZugferdXml.build(final.copy(installmentCount = 2))).contains("2 monatlichen Raten ohne Abzug:\n1. Rate: 4.165,00 € fällig am 15.12.2026\n2. Rate: 4.165,00 € fällig am 15.01.2027<"))
+        results += "installments" to check("installments", inThree)
+        results += "installments-final" to check("installments-final", final.copy(installmentCount = 2))
+        val weekly = inThree.copy(installmentCount = 24, installmentInterval = de.chc.rechnung.data.InstallmentInterval.WEEKLY)
+        assertTrue(terms(ZugferdXml.build(weekly)).let { "24 wöchentlichen Raten" in it && "24. Rate: " in it })
+        results += "installments-xrechnung" to check("installments-xrechnung", weekly, ZugferdXml.Extras(buyerReference = "991-12345-67"))
         // The overall verdict is the last <summary> (after the PDF and the XML part).
         // Pure XML (as shared for public-authority portals), validated on its own.
         val xr = data(false, listOf(line("Brennholz Buche", 4.0, "Ster", 95.0, TaxRateType.REDUCED)), biz = vatBiz)

@@ -18,6 +18,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import de.chc.rechnung.data.Reminder
+import de.chc.rechnung.domain.PaymentStatus
 import de.chc.rechnung.domain.Reminders
 import de.chc.rechnung.print.InvoicePrinting
 import de.chc.rechnung.print.ReminderPdfRenderer
@@ -38,16 +39,19 @@ private val rDate = DateTimeFormatter.ofPattern("dd.MM.yyyy")
 /**
  * Mahnwesen (0.8.0) inside the invoice preview: the letters sent so far (each can be shared again)
  * and a button for the next stage. Shown for issued invoices that are not fully paid, or that
- * already have reminders.
+ * already have reminders. [status] says where an invoice in instalments stands; without it: one payment.
  */
 @Composable
-fun ReminderCard(invoiceId: Long, invoiceNumber: String?, isOpen: Boolean, isOverdue: Boolean, onMessage: (String) -> Unit) {
+fun ReminderCard(invoiceId: Long, invoiceNumber: String?, isOpen: Boolean, isOverdue: Boolean, onMessage: (String) -> Unit, status: PaymentStatus? = null) {
     val app = rechnungApp()
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     val reminders by app.database.reminderDao().observeForInvoice(invoiceId).collectAsState(initial = emptyList())
     var showCreate by remember { mutableStateOf(false) }
     if (!isOpen && reminders.isEmpty()) return
+    val plan = status?.takeIf { it.inInstallments }
+    val notYet = plan?.let(Reminders::notYet)
+    val next = if (plan != null) Reminders.stage(reminders, plan).nextLevel else ((reminders.maxOfOrNull { it.level } ?: 0) + 1).takeIf { it <= Reminder.MAX_LEVEL }
 
     fun share(r: Reminder) {
         scope.launch {
@@ -67,27 +71,28 @@ fun ReminderCard(invoiceId: Long, invoiceNumber: String?, isOpen: Boolean, isOve
     de.chc.rechnung.ui.components.AlignedCard(Modifier.fillMaxWidth()) {
         Column(Modifier.padding(horizontal = de.chc.rechnung.ui.components.Gap.cardBleed, vertical = 16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Text("Zahlungserinnerung & Mahnung", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
-            if (reminders.isEmpty()) {
+            if (reminders.isEmpty() && notYet == null) {
                 Text(
                     if (isOverdue) "Die Rechnung ist überfällig. Sie können eine freundliche Zahlungserinnerung schicken."
                     else "Noch nicht fällig. Eine Erinnerung ist erst nach Ablauf des Zahlungsziels üblich.",
                     style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
             }
-            reminders.sortedBy { it.level }.forEach { r ->
+            (if (plan != null) reminders.sortedWith(Reminders.inOrder) else reminders.sortedBy { it.level }).forEach { r ->
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Column(Modifier.weight(1f)) {
                         Text("${r.title} vom ${r.date.format(rDate)}", style = MaterialTheme.typography.bodyMedium)
                         Text(
-                            "Frist ${r.deadline.format(rDate)} · offen ${rEur.format(r.openAmount)}" + if (r.fee > 0) " + Gebühr ${rEur.format(r.fee)}" else "",
+                            "Frist ${r.deadline.format(rDate)} · ${de.chc.rechnung.domain.ReminderWords.amountInList(r)}" + if (r.fee > 0) " + Gebühr ${rEur.format(r.fee)}" else "",
                             style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
                     }
                     IconButton(onClick = { share(r) }) { Icon(Icons.Filled.Share, contentDescription = "${r.title} teilen oder drucken") }
                 }
             }
-            val next = (reminders.maxOfOrNull { it.level } ?: 0) + 1
-            if (isOpen && next <= Reminder.MAX_LEVEL) {
+            if (isOpen && notYet != null) {
+                Text(notYet, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            } else if (isOpen && next != null) {
                 OutlinedButton(materialDefaults = true, onClick = { showCreate = true }) { Text("${Reminder.levelTitle(next)} erstellen …") }
             } else if (isOpen) {
                 Text("Alle drei Stufen sind verschickt. Weitere Schritte (z. B. gerichtliches Mahnverfahren) außerhalb der App.",
@@ -98,7 +103,7 @@ fun ReminderCard(invoiceId: Long, invoiceNumber: String?, isOpen: Boolean, isOve
 
     if (showCreate) {
         CreateReminderDialog(
-            title = Reminder.levelTitle((reminders.maxOfOrNull { it.level } ?: 0) + 1),
+            title = Reminder.levelTitle(next ?: Reminder.MAX_LEVEL),
             onDismiss = { showCreate = false },
             onCreate = { days, fee, key -> Reminders.create(app, invoiceId, LocalDate.now(), days, fee, key) },
             onCreated = { showCreate = false; share(it) },

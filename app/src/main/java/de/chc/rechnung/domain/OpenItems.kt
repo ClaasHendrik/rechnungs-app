@@ -27,8 +27,9 @@ object OpenItems {
         val overdue: Boolean,
         /** Days past the due date (0 when not overdue). */
         val daysOverdue: Long,
-        /** The latest reminder letter sent, if any. */
-        val lastReminder: Reminder?
+        /** The latest reminder letter sent for what is open now, if any. */
+        val lastReminder: Reminder?,
+        val status: PaymentStatus
     )
 
     data class Summary(val overdue: List<Item>, val notDue: List<Item>) {
@@ -52,7 +53,7 @@ object OpenItems {
             Item(
                 invoice = inv, customerName = names[inv.customerId] ?: "–", open = open, overdueAmount = st.overdueAmount, dueDate = st.dueDate,
                 overdue = st.isOverdue, daysOverdue = if (st.isOverdue) ChronoUnit.DAYS.between(st.dueDate, today).coerceAtLeast(0) else 0,
-                lastReminder = remBy[inv.id].orEmpty().maxWithOrNull(compareBy<Reminder>({ it.level }, { it.date }))
+                lastReminder = Reminders.stage(remBy[inv.id].orEmpty(), st).last, status = st
             )
         }
         // Oldest due date first: what has waited longest comes first.
