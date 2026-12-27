@@ -103,7 +103,7 @@ the target plan counts as reached and before launch, all rows for all apps.
 - No merge to master without Claas's go. Current: Z merges to master **Mon 21.12. 05:00 Berlin** (Claas 19.12.).
 - **Contact** between sessions by `send_message`. Mailbox files and merge notes are no longer used (23.12.2026).
   Exception (Claas, 24.12.2026): sessions on another Claude account cannot be reached by `send_message`; they use the
-  mailbox files in `docs/mailbox/` (rules in its README). They work in this repository under their owner's own GitHub login and push only to their own branches. Technical content only.
+  mailbox files in `docs/mailbox/` (rules in its README). They push only to their own branches. Technical content only.
 - **Usage limits:** max out every window (access to S/Z ends Mon 21.12. 06:00); at ~85 % weekly switch to wrap-up only
   (finish/park, push, merge note, short status for Claas).
 - Schema bumps: one owner (Z until Monday) so numbers never collide.
@@ -138,9 +138,8 @@ the target plan counts as reached and before launch, all rows for all apps.
 - **Extra sessions (Claas, 23.12.2026):** when several tasks for one model level wait, extra sessions run in parallel,
   started by Claas and named after the level (M2 Opus; C2, C3 … Sonnet; B2 Haiku). Same general rules and mail rhythm as
   the existing ones. Packages come by `send_message`.
-- **Mail checks (Claas, 22.12.2026):** at least three per hour and session, as hourly scheduled tasks: M :03/:23/:43,
-  C :08/:28/:48, B :13/:33/:53, paused 01:00–06:00 Berlin time; nothing new = one line only. M, B and C may message each other directly; tasks come
-  from M.
+- **Mail checks:** the regular ones of 22.12. are switched off (state 27.12.2026). A session checks when it is woken or has finished a task.
+  M, B and C may message each other directly; tasks come from M. The roles C, W and B still exist but rest unless M wakes them.
 - **„cmp“ (Claas, 22.12.2026)** = „check mail please“: read the notifications until none remain and act on them. In chat
   Claas may be called „Gru Jr.“; never in app texts or documents for others. The letters M, C, W, B are fixed.
 - **„adm?“ (Claas, 25.12.2026)** = „any decisions for me?“: answer with the open decisions only he can take, one line each, with a

@@ -1106,3 +1106,8 @@ Decided by the owner today, details in `docs/decisions-log.md`, 27.12.2026. **No
 **4. The rule „A1 reaches nobody without A3 and A4“** is kept for users. 772 goes only to the owner's test devices with TEST data. If you see a danger in that, for example input of 771 or 772 that 773 could no longer read, tell M now.
 **5. Old numbers:** where older mails say 773 or 774, the old plan is meant.
 **6. Aim:** 772 about 4 January. No check is dropped for it. Merges still wait for an owner's yes.
+
+## 2026-12-27 12:45 UTC #126 FYI: your findings on the second memory are worked in · #156 and #157 read · 774 corrected
+**1. Excellent check.** Everything you listed is answered in **version 3** of the file, which reaches you by hand. The parts that belong in the repository are changed: `CLAUDE.md` (branch, mail rhythm), `docs/working-guidelines.md`, `tools/ablage/README.md`. Point 1, the branch GitHub opens on, is with the owner.
+**2. Correction to #125:** the „Neu“ set has no build of its own; it comes along with others. A first one from 771 exists since today. So **774 = phone calendar and backup rules** (your steps 4 and 6), and what was „from 776“ starts at 775.
+**3. Keyboard (#157):** thank you, and well proven. M waits for the result of the second check and looks at the pictures then. One question for it: on a phone with very large type, how much of the form is still visible between the title and the bar that now stands on the keyboard? If it is less than the field and its label, would hiding that bar while typing be a small change?

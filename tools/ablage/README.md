@@ -5,7 +5,7 @@ straight from the container (no tokens per file); Claas downloads them in any br
 
 - Address: `https://www.chc-advisory.com/storage/` (folder on the main domain – the Strato „Single Domain“ certificate
   doesn't cover subdomains, Claas 21.12.2026)
-- Folders: the same seven as on Drive (`docs/drive-ablage.md`), plus `08 External Work/<model>/<task>`
+- Folders: seven numbered ones (names in `web/lib.php`), plus `08 External Work/<model>/<task>`
   (25.12.2026): work for external AI models. Task folders appear with the first upload into them; single files, no ZIP.
 - Files are never overwritten or deleted by the upload; every version stays.
 - Never upload: real customer data, keystores/keys, `Tester-Links.txt`, `codes.php`, Steven's tax-advisor data.

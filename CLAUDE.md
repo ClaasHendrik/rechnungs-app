@@ -73,9 +73,9 @@ build, no exceptions:**
   the filename (`aapt dump badging <apk> | grep package:`) rather than
   trusting the filename alone.
 
-**Mailbox rhythm (Claas, 22.12.2026):** M, B and C each check mail three times an hour (scheduled tasks: M :03/:23/:43,
-C :08/:28/:48, B :13/:33/:53; paused 01:00–06:00 Berlin time) and after every completed task; one line when nothing is new. The sessions message each
-other directly with `send_message`; tasks come from M. (Replaces the 18.12. rhythm with S and Z.)
+**Mail (state 27.12.2026):** no regular mail checks at the moment; sessions check when they are woken or finish a task. Tasks come from the
+main session (M). Sessions with other letters rest unless M wakes them. External sessions (EXM, EXC1–EXC3): `docs/mailbox/`.
+**Branch:** `claude/eager-ride-0wcwep` is the current state; `master` is an old one.
 
 **Working principles (Claas, 22.12.2026):** sound, working and robust output comes before speed; checks are part of the
 work; say so when a request pushes towards a shortcut; no blame for oversights, fix the cause; always ready to change;
