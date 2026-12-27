@@ -131,6 +131,21 @@ abstract class OpenedFile {
         seen.close(); hidden.close()
     }
 
+    /** The page can only be opened once the pages exist; before, Kontor crashed here. */
+    @Test fun recordFromASiblingAppWhileKontorStarts() {
+        val id = runBlocking { app.database.offerDao().upsert(Offer(customerId = app.database.customerDao().upsert(Customer(name = "TEST Kundin")))) }
+        OpenRecordActivity.pending.value = C.KIND_OFFER to id
+        val a = kontor(); waitFor(hasText("TEST Kundin", substring = true)); assertNull(OpenRecordActivity.pending.value); a.close()
+    }
+
+    @Test fun fileWaitsForTheEndOfTheFirstSetup() {
+        app.getSharedPreferences("erster_start", android.content.Context.MODE_PRIVATE).edit().clear().commit()
+        val i = handedOn(opened())
+        val setup = kontor(i); noChooser(); assertEquals(uri, IncomingFiles.uri.value); setup.hide().close()
+        ErsterStart.finish(app)
+        val a = kontor(); chooser(); a.close()
+    }
+
     /** Kontor's own window, opened as the app symbol opens it: otherwise the next tap on the symbol puts a second Kontor on top. */
     @Test fun handedOnToKontorsOwnWindowWithTheRightToRead() {
         for (from in listOf(opened(), shared())) handedOn(from).let {

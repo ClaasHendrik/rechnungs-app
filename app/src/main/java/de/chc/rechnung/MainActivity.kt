@@ -144,10 +144,12 @@ internal fun RechnungAppRoot() {
     val openRecord by de.chc.rechnung.verbund.OpenRecordActivity.pending.collectAsState()
     // 772: there can be two Kontor windows (its own and one inside a sibling app). Hidden windows keep running, so only the
     // one the user looks at may take a file or a record; before, the hidden one took it and the user saw nothing.
+    // And only once the pages exist (they come after the first setup and the settings): Kontor crashed on a jump before that.
     val lifecycle = androidx.lifecycle.compose.LocalLifecycleOwner.current.lifecycle
+    suspend fun seenAndReady(take: () -> Boolean): Boolean { navController.currentBackStackEntryFlow.first(); return lifecycle.withResumed { take() } }
     LaunchedEffect(openRecord) {
         val record = openRecord ?: return@LaunchedEffect
-        if (!lifecycle.withResumed { de.chc.rechnung.verbund.OpenRecordActivity.pending.compareAndSet(record, null) }) return@LaunchedEffect
+        if (!seenAndReady { de.chc.rechnung.verbund.OpenRecordActivity.pending.compareAndSet(record, null) }) return@LaunchedEffect
         val (kind, id) = record
         navController.go(when (kind) {
             de.chc.verbund.KontorZeitenContract.KIND_OFFER -> Screen.OfferEditor.withId(id)
@@ -161,7 +163,7 @@ internal fun RechnungAppRoot() {
     LaunchedEffect(Unit) { openFile?.let { IncomingFiles.uri.compareAndSet(null, it) } }
     LaunchedEffect(incoming) {
         val uri = incoming ?: return@LaunchedEffect
-        if (!lifecycle.withResumed { IncomingFiles.uri.compareAndSet(uri, null) }) return@LaunchedEffect
+        if (!seenAndReady { IncomingFiles.uri.compareAndSet(uri, null) }) return@LaunchedEffect
         openFile = uri
         // Z 749: resetting the flow above restarts this effect; the read runs in the root scope so it is not cancelled midway.
         incomingScope.launch {
