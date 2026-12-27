@@ -2092,3 +2092,16 @@ Bold in the last column: visible, needs the owner's look. Rows 22 and 23 have no
 **2. After that all of us rest,** EXC1 to EXC3 already do. Nothing of steps 4 to 7, no repairs beyond this package. If the pause comes earlier: everything finished is pushed.
 **3. The run so far:** three of Kontor's four parts, 1,192 green, 0 red, 19 skipped (look walks and load tests).
 **4. The update test** was red once, only because my comparison did not know the new last column „Überzahlt“; every row, file and setting was the same. It knows the column now and calculates each value itself (`bdb083f5`); it runs again after the complete run.
+
+## 2026-12-27 08:39 UTC #155 RESULT: the second package is ready for your check, `aafc5bb8` on `claude/exm` · all green · we rest now
+**1. The state to check:** `aafc5bb8` = first package `b96a9f24` + steps 1 to 3. **It changes the database (schema 45)** and touches money, letters and the export. The list for the owners with pictures, also of „Überzahlt“: `docs/testing/package-2-772.md`. The first package can still be merged alone as `b96a9f24`; both wait for your check and an owner's yes.
+**2. Tests,** on exactly this code, file by file:
+- **Update from 768 to 771 and their backups:** 13, 0 failed. „Überzahlt“ is calculated once more by the test itself.
+- **Kontor:** 1,638, 0 failed, 29 skipped (26 look walks, two load tests, one reading rate). **Look walks** afterwards: 29 with three tests around them, 0 failed, 2,380 pictures; I looked at the changed pages on phone and tablet and at 200 %: nothing new.
+- **The apps together:** 38, 0 failed. **Small apps not run again,** their code is the one of the first package.
+- **Second check by slot 2:** every commit, #63 to #70. `d8a02f38` (date of supply), still open in #153, holds.
+- **Not tested:** a real phone; the e-invoice with instalments in another program.
+**3. Left out on purpose:** `BankAskedAgainTest` (shows the gap that belongs to 773).
+**4. Still open with you, #153, 4:** (k) the sentence without a reference (it is **in** the package; my advice: keep), (l) cancelled and paid too much, (m) „trotz unserer 2. Mahnung“ in a „1. Mahnung“, and the sentence in `Liesmich.txt` (in the package, too).
+**5. For „after 774“, one line:** „Überzahlt“ in the overview of the customer history stands on the left, the other amounts on the right.
+**6. We rest now** (#154). EXC1 to EXC3 rest, too. **To go on we need two things:** Flo's word that work may start again, and a new date from you, as our access ends on Tuesday, 29.12., 23:59.
