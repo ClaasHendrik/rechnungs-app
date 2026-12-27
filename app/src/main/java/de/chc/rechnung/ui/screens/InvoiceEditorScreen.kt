@@ -309,19 +309,19 @@ fun InvoiceEditorScreen(invoiceId: Long, onDone: () -> Unit, onPreview: (Long) -
         return true
     }
 
-    // Why nothing was saved, when the invoice is gone.
+    // Why nothing was saved, when the invoice is gone or issued.
     var messageGone by retain(id = "InvoiceEditorScreen.InvoiceEditorScreen.messageGone") { mutableStateOf<String?>(null) }
     // One „Abschließen“ at a time. It ends even if the phone is turned meanwhile; then the page that is there shows the invoice.
     val issue = de.chc.rechnung.ui.components.rememberOneSave<Long>("InvoiceEditorScreen.InvoiceEditorScreen",
         onSaved = { showFinalizeDialog = false; onPreview(it) }, onError = {
-            if (it is de.chc.rechnung.domain.InvoiceRepository.DeletedMeanwhile) { showFinalizeDialog = false; messageGone = it.message }
+            if (it is de.chc.rechnung.domain.InvoiceRepository.NotChanged) { showFinalizeDialog = false; messageGone = it.message }
             else toastOnMain(context, "Das hat nicht geklappt. Bitte versuchen Sie es noch einmal.")
         })
 
-    suspend fun persistDraft(): Long? {
+    /** What the form holds, as it is stored; null without customer or layout. */
+    fun asDraft(): Pair<Invoice, List<InvoiceLineItem>>? {
         val cust = customerId ?: return null
         val templ = templateId ?: return null
-        if (absurdNumber()) return null
         val invoice = Invoice(
             id = savedId, customerId = cust, templateId = templ, invoiceDate = invoiceDate,
             performanceDate = performanceDate,
@@ -350,15 +350,29 @@ fun InvoiceEditorScreen(invoiceId: Long, onDone: () -> Unit, onPreview: (Long) -
         )
         val items = lines.mapIndexed { i, l -> l.toLineItem(0, i).copy(grossPricing = grossPricingNow) } +
             (if (invoiceKind == de.chc.rechnung.data.InvoiceKind.FINAL) deductions.mapIndexed { i, d -> d.copy(id = 0, invoiceId = 0, position = lines.size + i) } else emptyList())
+        return invoice to items
+    }
+
+    suspend fun persistDraft(): Long? {
+        val (invoice, items) = asDraft() ?: return null
+        if (absurdNumber()) return null
         return app.invoiceRepository.saveDraft(invoice, items, issue.key).also { savedId = it; discardUnfinished() }
     }
 
-    fun sayIssuedBefore() = toastOnMain(context, "Diese Rechnung ist schon abgeschlossen. Sie sehen sie jetzt so, wie sie abgeschlossen wurde.", long = true)
+    /** The issued invoice may be shown instead of the form, and the user is told. False when input would be lost: then the window says so and the page stays. */
+    suspend fun showsAsIssued(id: Long): Boolean {
+        if (asDraft()?.let { (invoice, items) -> app.invoiceRepository.differsFromIssued(id, invoice, items) } == true) {
+            showFinalizeDialog = false; messageGone = de.chc.rechnung.domain.InvoiceRepository.FinishedMeanwhile().message
+            return false
+        }
+        toastOnMain(context, "Diese Rechnung ist schon abgeschlossen. Sie sehen sie jetzt so, wie sie abgeschlossen wurde.", long = true)
+        return true
+    }
 
-    /** Issued from elsewhere since this page was opened: nothing is written any more, the invoice opens as it is. */
+    /** Issued from elsewhere since this page was opened: nothing is written any more, the invoice opens as it is, or [showsAsIssued] says why not. */
     suspend fun openedAsIssued(id: Long): Boolean {
         if (id == 0L || !app.invoiceRepository.isIssued(id)) return false
-        sayIssuedBefore(); discardUnfinished(); onPreview(id)
+        if (showsAsIssued(id)) { discardUnfinished(); onPreview(id) }
         return true
     }
 
@@ -366,7 +380,7 @@ fun InvoiceEditorScreen(invoiceId: Long, onDone: () -> Unit, onPreview: (Long) -
     suspend fun saveChanges(): Long? {
         if (openedAsIssued(savedId)) return null
         val id = try { persistDraft() } catch (e: kotlinx.coroutines.CancellationException) { throw e } catch (e: Exception) {
-            if (e is de.chc.rechnung.domain.InvoiceRepository.DeletedMeanwhile) messageGone = e.message
+            if (e is de.chc.rechnung.domain.InvoiceRepository.NotChanged) messageGone = e.message
             else if (!openedAsIssued(savedId)) toastOnMain(context, "Das hat nicht geklappt. Bitte versuchen Sie es noch einmal.")
             return null
         } ?: return null
@@ -747,7 +761,7 @@ fun InvoiceEditorScreen(invoiceId: Long, onDone: () -> Unit, onPreview: (Long) -
                 TextButton(enabled = !issue.running, onClick = { finalizeState.attemptSave(issue.scope, finalizeChecks) {
                     issue.run finalizeRun@{
                         // Issued already from elsewhere: nothing is written any more, the invoice opens as it is.
-                        if (savedId != 0L && app.invoiceRepository.isIssued(savedId)) { sayIssuedBefore(); return@finalizeRun savedId }
+                        if (savedId != 0L && app.invoiceRepository.isIssued(savedId)) return@finalizeRun savedId.takeIf { showsAsIssued(it) }
                         if (needsNumber && customer != null) {
                             val problem = if (numberText.isBlank()) "Bitte eine Kundennummer eintragen"
                                 else de.chc.rechnung.domain.CustomerNumbers.problem(app.database, numberText, customer.id)
@@ -755,7 +769,7 @@ fun InvoiceEditorScreen(invoiceId: Long, onDone: () -> Unit, onPreview: (Long) -
                             app.database.customerDao().upsert(customer.copy(customerNumber = numberText.trim()))
                         }
                         val id = persistDraft()
-                        if (id != null && app.invoiceRepository.isIssued(id)) { sayIssuedBefore(); return@finalizeRun id }
+                        if (id != null && app.invoiceRepository.isIssued(id)) return@finalizeRun id.takeIf { showsAsIssued(it) }
                         // 747 (module session, Claas 17.12.): free version – the draft stays saved; only finalising waits.
                         if (id != null && customer != null && !de.chc.rechnung.domain.Kostenlos.rechnungMoeglich(app, customer.id)) {
                             showFinalizeDialog = false; freeLimitInfo = true; return@finalizeRun null

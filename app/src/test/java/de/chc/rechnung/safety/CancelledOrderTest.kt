@@ -75,8 +75,10 @@ class CancelledOrderTest {
     @Test fun itsPageOffersNoStep() {
         deliveryNote(); cancel(); open(); val before = stored(); val drafts = invoices()
         for (i in 0..2) { step(i).assertIsNotEnabled(); step(i).performClick(); compose.waitForIdle(); assertEquals("nothing is asked", 0, count("Auftrag bestätigen und festschreiben?")) }
-        assertEquals(before, stored()); assertEquals(drafts, invoices())
+        assertEquals(before, stored()); assertEquals(drafts, invoices()); assertEquals("nothing here can be taken back any more", 0, said())
     }
+    private fun said() = compose.onAllNodes(hasText("können Sie direkt nach dem Setzen rückgängig machen", substring = true)).fetchSemanticsNodes().size
+    @Test fun otherOrdersSayWhatCanBeTakenBack() { confirm(); open(); assertEquals(1, said()) }
     @Test fun confirmedInAnOlderForm() {
         deliveryNote(); open(); cancel(); val before = stored(); val drafts = invoices()
         step(0).performClick(); tap("Festschreiben"); refused(before, drafts)

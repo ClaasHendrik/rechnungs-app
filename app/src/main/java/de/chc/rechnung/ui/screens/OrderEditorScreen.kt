@@ -378,7 +378,7 @@ fun OrderEditorScreen(orderId: Long, onDone: () -> Unit, onOpenInvoice: (Long) -
             if (savedId != 0L) {
                 HorizontalDivider()
                 Text("Status", fontWeight = FontWeight.Bold)
-                Text("Die Bestätigung lässt sich nicht zurücknehmen. „Unterwegs“ und „Geliefert“ können Sie direkt nach dem Setzen rückgängig machen.", style = MaterialTheme.typography.bodySmall)
+                if (cancelledAt == null) Text("Die Bestätigung lässt sich nicht zurücknehmen. „Unterwegs“ und „Geliefert“ können Sie direkt nach dem Setzen rückgängig machen.", style = MaterialTheme.typography.bodySmall)
                 StageRow("Bestätigt (festschreiben)", bestaetigtAt, cancelledAt == null) { pendingStage = null; showFixDialog = true }
                 StageRow("Unterwegs", unterwegsAt, cancelledAt == null) {
                     if (bestaetigtAt == null) { pendingStage = "Unterwegs"; showFixDialog = true } else markStage("Als unterwegs markiert", onWay = true)

@@ -46,9 +46,37 @@ class InvoiceRepository(
     suspend fun getInvoiceWithLineItems(id: Long): InvoiceWithLineItems? =
         db.invoiceDao().getWithLineItems(id)
 
-    /** The draft was deleted meanwhile. Stored now it would be there again. */
-    class DeletedMeanwhile : de.chc.rechnung.ui.components.Refusal("Diese Rechnung wurde inzwischen gelöscht. Ihre Eingaben sind nicht gespeichert, sie stehen noch hier."),
+    /** What this form holds can't be stored any more. The page says why and keeps the input. */
+    sealed class NotChanged(what: String) : de.chc.rechnung.ui.components.Refusal("Diese Rechnung wurde inzwischen $what. Ihre Eingaben sind nicht gespeichert, sie stehen noch hier."),
         de.chc.rechnung.ui.components.NotOfferedAgain
+
+    /** The draft was deleted meanwhile. Stored now it would be there again. */
+    class DeletedMeanwhile : NotChanged("gelöscht")
+
+    /** The invoice has its number since. */
+    class FinishedMeanwhile : NotChanged("abgeschlossen und lässt sich nicht mehr ändern")
+
+    /**
+     * Does what a form holds differ from the issued invoice [id]? Only what the form can change, and as the form shows it: [finalize]
+     * moves the dates (never the distance to the due date) and gives the first partial invoice its job.
+     */
+    suspend fun differsFromIssued(id: Long, input: Invoice, lineItems: List<InvoiceLineItem>): Boolean {
+        val (issued, lines) = getInvoiceWithLineItems(id) ?: return false
+        fun form(i: Invoice): List<Any?> {
+            val byDays = i.paymentTerms == de.chc.rechnung.data.PaymentTerms.DAYS
+            // A date of supply that was never chosen is shown as the invoice date.
+            val supply = i.performanceDate?.takeIf { it != i.invoiceDate }
+            return listOf(i.customerId, i.templateId, supply, i.performanceEndDate?.takeIf { it.isAfter(i.performanceDate ?: i.invoiceDate) },
+                i.paymentType, i.paymentTerms, if (!byDays) null else if (i.fixedDueDate) i.firstDue() else java.time.temporal.ChronoUnit.DAYS.between(i.invoiceDate, i.firstDue()),
+                if (byDays) i.installmentCount to (if (i.installmentCount > 1) i.installmentInterval else null) else null, i.discountPercent, i.taxRelevant,
+                i.deliveryAddressEnabled, i.deliveryName, i.deliveryStreet, i.deliveryHouseNumber, i.deliveryPostalCode, i.deliveryCity,
+                i.notes, i.introText?.takeIf { it.isNotBlank() }, i.invoiceKind, i.advanceLabel.trim(), i.deductionsCombined,
+                if (i.invoiceKind == de.chc.rechnung.data.InvoiceKind.PARTIAL) i.advanceGroupId?.takeIf { it != id } else i.advanceGroupId)
+        }
+        fun form(l: List<InvoiceLineItem>) = l.map { listOf(it.description, it.quantity, it.unit, java.math.BigDecimal.valueOf(it.unitPriceNet).setScale(4, java.math.RoundingMode.HALF_UP),
+            it.taxRateType, it.sourceProductId, it.deductsInvoiceId, de.chc.rechnung.data.AttributeJson.decode(it.attributeValuesJson)) }
+        return form(issued) != form(input) || form(lines.sortedBy { it.position }) != form(lineItems)
+    }
 
     /**
      * Creates or updates a DRAFT invoice and replaces its line items. Never
