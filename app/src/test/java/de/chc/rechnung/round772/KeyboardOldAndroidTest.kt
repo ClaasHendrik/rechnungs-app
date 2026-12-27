@@ -1,4 +1,4 @@
-package de.chc.belege
+package de.chc.rechnung.round772
 
 import android.graphics.Rect
 import android.view.View
@@ -29,7 +29,7 @@ import org.robolectric.annotation.Config
  * mCurrent, also with adjustResize). How much room is left with the window alone, and how much inside `RechnungTheme`?
  */
 @RunWith(AndroidJUnit4::class) @Config(qualifiers = "w411dp-h891dp-xxhdpi")
-class KeyboardOldAndroidBreakTest {
+class KeyboardOldAndroidTest {
     @get:Rule val compose = createMainThreadAndroidComposeRule<androidx.activity.ComponentActivity>()
     private var ime: WindowInsets? = null; private var outer: LayoutCoordinates? = null; private var inner: LayoutCoordinates? = null; private var bare: LayoutCoordinates? = null; private var form: LayoutCoordinates? = null
     private fun LayoutCoordinates?.end() = this!!.positionInWindow().y + size.height
