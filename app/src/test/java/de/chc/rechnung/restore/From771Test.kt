@@ -26,7 +26,8 @@ import java.time.LocalDate
 /**
  * Schema 45 on data really written by version 771 (made by docs/testing/exc2-checks/WriteBackupsOf771Test.kt in its source):
  * 16 invoices with one payment and in instalments, 24 letters of all three stages, payments, one taken back, one invoice
- * cancelled. Every row and value stays, the new columns are empty, and every old letter is drawn as 771 drew it.
+ * cancelled. Every row and value stays, the new columns are empty, and every old letter is drawn as 771 drew it,
+ * but for the first sentence of the first two stages, which is new in 772.
  */
 private val app: RechnungApp get() = ApplicationProvider.getApplicationContext()
 private fun file(name: String) = File(app.cacheDir, name).apply { writeBytes(Sheet::class.java.getResourceAsStream("/from771/$name")!!.readBytes()) }
@@ -60,11 +61,24 @@ private class Sheet : Canvas(Bitmap.createBitmap(1, 1, Bitmap.Config.ARGB_8888))
     override fun drawLine(a: Float, b: Float, c: Float, d: Float, paint: Paint) { out.append("$a $b $c $d line\n") }
 }
 
-/** Every letter of 771, word by word, each at its place. */
+/** The text of a letter without places and line breaks. */
+private fun words(letter: String) = letter.lines().drop(1).filter { it.isNotEmpty() && !it.endsWith(" line") }.joinToString(" ") { it.split(" ", limit = 4)[3] }
+
+/** 772 has a new first sentence in „Zahlungserinnerung“ and „1. Mahnung“; every other word of those letters is still the one of 771. */
+private fun withTheSentenceOf772(old: String, level: Int): String {
+    val (was, now) = if (level == 1) Regex("ist bis heute keine vollständige Zahlung eingegangen\\.") to { _: MatchResult -> "fehlen uns noch Zahlungen von Ihnen." }
+    else Regex("leider konnten wir (trotz unserer .+? )?noch keinen vollständigen Zahlungseingang für (die Rechnung Nr\\. \\S+ vom \\S+) feststellen\\.") to { m: MatchResult -> "leider fehlen uns ${m.groupValues[1].ifEmpty { null }?.plus("weiterhin") ?: "noch"} Zahlungen für ${m.groupValues[2]}." }
+    assertEquals("the sentence of 771 in: $old", 1, was.findAll(old).count()); return was.replace(old, now)
+}
+
+/** Every letter of 771: the „2. Mahnung“ word by word and each at its place, the two before it word by word but for the new sentence. */
 private suspend fun lettersAsBefore() {
     val old = file("letters.txt").readText().split("=== ").drop(1); assertEquals(24, old.size)
     for (o in old) { val (id, number) = o.split(" "); val r = app.database.reminderDao().getById(id.toLong())!!; val (data, before) = ReminderPdfRenderer.load(app, r)
-        assertEquals("letter $id of $number", o, "$id ${data.invoiceNumberOrDraftLabel} ${r.level} ${r.date}\n" + Sheet().also { ReminderPdfRenderer.draw(it, r, data, before) }.out) }
+        val now = "$id ${data.invoiceNumberOrDraftLabel} ${r.level} ${r.date}\n" + Sheet().also { ReminderPdfRenderer.draw(it, r, data, before) }.out
+        if (r.level == 3) assertEquals("letter $id of $number", o, now)
+        else { assertEquals(o.lines().first(), now.lines().first()); assertEquals("letter $id of $number", withTheSentenceOf772(words(o), r.level), words(now)) }
+    }
 }
 
 @RunWith(RobolectricTestRunner::class) @Config(sdk = [34])

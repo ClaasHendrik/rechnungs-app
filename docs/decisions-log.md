@@ -3552,3 +3552,8 @@ back to that list, as before. Changes the behaviour of 721 (`TabNavigation.openI
 **27.12.2026, first setup, wording (Claas, found with „Kontor Neu“):** the top answer to „Sind Sie Kleinunternehmer nach § 19 UStG?“ reads
 „Ja – ich bin umsatzsteuerbefreit“ instead of „Ja – ich berechne keine Umsatzsteuer“; the two answers were too alike („Ja … keine“, „Nein … “).
 One line for all industry packages (`PaketKatalog.kt`). Comes with 772.
+
+**27.12.2026, reminder letters, wording (Claas):** first sentence of „Zahlungserinnerung“: „Für unsere Rechnung … fehlen uns noch Zahlungen von
+Ihnen.“; of „1. Mahnung“: „leider fehlen uns trotz unserer … weiterhin Zahlungen für die Rechnung …“ (without an earlier letter „noch“);
+„2. Mahnung“ unchanged. With and without instalments. Letters are drawn afresh when opened, so letters sent before show the new sentence.
+**27.12.2026, build 772 (0.9.56):** packages 1 and 2 merged, schema 45. For test devices with TEST data; 771 can't read its backups.

@@ -23,9 +23,9 @@ object ReminderWords {
         val plan = r.firstInstallment?.let { " " + missed(it, dueDates.filter { d -> d.isBefore(r.date) }) }.orEmpty()
         val later = if (r.firstInstallment != null && r.laterAmount > 0) " " + later(r.laterAmount, dueDates.first { !it.isBefore(r.date) }) else ""
         return when (r.level) {
-            1 -> "sicher ist es Ihrer Aufmerksamkeit entgangen: Für unsere Rechnung Nr. $invoiceNumber vom $invoiceDate ist bis heute " +
-                "keine vollständige Zahlung eingegangen.$plan Bitte überweisen Sie $amount bis zum $until.$later\n"
-            2 -> "leider konnten wir ${despite?.plus(" ").orEmpty()}noch keinen vollständigen Zahlungseingang für $bill feststellen.$plan Bitte überweisen Sie $amount bis spätestens $until.$later\n"
+            1 -> "sicher ist es Ihrer Aufmerksamkeit entgangen: Für unsere Rechnung Nr. $invoiceNumber vom $invoiceDate " +
+                "fehlen uns noch Zahlungen von Ihnen.$plan Bitte überweisen Sie $amount bis zum $until.$later\n"
+            2 -> "leider fehlen uns ${despite?.plus(" weiterhin") ?: "noch"} Zahlungen für $bill.$plan Bitte überweisen Sie $amount bis spätestens $until.$later\n"
             // What follows later stands last: „bis dahin“ must mean the deadline.
             else -> (if (despite != null) "$despite ist $bill" else "$bill ist") + " weiterhin nicht vollständig bezahlt.$plan " +
                 "Wir bitten Sie dringend, $amount bis spätestens $until zu überweisen. " +

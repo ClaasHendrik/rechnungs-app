@@ -7,6 +7,20 @@ Beim Ausstellen einer Rechnung wählst du Kunde, Positionen und Vordruck aus —
 die App berechnet Netto/USt./Brutto und druckt bzw. exportiert das Ergebnis
 als PDF.
 
+## Neu in 0.9.56 (27.12.2026, Build 772) — Raten, Tastatur, Dateien aus anderen Apps
+
+- **Raten:** Überfällig ist nur, was wirklich schon fällig war, auf der Startseite, unter „Offene Posten“ und im Mahnbrief. Jede neu
+  verpasste Rate beginnt wieder mit der Zahlungserinnerung. Die E-Rechnung nennt alle Raten mit Betrag und Datum.
+- **Mahnbriefe:** Zahlungserinnerung und 1. Mahnung haben einen klareren ersten Satz. Briefe werden beim Öffnen neu gezeichnet: Auch
+  schon verschickte zeigen in der App den neuen Satz; Beträge, Daten und Fristen bleiben.
+- **Zu viel bezahlt:** „Überzahlt“ steht bei der Rechnung, beim Kunden und im Export, nie bei einer Rechnung mit Minusbetrag.
+- **Tastatur:** Sie verdeckt den unteren Teil eines Formulars nicht mehr, in allen sechs Apps.
+- **Dateien aus anderen Apps:** kommen in Kontor an, ob Kontor offen, geschlossen oder noch in der Einrichtung ist.
+- **Angefangene Eingaben:** werden je Eintrag gemerkt, und nur, wenn etwas eingegeben wurde.
+- **Erste Einrichtung:** „Ja – ich bin umsatzsteuerbefreit“ statt zweier sehr ähnlicher Antworten.
+- **Wichtig:** Eine Sicherung aus Build 772 lässt sich in Build 771 nicht wiederherstellen. Datenbank: Version 45.
+- **Versionen:** Belege 0.1.11 (16), Zeiten 0.1.2 (9), Einkauf 0.1.2 (11), Scanner 0.1.2 (14), Termine 0.1.2 (8).
+
 ## Neu in 0.9.55 (Build 771) — Kontoauszug der üblichen Banken, nichts doppelt, klarere Antworten
 
 - **Kontoauszug:** Kontor schlägt für die Dateien der üblichen Banken die richtigen Spalten vor; die eigene Bank steht nicht mehr als

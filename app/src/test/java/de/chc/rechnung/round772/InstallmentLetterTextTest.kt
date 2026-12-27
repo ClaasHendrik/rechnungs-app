@@ -27,7 +27,7 @@ class InstallmentLetterTextTest {
     private val due = LocalDate.of(2027, 1, 18)
     private var id = 0L; private var number = ""
     private val end = "Sollten Sie die Zahlung inzwischen veranlasst haben, betrachten Sie dieses Schreiben bitte als gegenstandslos."
-    private val missing get() = "sicher ist es Ihrer Aufmerksamkeit entgangen: Für unsere Rechnung Nr. $number vom 04.01.2027 ist bis heute keine vollständige Zahlung eingegangen."
+    private val missing get() = "sicher ist es Ihrer Aufmerksamkeit entgangen: Für unsere Rechnung Nr. $number vom 04.01.2027 fehlen uns noch Zahlungen von Ihnen."
 
     @Before fun seed() = runBlocking { GuideSeed.base(app) }
 
@@ -66,7 +66,7 @@ class InstallmentLetterTextTest {
         val later = "Weitere 220,00 € sind nach dem Ratenplan später fällig, die nächste Rate am 18.02.2027."
         val must = listOf(
             "$missing $plan Bitte überweisen Sie den fälligen Betrag bis zum 29.01.2027. $later $end",
-            "leider konnten wir trotz unserer Zahlungserinnerung vom 19.01.2027 noch keinen vollständigen Zahlungseingang für die Rechnung Nr. $number vom 04.01.2027 feststellen. $plan " +
+            "leider fehlen uns trotz unserer Zahlungserinnerung vom 19.01.2027 weiterhin Zahlungen für die Rechnung Nr. $number vom 04.01.2027. $plan " +
                 "Bitte überweisen Sie den fälligen Betrag bis spätestens 09.02.2027. $later $end",
             "trotz unserer Zahlungserinnerung vom 19.01.2027 und unserer 1. Mahnung vom 30.01.2027 ist die Rechnung Nr. $number vom 04.01.2027 weiterhin nicht vollständig bezahlt. " +
                 "Vereinbart ist die Zahlung in Raten. Die 1. und die 2. Rate waren am 18.01.2027 und am 18.02.2027 fällig und sind noch nicht vollständig eingegangen. " +
@@ -89,7 +89,7 @@ class InstallmentLetterTextTest {
     @Test fun namesOnlyItsOwn() {
         issue(3); letter(due.plusDays(1)); letter(due.plusDays(12)); val both = letter(due.plusMonths(1).plusDays(1)); assertEquals(3, both.level)
         pay(110.0); val r = letter(due.plusMonths(1).plusDays(12)); assertEquals(2, r.level)
-        assertEquals("leider konnten wir trotz unserer 2. Mahnung vom 19.02.2027 noch keinen vollständigen Zahlungseingang", read(r).first.substringBefore(" für die"))
+        assertEquals("leider fehlen uns trotz unserer 2. Mahnung vom 19.02.2027 weiterhin Zahlungen", read(r).first.substringBefore(" für die"))
     }
 
     /** The phone's clock was three months ahead at the first letter and is right again. The next ones name it, with the date that is printed on it. */
@@ -97,7 +97,7 @@ class InstallmentLetterTextTest {
         for (old in listOf(false, true)) {
             issue(3); val ahead = letter(due.plusMonths(3)); if (old) runBlocking { db.reminderDao().upsert(ahead.copy(firstInstallment = null, laterAmount = 0.0)) }
             val second = letter(due.plusDays(12)); val third = letter(due.plusDays(24)); assertEquals(listOf(1, 2, 3), listOf(ahead.level, second.level, third.level))
-            assertEquals("leider konnten wir trotz unserer Zahlungserinnerung vom 18.04.2027 noch keinen vollständigen Zahlungseingang", read(second).first.substringBefore(" für die"))
+            assertEquals("leider fehlen uns trotz unserer Zahlungserinnerung vom 18.04.2027 weiterhin Zahlungen", read(second).first.substringBefore(" für die"))
             assertEquals("trotz unserer Zahlungserinnerung vom 18.04.2027 und unserer 1. Mahnung vom 30.01.2027", read(third).first.substringBefore(" ist die"))
             assertEquals("the last one that was written", third.id, runBlocking { Reminders.stage(db.reminderDao().getForInvoice(id), de.chc.rechnung.domain.PaymentEvaluator.evaluateInvoice(db.invoiceDao().getById(id)!!, java.math.BigDecimal("330.00"), emptyList(), due.plusDays(25))).last!!.id })
         }
@@ -107,7 +107,7 @@ class InstallmentLetterTextTest {
     @Test fun nothingToReferTo() {
         for (count in listOf(3, 1)) {
             issue(count); val r = letter(due.plusDays(1)); fun text(level: Int) = r.copy(level = level).let { runBlocking { db.reminderDao().upsert(it) }; read(it).first }
-            assertEquals("leider konnten wir noch keinen vollständigen Zahlungseingang für die Rechnung Nr. $number vom 04.01.2027 feststellen.", text(2).substringBefore(" Vereinbart").substringBefore(" Bitte"))
+            assertEquals("leider fehlen uns noch Zahlungen für die Rechnung Nr. $number vom 04.01.2027.", text(2).substringBefore(" Vereinbart").substringBefore(" Bitte"))
             assertEquals("die Rechnung Nr. $number vom 04.01.2027 ist weiterhin nicht vollständig bezahlt.", text(3).substringBefore(" Vereinbart").substringBefore(" Wir"))
         }
     }
@@ -118,7 +118,7 @@ class InstallmentLetterTextTest {
         val old = runBlocking { listOf(1 to 2L, 2 to 14L).map { (l, d) -> Reminder(invoiceId = id, level = l, date = due.plusDays(d), deadline = due.plusDays(d + 10), openAmount = 330.0).let { it.copy(id = db.reminderDao().upsert(it)) } } }
         fun check() {
             assertEquals("$missing Bitte überweisen Sie den offenen Betrag bis zum 30.01.2027. $end" to listOf("Offener Betrag aus Rechnung $number 330,00 €", "Zu zahlen bis 30.01.2027 330,00 €"), read(old[0]))
-            assertEquals("leider konnten wir trotz unserer Zahlungserinnerung vom 20.01.2027 noch keinen vollständigen Zahlungseingang für die Rechnung Nr. $number vom 04.01.2027 feststellen. " +
+            assertEquals("leider fehlen uns trotz unserer Zahlungserinnerung vom 20.01.2027 weiterhin Zahlungen für die Rechnung Nr. $number vom 04.01.2027. " +
                 "Bitte überweisen Sie den offenen Betrag bis spätestens 11.02.2027. $end", read(old[1]).first)
         }
         check(); pay(110.0); assertEquals(1, letter(due.plusMonths(1).plusDays(1)).level); check()

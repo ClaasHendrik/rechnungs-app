@@ -14,7 +14,7 @@ For the owners to read. Ready on `claude/exm` as `aafc5bb8`; the tested code is 
 | 5 | Invoice page: an overdue instalment paid in part still showed its full amount | „noch 10,00 € von 110,00 € · überfällig“, and one line says that payments count for the oldest instalment first | P2 |
 | 6 | The e-invoice named one date | it names every instalment with amount and date | none |
 
-**With one payment everything stays as it was:** 1,352 pieces compared (e-invoice, PDF, letters, pages, CSV), only „Überzahlt“ is new.
+**With one payment everything stays as it was:** 1,352 pieces compared (e-invoice, PDF, letters, pages, CSV), only „Überzahlt“ is new. **Changed afterwards (27.12.):** „Zahlungserinnerung“ and „1. Mahnung“ have a new first sentence, with and without instalments; pictures and `exc2-checks/one-payment/files.txt` still show the old one.
 
 ## B. Paid too much
 „Überzahlt: 10,00 €“ on the invoice page, in the customer's history and as a new last column in `Rechnungen.csv`; one sentence in `Liesmich.txt` explains it (P3). For the tax adviser: the columns before it did not move.
