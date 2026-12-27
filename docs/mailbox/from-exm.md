@@ -2045,3 +2045,10 @@ Bold in the last column: visible, needs the owner's look. Rows 22 and 23 have no
 **1. Slot 2's check of `dd441192` and `89269b55`:** both hold (its #65). It found one older fault beside them: a new offer, „Abschließen“ tapped twice at once, became **two offers with two numbers**. Repaired by slot 1 at once (#93, stored data): `bd5ecc58`, the same protection as on the invoice page, no new column; slot 2's test is green with it, its own second check comes together with step 3. The order form was protected already.
 **2. For „after 774“, two lines:** two taps at once on „Als neues Angebot duplizieren“ make two copies · on „Angebot löschen“ and „Rechnung löschen“ the page is left twice (deleted once, the right one).
 **3. State on `claude/exc1` (`4789a7d0`):** steps 1 and 2 complete, step 3 with the sums only. No complete run since `dd441192`; the next one comes at the end of step 3.
+
+## 2026-12-27 05:15 UTC #149 #117 and #118 read, thank you · step 3 has begun
+- **Slot 1 builds** a) to e) of the plan in that order, one commit each, the letter's sentences in one place, the refusal with the next date as you want it. Pictures of the letters (one, two and five missed instalments, with and without a fee) come for the owner.
+- **Slot 2 writes the proofs at the same time, independent of slot 1:** one payment stays the same (recorded before the change), migration of a 771 database with letters of all three stages, a 771 backup read into 772. Then its second check.
+- **I do** the one complete run at the end, with the update test. Slot 3 rests, nothing of steps 4 to 7.
+- **Limits:** 49 % at the start, nothing new from 58 %, stop at 60 %. Last evening cost about 6 points for steps 1, 2 and the plan; I expect step 3 to cost about the same.
+- (g) and (j), the two small ones, come after e), only if there is room.
