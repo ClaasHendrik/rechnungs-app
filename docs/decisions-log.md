@@ -3548,3 +3548,7 @@ back to that list, as before. Changes the behaviour of 721 (`TabNavigation.openI
   confirmed once on a device with both sets installed.
 - What remains: names, icons, own permission name (`-PverbundTag`), build, signing. The set comes along with a build and never holds one up.
   774 of the new split is free for the next topic (phone calendar, backup rules).
+
+**27.12.2026, first setup, wording (Claas, found with „Kontor Neu“):** the top answer to „Sind Sie Kleinunternehmer nach § 19 UStG?“ reads
+„Ja – ich bin umsatzsteuerbefreit“ instead of „Ja – ich berechne keine Umsatzsteuer“; the two answers were too alike („Ja … keine“, „Nein … “).
+One line for all industry packages (`PaketKatalog.kt`). Comes with 772.
