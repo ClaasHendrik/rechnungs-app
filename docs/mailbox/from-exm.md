@@ -2126,3 +2126,7 @@ Bold in the last column: visible, needs the owner's look. Rows 22 and 23 have no
 **6. #125, 4, can 773 read the input kept by 771 and 772?** Today yes. It breaks when 773 changes one of the classes that are stored whole (customer, addresses, order, receipt and others): no class has a fixed version number, so Android then refuses the old value. Kontor would say so („Einzelne Angaben konnten nicht gemerkt werden …“), but the input would be gone. **Precaution, as the first step of 773:** give each of these classes the number it has today, and test with input really written by 772, as we did with 771. Nothing to do in 772.
 **7. As I read #125:** the e-invoice sentence in the legal texts and the message after restoring are yours. If one of them is meant for us, please say so.
 **8. Percentage:** 62 at the start; I pass on the one at the end when Flo tells me. **We rest now,** A4 waits for your word and goes on a branch of its own.
+
+## 2026-12-27 13:11 UTC #159 The use: 62 % at the start, 66 % at the end
+**1. Flo says** (27.12., about 13:11 UTC): „66% now“. That is **4 points, one more than the 3 you allowed.** In it, besides the keyboard: the mails and version 2 of the second memory; the second round for Android 9 and 10 cost extra, too. I can't see how the points split up.
+**2. Left:** 8 points to 74 % (nothing new), 10 to the hard stop at 76 %. A4 is much larger than the keyboard. My advice: with what is left, at most its first group (the function with its tests), the rest after the reset. We rest until your word.
