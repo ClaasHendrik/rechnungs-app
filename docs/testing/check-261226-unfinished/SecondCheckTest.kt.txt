@@ -1,0 +1,150 @@
+package de.chc.rechnung.guide
+
+import androidx.compose.material3.Surface
+import androidx.compose.runtime.*
+import androidx.compose.runtime.snapshots.SnapshotStateList
+import androidx.compose.ui.test.*
+import androidx.test.ext.junit.runners.AndroidJUnit4
+import de.chc.rechnung.belege.text.DocumentTextSuggestions
+import de.chc.rechnung.belege.ui.ExpenseEditorScreen
+import de.chc.rechnung.data.Product
+import de.chc.rechnung.ui.components.*
+import de.chc.rechnung.ui.screens.*
+import de.chc.rechnung.ui.theme.RechnungTheme
+import de.chc.rechnung.zeiten.*
+import de.chc.rechnung.zeiten.ui.*
+import kotlinx.coroutines.runBlocking
+import org.junit.Assert.*
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.annotation.Config
+import org.robolectric.annotation.GraphicsMode
+import java.io.File
+import java.time.LocalDate
+
+@RunWith(AndroidJUnit4::class) @GraphicsMode(GraphicsMode.Mode.NATIVE) @Config(sdk = [34], qualifiers = "w360dp-h740dp-xhdpi")
+class SecondCheckTest : GuideHarness() {
+    override val zeitenModule = true
+    private var store: DraftStore? = null
+    private var turn by mutableIntStateOf(0)
+    private var type by mutableStateOf("")
+    private val out = File(System.getenv("ZOUT")!!).also { it.mkdirs() }
+    private fun say(s: String) = File(out, "log.txt").appendText(s + "\n")
+
+    private fun prepare() {
+        seedBase()
+        runBlocking {
+            GuideSeed.addCustomer(app, GuideSeed.TEST_MARIA)
+            app.database.productDao().upsert(Product(name = "TEST Geselle", unit = "Stunde", defaultUnitPriceNet = 55.0, catalogGroup = "Arbeitszeit"))
+            Zeiten.saveProject(app, Project(name = "TEST Werkstatt (intern)"))
+        }
+        compose.setContent {
+            RechnungTheme { Surface { if (type != "") key(turn) { DraftScope(persistAs = type, storeKey = "s$turn") {
+                store = LocalDraftStore.current
+                when (type) {
+                    "invoice" -> InvoiceEditorScreen(0L, onDone = {}, onPreview = {})
+                    "offer" -> OfferEditorScreen(0L, onDone = {}, onOpenInvoice = {}, onOpenOffer = {})
+                    "order" -> OrderEditorScreen(0L, onDone = {})
+                    "customer" -> CustomerEditorScreen(0L, onDone = {})
+                    "product" -> ProductEditorScreen(0L, onDone = {})
+                    "expense" -> ExpenseEditorScreen(0L, onDone = {})
+                    "project" -> ProjectEditorScreen(0L, onDone = {}, onNewCustomer = {})
+                    "timeentry" -> TimeEntryEditorScreen(0L, 0L, onDone = {}, onNewProject = {})
+                }
+            } } } }
+        }
+    }
+    private fun open(t: String) {
+        store = null
+        compose.runOnUiThread { type = t; turn++ }
+        compose.waitUntil(30_000) { compose.waitForIdle(); store?.values?.isNotEmpty() == true || compose.onAllNodes(hasText("Weiter bearbeiten")).fetchSemanticsNodes().isNotEmpty() }
+        repeat(20) { compose.mainClock.advanceTimeBy(50); compose.waitForIdle(); Thread.sleep(20) }
+    }
+    private fun names() = store!!.named.filter { !Unfinished.isTransient(it.value) && it.value.substringAfterLast('.') !in listOf("loaded", "draftLoaded", "done", "kleinunternehmer", "editableCovered") }
+    /** Another value of the same kind, or null when this test knows none. */
+    private fun other(name: String, v: Any?): Any? = when (v) {
+        is String -> if (v == "") "7" else ""
+        is Boolean -> !v
+        is Long -> v + 1; is Int -> v + 1; is Double -> v + 1.0
+        is LocalDate -> v.plusDays(1)
+        is Enum<*> -> v.javaClass.enumConstants?.firstOrNull { it != v } ?: v.declaringJavaClass.enumConstants!!.first { it != v }
+        null -> if (name.endsWith("Id") || name == "project") 7L else null
+        is List<*> -> if (name == "workers") listOf("TEST Person") else null
+        else -> null
+    }
+    @Suppress("UNCHECKED_CAST") private fun state(key: String) = store!!.values[key] as? MutableState<Any?>
+    private fun kept() = Unfinished.read(app, type) != null
+    private fun persist() { compose.runOnUiThread { store!!.persistIfChanged(app) } }
+
+    /** Every single value of all eight forms, changed alone: kept; put back: gone. */
+    @Test fun everyValueAlone() {
+        prepare(); val wrong = mutableListOf<String>()
+        for (t in Unfinished.TYPES.keys) {
+            Unfinished.clearAll(app); open(t); persist(); if (kept()) wrong += "$t: kept without input"
+            var tried = 0; val skipped = mutableListOf<String>()
+            for ((key, id) in names()) {
+                val name = id.substringAfterLast('.')
+                val s = state(key); val old = s?.value; val new = if (s == null) null else other(name, old)
+                if (s == null || new == null) { skipped += name; continue }
+                tried++
+                compose.runOnUiThread { s.value = new; store!!.persistIfChanged(app) }
+                if (!kept()) wrong += "$t.$name: $old -> $new NOT KEPT"
+                else if (Unfinished.nothingEntered(Unfinished.read(app, t)!!)) wrong += "$t.$name: $old -> $new kept, but goes silently"
+                compose.runOnUiThread { s.value = old; store!!.persistIfChanged(app) }
+                if (kept()) wrong += "$t.$name: put back, still kept"
+                Unfinished.clearAll(app); store!!.javaClass.methods.first { it.name.startsWith("setLastWritten") }.invoke(store, null)
+            }
+            say("$t tried $tried, not tried $skipped, unstorable ${store!!.unstorable()}")
+        }
+        say("everyValueAlone wrong: $wrong"); assertTrue(wrong.joinToString("\n", "\n"), wrong.isEmpty())
+    }
+
+    /** Files as this version writes them, for the other version. */
+    @Test fun write() {
+        prepare()
+        for (t in Unfinished.TYPES.keys) {
+            Unfinished.clearAll(app); open(t)
+            if (t in listOf("invoice", "offer", "order")) { val b = hasText("Frei") and hasClickAction(); compose.onAllNodes(b)[0].performScrollTo().performClick(); compose.waitForIdle() }
+            for ((key, id) in names()) { val s = state(key) ?: continue; val n = other(id.substringAfterLast('.'), s.value) ?: continue
+                if (n is Long || id.endsWith("Kind") || id.endsWith(".existing")) continue
+                compose.runOnUiThread { s.value = n } }
+            if (t == "customer") for (f in listOf("Name", "Notizen", "Straße")) compose.onAllNodes(hasSetTextAction() and hasText(f, substring = true)).let { if (it.fetchSemanticsNodes().isNotEmpty()) it[0].performScrollTo().performTextInput("TEST $f") else say("customer: no field $f") }
+            compose.waitForIdle(); persist()
+            File(app.filesDir, "unfinished/$t.bin").copyTo(File(out, "$t.bin"), overwrite = true)
+        }
+    }
+
+    /** Files of 771 are offered, open, and hold every value. */
+    @Test fun read771() {
+        prepare(); val wrong = mutableListOf<String>()
+        for (t in Unfinished.TYPES.keys) {
+            Unfinished.clearAll(app); File(app.filesDir, "unfinished").mkdirs()
+            File(System.getenv("OLD")!!, "$t.bin").copyTo(File(app.filesDir, "unfinished/$t.bin"), overwrite = true)
+            val before = Unfinished.unpackAll(Unfinished.read(app, t)!!.payload); if (before == null) { wrong += "$t: unreadable"; continue }
+            open(t)
+            val go = hasText("Weiter bearbeiten") and hasClickAction()
+            if (compose.onAllNodes(go).fetchSemanticsNodes().isEmpty()) { wrong += "$t: not offered"; continue }
+            compose.onAllNodes(go)[0].performClick()
+            compose.waitUntil(20_000) { compose.waitForIdle(); store?.values?.isNotEmpty() == true }
+            repeat(20) { compose.mainClock.advanceTimeBy(50); compose.waitForIdle(); Thread.sleep(20) }
+            val now = Unfinished.unpackAll(compose.runOnUiThread<ByteArray?> { store!!.snapshot() }!!)!!
+            val lost = before.filter { (k, v) -> !arrayOf(v).contentDeepEquals(arrayOf(now[k])) }.keys
+            say("$t: ${before.size} values, different afterwards: $lost"); if (lost.any { "editableCovered" !in it && "kleinunternehmer" !in it }) wrong += "$t: $lost"
+            persist(); if (!kept()) wrong += "$t: gone after continuing"
+        }
+        assertTrue(wrong.joinToString("\n", "\n"), wrong.isEmpty())
+    }
+
+    /** A PDF receipt was chosen; its suggestion is still on the page; the user types the rest and leaves. */
+    @Test fun typedWhileASuggestionIsShown() {
+        prepare(); Unfinished.clearAll(app); open("expense")
+        val sg = store!!.named.entries.first { it.value.endsWith(".suggestion") }.key
+        compose.runOnUiThread { state(sg)!!.value = DocumentTextSuggestions.Suggestion() }
+        compose.waitForIdle()
+        compose.onAllNodes(hasSetTextAction() and hasText("Lieferant / Geschäft"))[0].performScrollTo().performTextInput("TEST Baumarkt")
+        compose.waitForIdle(); compose.mainClock.advanceTimeBy(2500); compose.waitForIdle()
+        say("unstorable with a suggestion: ${store!!.unstorable()}")
+        compose.runOnUiThread { type = "" }; compose.waitForIdle()
+        assertTrue("the typed supplier is kept", Unfinished.read(app, "expense") != null)
+    }
+}

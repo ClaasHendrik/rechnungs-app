@@ -46,11 +46,45 @@ class InvoiceRepository(
     suspend fun getInvoiceWithLineItems(id: Long): InvoiceWithLineItems? =
         db.invoiceDao().getWithLineItems(id)
 
+    /** What this form holds can't be stored any more. The page says why and keeps the input. */
+    sealed class NotChanged(what: String) : de.chc.rechnung.ui.components.Refusal("Diese Rechnung wurde inzwischen $what. Ihre Eingaben sind nicht gespeichert, sie stehen noch hier."),
+        de.chc.rechnung.ui.components.NotOfferedAgain
+
+    /** The draft was deleted meanwhile. Stored now it would be there again. */
+    class DeletedMeanwhile : NotChanged("gelöscht")
+
+    /** The invoice has its number since. */
+    class FinishedMeanwhile : NotChanged("abgeschlossen und lässt sich nicht mehr ändern")
+
+    /**
+     * Does what a form holds differ from the issued invoice [id]? Only what the form can change, and as the form shows it: [finalize]
+     * moves the dates (never the distance to the due date) and gives the first partial invoice its job.
+     * [supplyOpen]: the draft had no date of supply; the form shows the date of the invoice for it, and [finalize] puts in today's.
+     */
+    suspend fun differsFromIssued(id: Long, input: Invoice, lineItems: List<InvoiceLineItem>, supplyOpen: Boolean = false): Boolean {
+        val (issued, lines) = getInvoiceWithLineItems(id) ?: return false
+        fun form(i: Invoice): List<Any?> {
+            val byDays = i.paymentTerms == de.chc.rechnung.data.PaymentTerms.DAYS
+            return listOf(i.customerId, i.templateId, i.performanceEndDate?.takeIf { it.isAfter(i.performanceDate ?: i.invoiceDate) },
+                i.paymentType, i.paymentTerms, if (!byDays) null else if (i.fixedDueDate) i.firstDue() else java.time.temporal.ChronoUnit.DAYS.between(i.invoiceDate, i.firstDue()),
+                if (byDays) i.installmentCount to (if (i.installmentCount > 1) i.installmentInterval else null) else null, i.discountPercent, i.taxRelevant,
+                i.deliveryAddressEnabled, i.deliveryName, i.deliveryStreet, i.deliveryHouseNumber, i.deliveryPostalCode, i.deliveryCity,
+                i.notes, i.introText?.takeIf { it.isNotBlank() }, i.invoiceKind, i.advanceLabel.trim(), i.deductionsCombined,
+                if (i.invoiceKind == de.chc.rechnung.data.InvoiceKind.PARTIAL) i.advanceGroupId?.takeIf { it != id } else i.advanceGroupId)
+        }
+        fun form(l: List<InvoiceLineItem>) = l.map { listOf(it.description, it.quantity, it.unit, java.math.BigDecimal.valueOf(it.unitPriceNet).setScale(4, java.math.RoundingMode.HALF_UP),
+            it.taxRateType, it.sourceProductId, it.deductsInvoiceId, de.chc.rechnung.data.AttributeJson.decode(it.attributeValuesJson)) }
+        val sameSupply = issued.performanceDate == (input.performanceDate ?: input.invoiceDate) ||
+            supplyOpen && input.performanceDate == input.invoiceDate && issued.performanceDate == issued.invoiceDate
+        return !sameSupply || form(issued) != form(input) || form(lines.sortedBy { it.position }) != form(lineItems)
+    }
+
     /**
      * Creates or updates a DRAFT invoice and replaces its line items. Never
      * touches invoiceNumber. Wrapped in a single DB transaction so a save is
      * all-or-nothing — without this, a process death between the three
      * underlying statements could leave a saved invoice with no line items.
+     * An invoice with an id that is not there any more: [DeletedMeanwhile]. A new one has none.
      */
     suspend fun saveDraft(invoice: Invoice, lineItems: List<InvoiceLineItem>): Long = saveDraft(invoice, lineItems, null)
 
@@ -69,12 +103,9 @@ class InvoiceRepository(
             // Pre-launch audit (H2): check the *stored* row's status, not the status on the
             // object the caller happened to pass in - a caller could otherwise overwrite a
             // finalized invoice by constructing one with status = DRAFT and the right id.
-            if (invoice.id != 0L) {
-                val stored = db.invoiceDao().getById(invoice.id)
-                check(stored == null || stored.status == InvoiceStatus.DRAFT) { "Invoice ${invoice.id} is no longer a draft and cannot be overwritten" }
-            }
+            val stored = if (invoice.id == 0L) null else db.invoiceDao().getById(invoice.id) ?: throw DeletedMeanwhile()
+            check(stored == null || stored.status == InvoiceStatus.DRAFT) { "Invoice ${invoice.id} is no longer a draft and cannot be overwritten" }
             // Level B: the internal note is changed only through setInternalNote, never by a (possibly stale) editor copy.
-            val stored = if (invoice.id != 0L) db.invoiceDao().getById(invoice.id) else null
             val returned = db.invoiceDao().upsert(if (stored != null) invoice.copy(internalNote = stored.internalNote) else invoice.copy(internalNote = ""))
             // Room's @Upsert returns -1 when it *updated* an existing row (only an insert
             // returns the new row id). For an existing draft the id is the one we already have.

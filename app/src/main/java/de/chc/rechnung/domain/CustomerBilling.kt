@@ -35,7 +35,9 @@ object CustomerBilling {
         val totalPaid: BigDecimal,
         val totalOutstanding: BigDecimal,
         val totalOverdue: BigDecimal,
-        val overdueCount: Int
+        val overdueCount: Int,
+        /** Paid beyond the total, over all finished invoices: totalPaid + totalOutstanding - this = totalBilled. */
+        val totalOverpaid: BigDecimal
     )
 
     suspend fun summarize(db: AppDatabase, customerId: Long, smallBusinessToday: Boolean): Summary =
@@ -70,7 +72,8 @@ object CustomerBilling {
             totalPaid = sum { it.paymentStatus!!.amountPaid },
             totalOutstanding = sum { it.paymentStatus!!.amountDue },
             totalOverdue = sum { it.paymentStatus!!.overdueAmount },
-            overdueCount = finalized.count { it.paymentStatus!!.isOverdue }
+            overdueCount = finalized.count { it.paymentStatus!!.isOverdue },
+            totalOverpaid = sum { it.paymentStatus!!.overpaid }
         )
     }
 }

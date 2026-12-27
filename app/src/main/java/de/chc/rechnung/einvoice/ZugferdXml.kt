@@ -5,6 +5,7 @@ import de.chc.rechnung.data.PaymentTerms
 import de.chc.rechnung.data.PaymentType
 import de.chc.rechnung.data.TaxRateType
 import de.chc.rechnung.domain.AttributeFormatter
+import de.chc.rechnung.domain.InstallmentPlan
 import de.chc.rechnung.domain.TaxCalculator
 import de.chc.rechnung.domain.Validation
 import de.chc.rechnung.print.InvoicePdfRenderer
@@ -86,6 +87,14 @@ object ZugferdXml {
     private fun date(d: LocalDate) = d.format(d102)
     private fun countryCode(name: String) = Validation.country(name).isoCode.ifBlank { "DE" }
 
+    /** [toPay] is what the PDF divides, too: a final invoice without what was billed before. */
+    private fun installments(data: InvoiceRenderData, toPay: BigDecimal): String {
+        val eur = java.text.NumberFormat.getCurrencyInstance(java.util.Locale.GERMANY); val df = DateTimeFormatter.ofPattern("dd.MM.yyyy")
+        return "Zahlbar in ${data.installmentCount} ${data.installmentInterval.adjective} Raten ohne Abzug:" +
+            InstallmentPlan.schedule(toPay, data.installmentCount, data.installmentInterval, data.effectiveFirstDue)
+                .joinToString("") { "\n${it.number}. Rate: ${eur.format(it.amount).replace('\u00a0', ' ')} fällig am ${it.dueDate.format(df)}" }
+    }
+
     fun build(data: InvoiceRenderData, extras: Extras = Extras()): String {
         val ku = data.kleinunternehmer
         val b = data.business
@@ -95,6 +104,7 @@ object ZugferdXml {
         val items = data.tableItems
         val totals = TaxCalculator.calculateInvoiceTotals(items, ku, data.discountPercent)
         val deducted = if (data.isFinalWithDeductions) InvoicePdfRenderer.deductionRows(data.copy(deductionsCombined = false)).fold(BigDecimal.ZERO) { a, r -> a + r.gross } else BigDecimal.ZERO
+        val prepaid = (extras.prepaid + deducted).min(totals.grossTotal).max(BigDecimal.ZERO)
         val profile = profileFor(extras)
         val sb = StringBuilder()
         fun t(s: String) { sb.append(s) }
@@ -234,14 +244,14 @@ object ZugferdXml {
             PaymentTerms.IMMEDIATE -> "Zahlbar sofort ohne Abzug."
             PaymentTerms.ON_RECEIPT -> "Zahlbar nach Erhalt der Rechnung."
             PaymentTerms.CASH_ON_DELIVERY -> "Betrag bar bei Lieferung erhalten."
-            PaymentTerms.DAYS -> "Zahlbar bis ${due.format(DateTimeFormatter.ofPattern("dd.MM.yyyy"))} ohne Abzug."
+            // One due date only is allowed here, so the instalments stand in the text, as printed on the PDF.
+            PaymentTerms.DAYS -> if (data.installmentCount > 1) installments(data, totals.grossTotal - prepaid) else "Zahlbar bis ${due.format(DateTimeFormatter.ofPattern("dd.MM.yyyy"))} ohne Abzug."
         }
         t("<ram:SpecifiedTradePaymentTerms><ram:Description>${esc(termsText)}</ram:Description>")
         t("<ram:DueDateDateTime><udt:DateTimeString format=\"102\">${date(if (data.paymentTerms == PaymentTerms.DAYS) due else data.invoiceDate)}</udt:DateTimeString></ram:DueDateDateTime></ram:SpecifiedTradePaymentTerms>")
 
         val lineTotal = buckets.values.fold(BigDecimal.ZERO) { a, bk -> a + bk.lines }
         val allowanceTotal = buckets.values.fold(BigDecimal.ZERO) { a, bk -> a + bk.allowance }
-        val prepaid = (extras.prepaid + deducted).min(totals.grossTotal).max(BigDecimal.ZERO)
         t("<ram:SpecifiedTradeSettlementHeaderMonetarySummation>")
         t("<ram:LineTotalAmount>${money(lineTotal)}</ram:LineTotalAmount>")
         if (allowanceTotal.signum() != 0) t("<ram:AllowanceTotalAmount>${money(allowanceTotal)}</ram:AllowanceTotalAmount>")

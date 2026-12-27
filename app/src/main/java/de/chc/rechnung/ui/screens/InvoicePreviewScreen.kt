@@ -116,19 +116,21 @@ fun InvoicePreviewScreen(
 
     fun print() {
         scope.launch {
-            val (template, data) = buildRenderData() ?: return@launch
-            // 727 (review H1): an issued invoice on plain paper is printed from its archived copy. Printing onto a
-            // pre-printed paper form (overlay) can only place the fields, so that mode keeps drawing them.
-            if (!data.isDraft && template.mode != de.chc.rechnung.data.TemplateMode.OVERLAY_ON_BLANK) {
-                val result = de.chc.rechnung.einvoice.EInvoiceExport.pdfFor(app, invoiceId)
-                if (result != null) {
-                    result.archiveProblem?.let { snackbarHostState.showSnackbar(it) }
-                    InvoicePrinting.printBytes(context, data.fileBaseName, result.bytes)
-                    return@launch
+            de.chc.rechnung.ui.pdfOrSay({ snackbarHostState.showSnackbar(it) }) {
+                val (template, data) = buildRenderData() ?: return@launch
+                // 727 (review H1): an issued invoice on plain paper is printed from its archived copy. Printing onto a
+                // pre-printed paper form (overlay) can only place the fields, so that mode keeps drawing them.
+                if (!data.isDraft && template.mode != de.chc.rechnung.data.TemplateMode.OVERLAY_ON_BLANK) {
+                    val result = de.chc.rechnung.einvoice.EInvoiceExport.pdfFor(app, invoiceId)
+                    if (result != null) {
+                        result.archiveProblem?.let { snackbarHostState.showSnackbar(it) }
+                        InvoicePrinting.printBytes(context, data.fileBaseName, result.bytes)
+                        return@launch
+                    }
                 }
-            }
-            InvoicePrinting.print(context, data.fileBaseName, template) {
-                InvoicePdfRenderer.render(template, data)
+                InvoicePrinting.print(context, data.fileBaseName, template) {
+                    InvoicePdfRenderer.render(template, data)
+                }
             }
         }
     }
@@ -164,14 +166,16 @@ fun InvoicePreviewScreen(
                     de.chc.rechnung.ui.components.TopBarAction(Icons.Filled.Print, "Drucken", { print() })
                     IconButton(onClick = {
                         scope.launch {
-                            val (data, document) = pdfFor() ?: return@launch
-                            val uri = InvoicePrinting.exportBytesToUri(context, data.fileBaseName, document)
-                            val intent = Intent(Intent.ACTION_SEND).apply {
-                                type = "application/pdf"
-                                putExtra(Intent.EXTRA_STREAM, uri)
-                                addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+                            de.chc.rechnung.ui.pdfOrSay({ snackbarHostState.showSnackbar(it) }) {
+                                val (data, document) = pdfFor() ?: return@launch
+                                val uri = InvoicePrinting.exportBytesToUri(context, data.fileBaseName, document)
+                                val intent = Intent(Intent.ACTION_SEND).apply {
+                                    type = "application/pdf"
+                                    putExtra(Intent.EXTRA_STREAM, uri)
+                                    addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+                                }
+                                context.startActivity(Intent.createChooser(intent, "Rechnung teilen"))
                             }
-                            context.startActivity(Intent.createChooser(intent, "Rechnung teilen"))
                         }
                     }) { Icon(Icons.Filled.Share, contentDescription = "Teilen/Exportieren") }
                     Box {
@@ -184,11 +188,12 @@ fun InvoicePreviewScreen(
                                 showMenu = false
 
                         scope.launch {
-                            val (data, document) = pdfFor() ?: return@launch
                             runCatching {
+                                val (data, document) = pdfFor() ?: return@launch
                                 InvoicePrinting.saveBytesToDownloads(context, data.fileBaseName, document)
-                            }.onSuccess {
-                                snackbarHostState.showSnackbar("Als PDF im Downloads-Ordner gespeichert: ${data.fileBaseName}.pdf")
+                                data.fileBaseName
+                            }.onSuccess { name ->
+                                snackbarHostState.showSnackbar("Als PDF im Downloads-Ordner gespeichert: $name.pdf")
                             }.onFailure { e ->
                                 snackbarHostState.showSnackbar(de.chc.rechnung.ui.components.failureText(e, "Speichern fehlgeschlagen", "Nicht gespeichert. Bitte versuchen Sie es noch einmal oder wählen Sie einen anderen Speicherort."))
                             }
@@ -211,15 +216,17 @@ fun InvoicePreviewScreen(
                                 onClick = {
                                     showMenu = false
                                     scope.launch {
-                                        val r = de.chc.rechnung.einvoice.EInvoiceExport.xmlFor(app, invoiceId) ?: return@launch
-                                        r.archiveProblem?.let { snackbarHostState.showSnackbar(it) }
-                                        val uri = InvoicePrinting.exportXmlToUri(context, r.fileBaseName, r.xml)
-                                        val intent = Intent(Intent.ACTION_SEND).apply {
-                                            type = "application/xml"
-                                            putExtra(Intent.EXTRA_STREAM, uri)
-                                            addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+                                        de.chc.rechnung.ui.pdfOrSay({ snackbarHostState.showSnackbar(it) }, "Datei") {
+                                            val r = de.chc.rechnung.einvoice.EInvoiceExport.xmlFor(app, invoiceId) ?: return@launch
+                                            r.archiveProblem?.let { snackbarHostState.showSnackbar(it) }
+                                            val uri = InvoicePrinting.exportXmlToUri(context, r.fileBaseName, r.xml)
+                                            val intent = Intent(Intent.ACTION_SEND).apply {
+                                                type = "application/xml"
+                                                putExtra(Intent.EXTRA_STREAM, uri)
+                                                addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+                                            }
+                                            context.startActivity(Intent.createChooser(intent, "$what teilen"))
                                         }
-                                        context.startActivity(Intent.createChooser(intent, "$what teilen"))
                                     }
                                 }
                             )
@@ -229,10 +236,13 @@ fun InvoicePreviewScreen(
                                 onClick = {
                                     showMenu = false
                                     scope.launch {
-                                        val r = de.chc.rechnung.einvoice.EInvoiceExport.xmlFor(app, invoiceId) ?: return@launch
-                                        r.archiveProblem?.let { snackbarHostState.showSnackbar(it) }
-                                        runCatching { InvoicePrinting.saveXmlToDownloads(context, r.fileBaseName, r.xml) }
-                                            .onSuccess { snackbarHostState.showSnackbar("Im Downloads-Ordner gespeichert: ${r.fileBaseName}.xml") }
+                                        runCatching {
+                                            val r = de.chc.rechnung.einvoice.EInvoiceExport.xmlFor(app, invoiceId) ?: return@launch
+                                            r.archiveProblem?.let { snackbarHostState.showSnackbar(it) }
+                                            InvoicePrinting.saveXmlToDownloads(context, r.fileBaseName, r.xml)
+                                            r.fileBaseName
+                                        }
+                                            .onSuccess { name -> snackbarHostState.showSnackbar("Im Downloads-Ordner gespeichert: $name.xml") }
                                             .onFailure { e -> snackbarHostState.showSnackbar(de.chc.rechnung.ui.components.failureText(e, "Speichern fehlgeschlagen", "Nicht gespeichert. Bitte versuchen Sie es noch einmal oder wählen Sie einen anderen Speicherort.")) }
                                     }
                                 }
@@ -316,7 +326,8 @@ fun InvoicePreviewScreen(
                             invoiceNumber = loadedInvoice?.invoiceNumber,
                             isOpen = paymentStatus?.isFullyPaid == false,
                             isOverdue = paymentStatus?.isOverdue == true,
-                            onMessage = { m -> scope.launch { snackbarHostState.showSnackbar(m) } }
+                            onMessage = { m -> scope.launch { snackbarHostState.showSnackbar(m) } },
+                            status = paymentStatus
                         )
                     }
                     val eInvoiceOn by app.settingsRepository.settingsFlow.collectAsState(initial = null)
@@ -415,10 +426,12 @@ fun InvoicePreviewScreen(
             onSend = { recipients, subject, body ->
                 showEmailDialog = false
                 scope.launch {
-                    val (data, document) = pdfFor() ?: return@launch
-                    val uri = InvoicePrinting.exportBytesToUri(context, data.fileBaseName, document)
-                    val intent = InvoicePrinting.buildEmailIntent(recipients, subject, body, uri)
-                    context.startActivity(Intent.createChooser(intent, "Rechnung per E-Mail senden"))
+                    de.chc.rechnung.ui.pdfOrSay({ snackbarHostState.showSnackbar(it) }) {
+                        val (data, document) = pdfFor() ?: return@launch
+                        val uri = InvoicePrinting.exportBytesToUri(context, data.fileBaseName, document)
+                        val intent = InvoicePrinting.buildEmailIntent(recipients, subject, body, uri)
+                        context.startActivity(Intent.createChooser(intent, "Rechnung per E-Mail senden"))
+                    }
                 }
             }
         )
@@ -504,6 +517,7 @@ private fun Modifier.scrollBelowLabel(state: androidx.compose.foundation.ScrollS
  * overdue status (see [PaymentEvaluator]) — nothing here is stored directly,
  * it is always recomputed from the invoice total and the logged payments.
  */
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 internal fun PaymentsCard(
     totals: de.chc.rechnung.domain.InvoiceTotals?,
@@ -544,6 +558,7 @@ internal fun PaymentsCard(
                 Text("Bezahlt: ${eurFmt2.format(status.amountPaid)}")
                 if (status.isFullyPaid) {
                     de.chc.rechnung.ui.components.StatusLabel("Vollständig bezahlt", de.chc.rechnung.ui.components.StatusKind.SUCCESS)
+                    if (status.overpaid.signum() > 0) Text("Überzahlt: ${eurFmt2.format(status.overpaid)}")
                 } else {
                     val label = if (status.isOverdue)
                         "Offen: ${eurFmt2.format(status.amountDue)} — davon überfällig ${eurFmt2.format(status.overdueAmount)}"
@@ -555,17 +570,21 @@ internal fun PaymentsCard(
                     Text("Raten", style = MaterialTheme.typography.labelLarge)
                     status.installments.forEach { st ->
                         val inst = st.installment
+                        // 772: what is still missing of each one; these amounts add up to „Offen“ and „davon überfällig“ above.
+                        val missing = "noch ${eurFmt2.format(inst.amount - st.paid)}" + if (st.paid.signum() > 0) " von ${eurFmt2.format(inst.amount)}" else ""
                         val (stateText, stateColor) = when {
-                            st.isPaid -> "bezahlt" to de.chc.rechnung.ui.theme.AppColors.current.success
-                            st.isOverdue -> "überfällig" to MaterialTheme.colorScheme.error
-                            st.paid.signum() > 0 -> "teilweise (${eurFmt2.format(st.paid)})" to MaterialTheme.colorScheme.secondary
-                            else -> "offen" to MaterialTheme.colorScheme.secondary
+                            st.isPaid -> "${eurFmt2.format(inst.amount)} · bezahlt" to de.chc.rechnung.ui.theme.AppColors.current.success
+                            st.isOverdue -> "$missing · überfällig" to MaterialTheme.colorScheme.error
+                            else -> "$missing · offen" to MaterialTheme.colorScheme.secondary
                         }
-                        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                        // Too long for one line (part paid, large text): the amount goes below the date.
+                        FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
                             Text("${inst.number}. Rate · ${inst.dueDate.format(dateFmt2)}", style = MaterialTheme.typography.bodySmall)
-                            Text("${eurFmt2.format(inst.amount)} · $stateText", style = MaterialTheme.typography.bodySmall, color = stateColor)
+                            Text(stateText, style = MaterialTheme.typography.bodySmall, color = stateColor)
                         }
                     }
+                    if (status.amountPaid.signum() > 0) Text("Zahlungen werden zuerst auf die älteste Rate angerechnet.",
+                        style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
             }
             if (payments.isNotEmpty()) {

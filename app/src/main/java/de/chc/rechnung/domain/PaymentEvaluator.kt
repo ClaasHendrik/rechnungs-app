@@ -37,7 +37,12 @@ data class PaymentStatus(
     /** The part of [amountDue] whose due date has already passed (0 if not overdue). */
     val overdueAmount: BigDecimal = BigDecimal.ZERO.setScale(2),
     val installments: List<InstallmentState> = emptyList()
-)
+) {
+    val inInstallments: Boolean get() = installments.size > 1
+
+    /** Paid beyond the total (0 if not): [amountPaid] + [amountDue] - this is always [grossTotal]. */
+    val overpaid: BigDecimal get() = (amountPaid - grossTotal).max(BigDecimal.ZERO)
+}
 
 /** Due date of the single payment or first installment; older invoices without the field fall back to date + payment term. */
 fun Invoice.firstDue(): LocalDate = firstDueDate ?: invoiceDate.plusDays(paymentTermsDays.toLong())

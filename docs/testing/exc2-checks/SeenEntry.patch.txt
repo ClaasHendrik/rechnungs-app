@@ -1,0 +1,375 @@
+diff --git a/app/src/main/java/de/chc/rechnung/zeiten/ZeitenDaoCalls.kt b/app/src/main/java/de/chc/rechnung/zeiten/ZeitenDaoCalls.kt
+index 5558ff2..bf98f13 100644
+--- a/app/src/main/java/de/chc/rechnung/zeiten/ZeitenDaoCalls.kt
++++ b/app/src/main/java/de/chc/rechnung/zeiten/ZeitenDaoCalls.kt
+@@ -30,6 +30,14 @@ object ZeitenDaoCalls {
+ 
+     private const val ISSUED = "Diese Stunden stehen auf einer Rechnung, die schon ausgestellt ist. Sie bleiben, wie sie sind."
+ 
++    /** Another version of the entry than the app has seen ([C.SEEN]): writing the app's copy over it would count split-off hours twice or open billed ones again. */
++    private suspend fun outdated(t: TimeEntryDao, row: JSONObject): Boolean {
++        val seen = row.optJSONObject(C.SEEN) ?: return false
++        val now = t.getById(row.getLong("id")) ?: return true
++        return now.minutes != seen.getInt("minutes") || now.invoiceId != (if (seen.isNull("invoiceId")) null else seen.getLong("invoiceId"))
++    }
++    private fun changed() = error(C.NOT_SAVED).put(C.CHANGED, true)
++
+     /** [status]: the invoice's status name in Kontor, null when there is no such invoice. */
+     suspend fun run(p: ProjectDao, t: TimeEntryDao, r: JSONObject, status: suspend (Long) -> String? = { null }): JSONObject {
+         // 770: hours on an issued invoice are fixed here, not only in the screens of the app that asks.
+@@ -54,12 +62,12 @@ object ZeitenDaoCalls {
+         C.RECENT_WORKERS -> ok(JSONArray(t.recentWorkers()))
+         C.ENTRY_UPSERT -> r.getJSONObject("row").let { row ->
+             val entry = J.entry(row)
+-            if (changesFixed(entry)) error(ISSUED) else ok(upserted(t.upsert(entry), row))
++            if (outdated(t, row)) changed() else if (changesFixed(entry)) error(ISSUED) else ok(upserted(t.upsert(entry), row))
+         }
+         C.ENTRIES_UPSERT_ALL -> r.getJSONArray("rows").let { rows ->
+             val list = (0 until rows.length()).map { rows.getJSONObject(it) }
+             val entries = list.map(J::entry)
+-            if (entries.any { changesFixed(it) }) error(ISSUED) else {
++            if (list.any { outdated(t, it) }) changed() else if (entries.any { changesFixed(it) }) error(ISSUED) else {
+                 val ids = t.upsertAll(entries)
+                 ok(JSONArray(list.indices.map { upserted(ids[it], list[it]) }))
+             }
+diff --git a/app/src/test/java/de/chc/rechnung/safety/SeenEntryKontorTest.kt b/app/src/test/java/de/chc/rechnung/safety/SeenEntryKontorTest.kt
+new file mode 100644
+index 0000000..0577310
+--- /dev/null
++++ b/app/src/test/java/de/chc/rechnung/safety/SeenEntryKontorTest.kt
+@@ -0,0 +1,53 @@
++package de.chc.rechnung.safety
++
++import androidx.test.core.app.ApplicationProvider
++import androidx.test.ext.junit.runners.AndroidJUnit4
++import de.chc.rechnung.RechnungApp
++import de.chc.rechnung.verbund.KontorZeitenHandlers
++import de.chc.rechnung.zeiten.Project
++import de.chc.rechnung.zeiten.TimeEntry
++import de.chc.rechnung.zeiten.ZeitenJson
++import de.chc.verbund.KontorZeitenContract as C
++import kotlinx.coroutines.runBlocking
++import org.json.JSONArray
++import org.json.JSONObject
++import org.junit.Assert.assertEquals
++import org.junit.Assert.assertFalse
++import org.junit.Assert.assertTrue
++import org.junit.Test
++import org.junit.runner.RunWith
++import java.time.LocalDate
++
++/** Kontor's side of [C.SEEN]: an entry is changed only if it still is what the Zeiten app has read. TEST data only. */
++@RunWith(AndroidJUnit4::class)
++class SeenEntryKontorTest {
++    private val app = ApplicationProvider.getApplicationContext<RechnungApp>()
++    private val dao get() = app.database.timeEntryDao()
++    private val project by lazy { runBlocking { app.database.projectDao().upsert(Project(name = "TEST Dach")) } }
++    private fun stored(minutes: Int) = runBlocking { TimeEntry(projectId = project, date = LocalDate.of(2026, 12, 2), minutes = minutes, hourlyRateNet = 45.0).let { it.copy(id = dao.upsert(it)) } }
++    private fun row(e: TimeEntry, seen: Int?) = ZeitenJson.entry(e).apply { seen?.let { put(C.SEEN, JSONObject().put("minutes", it).put("invoiceId", JSONObject.NULL)) } }
++    private fun send(r: JSONObject) = JSONObject(C.json(KontorZeitenHandlers.call(app, C.DAO, r.toString()))!!)
++    private fun one(e: TimeEntry, seen: Int?) = send(JSONObject().put("op", C.ENTRY_UPSERT).put("row", row(e, seen)))
++    private fun minutes() = runBlocking { dao.forProject(project) }.map { it.minutes }
++
++    @Test fun onlyWhatWasSeenIsChanged() {
++        val e = stored(480)
++        val refused = one(e.copy(minutes = 600), seen = 600)
++        assertTrue("says so: $refused", refused.getBoolean(C.CHANGED)); assertEquals(C.NOT_SAVED, refused.getString("error")); assertEquals(listOf(480), minutes())
++        val done = one(e.copy(minutes = 500), seen = 480)
++        assertEquals(e.id, done.getLong("ok")); assertFalse(done.has(C.CHANGED)); assertEquals(listOf(500), minutes())
++        one(e.copy(minutes = 510), seen = null); assertEquals("an older app sends nothing", listOf(510), minutes())
++    }
++
++    /** Several rows: one outdated, nothing is stored, also not the new one. */
++    @Test fun allOrNothing() {
++        val a = stored(300); val b = stored(480)
++        val r = send(JSONObject().put("op", C.ENTRIES_UPSERT_ALL).put("rows", JSONArray().put(row(a.copy(minutes = 310), 300)).put(row(b.copy(minutes = 100), 600)).put(row(b.copy(id = 0, minutes = 500), null))))
++        assertTrue(r.getBoolean(C.CHANGED)); assertEquals(listOf(300, 480), minutes())
++    }
++
++    @Test fun billedOrDeletedMeanwhile() {
++        val e = stored(480); runBlocking { dao.delete(e.id) }
++        assertTrue(one(e, seen = 480).getBoolean(C.CHANGED)); assertEquals("not brought back", emptyList<Int>(), minutes())
++    }
++}
+diff --git a/verbund/src/main/java/de/chc/verbund/KontorZeitenContract.kt b/verbund/src/main/java/de/chc/verbund/KontorZeitenContract.kt
+index 4bf0bf0..3b6681b 100644
+--- a/verbund/src/main/java/de/chc/verbund/KontorZeitenContract.kt
++++ b/verbund/src/main/java/de/chc/verbund/KontorZeitenContract.kt
+@@ -76,6 +76,12 @@ object KontorZeitenContract {
+     const val ENTRY_UPSERT = "entry.upsert"                      // row → id
+     /** Added 19.12. (S): several rows in one go – Kontor saves all or none (a crew entry for several people). */
+     const val ENTRIES_UPSERT_ALL = "entry.upsertAll"             // rows → [id]
++    /**
++     * Added for 772 (optional, inside a changed row of the two calls above): {"minutes", "invoiceId" | null} as the app last read that entry. If Kontor's own entry says
++     * something else by now, nothing is stored and the answer is {"error", "changed": true}: the app reads again. An older Kontor ignores it, an older app does not send it.
++     */
++    const val SEEN = "seen"
++    const val CHANGED = "changed"
+     const val ENTRIES_MARK_BILLED = "entry.markBilled"           // ids, invoiceId → n
+     const val ENTRY_DELETE = "entry.delete"                      // id
+ 
+diff --git a/zeiten/src/main/java/de/chc/rechnung/data/AppDatabase.kt b/zeiten/src/main/java/de/chc/rechnung/data/AppDatabase.kt
+index ef9531c..3e7d405 100644
+--- a/zeiten/src/main/java/de/chc/rechnung/data/AppDatabase.kt
++++ b/zeiten/src/main/java/de/chc/rechnung/data/AppDatabase.kt
+@@ -35,6 +35,9 @@ import de.chc.verbund.KontorZeitenContract as C
+ /** A Kontor refusal of a save, with Kontor's German text. An IllegalArgumentException, so the shared editors show it. */
+ class KontorRefused(message: String) : IllegalArgumentException(message)
+ 
++/** Kontor changed the entry after this app had read it. Nothing was stored; [AppDatabase.withTransaction] reads again. No [KontorRefused]: that one becomes a message on the way. */
++private class EntryChanged(message: String) : Exception(message)
++
+ /**
+  * The Zeiten app's data, kept in Kontor's database (M #41, Claas 19.12.2026; same pattern as Z's Belege app). It keeps
+  * Kontor's class name and DAO accessors, so the shared Zeiten code (`app.database.projectDao()` …) is unchanged: every
+@@ -63,19 +66,44 @@ class AppDatabase(private val context: Context) {
+      *
+      * One change at a time, reading included: two at once would both read the same hours and both store what is left of them.
+      * A change inside a change belongs to it and does not wait. The next one starts only when the last call into Kontor is over,
+-     * also when the page was left. Whoever waits longer than [changeWaitMs] gets the calm message; nothing was sent by then.
++     * also when the page was left. Kontor's own pages do not wait for this app: a changed entry carries what was read ([C.SEEN]), and if that is no longer true,
++     * the change starts again from its reading ([again]). Whoever waits longer than [changeWaitMs] gets the calm message; nothing was sent by then.
+      */
+     suspend fun <R> withTransaction(block: suspend () -> R): R {
+-        if (kotlin.coroutines.coroutineContext[OneChange] != null) return block()
++        kotlin.coroutines.coroutineContext[OneChange]?.let { return again(it, block) }
+         var mine = false
+         try {
+             withTimeoutOrNull(changeWaitMs) { change.lock(); mine = true }
+             if (!mine) throw Zeiten.Locked(C.NOT_SAVED)
+-            return withContext(StrictReads + OneChange()) { block() }
++            val one = OneChange()
++            return withContext(StrictReads + one) { again(one, block) }
+         } finally { if (mine) change.unlock() }
+     }
+     private val change = Mutex()
+-    private class OneChange : AbstractCoroutineContextElement(OneChange) { companion object : CoroutineContext.Key<OneChange> }
++    private class OneChange : AbstractCoroutineContextElement(OneChange) {
++        companion object : CoroutineContext.Key<OneChange>
++        /** The entries as last read or stored in this change. */
++        val seen = java.util.concurrent.ConcurrentHashMap<Long, TimeEntry>()
++        /** Calls that stored something, or may have. */
++        @Volatile var stored = 0
++    }
++
++    /** Repeats a change that met [EntryChanged], but only while it has stored nothing: a step that is done must not be done twice. */
++    private suspend fun <R> again(change: OneChange, block: suspend () -> R): R {
++        val before = change.stored
++        repeat(TRIES) {
++            try { return block() } catch (e: EntryChanged) {
++                if (change.stored != before) throw Zeiten.Locked(e.message ?: C.NOT_SAVED)
++            }
++        }
++        throw Zeiten.Locked(C.NOT_SAVED)
++    }
++    private suspend fun theChange() = kotlin.coroutines.coroutineContext[OneChange]
++    private suspend fun remember(list: List<TimeEntry>) = list.also { l -> theChange()?.let { c -> l.forEach { c.seen[it.id] = it } } }
++    /** The row as sent, a changed one with what was read of it. */
++    private suspend fun sent(e: TimeEntry): JSONObject = J.entry(e).apply {
++        if (e.id != 0L) theChange()?.seen?.get(e.id)?.let { put(C.SEEN, JSONObject().put("minutes", it.minutes).put("invoiceId", it.invoiceId ?: JSONObject.NULL)) }
++    }
+     /** Changed by tests only. */
+     @Volatile var changeWaitMs = 10_000L
+ 
+@@ -91,17 +119,21 @@ class AppDatabase(private val context: Context) {
+ 
+     private fun answer(b: Bundle?): Any? {
+         val o = JSONObject(C.json(b) ?: throw KontorRefused(C.NO_KONTOR))
++        if (o.optBoolean(C.CHANGED)) throw EntryChanged(C.NOT_SAVED)
+         if (o.has("error")) throw KontorRefused(C.calm(o.optString("error")))
+         return if (o.isNull("ok")) null else o.get("ok")
+     }
+     /** Anything unexpected (a garbled answer, an older Kontor) becomes a calm [KontorRefused], never a crash or raw text. */
+     private suspend fun dao(op: String, build: JSONObject.() -> Unit = {}): Any? = withContext(Dispatchers.IO) {
+-        try { answer(call(C.DAO, JSONObject().put("op", op).apply(build).toString(), null)) }
++        val writing = if (op in WRITING) theChange() else null
++        try { writing?.let { it.stored++ }; answer(call(C.DAO, JSONObject().put("op", op).apply(build).toString(), null)) }
+         catch (e: KontorRefused) { throw e }
++        catch (e: EntryChanged) { writing?.let { it.stored-- }; throw e }
+         catch (e: Exception) { throw KontorRefused(C.NOT_SAVED) }
+     }
+     /** A call that creates rows: the same save after a lost answer does not make them twice ([PendingRequests]). */
+     private suspend fun create(op: String, build: JSONObject.() -> Unit): Any? = withContext(Dispatchers.IO) {
++        theChange()?.let { it.stored++ }
+         try {
+             val arg = JSONObject().put("op", op).apply(build).toString()
+             val sent = PendingRequests.send(context, C.DAO + arg, form = currentCoroutineContext()[FormKey]?.value) { call(C.DAO, arg, it) }
+@@ -164,27 +196,35 @@ class AppDatabase(private val context: Context) {
+         }
+         // Same order as the Room queries: pages come by id.
+         override suspend fun forProject(projectId: Long): List<TimeEntry> =
+-            paged(C.ENTRIES_FOR_PROJECT, J::entry, compareBy<TimeEntry>({ it.date }, { it.startMinute ?: -1 }, { it.id })) { put("projectId", projectId) }
+-        override suspend fun getAll(): List<TimeEntry> = paged(C.ENTRIES_ALL, J::entry, compareBy<TimeEntry>({ it.date }, { it.id }))
+-        override suspend fun getById(id: Long): TimeEntry? = one(C.ENTRY_BY_ID, J::entry) { put("id", id) }
+-        override suspend fun forInvoice(invoiceId: Long): List<TimeEntry> = list(C.ENTRIES_FOR_INVOICE, J::entry) { put("invoiceId", invoiceId) }
++            paged(C.ENTRIES_FOR_PROJECT, J::entry, compareBy<TimeEntry>({ it.date }, { it.startMinute ?: -1 }, { it.id })) { put("projectId", projectId) }.let { remember(it) }
++        override suspend fun getAll(): List<TimeEntry> = paged(C.ENTRIES_ALL, J::entry, compareBy<TimeEntry>({ it.date }, { it.id })).let { remember(it) }
++        override suspend fun getById(id: Long): TimeEntry? = one(C.ENTRY_BY_ID, J::entry) { put("id", id) }.also { remember(listOfNotNull(it)); if (it == null) theChange()?.seen?.remove(id) }
++        override suspend fun forInvoice(invoiceId: Long): List<TimeEntry> = remember(list(C.ENTRIES_FOR_INVOICE, J::entry) { put("invoiceId", invoiceId) })
+         override suspend fun releaseInvoice(invoiceId: Long): Int = int(write(C.ENTRIES_RELEASE_INVOICE) { put("invoiceId", invoiceId) })
+         override suspend fun recentWorkers(): List<String> = try {
+             (dao(C.RECENT_WORKERS) as JSONArray?)?.let { a -> (0 until a.length()).map { a.getString(it) } }.orEmpty()
+         } catch (e: KontorRefused) { unanswered(e); emptyList() }
+-        override suspend fun upsert(e: TimeEntry): Long = long(if (e.id == 0L) create(C.ENTRY_UPSERT) { put("row", J.entry(e)) } else dao(C.ENTRY_UPSERT) { put("row", J.entry(e)) })
++        override suspend fun upsert(e: TimeEntry): Long {
++            val row = sent(e)
++            return long(if (e.id == 0L) create(C.ENTRY_UPSERT) { put("row", row) } else dao(C.ENTRY_UPSERT) { put("row", row) })
++                .also { if (e.id != 0L) remember(listOf(e)) }
++        }
+         override suspend fun upsertAll(list: List<TimeEntry>): List<Long> {
+-            val rows: JSONObject.() -> Unit = { put("rows", JSONArray(list.map(J::entry))) }
++            val sent = list.map { sent(it) }
++            val rows: JSONObject.() -> Unit = { put("rows", JSONArray(sent)) }
+             val a = (if (list.all { it.id == 0L }) create(C.ENTRIES_UPSERT_ALL, rows) else dao(C.ENTRIES_UPSERT_ALL, rows)) as? JSONArray ?: throw KontorRefused(C.NOT_SAVED)
++            remember(list.filter { it.id != 0L })
+             return (0 until a.length()).map { a.getLong(it) }
+         }
+         override suspend fun markBilledBlock(ids: List<Long>, invoiceId: Long): Int = markBilled(ids, invoiceId)
+         override suspend fun markBilled(ids: List<Long>, invoiceId: Long): Int =
+-            int(write(C.ENTRIES_MARK_BILLED) { put("ids", JSONArray(ids)); put("invoiceId", invoiceId) })
++            int(write(C.ENTRIES_MARK_BILLED) { put("ids", JSONArray(ids)); put("invoiceId", invoiceId) }).also { theChange()?.seen?.keys?.removeAll(ids.toSet()) }
+         override suspend fun delete(id: Long) { write(C.ENTRY_DELETE) { put("id", id) } }
+     }
+ 
+     companion object {
++        private const val TRIES = 3
++        private val WRITING = setOf(C.PROJECT_UPSERT, C.PROJECT_DELETE, C.ENTRY_UPSERT, C.ENTRIES_UPSERT_ALL, C.ENTRIES_MARK_BILLED, C.ENTRIES_RELEASE_INVOICE, C.ENTRY_DELETE)
+         fun create(context: Context): AppDatabase = AppDatabase(context.applicationContext).also { it.kontor = KontorData(context.applicationContext) }
+     }
+ }
+diff --git a/zeiten/src/test/java/de/chc/zeiten/BetweenLookAndSaveTest.kt b/zeiten/src/test/java/de/chc/zeiten/BetweenLookAndSaveTest.kt
+new file mode 100644
+index 0000000..447bc34
+--- /dev/null
++++ b/zeiten/src/test/java/de/chc/zeiten/BetweenLookAndSaveTest.kt
+@@ -0,0 +1,130 @@
++package de.chc.zeiten
++
++import android.os.Bundle
++import androidx.test.core.app.ApplicationProvider
++import androidx.test.ext.junit.runners.AndroidJUnit4
++import de.chc.rechnung.RechnungApp
++import de.chc.rechnung.zeiten.Project
++import de.chc.rechnung.zeiten.TimeEntry
++import de.chc.rechnung.zeiten.Zeiten
++import de.chc.verbund.KontorZeitenContract as C
++import kotlinx.coroutines.runBlocking
++import org.json.JSONObject
++import org.junit.After
++import org.junit.Assert.assertEquals
++import org.junit.Assert.assertTrue
++import org.junit.Test
++import org.junit.runner.RunWith
++import org.robolectric.annotation.Config
++import java.time.LocalDate
++
++/**
++ * The Zeiten app reads hours and stores them with a second call. Between the two, Kontor may change the same hours (its own pages match them with the order, too, or bill them). The app must not
++ * write its older copy over that: the hours split off would count twice. Tried before every single call of a change. TEST data only.
++ */
++@RunWith(AndroidJUnit4::class)
++@Config(sdk = [34])
++class BetweenLookAndSaveTest {
++    private val app: RechnungApp get() = ApplicationProvider.getApplicationContext()
++    private val day = LocalDate.of(2026, 12, 2)
++    private lateinit var kontor: FakeKontor
++    private var project = 0L
++    private var calls = 0
++    /** An older Kontor does not know what the app has seen. */
++    private var olderKontor = false
++
++    private fun others(method: String, arg: String?): Bundle? = when (method) {
++        C.ORDERS -> C.Doc(3, "LS-1", 5, "2026-12-01", "BESTAETIGT", invoiceId = 77, lines = listOf(C.Line(0, "TEST Arbeitszeit", "8", "Std.", "45.00", "STANDARD", 9)))
++            .let { if (arg == null) C.bundle(C.docsJson(listOf(it))) else C.bundle(C.docJson(it).toString()) }
++        C.INVOICES -> C.bundle(C.invoicesJson(listOf(C.Invoice(77, "", "DRAFT", "2026-12-01", 5), C.Invoice(88, "", "DRAFT", "2026-12-01", 5))))
++        C.CUSTOMERS -> C.bundle(C.customersJson(listOf(C.Customer(5, "K-1", "TEST Familie Kern", "TEST-Dorf", "TEST-Weg", "1", "12345"))))
++        C.PRODUCTS_HOURLY, C.OFFERS -> C.bundle("[]")
++        else -> null
++    }
++    @After fun reset() = kontor.uninstall()
++
++    private fun entry(minutes: Int, id: Long = 0) = TimeEntry(id = id, projectId = project, date = day, minutes = minutes, productId = 9, hourlyRateNet = 45.0, description = "TEST")
++    private val dao get() = kontor.db.timeEntryDao()
++    private fun entries() = runBlocking { dao.forProject(project) }
++    private fun total() = entries().sumOf { it.minutes }
++
++    /** Kontor's own matching, as its pages do it: 480 minutes on the order's invoice, the rest an entry of its own. */
++    private suspend fun kontorMatches() {
++        val e = dao.forProject(project).firstOrNull { it.invoiceId == null && it.minutes > 480 } ?: return
++        if (dao.forProject(project).any { it.invoiceId == 77L }) return
++        dao.upsertAll(listOf(e.copy(minutes = 480, invoiceId = 77), e.copy(id = 0, minutes = e.minutes - 480)))
++    }
++
++    /** One entry of 600 minutes; [meanwhile] happens in Kontor right before call number [at] of [change]. Returns whether the change made that many calls, and what it was refused with. */
++    private fun forced(at: Int, meanwhile: suspend () -> Unit, change: suspend (Long) -> Unit): Pair<Boolean, Throwable?> = runBlocking {
++        kontor = FakeKontor(app, ::others).install()
++        project = kontor.db.projectDao().upsert(Project(name = "TEST Dach", customerId = 5, orderId = 3))
++        val id = dao.upsert(entry(600))
++        val real = app.database.call; calls = 0
++        app.database.call = { m, a, e ->
++            if (m == C.DAO && ++calls == at) runBlocking { meanwhile() }
++            real(m, if (olderKontor && m == C.DAO) JSONObject(a!!).apply { optJSONObject("row")?.remove("seen"); optJSONArray("rows")?.let { r -> (0 until r.length()).forEach { r.getJSONObject(it).remove("seen") } } }.toString() else a, e)
++        }
++        val refused = runCatching { change(id) }.exceptionOrNull()
++        app.database.call = real
++        (calls >= at) to refused
++    }
++    private fun atEveryCall(meanwhile: suspend () -> Unit, change: suspend (Long) -> Unit, check: (Int, Throwable?) -> Unit) {
++        var at = 1
++        while (true) { val (reached, refused) = forced(at, meanwhile, change); if (!reached) break; check(at, refused); kontor.uninstall(); at++ }
++        assertTrue("moments tried: ${at - 1}", at - 1 >= 2); println("MOMENTS ${at - 1}")
++    }
++
++    @Test fun aNoteChangedWhileTheOrderTakesItsHours() = atEveryCall(::kontorMatches, { id ->
++        Zeiten.saveEntries(app, entry(600, id).copy(description = "TEST neu"), listOf(""), opened = entry(600, id))
++    }) { at, refused ->
++        assertEquals("call $at", null, refused)
++        assertEquals("before call $at: all hours, once", 600, total())
++        assertEquals("before call $at: with the order", 480, entries().filter { it.invoiceId == 77L }.sumOf { it.minutes })
++        assertTrue("before call $at: the new note is there", entries().any { it.description == "TEST neu" })
++    }
++
++    /** A length typed anew is stored for the whole entry, or asked again; never on top of the hours split off. */
++    @Test fun aNewLengthWhileTheOrderTakesItsHours() = atEveryCall(::kontorMatches, { id ->
++        Zeiten.saveEntries(app, entry(660, id), listOf(""), opened = entry(600, id))
++    }) { at, refused ->
++        if (refused == null) assertEquals("before call $at: stored", 660, total())
++        else { assertTrue("before call $at: $refused", refused is Zeiten.TimeChanged); assertEquals("before call $at: asked again, nothing changed", 600, total()) }
++    }
++
++    @Test fun bothMatchAtTheSameTime() = atEveryCall(::kontorMatches, { Zeiten.coverIfPossible(app, project) }) { at, _ ->
++        assertEquals("before call $at", listOf(120, 480), entries().map { it.minutes }.sorted())
++        assertEquals("before call $at", 480, entries().filter { it.invoiceId == 77L }.sumOf { it.minutes })
++    }
++
++    /** Billed by Kontor in between: the hours must not become open again. */
++    @Test fun billedInBetweenStaysBilled() = atEveryCall({ entries().filter { it.invoiceId == null }.let { dao.markBilled(it.map { e -> e.id }, 88) } }, { id ->
++        Zeiten.saveEntries(app, entry(600, id).copy(description = "TEST neu"), listOf(""), opened = entry(600, id))
++    }) { at, _ ->
++        assertEquals("before call $at: all hours, once", 600, total())
++        assertTrue("before call $at: billed on 88 what was open then: ${entries()}", entries().any { it.invoiceId == 88L })
++        assertEquals("before call $at: nothing open again", 0, entries().filter { it.invoiceId == null }.sumOf { it.minutes })
++    }
++
++    /** Something changes before each attempt: the app gives up calmly, nothing is doubled. */
++    @Test fun neverQuietGivesUpCalmly() {
++        var n = 0
++        val (_, refused) = forced(-1, {}, { id ->
++            val real = app.database.call
++            app.database.call = { m, a, e ->
++                if (m == C.DAO && JSONObject(a!!).getString("op") == C.ENTRY_UPSERT) runBlocking { dao.upsert(dao.getById(id)!!.copy(minutes = 500 + ++n)) }
++                real(m, a, e)
++            }
++            Zeiten.saveEntries(app, entry(600, id).copy(description = "TEST neu"), listOf(""), opened = entry(600, id))
++        })
++        assertEquals(C.NOT_SAVED, refused?.message); assertTrue(refused is Zeiten.Locked)
++        assertEquals("tried three times", 3, n); assertEquals(listOf(503), entries().map { it.minutes }); assertEquals("TEST", entries().single().description)
++    }
++
++    /** With an older Kontor saving works as before, only without this protection. */
++    @Test fun anOlderKontorStillStores() {
++        olderKontor = true
++        val (_, refused) = forced(0, {}, { id -> Zeiten.saveEntries(app, entry(660, id), listOf(""), opened = entry(600, id)) })
++        assertEquals(null, refused); assertEquals(660, total())
++    }
++}

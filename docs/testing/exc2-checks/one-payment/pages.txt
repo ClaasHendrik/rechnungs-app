@@ -1,0 +1,285 @@
+2025-001 seite:ae7f7cd512a3
+2025-002 seite:7e452e1524fe
+2025-003 seite:15a57da0e2b3
+2025-004 seite:e0df41406000
+2025-005 seite:9b623da16d9b
+2025-006 seite:d9d50430eb5f
+2026-001 seite:8c5dac248d26
+2026-002 seite:17bda401e68c
+2026-003 seite:8b6d8ea53710
+2026-004 seite:8df2d5b33862
+2026-005 seite:9faa3db0377d
+2026-006 seite:8e761a9ce358
+2026-007 seite:3ea8f9b34c35
+2026-008 seite:59e0450db16c
+2026-009 seite:fc717b38a8c9
+2026-010 seite:7e4c1f6241b4
+2026-011 seite:5a54258e969a
+2026-012 seite:2c9526c8ec8d
+2026-013 seite:2952a87947b0
+2026-014 seite:eeda51594c85
+2026-015 seite:b17918e19745
+2026-016 seite:7202d91b46eb
+2026-017 seite:e76c3004f982
+2026-018 seite:23f868895726
+2026-019 seite:3cd8067d539a
+2026-020 seite:cc56ff10f0ff
+2026-021 seite:9d3ad84219c4
+2026-022 seite:d29a1cc87f4d
+2026-023 seite:1d2ce3625969
+2026-024 seite:050671168224
+2026-025 seite:8770d6db82cc
+2026-026 seite:70862b0951e5
+2026-027 seite:10338367441f
+2026-028 seite:9bde1d6ce67a
+2026-029 seite:93f79a4ad272
+2026-030 seite:2bf68f8f1e10
+2026-031 seite:501cd5cf6694
+2026-032 seite:a80d84de319d
+2026-033 seite:7d49bd0ac5ba
+2026-034 seite:0cc9aed0d9f5
+2026-035 seite:9bf4bdcaddd6
+2026-036 seite:dfead5a0f785
+2026-037 seite:cb86a8bfb348
+2026-038 seite:2d40dbb6ccdb
+2026-039 seite:fa86fd458dea
+2026-040 seite:7e4ae9b19818
+2026-041 seite:850ed8ea22dc
+2026-042 seite:4355d77e16b0
+2026-043 seite:ba39adad0088
+2026-044 seite:d8da8de3035e
+2026-045 seite:048cfe29302b
+2026-046 seite:47510dfeb88c
+2026-047 seite:f1b2a37e3dbd
+2026-048 seite:26c510243683
+2026-049 seite:19a915345273
+2026-050 seite:bcfad639c171
+2026-051 seite:d698d146ed4e
+2026-052 seite:87e281056cf4
+2026-053 seite:24feaf8f842f
+2026-054 seite:0c6db615d026
+2026-055 seite:2e6bc08f4205
+2026-056 seite:41aa9ef01620
+2026-057 seite:54c5a50cde0c
+2026-058 seite:33092e8a0694
+2026-059 seite:5423b5f942d6
+2026-060 seite:f01f2a0434a3
+2026-061 seite:29b6259b6ee6
+2026-062 seite:6e8f684e6fc4
+2026-063 seite:9c0d02a2c32f
+2026-064 seite:b82d2b1c0149
+2026-065 seite:5554e3dacd80
+2026-066 seite:7c4b1e85a326
+2026-067 seite:1c64368c3454
+2026-068 seite:0b0fe1fe08b6
+2026-069 seite:3dd700cce58a
+2026-070 seite:1ff884a3466b
+2026-071 seite:c279f55df2c2
+2026-072 seite:d811fa2fcf59
+2026-073 seite:33c4f9021132
+2026-074 seite:a73394f324ad
+2026-075 seite:94aa9ab25c79
+2026-076 seite:4d09e45c3035
+2026-077 seite:b2efe62a5281
+2026-078 seite:4692a5e77ccb
+2026-079 seite:bcf4e2dc1f0a
+2026-080 seite:4cc079f9a7b2
+2026-081 seite:cfde3e782c88
+2026-082 seite:3dd2d3a88c8f
+2026-083 seite:eb03a54c67dd
+2026-084 seite:4fe2aba742aa
+2026-085 seite:007767a7b976
+2026-086 seite:ad3fcee44457
+2026-087 seite:6f3735389902
+2026-088 seite:1469ab2a9524
+2026-089 seite:3083a4c08b64
+2026-090 seite:66209a59fc9e
+2026-091 seite:7d98c0f70b83
+2026-092 seite:f5741a73b088
+2026-093 seite:163a37ae669c
+2026-094 seite:f96ae70b3b33
+2026-095 seite:ea1b07862b7a
+2026-096 seite:856aa96e5657
+2026-097 seite:260a505a61d5
+2026-098 seite:2ccad6da2d32
+2026-099 seite:265ed5b29e22
+2026-100 seite:464b8eb0ef8b
+2026-101 seite:6b0fd85bef11
+2026-102 seite:fc6c466093fd
+2026-103 seite:4177c0f14fe6
+2026-104 seite:8a6731d15fb0
+2026-105 seite:642abf7b9760
+2026-106 seite:733b317c541d
+2026-107 seite:dd2b600a3293
+2026-108 seite:6b5157e003f5
+2026-109 seite:bf09360da1b0
+2026-110 seite:d41e80be27ac
+2026-111 seite:bf6588c509fd
+2026-112 seite:4fabcc0ae77d
+2026-113 seite:efd67055a4e4
+2026-114 seite:2ba4444de879
+2026-115 seite:55940a377508
+2026-116 seite:95c9fdbae908
+2026-117 seite:4297eeadd68d
+2026-118 seite:20dfb26ebabd
+2026-119 seite:74d33c0d1688
+2026-120 seite:2862f54945d5
+2026-121 seite:bcb21828dbb9
+2026-122 seite:f61d08bfefc5
+2026-123 seite:3787ea168494
+2026-124 seite:3a8017018dba
+2026-125 seite:6194497c3ea7
+2026-126 seite:fd101c6489ab
+2026-127 seite:c9328e24d863
+2026-128 seite:217fc0fc9f89
+2026-129 seite:52a11ef8930a
+2026-130 seite:13f1ce141296
+2026-131 seite:35ba8daafa14
+2026-132 seite:ab21e959270b
+2026-133 seite:fe19bb9092db
+2026-134 seite:42ec3bbe0c45
+2026-135 seite:4db193f7cb72
+2026-136 seite:1a93d63fa552
+2026-137 seite:3a116cef94c5
+2026-138 seite:984f8d53bf93
+2026-139 seite:1d78ae5f18b8
+2026-140 seite:cf516bd6ed44
+2026-141 seite:b857db7792ea
+2026-142 seite:ec213c3b1f04
+2026-143 seite:024137f3a6b7
+2026-144 seite:e664a1976bd0
+2026-145 seite:30d39eb7df07
+2026-146 seite:696c899ca544
+2026-147 seite:1e26e6655f3b
+2026-148 seite:e07da7f7b438
+2026-149 seite:9bf3f99cb702
+2026-150 seite:ddac8a56f06b
+2026-151 seite:5501327fe71b
+2026-152 seite:6087c5b96c4e
+2026-153 seite:a5e82d65545d
+2026-154 seite:1e83bd50d663
+2026-155 seite:1f18c7262d61
+2026-156 seite:69d1d993d926
+2026-157 seite:b90e14aebce1
+2026-158 seite:7f1e5ca79f03
+2026-159 seite:ed76eabf7824
+2026-160 seite:9c21288e8950
+2026-161 seite:ac306a133177
+2026-162 seite:a9b634eabd72
+2026-163 seite:08abdcc58ddb
+2026-164 seite:c79292a1ebc8
+2026-165 seite:4ad915b1d6d4
+2026-166 seite:2794800533d9
+2026-167 seite:03f3f40a5304
+2026-168 seite:1e340caf4978
+2026-169 seite:ce5d242fb72e
+2026-170 seite:d547f56a51a1
+2026-171 seite:903ca3ae6d26
+2026-172 seite:88c1758a8bc1
+2026-173 seite:58edf26f69da
+2026-174 seite:80524c1ef6b8
+2026-175 seite:3fe79c6d8042
+2026-176 seite:2c04ca2b251c
+2026-177 seite:4cd2aa90f902
+2026-178 seite:ab36eb414120
+2026-179 seite:897685033555
+2027-001 seite:eb52a547b379
+2027-002 seite:bbe56e46a106
+2027-003 seite:544c200ae3e8
+2027-004 seite:41df80a410b8
+2027-005 seite:e1fe0c589ee8
+2027-006 seite:c0b51a8902fa
+2027-007 seite:fd6e9c8f28fc
+2027-008 seite:7f1b05a1fbbd
+2027-009 seite:2c947e5c9734
+2027-010 seite:050db2d27b6e
+2027-011 seite:85aa8c8cab89
+2027-012 seite:3f3622e32dfb
+2027-013 seite:0b4ec06f6b28
+2027-014 seite:914c6eeeff81
+2027-015 seite:46ff1af03c14
+Alt T015 seite:8cbd293be90d
+Alt T040 seite:6a99a91f74fb
+Alt T065 seite:e38a92ff7118
+Alt T090 seite:43fa3c800221
+Alt T115 seite:d4163600962c
+Alt T140 seite:3818b57d2d79
+Alt T165 seite:8425ce2c489e
+Alt T190 seite:decd7159d1e2
+Entwurf 023 seite:99e908e04c95
+Entwurf 048 seite:6feab69076ab
+Entwurf 073 seite:2319f7bffdcb
+Entwurf 098 seite:a419b1aea22e
+Entwurf 123 seite:6feab69076ab
+Entwurf 148 seite:2319f7bffdcb
+Entwurf 173 seite:a419b1aea22e
+Entwurf 198 seite:6feab69076ab
+Seiten historie1:958d36303c22 historie10:847f9629a3cd historie11:e4ff5299f174 historie12:91c00089caff historie2:22598c036cd8 historie3:be9d0a1e8674 historie4:02a42c455558 historie5:fc9d221280c7 historie6:3aea4fb9d804 historie7:51e55a0da71a historie8:07539e188aaa historie9:b3bd59faba99 kunden:979e88839eca offene:619f56ed4a39 rechnungen:6d2485f18fb2 start:0ef0197386fc startAlle:4150eabe1446
+
+=== Seiten/start
+Brennholz Mustermann
+Freitag, 15. Januar 2027 · Nächste Rechnungsnummer: 2027-016
+Neue Rechnung
+Zahlung erfassen
+Neues Angebot
+Neuer Kunde
+Neuer Auftrag
+To Do
+Datensicherung ist noch nicht eingerichtet. Tippen zum Einrichten.
+Überfällig: 67 · 407.223,59 €
+2025-001 · TEST Eine Zahlung 01
+seit 28.12.2025 fällig · 330,00 € · Zahlungserinnerung fällig
+2025-002 · TEST Eine Zahlung 06
+seit 24.12.2025 fällig · 246,00 € · Zahlungserinnerung fällig
+2025-003 · TEST Eine Zahlung 11
+seit 19.01.2026 fällig · 62,72 € · Zahlungserinnerung fällig
+Alle 67 anzeigen
+Rechnungen zum Prüfen (noch ohne Nummer): 8
+Entwurf · TEST Eine Zahlung 11
+vom 14.01.2027
+Entwurf · TEST Eine Zahlung 04
+vom 20.12.2026
+Entwurf · TEST Eine Zahlung 09
+vom 25.11.2026
+Alle 8 anzeigen
+Dieses Jahr
+Umsatz 2027 bisher
+78.575,81 €
+alle abgeschlossenen Rechnungen, bezahlt oder nicht
+Offen
+413.697,26 €
+73 Rechnungen noch nicht bezahlt
+Mehr Auswertungen (Verläufe, Vergleiche, Kunden und Artikel): Modul „Auswertungen“ – in Entwicklung.
+Start
+
+=== 2026-004/seite
+Zahlungen
++ Zahlung erfassen
+Rechnungsbetrag: 313,50 €
+Bezahlt: 326,00 €
+Vollständig bezahlt
+326,00 €
+14.01.2026
+Stornieren
+Zahlungserinnerung & Mahnung
+Zahlungserinnerung vom 01.03.2026
+Frist 08.03.2026 · offen 313,50 € + Gebühr 2,50 €
+(Zahlungserinnerung teilen oder drucken)
+1. Mahnung vom 16.03.2026
+Frist 23.03.2026 · offen 313,50 € + Gebühr 5,00 €
+(1. Mahnung teilen oder drucken)
+2. Mahnung vom 31.03.2026
+Frist 07.04.2026 · offen 313,50 € + Gebühr 7,50 €
+(2. Mahnung teilen oder drucken)
+Wird als E-Rechnung ausgegeben (ZUGFeRD, EN 16931)
+Interne Notiz
+Nur für Sie – erscheint nie auf dem Dokument, im PDF oder im Export.
+[]
+Notiz
+Layout: Papier-Vordruck ausfüllen (ab 2027, ohne Jahr) · Weitergeben: ⋮ → „Als PDF speichern“ oder Teilen-Symbol oben.
+(Rechnung als Seite)
+(Zurück)
+Rechnung 2026-004
+(Drucken)
+(Teilen/Exportieren)
+(Weitere Aktionen)

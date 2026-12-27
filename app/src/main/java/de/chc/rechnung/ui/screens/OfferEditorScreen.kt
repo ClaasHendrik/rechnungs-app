@@ -176,6 +176,22 @@ fun OfferEditorScreen(offerId: Long, onDone: () -> Unit, onOpenInvoice: (Long) -
         return true
     }
 
+    // Why nothing was saved, when the offer is gone or finished.
+    var messageNotSaved by retain(id = "OfferEditorScreen.OfferEditorScreen.messageNotSaved") { mutableStateOf<String?>(null) }
+    var saves by remember { mutableStateOf(0) }
+    // One „Abschließen“ or „Änderungen speichern“ at a time; true: the page is left now. Every save of this form carries its key.
+    val saving = de.chc.rechnung.ui.components.rememberOneSave<Boolean>("OfferEditorScreen.OfferEditorScreen", onSaved = { saves++; if (it) onDone() }, onError = {
+        toastOnMain(context, de.chc.rechnung.ui.components.ownReason(it) ?: "Das hat nicht geklappt. Bitte versuchen Sie es noch einmal.", long = true)
+    })
+
+    // Still here a moment after a save: the form can be saved again. While the page goes, nothing can be tapped.
+    val lifecycle = androidx.lifecycle.compose.LocalLifecycleOwner.current.lifecycle
+    LaunchedEffect(saves) {
+        if (saves == 0) return@LaunchedEffect
+        kotlinx.coroutines.delay(500)
+        if (lifecycle.currentState.isAtLeast(androidx.lifecycle.Lifecycle.State.RESUMED)) saving.ready()
+    }
+
     suspend fun persist(): Long? {
         val cust = customerId ?: return null
         if (absurdNumber()) return null
@@ -187,8 +203,13 @@ fun OfferEditorScreen(offerId: Long, onDone: () -> Unit, onOpenInvoice: (Long) -
             deliveryPostalCode = deliveryPostalCode, deliveryCity = deliveryCity,
             deliveryPostalConfirmed = de.chc.rechnung.ui.components.PostalCheck.toStore("Deutschland", deliveryPostalCode, deliveryCity, deliveryPostalConfirmed)
         )
-        return app.offerRepository.saveDraft(offer, lines.mapIndexed { i, l -> l.toOfferLineItem(i) }).also { savedId = it; discardUnfinished() }
+        return app.offerRepository.saveDraft(offer, lines.mapIndexed { i, l -> l.toOfferLineItem(i) }, saving.key).also { savedId = it; discardUnfinished() }
     }
+
+    /** For the buttons. Finished elsewhere and nothing changed here: the page shows the offer as it is now. */
+    suspend fun persistOrSay(): Long? = try {
+        persist()?.also { id -> if (app.offerRepository.getOfferWithLineItems(id)?.offer?.isDraft == false) reload(id) }
+    } catch (e: de.chc.rechnung.domain.OfferRepository.NotChanged) { messageNotSaved = e.message; null }
 
     var actionProblem by remember { mutableStateOf<String?>(null) }
 
@@ -235,7 +256,7 @@ fun OfferEditorScreen(offerId: Long, onDone: () -> Unit, onOpenInvoice: (Long) -
 
     /** The stored offer; a draft is saved first so the PDF shows what is on screen. */
     suspend fun offerData(): OfferRenderData? {
-        if (!locked) persist() ?: return null
+        if (!locked) persistOrSay() ?: return null
         return OfferRenderDataLoader.load(app, savedId)
     }
 
@@ -244,7 +265,7 @@ fun OfferEditorScreen(offerId: Long, onDone: () -> Unit, onOpenInvoice: (Long) -
 
     de.chc.rechnung.ui.input.OnShortcut(de.chc.rechnung.ui.input.Shortcut.SAVE, enabled = loaded && !locked && savedId != 0L) {
         scope.launch {
-            if (persist() != null) toast("Änderungen gespeichert")
+            if (persistOrSay() != null) { if (current?.isDraft != false) toast("Änderungen gespeichert") }
             else if (customerId == null) toast("Bitte zuerst einen Kunden wählen")
         }
     }
@@ -341,8 +362,8 @@ fun OfferEditorScreen(offerId: Long, onDone: () -> Unit, onOpenInvoice: (Long) -
                     "Ihre Eingaben werden automatisch gemerkt – auch wenn Sie die Seite verlassen. Eine Nummer bekommt das Angebot erst beim Abschließen.",
                     style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant
                 ) else OutlinedButton(
-                    onClick = { scope.launch { if (persist() != null) onDone() } },
-                    enabled = customerId != null,
+                    onClick = { saving.start { persistOrSay()?.let { true } } },
+                    enabled = customerId != null && !saving.running,
                     modifier = Modifier.actionButton()
                 ) { de.chc.rechnung.ui.components.FitText("Änderungen speichern (noch keine Nummer)", fontWeight = FontWeight.Bold) }
                 Button(
@@ -442,32 +463,39 @@ fun OfferEditorScreen(offerId: Long, onDone: () -> Unit, onOpenInvoice: (Long) -
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     OutlinedButton(onClick = {
                         scope.launch {
-                            val data = offerData() ?: return@launch
-                            InvoicePrinting.print(context, data.fileBaseName, InvoiceTemplate(name = "Angebot", mode = TemplateMode.FORM_LAYOUT)) {
-                                OfferPdfRenderer.render(data)
+                            de.chc.rechnung.ui.pdfOrSay({ toast(it) }) {
+                                val data = offerData() ?: return@launch
+                                InvoicePrinting.print(context, data.fileBaseName, InvoiceTemplate(name = "Angebot", mode = TemplateMode.FORM_LAYOUT)) {
+                                    OfferPdfRenderer.render(data)
+                                }
                             }
                         }
                     }, modifier = Modifier.weight(1f), contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 8.dp)) { de.chc.rechnung.ui.components.FitText("Drucken") }
                     OutlinedButton(onClick = {
                         scope.launch {
-                            val (data, document) = renderOffer() ?: return@launch
-                            val uri = InvoicePrinting.exportToUri(context, data.fileBaseName, document)
-                            val intent = android.content.Intent(android.content.Intent.ACTION_SEND).apply {
-                                type = "application/pdf"
-                                putExtra(android.content.Intent.EXTRA_STREAM, uri)
-                                putExtra(android.content.Intent.EXTRA_SUBJECT, "${data.title} ${data.offerNumberOrDraftLabel}".trim())
-                                data.customer.email.takeIf { it.isNotBlank() }?.let { putExtra(android.content.Intent.EXTRA_EMAIL, arrayOf(it)) }
-                                addFlags(android.content.Intent.FLAG_GRANT_READ_URI_PERMISSION)
+                            de.chc.rechnung.ui.pdfOrSay({ toast(it) }) {
+                                val (data, document) = renderOffer() ?: return@launch
+                                val uri = InvoicePrinting.exportToUri(context, data.fileBaseName, document)
+                                val intent = android.content.Intent(android.content.Intent.ACTION_SEND).apply {
+                                    type = "application/pdf"
+                                    putExtra(android.content.Intent.EXTRA_STREAM, uri)
+                                    putExtra(android.content.Intent.EXTRA_SUBJECT, "${data.title} ${data.offerNumberOrDraftLabel}".trim())
+                                    data.customer.email.takeIf { it.isNotBlank() }?.let { putExtra(android.content.Intent.EXTRA_EMAIL, arrayOf(it)) }
+                                    addFlags(android.content.Intent.FLAG_GRANT_READ_URI_PERMISSION)
+                                }
+                                context.startActivity(android.content.Intent.createChooser(intent, "Angebot teilen"))
                             }
-                            context.startActivity(android.content.Intent.createChooser(intent, "Angebot teilen"))
                         }
                     }, modifier = Modifier.weight(1f), contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 8.dp)) { de.chc.rechnung.ui.components.FitText("Teilen") }
                     OutlinedButton(onClick = {
                         scope.launch {
-                            val (data, document) = renderOffer() ?: return@launch
-                            runCatching { InvoicePrinting.saveToDownloads(context, data.fileBaseName, document) }
-                                .onSuccess { toast("Als PDF im Downloads-Ordner gespeichert: ${data.fileBaseName}.pdf") }
-                                .onFailure { toast(de.chc.rechnung.ui.components.failureText(it, "Speichern fehlgeschlagen", "Nicht gespeichert. Bitte versuchen Sie es noch einmal.")) }
+                            runCatching {
+                                val (data, document) = renderOffer() ?: return@launch
+                                InvoicePrinting.saveToDownloads(context, data.fileBaseName, document)
+                                data.fileBaseName
+                            }
+                                .onSuccess { toast("Als PDF im Downloads-Ordner gespeichert: $it.pdf") }
+                                .onFailure { if (it is kotlin.coroutines.cancellation.CancellationException) throw it; toast(de.chc.rechnung.ui.components.failureText(it, "Speichern fehlgeschlagen", "Nicht gespeichert. Bitte versuchen Sie es noch einmal.")) }
                         }
                     }, modifier = Modifier.weight(1f), contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 8.dp)) { de.chc.rechnung.ui.components.FitText("PDF speichern") }
                 }
@@ -517,12 +545,14 @@ fun OfferEditorScreen(offerId: Long, onDone: () -> Unit, onOpenInvoice: (Long) -
             confirmButton = {
                 TextButton(onClick = {
                     showFinalizeDialog = false
-                    scope.launch {
-                        val id = persist() ?: return@launch
+                    saving.start {
+                        val id = persistOrSay() ?: return@start null
+                        if (current?.isDraft == false) return@start false
                         val problem = runCatching { app.offerRepository.finalize(id) }.exceptionOrNull()?.let { de.chc.rechnung.ui.components.ownReason(it) ?: "Das Angebot konnte nicht abgeschlossen werden. Bitte versuchen Sie es noch einmal." }
                         if (problem != null) android.widget.Toast.makeText(context, problem, android.widget.Toast.LENGTH_LONG).show()
                         reload(id)
                         discardUnfinished()
+                        if (problem == null) false else null
                     }
                 }) { Text("Abschließen") }
             },
@@ -540,13 +570,18 @@ fun OfferEditorScreen(offerId: Long, onDone: () -> Unit, onOpenInvoice: (Long) -
         )
     }
 
+    messageNotSaved?.let { de.chc.rechnung.ui.components.NotSavedDialog(it) { messageNotSaved = null } }
+
     if (showDeleteDialog) {
         de.chc.rechnung.ui.components.LoudConfirmDialog(
             title = if (savedId != 0L) "Angebot löschen?" else "Eingaben verwerfen?",
             confirmLabel = if (savedId != 0L) "Angebot löschen" else "Eingaben verwerfen",
             onConfirm = {
                 showDeleteDialog = false
-                scope.launch { if (savedId != 0L) app.offerRepository.deleteDraft(savedId); discardUnfinished(); onDone() }
+                scope.launch {
+                    try { if (savedId != 0L) app.offerRepository.deleteDraft(savedId) } catch (e: de.chc.rechnung.domain.OfferRepository.NotChanged) { messageNotSaved = e.message; return@launch }
+                    discardUnfinished(); onDone()
+                }
             },
             onDismiss = { showDeleteDialog = false }
         ) {
