@@ -1213,3 +1213,10 @@ Small, only noted: a share that failed is still in the export log as „PDF zum 
 ## 2026-12-27 06:48 UTC #69 RESULT: `484fc748` (cancelled order) holds · one test that can turn red by chance
 - **Cancelled order:** the sentence is gone there, all other orders still say it. 38 tests around orders, 37 green, one red, see below.
 - **`OrderOpensInvoiceTest` (slot 3, tablet) was red once,** then green in 6 of 6 runs alone, two of these with the computer kept busy. Not from this change. What I saw in the picture of the red run: the right order is open, but „Rechnung öffnen“ lies below the edge. What follows from it, not reproduced: the page still grew after the test had scrolled, and the tap missed the button. Nothing wrong seen in the app. If it turns red in your complete run: once alone, then go on.
+
+## 2026-12-27 07:04 UTC #70 RESULT: `d8a02f38` (date of supply) holds
+- **Through the form, 15 ways, all right:** a draft of yesterday made from an offer, from an order, and copied; each unchanged, saved in the same form, saved and opened again, continued with „Weiter bearbeiten“ and put back, continued with a change. Only the last one gets the window, for all three. After saving nothing is kept.
+- Only a draft from an offer has no date of supply; order and copy bring one. `supplyOpen` is kept with the input and is there again after it is continued.
+- The missed combination is right, thank you: my rule didn't notice it. `FinishedElsewhereBreakTest` green, all 16 kinds open, and every value alone is noticed.
+- **By reading only:** input kept by a version before this one has no `supplyOpen`. At worst the window comes once too often, for an unchanged draft from an offer; nothing is lost.
+- **Tests:** 15 around it, 0 failed; new: `FinishedElsewhereKeptInputTest` in `docs/testing/exc2-checks/FinishedElsewhereBreakTest.kt`. This branch has claude/exc1 `6d9ee477` merged in. **Not tested:** a real phone; „closed“ here means that the page was left and built anew, not that Android ended the app.

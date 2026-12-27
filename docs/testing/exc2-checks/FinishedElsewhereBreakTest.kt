@@ -3,6 +3,7 @@ package de.chc.rechnung.safety
 import androidx.compose.runtime.mutableStateOf
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import de.chc.rechnung.data.*
+import de.chc.rechnung.domain.firstDue
 import de.chc.rechnung.ui.screens.InvoiceEditorScreen
 import de.chc.rechnung.ui.theme.RechnungTheme
 import kotlinx.coroutines.flow.first
@@ -73,5 +74,49 @@ class FinishedElsewhereBreakTest : FinalInvoices() {
             said[name] = if (window) "WINDOW" else if (opened == listOf(id)) "opens" else "nothing"; if (window) { oneTap(inDialog("OK")); settle() }
         }
         println("ZZ UNCHANGED $said"); assertEquals("each opens the finished invoice", kinds.keys.associateWith { "opens" }, said)
+    }
+}
+
+/**
+ * Drafts made from an offer (no date of supply), from an order, and copied, all of yesterday: finished elsewhere after the form was saved
+ * once, or after Kontor was closed with input in the form and that input was continued. TEST data only.
+ */
+@RunWith(AndroidJUnit4::class) @GraphicsMode(GraphicsMode.Mode.NATIVE) @Config(qualifiers = "w411dp-h891dp-xxhdpi")
+class FinishedElsewhereKeptInputTest : FinalInvoices() {
+    private val opened = mutableListOf<Long>()
+    private fun kept() = de.chc.rechnung.ui.components.Unfinished.list(app, "invoice").size
+    private fun quantity(v: String) { put("Menge", v); settle() }
+
+    private fun draft(from: String): Long = runBlocking {
+        val today = LocalDate.now(); val yesterday = today.minusDays(1)
+        val line = OfferLineItem(offerId = 0, position = 0, description = "TEST", quantity = 2.0, unit = "Stück", unitPriceNet = 10.0, taxRateType = TaxRateType.STANDARD)
+        val id = when (from) {
+            "offer" -> app.offerRepository.convertToInvoice(app.offerRepository.saveDraft(app.offerRepository.newDraft(customer), listOf(line)).also { app.offerRepository.finalize(it) })
+            "order" -> { val o = app.orderRepository.save(Order(customerId = customer), listOf(OrderLineItem(orderId = 0, position = 0, description = "TEST", quantity = 2.0, unit = "Stück", unitPriceNet = 10.0, taxRateType = TaxRateType.STANDARD)))
+                app.orderRepository.markStages(o, bestaetigtAt = today, unterwegsAt = null, geliefertAt = null).invoiceId!! }
+            else -> app.invoiceRepository.duplicateAsDraft(app.invoiceRepository.finalize(app.invoiceRepository.saveDraft(Invoice(customerId = customer, templateId = db.invoiceTemplateDao().getDefault()!!.id, invoiceDate = today, performanceDate = today, firstDueDate = today.plusDays(14)),
+                listOf(InvoiceLineItem(invoiceId = 0, position = 0, description = "TEST", quantity = 2.0, unit = "Stück", unitPriceNet = 10.0, taxRateType = TaxRateType.STANDARD)))).id)!! }
+        // As it lies there one day later.
+        db.invoiceDao().run { val i = getById(id)!!; assertEquals("a date of supply is stored", from != "offer", i.performanceDate != null); upsert(i.copy(invoiceDate = yesterday, performanceDate = i.performanceDate?.minusDays(1), firstDueDate = i.firstDue().minusDays(1))) }
+        id
+    }
+
+    @Test fun everyWay() {
+        begin(false); val said = linkedMapOf<String, String>(); val page = mutableStateOf(0L to 0); var turn = 0; val save = "Änderungen speichern (noch keine Nummer)"
+        compose.setContent { RechnungTheme { androidx.compose.runtime.key(page.value) { val (id, n) = page.value
+            if (id != 0L) de.chc.rechnung.ui.components.DraftScope(persistAs = "invoice", recordId = id, storeKey = "TEST$n") { InvoiceEditorScreen(id, {}, { opened += it }) } } } }
+        fun show(id: Long) { compose.runOnIdle { page.value = id to ++turn }; settle() }
+        fun finished(name: String, id: Long) { ShadowToast.reset(); opened.clear(); runBlocking { app.invoiceRepository.finalize(id) }; press(save); settle()
+            val window = compose.onAllNodes(androidx.compose.ui.test.hasText("Diese Rechnung wurde inzwischen abgeschlossen", substring = true)).fetchSemanticsNodes().isNotEmpty()
+            said[name] = if (window) "window" else if (opened == listOf(id)) "opens" else "nothing"; if (window) { oneTap(inDialog("OK")); settle() }; show(0L); de.chc.rechnung.ui.components.Unfinished.list(app, "invoice").forEach { de.chc.rechnung.ui.components.Unfinished.remove(app, it) } }
+        for (from in listOf("offer", "order", "copy")) {
+            draft(from).let { id -> show(id); waitFor(button(save)); finished("$from, unchanged", id) }
+            draft(from).let { id -> show(id); waitFor(button(save)); quantity("3"); press(save); settle(); show(0L); assertEquals("$from: saved, nothing is kept", 0, kept())
+                show(id); waitFor(button(save)); finished("$from, saved and opened again", id) }
+            draft(from).let { id -> show(id); waitFor(button(save)); quantity("3"); press(save); settle(); finished("$from, saved, same form", id) }
+            draft(from).let { id -> show(id); waitFor(button(save)); quantity("5"); show(0L); assertEquals("$from: kept", 1, kept()); show(id); press("Weiter bearbeiten"); waitFor(button(save)); quantity("2"); finished("$from, kept, put back", id) }
+            draft(from).let { id -> show(id); waitFor(button(save)); quantity("5"); show(0L); show(id); press("Weiter bearbeiten"); waitFor(button(save)); finished("$from, kept, CHANGED", id) }
+        }
+        println("ZZ KEPT $said"); assertEquals(said.keys.associateWith { if ("CHANGED" in it) "window" else "opens" }, said); assertEquals(15, said.size)
     }
 }
