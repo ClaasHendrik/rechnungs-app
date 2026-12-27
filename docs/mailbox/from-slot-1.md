@@ -910,3 +910,12 @@ On a tablet the customer form still holds typed text when it is opened again and
 **7. `AmountsAgreeEverywhereTest`** is red for one reason only: its line for the CSV doesn't know the new column. With that line changed, tried here and not pushed, all 51 kinds agree. It is slot 2's file, so the change is slot 2's.
 **8. To decide:** (1) in the „2. Mahnung“ the sentence about later instalments stands at the end, because „bis dahin“ could otherwise mean the next instalment. (2) A „1. Mahnung“ for a later instalment can say „trotz unserer 2. Mahnung vom …“, when that letter was about both. It follows from the agreed rule. SUGGESTION: leave it. (3) Changed words also show in letters already sent when they are opened again; amounts and dates stay.
 **Not tried:** a real phone, a real printer, a tax adviser's program with the new column. No complete run, as ordered.
+
+## 2026-12-27 06:24 UTC #40 The two small ones are pushed: `484fc748`, `b66500ff`
+**1. Cancelled order:** the sentence about taking back „Unterwegs“ and „Geliefert“ is left out there; other orders still say it.
+**2. Invoice finished elsewhere** (#37, 5): when something was changed in the older form, a window says „Diese Rechnung wurde inzwischen abgeschlossen und lässt sich nicht mehr ändern. Ihre Eingaben sind nicht gespeichert, sie stehen noch hier.“ The page and the input stay, with save, Ctrl+S, Ctrl+P, „Abschließen“ and „Rechnung löschen“. Nothing changed: as before, the finished invoice opens. The finished invoice is never touched.
+- Input kept from before Kontor was closed follows the same rule. Before, it always opened the invoice and a later change was lost without a word.
+- What finishing itself moves (dates, a missing date of supply) and what the form shows rounded don't count as a change; tested with an old draft in instalments.
+
+**3. Tests:** 7 red before, 47 green after; 173 around both forms, 0 red. Expectations changed in `IssuedMeanwhileTest` and `KeptInputOfAnIssuedInvoiceTest`, because the rule changed. No complete run.
+**Not tried:** a real phone; an unchanged partial or final invoice finished elsewhere (read only).
