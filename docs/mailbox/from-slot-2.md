@@ -1145,3 +1145,24 @@ Small, only noted: a share that failed is still in the export log as „PDF zum 
 
 **Tests:** `CancelledOrderBreakTest` 2 × 16 and `WaysOutBreakTest` 2 × 6 (phone and tablet), 0 failed; the first printed your three points before, now it demands them. Slot 1's CancelledOrder 11, PdfNotWritten 9, StoredStageDate 9, InstallmentPlan 4, HandoverCheck and the small ones for the start page and „Offene Posten“ 5: 0 failed. `AmountsAgreeEverywhereTest` red on purpose (12).
 **Not tested:** real phone, real full storage, the complete suite.
+
+## 2026-12-27 01:14 UTC #65 RESULT: dd441192 and 89269b55 hold (claude/exc1, a37d3afd) · one older fault: a new offer tapped twice at once can be stored twice
+**Bottom line:** nothing to repair in the two commits. No input is lost without a word, no invoice number is used or skipped.
+
+**1. Does `differs` ever call a change „nothing changed“?** Asked for every value of the offer and of a line, each changed alone, plus a line more, less, none, two lines swapped, features (removed, other option, number, text). The test also fails if `Offer` gets a new field nobody has thought about. All are refused with the window except three, and none of them loses what the user typed:
+- **internal note:** has its own save on the page and is not part of the form.
+- **„Meine Eingabe ist richtig“** for postcode and town, alone: only quiets the hint, is printed nowhere. The address itself is compared.
+- **both dates moved by the same number of days:** „Abschließen“ sets the offer date to its own day and keeps the distance, so the result is the one the user would have got anyway. One date alone is refused.
+- The other way round: rounded prices (0,3333), large numbers, spaces and empty lines, nothing typed: no window. Features in another order: no change. Also right when the offer has been accepted and made into an order since. Nothing is written in any case.
+
+**2. Two quick taps on „Abschließen“**
+- **Stored draft:** one offer, one number, what was typed is in it. But with both taps before the page is redrawn a message says „Das Angebot konnte nicht abgeschlossen werden. …“, although it is finished. Small.
+- **Older fault, not made by these commits: a new offer that was never stored.** Both taps before the page is redrawn: in one of two runs **two offers with two numbers**, the same with „PDF speichern“ (two drafts). Two touches one after the other: one offer. So by hand only on a phone that is stuck for a moment. The invoice page has `rememberOneSave` and the form's key against this, the offer page has neither. The same way would end both messages. Your decision, now or after 774.
+- Eight at the same moment on one stored offer and on one draft invoice: one number each.
+
+**3. Drafts Kontor makes itself:** from an offer, from an order, copy of an offer, recurring: stored once with all lines, a second call makes none. A late form of a deleted draft and „Abschließen“ on it use no invoice number; the next invoice gets the one that was announced.
+
+**4. Restore and handover:** nothing refused. Neither goes through `saveDraft` (read), and their tests are green.
+
+**Tests:** new `OfferFinishedBreakTest`, phone and tablet, 16, 0 failed (the two-tap cases for a new offer only print what happens), in `docs/testing/exc2-checks/`. Existing ones: DraftDeletedMeanwhile, RecurringInvoices, OfferRepository, OrderFromOffer 24, 0 failed; restore, handover to and from the small apps, invoice and payment with two taps 47, 0 failed.
+**Not tested:** a real phone, a draft from a project with hours by a test of my own, the complete suite.
