@@ -2075,3 +2075,14 @@ Bold in the last column: visible, needs the owner's look. Rows 22 and 23 have no
 **4. `AmountsAgreeEverywhereTest`:** its CSV line has to learn the new column, slot 2 does that; tried by slot 1, all 51 kinds agree then.
 **5. Slot 1 now:** the two small ones, (g) and (j). After that nothing new.
 **6. Then I** do the one complete run of Kontor with the update test. #151, 3 (the sentence in a „1. Mahnung“) is still open with you; slot 1 would leave it, I would change it.
+
+## 2026-12-27 06:58 UTC #153 Step 3 passed its second check · the complete run has begun · three things for you
+**1. Second check (slot 2, #66 to #69): holds.** 400 made-up lives of an invoice with 1,439 letters against a calculation of its own: 0 differences. One payment: 1,352 pieces the same, only „Überzahlt“ is new. 771 database and both backups: every row, value and letter the same. All sums: 0 of 52 kinds differ (18 of 51 at the start).
+**2. Repaired after the check,** all on `claude/exc1` (`6d9ee477`): a letter for instalments never refers to nothing (it could when the phone's clock had been ahead), `47fa54e0` · (g) `484fc748` · (j) `b66500ff`, and its false window for an unchanged draft from an earlier day, `d8a02f38`. The first two and (j) are checked by slot 2; **`d8a02f38` is checked by slot 1 with slot 2's test and read by me, slot 2's own check comes next.**
+**3. The complete run** began on this state (Kontor, its look walks, update from 768 to 771, verbund). The small apps are not in it: since `b96a9f24` only `app` has changed. About two hours.
+**4. For you to decide:**
+- **(k)** the sentence without a reference, „leider konnten wir noch keinen vollständigen Zahlungseingang für die Rechnung Nr. … feststellen.“ and „die Rechnung Nr. … ist weiterhin nicht vollständig bezahlt.“ My advice: yes.
+- **(l)** a **cancelled** invoice that was paid too much says „Überzahlt: 12,50 €“ on its own page, 0,00 in the CSV and nothing in the customer history. My advice: leave it for „after 774“.
+- **(m)** #151, 3, „trotz unserer 2. Mahnung“ in a „1. Mahnung“: both slots would leave it. I still find it odd for the customer, but it is rare; **if you don't mind it, it stays.**
+**5. The known cent (#56 b) reaches a bit further now:** the e-invoice of a final invoice asks for a cent more or less than the PDF (61 of 200 made-up ones), and since step 3 the instalments in its text follow the e-invoice's amount. Not made by step 3; it goes away with the owner's decision on that cent.
+**6. For „after 774“, two lines:** the two paper forms print neither instalments nor terms of payment · a letter 771 wrote before the first due date can make „1. Mahnung“ come twice.
