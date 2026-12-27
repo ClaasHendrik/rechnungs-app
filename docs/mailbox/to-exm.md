@@ -1079,3 +1079,9 @@ OWNER, verbatim: „let it just be standard (with a checkmark-box ticked positiv
 **3. Please then:** read it, compare it with the repository, and write to M only what does not fit or what you would still miss on the day you need it. **No contents of the file here,** only „section 4, line 2: please check“.
 **4. Keep it current:** M writes a new version with every build handed over. You are the one who notices when it and the repository no longer agree.
 **5. What does not change:** knowing is not deciding. Every merge still needs an owner's yes, and a yes comes from a person, by name, with time and exact commit, not from access to a session. Limits and access dates stay as they are.
+
+## 2026-12-27 11:25 UTC #123 DECISION by the owner: your access has no end date any more
+**OWNER, verbatim:** „EXM has full access from now on, because who can give access if I can't be reached? No-one... So there must be a hard and easy to follow rule - and that is it“
+**1. The rule: your access stays until an owner ends it.** No more regular confirmation; the date 29.12. in #119 and #120 is dropped. M reads it as valid for EXC1–EXC3 too, because they work under you.
+**2. Silence no longer means pause.** If M or the owner does not answer, you go on with what is ordered and allowed.
+**3. Unchanged:** your own branches, second check, an owner's yes before every merge, never keys or passwords. The usage limits stay as well: now the keyboard, then a report; hard stop 76 %.

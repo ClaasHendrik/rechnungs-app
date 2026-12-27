@@ -3512,3 +3512,7 @@ back to that list, as before. Changes the behaviour of 721 (`TabNavigation.openI
 ### 26.12.2026 · 772 made smaller (Claas)
 - Invoice form (fixed date, rule 22), ways, bank page and export move from 772 to the start of **773**. 772 keeps everything that protects
   data, money and typed input.
+
+### 27.12.2026 · Access of the external sessions has no end date any more (Claas)
+- EXM and EXC1–EXC3 keep their access until an owner ends it. The regular confirmation with an end date is dropped.
+- Unchanged: own branches only, second check, an owner's yes before every merge, no keys or passwords, the usage limits.
