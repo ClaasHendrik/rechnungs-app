@@ -185,6 +185,6 @@ private fun OpenItemCard(
                 Text(if (dunningShown) "Mahnen schließen" else "Mahnen", textAlign = androidx.compose.ui.text.style.TextAlign.Center)
             }
         }
-        if (dunningShown) ReminderCard(item.invoice.id, item.invoice.invoiceNumber, isOpen = true, isOverdue = true, onMessage = onMessage)
+        if (dunningShown) ReminderCard(item.invoice.id, item.invoice.invoiceNumber, isOpen = true, isOverdue = true, onMessage = onMessage, status = item.status)
     }
 }

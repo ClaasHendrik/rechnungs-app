@@ -46,7 +46,7 @@ object HomeSummary {
         val itemsByInvoice = db.invoiceLineItemDao().getAll().groupBy { it.invoiceId }
         // All at once: asked once per invoice, the page got slower with every invoice ever written.
         val paymentsByInvoice = db.paymentDao().observeAll().first().groupBy { it.invoiceId }
-        val lastReminder = db.reminderDao().getAll().groupBy { it.invoiceId }.mapValues { (_, r) -> r.maxBy { it.level } }
+        val letters = db.reminderDao().getAll().groupBy { it.invoiceId }
 
         val overdue = mutableListOf<Item>(); var overdueAmount = BigDecimal.ZERO
         val open = mutableListOf<Item>(); var openAmount = BigDecimal.ZERO
@@ -65,11 +65,11 @@ object HomeSummary {
             if (st.isOverdue) {
                 overdueAmount += st.overdueAmount // with instalments only what is due by now
                 // 0.8.0 Mahnwesen: which letter is next (or running) for this invoice.
-                val r = lastReminder[inv.id]
+                val (r, next) = Reminders.stage(letters[inv.id].orEmpty(), st)
                 val stage = when {
                     r == null -> "Zahlungserinnerung fällig"
                     !today.isAfter(r.deadline) -> "${r.title} läuft bis ${r.deadline.format(dateFmt)}"
-                    r.level < de.chc.rechnung.data.Reminder.MAX_LEVEL -> "${de.chc.rechnung.data.Reminder.levelTitle(r.level + 1)} fällig"
+                    next != null -> "${de.chc.rechnung.data.Reminder.levelTitle(next)} fällig"
                     else -> "alle Mahnstufen verschickt"
                 }
                 overdue += Item(inv.id, label, "seit ${st.dueDate.format(dateFmt)} fällig · ${Amounts.euro(st.overdueAmount.toDouble())} · $stage")

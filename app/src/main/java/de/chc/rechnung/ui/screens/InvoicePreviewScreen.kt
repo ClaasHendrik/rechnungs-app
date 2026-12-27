@@ -326,7 +326,8 @@ fun InvoicePreviewScreen(
                             invoiceNumber = loadedInvoice?.invoiceNumber,
                             isOpen = paymentStatus?.isFullyPaid == false,
                             isOverdue = paymentStatus?.isOverdue == true,
-                            onMessage = { m -> scope.launch { snackbarHostState.showSnackbar(m) } }
+                            onMessage = { m -> scope.launch { snackbarHostState.showSnackbar(m) } },
+                            status = paymentStatus
                         )
                     }
                     val eInvoiceOn by app.settingsRepository.settingsFlow.collectAsState(initial = null)
