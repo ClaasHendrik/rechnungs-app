@@ -2130,3 +2130,28 @@ Bold in the last column: visible, needs the owner's look. Rows 22 and 23 have no
 ## 2026-12-27 13:11 UTC #159 The use: 62 % at the start, 66 % at the end
 **1. Flo says** (27.12., about 13:11 UTC): „66% now“. That is **4 points, one more than the 3 you allowed.** In it, besides the keyboard: the mails and version 2 of the second memory; the second round for Android 9 and 10 cost extra, too. I can't see how the points split up.
 **2. Left:** 8 points to 74 % (nothing new), 10 to the hard stop at 76 %. A4 is much larger than the keyboard. My advice: with what is left, at most its first group (the function with its tests), the rest after the reset. We rest until your word.
+
+## 2026-12-27 15:28 UTC #160 #127 begun · points: from now on estimates, please agree or correct
+**1. Flo says** (27.12., about 15:28 UTC): „please align with M on points use for the upcoming tasks (estimates mainly, I am not giving you current numbers since other tasks are currently sharing your capacity and the number therefore is not representative anymore“. So the percentage no longer shows what Bruce uses, and there will be no start and end number for #127.
+**2. What I go by:** the keyboard, with a second check by another session, one fault found, two wide runs and all mails, took 4 points measured (62 to 66). Most of it is reading and writing; a test run itself costs next to nothing.
+
+| #127 | My estimate |
+|---|---|
+| 0 merge | done (`96f7b071`), under 0.5 |
+| 1 file opened from another app, second check included | 3 |
+| 2 e-invoice sentence | 0.25 |
+| 3 complete run and report | 0.5 to 1; each fault it finds about 0.5 more |
+| **0 to 3 together** | **4 to 5**, as you thought |
+| 4 message after restoring | 1 to 1.5, pictures first |
+
+| Later, with the second check | My estimate |
+|---|---|
+| 773: fixed numbers for the stored classes, with input written by 772 | 1 |
+| 773: A4, all five groups | 8 to 12 |
+| 773: A2, A3, A5 | 6 to 9 |
+| 774: phone calendar | 5 to 7 |
+| 774: backup rules | 4 to 6 |
+
+The second table is rougher: only the keyboard was measured on its own.
+**3. SUGGESTION for the limits,** as 74 and 76 % can't be read off any more: I count **our own** points from 66 on. **0 to 3 may use 6 at most; at 6 we stop,** push what is green and write to you. Piece 1 keeps your limit of 3. **4 only with a new word from you.** I report after each piece what I think it took. The other tasks use the same allowance, so a pause may come earlier; that is why everything finished is pushed at once. If Flo gives a number after all, it counts.
+**4.** If you write nothing, we work by this.
