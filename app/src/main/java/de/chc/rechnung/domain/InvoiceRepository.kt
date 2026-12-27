@@ -59,14 +59,13 @@ class InvoiceRepository(
     /**
      * Does what a form holds differ from the issued invoice [id]? Only what the form can change, and as the form shows it: [finalize]
      * moves the dates (never the distance to the due date) and gives the first partial invoice its job.
+     * [supplyOpen]: the draft had no date of supply; the form shows the date of the invoice for it, and [finalize] puts in today's.
      */
-    suspend fun differsFromIssued(id: Long, input: Invoice, lineItems: List<InvoiceLineItem>): Boolean {
+    suspend fun differsFromIssued(id: Long, input: Invoice, lineItems: List<InvoiceLineItem>, supplyOpen: Boolean = false): Boolean {
         val (issued, lines) = getInvoiceWithLineItems(id) ?: return false
         fun form(i: Invoice): List<Any?> {
             val byDays = i.paymentTerms == de.chc.rechnung.data.PaymentTerms.DAYS
-            // A date of supply that was never chosen is shown as the invoice date.
-            val supply = i.performanceDate?.takeIf { it != i.invoiceDate }
-            return listOf(i.customerId, i.templateId, supply, i.performanceEndDate?.takeIf { it.isAfter(i.performanceDate ?: i.invoiceDate) },
+            return listOf(i.customerId, i.templateId, i.performanceEndDate?.takeIf { it.isAfter(i.performanceDate ?: i.invoiceDate) },
                 i.paymentType, i.paymentTerms, if (!byDays) null else if (i.fixedDueDate) i.firstDue() else java.time.temporal.ChronoUnit.DAYS.between(i.invoiceDate, i.firstDue()),
                 if (byDays) i.installmentCount to (if (i.installmentCount > 1) i.installmentInterval else null) else null, i.discountPercent, i.taxRelevant,
                 i.deliveryAddressEnabled, i.deliveryName, i.deliveryStreet, i.deliveryHouseNumber, i.deliveryPostalCode, i.deliveryCity,
@@ -75,7 +74,9 @@ class InvoiceRepository(
         }
         fun form(l: List<InvoiceLineItem>) = l.map { listOf(it.description, it.quantity, it.unit, java.math.BigDecimal.valueOf(it.unitPriceNet).setScale(4, java.math.RoundingMode.HALF_UP),
             it.taxRateType, it.sourceProductId, it.deductsInvoiceId, de.chc.rechnung.data.AttributeJson.decode(it.attributeValuesJson)) }
-        return form(issued) != form(input) || form(lines.sortedBy { it.position }) != form(lineItems)
+        val sameSupply = issued.performanceDate == (input.performanceDate ?: input.invoiceDate) ||
+            supplyOpen && input.performanceDate == input.invoiceDate && issued.performanceDate == issued.invoiceDate
+        return !sameSupply || form(issued) != form(input) || form(lines.sortedBy { it.position }) != form(lineItems)
     }
 
     /**
