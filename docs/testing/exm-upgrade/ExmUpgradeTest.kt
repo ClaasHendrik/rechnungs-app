@@ -46,7 +46,7 @@ abstract class ExmUpgrade(private val v: String) {
         }
         val figs = figures(app); var fl = 0
         for (f in File(old, "figures").listFiles()!!.sorted()) {
-            val k = f.name.removeSuffix(".txt"); val a = lines(f.readText()); val b = lines(figs.getValue(k)); fl += a.size
+            val k = f.name.removeSuffix(".txt"); val a = lines(f.readText()); val b = lines(withoutOverpaid(k, figs.getValue(k), problems)); fl += a.size
             if (a != b) problems += "figures $k: ${a.size} -> ${b.size} lines, different: ${a.zip(b).filter { it.first != it.second }.take(5)}"
         }
         val oldFiles = File(old, "files.txt").readText().split("\n").filter { it.isNotBlank() }.associate { it.substringBeforeLast(' ') to it.substringAfterLast(' ') }
@@ -72,6 +72,20 @@ private const val KEPT = "unfinished/"
 
 /** Only the moment the overview was made may differ. */
 private fun lines(s: String) = s.split("\n").filterNot { it.startsWith("Erstellt am;") }
+
+/** 772 has one new column at the end of Rechnungen.csv: taken off here, and every value in it worked out again from „Brutto“ and „Bezahlt“. */
+private fun withoutOverpaid(k: String, s: String, problems: MutableList<String>): String {
+    if (!k.endsWith("-invoices")) return s
+    val l = s.split("\n"); if (!l[0].trimEnd().endsWith(";Überzahlt")) { problems += "$k: no column Überzahlt"; return s }
+    fun cents(x: String) = x.replace(".", "").replace(",", "").toLong()
+    return l.mapIndexed { i, line ->
+        if (line.isBlank()) return@mapIndexed line
+        val end = line.trimEnd(); val c = end.split(";").takeLast(5) // Brutto, Bezahlt, Offen, Letzte Zahlung, Überzahlt
+        if (i > 0) { val more = if (end.split(";")[3].startsWith("Storn")) 0L else (cents(c[1]) - cents(c[0])).coerceAtLeast(0)
+            if (cents(c[4]) != more) problems += "$k: Überzahlt ${c[4]} instead of $more cents in ${end.take(60)}" }
+        end.substringBeforeLast(";") + line.substring(end.length)
+    }.joinToString("\n")
+}
 
 abstract class ExmUpdateOver(v: String) : ExmUpgrade(v) {
     @Test fun updatedOverTheOldOne() { app.database.openHelper.writableDatabase; Thread.sleep(3000); compare("updated") }
