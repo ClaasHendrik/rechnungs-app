@@ -14,6 +14,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.lifecycle.lifecycleScope
+import androidx.lifecycle.withResumed
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import androidx.compose.material.icons.Icons
@@ -66,7 +67,9 @@ class MainActivity : ComponentActivity() {
         // Re-add before public launch (see docs/decisions-log.md, 21.11.2026) - needs
         // `import android.view.WindowManager` back plus:
         // window.setFlags(WindowManager.LayoutParams.FLAG_SECURE, WindowManager.LayoutParams.FLAG_SECURE)
-        IncomingFiles.offer(intent)
+        // 772: only on a real start. Android repeats the old request when it rebuilds the window or reopens it from the
+        // overview; a file still waiting for an answer comes back through „openFile“ in RechnungAppRoot.
+        if (savedInstanceState == null && (intent.flags and android.content.Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY) == 0) IncomingFiles.offer(intent)
         // 745: module switch „Belege & Ausgaben“ (stored choice, or "auto" = on if receipts already exist).
         lifecycleScope.launch {
             val a = application as RechnungApp
@@ -139,9 +142,13 @@ internal fun RechnungAppRoot() {
     val incomingScope = androidx.compose.runtime.rememberCoroutineScope()
     // A sibling app (Zeiten) asked to open one record (S, verbund/OpenRecordActivity; checked there).
     val openRecord by de.chc.rechnung.verbund.OpenRecordActivity.pending.collectAsState()
+    // 772: there can be two Kontor windows (its own and one inside a sibling app). Hidden windows keep running, so only the
+    // one the user looks at may take a file or a record; before, the hidden one took it and the user saw nothing.
+    val lifecycle = androidx.lifecycle.compose.LocalLifecycleOwner.current.lifecycle
     LaunchedEffect(openRecord) {
-        val (kind, id) = openRecord ?: return@LaunchedEffect
-        de.chc.rechnung.verbund.OpenRecordActivity.pending.value = null
+        val record = openRecord ?: return@LaunchedEffect
+        if (!lifecycle.withResumed { de.chc.rechnung.verbund.OpenRecordActivity.pending.compareAndSet(record, null) }) return@LaunchedEffect
+        val (kind, id) = record
         navController.go(when (kind) {
             de.chc.verbund.KontorZeitenContract.KIND_OFFER -> Screen.OfferEditor.withId(id)
             de.chc.verbund.KontorZeitenContract.KIND_ORDER -> Screen.OrderEditor.withId(id)
@@ -149,13 +156,18 @@ internal fun RechnungAppRoot() {
             else -> Screen.InvoiceEditor.withId(id)
         })
     }
+    // The file the user has not decided about yet: offered again if Android ends Kontor in the meantime.
+    var openFile by androidx.compose.runtime.saveable.rememberSaveable { androidx.compose.runtime.mutableStateOf<android.net.Uri?>(null) }
+    LaunchedEffect(Unit) { openFile?.let { IncomingFiles.uri.compareAndSet(null, it) } }
     LaunchedEffect(incoming) {
         val uri = incoming ?: return@LaunchedEffect
-        IncomingFiles.uri.value = null
+        if (!lifecycle.withResumed { IncomingFiles.uri.compareAndSet(uri, null) }) return@LaunchedEffect
+        openFile = uri
         // Z 749: resetting the flow above restarts this effect; the read runs in the root scope so it is not cancelled midway.
         incomingScope.launch {
+            fun failed(text: String) { openFile = null; android.widget.Toast.makeText(ctx, text, android.widget.Toast.LENGTH_LONG).show() }
             if (uri.scheme != android.content.ContentResolver.SCHEME_CONTENT) {
-                android.widget.Toast.makeText(ctx, "Diese Datei kann nicht übernommen werden. Bitte über „Teilen“ aus der anderen App senden.", android.widget.Toast.LENGTH_LONG).show()
+                failed("Diese Datei kann nicht übernommen werden. Bitte über „Teilen“ aus der anderen App senden.")
                 return@launch
             }
             val (bytes, name) = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
@@ -172,7 +184,7 @@ internal fun RechnungAppRoot() {
                 b to n
             }
             if (bytes == null) {
-                android.widget.Toast.makeText(ctx, "Die Datei konnte nicht gelesen werden (oder ist größer als 20 MB).", android.widget.Toast.LENGTH_LONG).show()
+                failed("Die Datei konnte nicht gelesen werden (oder ist größer als 20 MB).")
                 return@launch
             }
             // ---- Z 749 (M #12): any shared file – Kontor guesses what it is, the user picks where it goes.
@@ -180,8 +192,9 @@ internal fun RechnungAppRoot() {
         }
     }
     eingangDatei?.let { d ->
-        de.chc.rechnung.eingang.ui.EingangAuswahl(d, belege = de.chc.rechnung.Modules.belege, onDismiss = { eingangDatei = null }) { ziel ->
+        de.chc.rechnung.eingang.ui.EingangAuswahl(d, belege = de.chc.rechnung.Modules.belege, onDismiss = { eingangDatei = null; openFile = null }) { ziel ->
             eingangDatei = null
+            openFile = null
             val E = de.chc.rechnung.eingang.Eingang
             when (ziel) {
                 de.chc.rechnung.eingang.Eingang.Ziel.E_RECHNUNG -> incomingScope.launch {
@@ -1085,19 +1098,25 @@ internal object IncomingFiles {
     /** Reads at most [max] bytes; null if the stream is longer. */
     fun readCapped(input: java.io.InputStream, max: Long = MAX_BYTES): ByteArray? = de.chc.rechnung.data.FileLimits.readCapped(input, max)
 
+    /** A file handed on by [OpenFileActivity]. */
+    const val EXTRA_FILE = "de.chc.kontor.extra.FILE"
+
+    /** Waits here until the Kontor window the user looks at takes it. */
     val uri = kotlinx.coroutines.flow.MutableStateFlow<android.net.Uri?>(null)
 
-    fun offer(intent: android.content.Intent?) {
-        intent ?: return
-        val u: android.net.Uri? = when (intent.action) {
+    fun offer(intent: android.content.Intent?) { fileOf(intent)?.let { uri.value = it } }
+
+    /** The file an intent brings along; null if it brings none. */
+    fun fileOf(intent: android.content.Intent?): android.net.Uri? = runCatching {
+        fun extra(name: String): android.net.Uri? =
+            if (android.os.Build.VERSION.SDK_INT >= 33) intent?.getParcelableExtra(name, android.net.Uri::class.java)
+            else @Suppress("DEPRECATION") intent?.getParcelableExtra(name)
+        when (intent?.action) {
             android.content.Intent.ACTION_VIEW -> intent.data
-            android.content.Intent.ACTION_SEND ->
-                if (android.os.Build.VERSION.SDK_INT >= 33) intent.getParcelableExtra(android.content.Intent.EXTRA_STREAM, android.net.Uri::class.java)
-                else @Suppress("DEPRECATION") intent.getParcelableExtra(android.content.Intent.EXTRA_STREAM)
-            else -> null
+            android.content.Intent.ACTION_SEND -> extra(android.content.Intent.EXTRA_STREAM)
+            else -> extra(EXTRA_FILE)
         }
-        if (u != null) uri.value = u
-    }
+    }.getOrNull()
 }
 
 /** Icons of the extra apps in Mehr › Zusatz-Apps (storyboard proposal 4). */

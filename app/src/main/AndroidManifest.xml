@@ -56,6 +56,16 @@
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
+        </activity>
+
+        <!-- 772: files from other apps come in here and are handed on to Kontor's own window (see OpenFileActivity). -->
+        <activity
+            android:name=".OpenFileActivity"
+            android:exported="true"
+            android:taskAffinity=""
+            android:label="@string/app_name"
+            android:theme="@android:style/Theme.Translucent.NoTitleBar"
+            android:excludeFromRecents="true">
             <!-- 0.9.4: open a received e-invoice (XRechnung XML, ZUGFeRD PDF) straight from the mail or files app.
                  749 (Z): any file Kontor can take over – tables, bank statements, e-invoices, PDFs; a chooser asks where it goes. -->
             <intent-filter android:label="In Kontor übernehmen">

@@ -29,8 +29,8 @@ private val app: RechnungApp get() = ApplicationProvider.getApplicationContext()
 /** Which parts of Kontor other apps can reach at all: a new open door has to be added here on purpose. */
 @RunWith(AndroidJUnit4::class)
 class ConnectionDoorsTest {
-    /** Reachable without our permission, on purpose: the start screen, which also takes shared files (shown before saving). */
-    private val open = setOf("de.chc.rechnung.MainActivity")
+    /** Reachable without our permission, on purpose: the start screen, and the entrance for opened and shared files (shown before saving). */
+    private val open = setOf("de.chc.rechnung.MainActivity", "de.chc.rechnung.OpenFileActivity")
 
     @Test fun onlyKnownDoorsAreOpen() {
         val info = app.packageManager.getPackageInfo(app.packageName, PackageManager.GET_ACTIVITIES or PackageManager.GET_PROVIDERS or
