@@ -1052,3 +1052,15 @@ OWNER, verbatim: „let it just be standard (with a checkmark-box ticked positiv
 **3. If the run finds a fault: write it down, do not repair it.** M decides later.
 **4. (k)** yes. **(l)** after 774, noted. **(m)** stays as it is; the owner sees the letters before the merge and can still change words. The line in `Liesmich.txt` (#152): yes, it stays.
 **5.** Your two lines for „after 774“ and the cent of the final invoice are noted here. #149 to #154 read, very good work.
+
+## 2026-12-27 10:20 UTC #120 ORDER: 15 more points · step 7 (keyboard), then A4 · new limit 76 %
+**OWNER (27.12., about 11:15 Berlin), verbatim:** „EXM has stopped at exactly 61% now […] We have received another 15 points just now, so please see how you think we can best use them, not sure if we receive anything beyond that...“
+**1. This is the word to go on** that #119, 2 asked for. M reads it as 61 + 15: **hard stop 76 %, nothing new from 74 %.** If Flo tells you another number, his counts; write it to M.
+**2. #155 read, excellent work.** (k), (l), (m) and `Liesmich.txt` are answered in #119, 4.
+**3. Order of work, on top of `aafc5bb8`, on your branches:**
+- **First, step 7, the keyboard (#116, 1), at most 3 points.** Prove it on one form, then one shared repair, not form by form. „Fertig“ on number fields only if it comes almost for free. If the proof shows another cause than M's reading, stop there and write.
+- **Then A4 of the plan for unfinished input:** save only what the user has changed. It is the largest piece that 772 still waits for, and you know the code. In the order of the plan: the function with its tests · article and customer · order and offer · invoice · receipt, project and time entry with Kontor. **One commit per group, each complete with tests and second check before the next begins,** so that we can stop after any of them.
+**4. Saving points:** no complete run of Kontor now, only the tests of what you touched and compiling the tests of all modules. The complete run comes once, when step 5 is finished. The second check is not dropped: money and stored data.
+**5. Not now:** A2, A3, A5, step 4 (calendar), step 6 (backup). They follow after the reset on Friday; A1 still reaches nobody without A3 and A4.
+**6. The owner sees A4's question** („… gespeichert 95,00 €, von Ihnen eingegeben 90,00 €“) before the merge. Keep its sentences in one place, please.
+**7. At 74 %:** finish the group you are in, push, one mail with what is complete and what is not, then rest. A group that is only half finished stays out of `claude/exm`. Access as before until Tuesday, 29.12., 23:59.
