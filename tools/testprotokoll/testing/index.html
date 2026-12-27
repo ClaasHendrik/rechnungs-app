@@ -125,7 +125,7 @@ const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&": "&amp;", "<": "
 const code = new URLSearchParams(location.search).get("t") || "";
 const app = $("#app");
 /** Fassung of this page. faelle.json names the one it belongs to; if they differ, the browser shows an old copy. */
-const SITE = "771-2";
+const SITE = "772-1";
 const AREAS = {app: "App", text: "Testanleitung", seite: "Testseite"};
 let data, me, cur, device = "tablet", appSel = "kontor";
 try { device = localStorage.getItem("kontor-device") || "tablet"; } catch (e) {}
