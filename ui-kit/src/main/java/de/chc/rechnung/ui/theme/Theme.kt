@@ -239,7 +239,7 @@ fun RechnungTheme(content: @Composable () -> Unit) {
         LocalAppPalette provides look.palette, LocalDarkTheme provides dark,
         LocalStyleSpec provides style.spec, LocalLookExtras provides look.extras
     ) {
-        MaterialTheme(colorScheme = look.colors, typography = typography, shapes = shapes, content = content)
+        MaterialTheme(colorScheme = look.colors, typography = typography, shapes = shapes) { de.chc.rechnung.ui.components.AboveKeyboard(content) }
     }
 }
 
