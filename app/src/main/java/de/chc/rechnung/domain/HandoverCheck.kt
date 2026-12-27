@@ -75,10 +75,12 @@ object HandoverCheck {
         for (b in issued.filter { inPeriod(it.invoice.invoiceDate) && it.invoice.status == InvoiceStatus.FINALIZED }) {
             val gross = TaxCalculator.totalsFor(b.invoice, b.items).grossTotal
             val st = PaymentEvaluator.evaluateInvoice(b.invoice, gross, b.payments.map { it.amount }, today)
-            if (st.isOverdue && !st.isFullyPaid) out += Finding(
-                Level.INFO, "Rechnung ${b.invoice.invoiceNumber} (${b.customer?.name ?: ""}) ist überfällig: noch ${java.text.NumberFormat.getCurrencyInstance(java.util.Locale.GERMANY).format(st.amountDue)} offen.",
-                invoiceId = b.invoice.id
-            )
+            if (!st.isOverdue || st.isFullyPaid) continue
+            val eur = java.text.NumberFormat.getCurrencyInstance(java.util.Locale.GERMANY)
+            // With instalments a part can be overdue: both amounts, in the words of the invoice list.
+            val amount = if (st.overdueAmount.compareTo(st.amountDue) == 0) "noch ${eur.format(st.amountDue)} offen"
+                else "${eur.format(st.overdueAmount)} (offen ${eur.format(st.amountDue)})"
+            out += Finding(Level.INFO, "Rechnung ${b.invoice.invoiceNumber} (${b.customer?.name ?: ""}) ist überfällig: $amount.", invoiceId = b.invoice.id)
         }
 
         // 5. Received e-invoices of the period not marked as paid.

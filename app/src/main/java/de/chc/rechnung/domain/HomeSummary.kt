@@ -63,7 +63,7 @@ object HomeSummary {
             openAmount += st.amountDue
             open += Item(inv.id, label, "offen ${Amounts.euro(st.amountDue.toDouble())}")
             if (st.isOverdue) {
-                overdueAmount += st.amountDue
+                overdueAmount += st.overdueAmount // with instalments only what is due by now
                 // 0.8.0 Mahnwesen: which letter is next (or running) for this invoice.
                 val r = lastReminder[inv.id]
                 val stage = when {
@@ -72,7 +72,7 @@ object HomeSummary {
                     r.level < de.chc.rechnung.data.Reminder.MAX_LEVEL -> "${de.chc.rechnung.data.Reminder.levelTitle(r.level + 1)} fällig"
                     else -> "alle Mahnstufen verschickt"
                 }
-                overdue += Item(inv.id, label, "seit ${st.dueDate.format(dateFmt)} fällig · ${Amounts.euro(st.amountDue.toDouble())} · $stage")
+                overdue += Item(inv.id, label, "seit ${st.dueDate.format(dateFmt)} fällig · ${Amounts.euro(st.overdueAmount.toDouble())} · $stage")
             }
         }
         val drafts = invoices.filter { it.status == InvoiceStatus.DRAFT && !it.isImported }

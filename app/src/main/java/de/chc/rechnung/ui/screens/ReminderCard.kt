@@ -51,7 +51,7 @@ fun ReminderCard(invoiceId: Long, invoiceNumber: String?, isOpen: Boolean, isOve
 
     fun share(r: Reminder) {
         scope.launch {
-            runCatching {
+            de.chc.rechnung.ui.pdfOrSay(onMessage) {
                 val doc = ReminderPdfRenderer.render(app, r)
                 val uri = InvoicePrinting.exportToUri(context, ReminderPdfRenderer.fileName(r, invoiceNumber), doc)
                 val intent = Intent(Intent.ACTION_SEND).apply {
@@ -60,7 +60,7 @@ fun ReminderCard(invoiceId: Long, invoiceNumber: String?, isOpen: Boolean, isOve
                     addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
                 }
                 context.startActivity(Intent.createChooser(intent, "${r.title} teilen oder drucken"))
-            }.onFailure { onMessage(de.chc.rechnung.ui.components.failureText(it, "PDF konnte nicht erstellt werden", "PDF konnte nicht erstellt werden. Bitte versuchen Sie es noch einmal.")) }
+            }
         }
     }
 

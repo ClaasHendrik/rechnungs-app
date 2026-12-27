@@ -46,11 +46,16 @@ class InvoiceRepository(
     suspend fun getInvoiceWithLineItems(id: Long): InvoiceWithLineItems? =
         db.invoiceDao().getWithLineItems(id)
 
+    /** The draft was deleted meanwhile. Stored now it would be there again. */
+    class DeletedMeanwhile : de.chc.rechnung.ui.components.Refusal("Diese Rechnung wurde inzwischen gelöscht. Ihre Eingaben sind nicht gespeichert, sie stehen noch hier."),
+        de.chc.rechnung.ui.components.NotOfferedAgain
+
     /**
      * Creates or updates a DRAFT invoice and replaces its line items. Never
      * touches invoiceNumber. Wrapped in a single DB transaction so a save is
      * all-or-nothing — without this, a process death between the three
      * underlying statements could leave a saved invoice with no line items.
+     * An invoice with an id that is not there any more: [DeletedMeanwhile]. A new one has none.
      */
     suspend fun saveDraft(invoice: Invoice, lineItems: List<InvoiceLineItem>): Long = saveDraft(invoice, lineItems, null)
 
@@ -69,12 +74,9 @@ class InvoiceRepository(
             // Pre-launch audit (H2): check the *stored* row's status, not the status on the
             // object the caller happened to pass in - a caller could otherwise overwrite a
             // finalized invoice by constructing one with status = DRAFT and the right id.
-            if (invoice.id != 0L) {
-                val stored = db.invoiceDao().getById(invoice.id)
-                check(stored == null || stored.status == InvoiceStatus.DRAFT) { "Invoice ${invoice.id} is no longer a draft and cannot be overwritten" }
-            }
+            val stored = if (invoice.id == 0L) null else db.invoiceDao().getById(invoice.id) ?: throw DeletedMeanwhile()
+            check(stored == null || stored.status == InvoiceStatus.DRAFT) { "Invoice ${invoice.id} is no longer a draft and cannot be overwritten" }
             // Level B: the internal note is changed only through setInternalNote, never by a (possibly stale) editor copy.
-            val stored = if (invoice.id != 0L) db.invoiceDao().getById(invoice.id) else null
             val returned = db.invoiceDao().upsert(if (stored != null) invoice.copy(internalNote = stored.internalNote) else invoice.copy(internalNote = ""))
             // Room's @Upsert returns -1 when it *updated* an existing row (only an insert
             // returns the new row id). For an existing draft the id is the one we already have.

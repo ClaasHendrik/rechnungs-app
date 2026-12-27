@@ -385,7 +385,9 @@ object Zeiten {
     suspend fun projectFromOrder(app: RechnungApp, orderId: Long): Long = app.database.withTransaction {
         val db = app.database
         db.projectDao().forOrder(orderId)?.let { return@withTransaction it.id }
-        val order = db.orderDao().getById(orderId) ?: error("Order $orderId not found")
+        // The list of hours can be older than what is stored.
+        val order = db.orderDao().getById(orderId) ?: throw Locked("Dieser Auftrag wurde inzwischen gelöscht.")
+        if (order.isCancelled) throw Locked("Dieser Auftrag wurde inzwischen storniert.")
         val customer = db.customerDao().getById(order.customerId)
         db.projectDao().upsert(
             Project(
