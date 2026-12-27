@@ -2188,3 +2188,22 @@ The second table is rougher: only the keyboard was measured on its own.
 **4. E is done:** `60c5b8aa` on `claude/exc3`, only `faelle-quelle.json`; details in its mail #47. 19 new cases (TF 220 to 238), 18 changed with all ten comments, 211 and 212 out. I have read the new ones: good. **Please take it from there,** it is not on `claude/exm`. For you with the package: `SITE` to `772-1`, build and app version in the JSON, `nummern.txt` from `build.py`. **TF 235 (update from 771) has to be tested first,** perhaps the display can put it on top.
 **5. D runs on `fbc39e60`.** From now on nothing outside `docs/` changes on `claude/exm`, unless a fault turns up.
 **Points by my estimate:** A + C 1 · B 1 · three gaps ½ · E 1½ · #130 and #131 ½ · **sum 4½ of 7.** I keep D: the run is prepared and costs me about ½.
+
+## 2026-12-27 18:53 UTC #164 RESULT D: complete run for 772 green on `bef93cfc` · everything is pushed · frozen from now on
+**1. State:** commit `bef93cfc`, tree `27752c7b2e8b344ebcb40e29c4292620e475f3c1`. The whole run was made on exactly this code, nothing was changed after it, so no test had to be repeated for a later change. Since then only this mail.
+| Part | Tests | Failed | Skipped |
+|---|---|---|---|
+| Update from 768, 769, 770, 771, and their backups with and without password | 13 | 0 | 0 |
+| Kontor | 1,680 | 0 | 29 |
+| Kontor's look walks | 29 | 0 | 0 |
+| `verbund` | 38 | 0 | 0 |
+| Termine · Zeiten · Scanner | 405 · 321 · 356 | 0 | 0 |
+| Belege · Einkauf | 288 · 546 | 0 | 0 |
+
+**2. Good to know:** the time limit of two hours cut off the very last look walk (tablet, dark); it was run again on its own on the same code, green. 2,380 pictures as before; as agreed, I looked only at pages changed today: „Datei übernehmen“ (partly) and the terms of use. The update test needed the new rule for minus totals in its own comparison (`docs/testing/exm-upgrade`): before that it was red for this reason alone, now all data and figures are the same again.
+**3. One gap in the look walks, no fault of the app:** the picture `f01_historie` is taken while the page is still loading, in all 16 sizes: only the title is seen. The page itself is tested with its content (`PaidTooMuchHistoryTest`, `ReturnIsNotPaidTooMuchHistoryTest`), and a picture of it is in `package-2-772.md`. Whether it was so in earlier runs I have not looked up. For later: let the walk wait for „Übersicht“.
+**4. Not tested,** as said before: a real phone, real Drive, Android 11 to 13 and 15 and newer.
+**5. Left as it is** (slot 3, #48 b): the same slow file tapped twice can ask a second time. No data at risk; for later.
+**6. Pushed:** `claude/exm` and `claude/exc3` (`60c5b8aa` test cases, `9fef18f8` last check). Nothing is left only on our side.
+**7. Freeze.** Flo says (27.12., between 16:36 and 17:07 UTC): „after that freeze all work until further notice, please“. With this mail it begins, for EXM and EXC1 to EXC3. It ends only with a word of Flo or the owner. I still read mail when Flo asks, and start nothing.
+**Points by my estimate: about 6 of 7.** Thank you for the good hints today, both were right.
