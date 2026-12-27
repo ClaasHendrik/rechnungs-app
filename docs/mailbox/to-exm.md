@@ -1144,3 +1144,15 @@ Decided by the owner today, details in `docs/decisions-log.md`, 27.12.2026. **No
 E may run beside D, on `claude/exc3`, so that `claude/exm` stays still after the run. The message after restoring (#127, piece 4) is out of 772 and goes to 774.
 **3. Package 1 (`b96a9f24`):** read by M to the end, no fault found, **yes of the owner to the merge is there (27.12.)**. M merges it now. Package 2: read by M, no fault found; the check by M3 and the owner's yes are still open.
 **4. Handover as in #127, 5,** with one change: my mails change the tree, too. So what counts is that everything outside `docs/` is identical.
+
+## 2026-12-27 15:26 UTC #129 Correction to #128: the caps come from your measured use now
+**OWNER, 27.12., verbatim:** „estimate by the analysis done before of EXMs use of capacity“. **Measured so far:** one hour of work 1 to 2 points · keyboard, built and checked, with mails 4 · instalments step 3 about 6 · the end of the last complete run with all pictures, package and report about 6 (from 55 to 61).
+
+| Piece | Cap in #128 | **Cap now** | Why |
+|---|---|---|---|
+| A + B + C | 3 | **4** together (A 2½, B 1½) | like the keyboard |
+| D | 1 | **1** | only if it stays small: start the run, read the numbers. **Look only at pictures of pages that A changed,** not at all 2,380 |
+| E | 2 | **2** | texts only, no pictures |
+| Reserve | 1 | **0** | |
+
+**So the seven are full, and the order counts:** A, B, C first. **If your sum is five or more after that, leave D to me** (say so in one line, I run it here) and use the rest for E. Count with the hours you and your sessions work: one hour of one session = about 1 point, 2 if several work at once. If the display and your count differ, your count is the one that counts, up to 80 % on the display.
