@@ -85,7 +85,7 @@ the target plan counts as reached and before launch, all rows for all apps.
 - Files: `CHC-KON-<Inhalt>-<yymmdd>-v<#>.<ext>`; builds `CHC-KON-App-<Flavour>-<yymmdd>-v<SemVer>-<code>-unsigniert.apk`.
 - **Bump versionCode on every build handed over**, every app; a version identifies a code state. Verify with
   `aapt dump badging` before sending (id, version, no INTERNET in Kontor).
-- Builds update testers' existing installs (`de.chc.rechnung` + chc-release key); never use `-Punterwegs` for hand-overs.
+- Builds update testers' existing installs (`de.chc.rechnung` + chc-release key); never use `-Punterwegs` for them. Exception: the „Neu“ set (decisions log, 27.12.2026).
 - Every file handed over **downloadable** (attachment); odd types inside a `.zip` of the same name.
 - Test site: package `CHC-KON-Testprotokoll-Web-Update-<yymmdd>-v<n>.zip` with a running n across sessions; changed
   files only; every new feature gets a test case (TF) with screenshots (Robolectric/Roborazzi, phone + tablet).

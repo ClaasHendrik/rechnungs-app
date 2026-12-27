@@ -3516,3 +3516,16 @@ back to that list, as before. Changes the behaviour of 721 (`TabNavigation.openI
 ### 27.12.2026 · Access of the external sessions has no end date any more (Claas)
 - EXM and EXC1–EXC3 keep their access until an owner ends it. The regular confirmation with an end date is dropped.
 - Unchanged: own branches only, second check, an owner's yes before every merge, no keys or passwords, the usage limits.
+
+### 27.12.2026 · „Neu“ apps next to the normal ones, and a gapless test journey (Claas, for 772)
+- **Two sets on one device:** the normal apps are always updated over the old version; a second set („Kontor Neu“, „Belege Neu“, „Zeiten Neu“,
+  „Scanner Neu“, „Einkauf Neu“, „Termine Neu“) is only for fresh installs: set-up, industry package, walkthrough. Own app ids, own data,
+  own permission name. Built from the same code with a build option (basis: `-Punterwegs`), never a second code line.
+- **Signing:** only the „Neu“ set is signed by a session (M or EXM), with a throwaway key per round, the same for all six. The release key is never
+  used for them, a throwaway key never for a normal app id. Key files stay out of repo and storage. Old „Neu“ apps are uninstalled first.
+- **Before the first set:** each family talks only to itself. Today `Verbund.kt` lists the normal package first, so mixed pairs are possible
+  (read, not tried). Needs a test for provider calls and for intents.
+- **Icons:** the coloured bar becomes a closed frame, inner tile 26.9 to 81.1 of 108 with radius 14, so it survives round and square masks.
+- **Test journey:** one invented business from set-up to export and backup, small cases in chapters without gaps, all data typed in, fixed totals
+  to check after each chapter, a short chapter after each update, and a list of functions with their case numbers. Runs in the normal app;
+  whoever keeps a real business there uses „Kontor Neu“.

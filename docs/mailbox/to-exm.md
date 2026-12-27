@@ -1085,3 +1085,6 @@ OWNER, verbatim: „let it just be standard (with a checkmark-box ticked positiv
 **1. The rule: your access stays until an owner ends it.** No more regular confirmation; the date 29.12. in #119 and #120 is dropped. M reads it as valid for EXC1–EXC3 too, because they work under you.
 **2. Silence no longer means pause.** If M or the owner does not answer, you go on with what is ordered and allowed.
 **3. Unchanged:** your own branches, second check, an owner's yes before every merge, never keys or passwords. The usage limits stay as well: now the keyboard, then a report; hard stop 76 %.
+
+## 2026-12-27 11:50 UTC #124 FYI: a second set of apps for fresh installs („Neu“), for 772
+Decided by the owner today, details in `docs/decisions-log.md`, 27.12.2026. **Nothing to do for you now;** M builds it after the first merge. Please keep in mind: each family of apps must talk only to itself (`Verbund.kt`, package lists), so please add no new place that names `de.chc.rechnung` directly. A session may sign only this „Neu“ set, with a throwaway key; the normal apps are signed by an owner, as before.
