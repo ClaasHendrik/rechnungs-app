@@ -14,9 +14,10 @@ object ReminderWords {
     private val eur = NumberFormat.getCurrencyInstance(Locale.GERMANY)
     private val df = DateTimeFormatter.ofPattern("dd.MM.yyyy")
 
-    /** @param previous the letters this one refers to, oldest first. @param dueDates of all instalments; needed for a letter about instalments. */
+    /** @param previous the letters this one refers to, oldest first; without any, the letter refers to none. @param dueDates of all instalments; needed for a letter about instalments. */
     fun body(r: Reminder, invoiceNumber: String, invoiceDate: String, previous: List<Reminder>, dueDates: List<LocalDate>): String {
-        val prev = previous.joinToString(" und unserer ") { "${it.title} vom ${it.date.format(df)}" }
+        val despite = if (previous.isEmpty()) null else "trotz unserer " + previous.joinToString(" und unserer ") { "${it.title} vom ${it.date.format(df)}" }
+        val bill = "die Rechnung Nr. $invoiceNumber vom $invoiceDate"
         val until = r.deadline.format(df)
         val amount = if (r.firstInstallment == null) "den offenen Betrag" else "den fälligen Betrag"
         val plan = r.firstInstallment?.let { " " + missed(it, dueDates.filter { d -> d.isBefore(r.date) }) }.orEmpty()
@@ -24,10 +25,9 @@ object ReminderWords {
         return when (r.level) {
             1 -> "sicher ist es Ihrer Aufmerksamkeit entgangen: Für unsere Rechnung Nr. $invoiceNumber vom $invoiceDate ist bis heute " +
                 "keine vollständige Zahlung eingegangen.$plan Bitte überweisen Sie $amount bis zum $until.$later\n"
-            2 -> "leider konnten wir trotz unserer $prev noch keinen vollständigen Zahlungseingang für die Rechnung Nr. $invoiceNumber " +
-                "vom $invoiceDate feststellen.$plan Bitte überweisen Sie $amount bis spätestens $until.$later\n"
+            2 -> "leider konnten wir ${despite?.plus(" ").orEmpty()}noch keinen vollständigen Zahlungseingang für $bill feststellen.$plan Bitte überweisen Sie $amount bis spätestens $until.$later\n"
             // What follows later stands last: „bis dahin“ must mean the deadline.
-            else -> "trotz unserer $prev ist die Rechnung Nr. $invoiceNumber vom $invoiceDate weiterhin nicht vollständig bezahlt.$plan " +
+            else -> (if (despite != null) "$despite ist $bill" else "$bill ist") + " weiterhin nicht vollständig bezahlt.$plan " +
                 "Wir bitten Sie dringend, $amount bis spätestens $until zu überweisen. " +
                 "Sollte bis dahin keine Zahlung eingehen, behalten wir uns weitere Schritte vor.$later\n"
         } + "Sollten Sie die Zahlung inzwischen veranlasst haben, betrachten Sie dieses Schreiben bitte als gegenstandslos."
