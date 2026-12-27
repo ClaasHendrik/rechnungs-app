@@ -1,7 +1,7 @@
 # Second package for 772: what changes after the first one
 
 For the owners to read. Ready on `claude/exm` as `aafc5bb8`; the tested code is the same, file by file. It contains the first package (`package-1-772.md`). TEST data only.
-**This is not 772 yet:** calendar, unfinished input, backup and keyboard (steps 4 to 7) are still to come.
+**This is not 772 yet:** the keyboard (`docs/testing/keyboard-261227.md`) is on the branch on top of it; „file opened from another app“ and two texts come from M.
 **It changes the database (schema 44 to 45):** two new columns for the reminder letters. After this update version 771 can no longer read a backup made with it; backups of 768 to 771 can still be read.
 
 ## A. Payment in instalments
