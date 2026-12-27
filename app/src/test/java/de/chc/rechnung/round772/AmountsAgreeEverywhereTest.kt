@@ -417,7 +417,8 @@ class AmountsAgreeEverywhereTest {
             assertEquals(sent.size + 5, rows.size)
             for (w in sent) { val r = rows[w.number]!!
                 check("tax export, invoice: total, paid, open", w, listOf(c(r[col("Brutto")]), c(r[col("Bezahlt bis")]), c(r[col("Offen")])), listOf(w.gross, w.paid, w.open))
-                if (w.live) check("tax export, invoice: total = paid + open (paid too much is not named)", w, c(r[col("Bezahlt bis")])!! + c(r[col("Offen")])!!, c(r[col("Brutto")])) }
+                check("tax export, invoice, paid too much", w, c(r[col("Überzahlt")]), if (w.live) w.overpaid else 0L)
+                if (w.live) check("tax export, invoice: total = paid + open - paid too much", w, c(r[col("Bezahlt bis")])!! + c(r[col("Offen")])!! - c(r[col("Überzahlt")])!!, c(r[col("Brutto")])) }
             val pays = csv(z, "Zahlungen.csv").drop(1).groupBy { it[1] }.mapValues { (_, l) -> l.sumOf { c(it[4])!! } }
             for (w in all) check("tax export, payments of an invoice", w, pays[w.number] ?: 0L, w.paid)
             val sum = csv(z, "Zusammenfassung.csv").associate { it[0] to it.getOrNull(1).orEmpty() }

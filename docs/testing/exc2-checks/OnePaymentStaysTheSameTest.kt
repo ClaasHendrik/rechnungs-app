@@ -174,6 +174,10 @@ class OnePaymentStaysTheSameTest {
         val name = l.split(" ").let { p -> p.takeWhile { ':' !in it }.joinToString(" ") }; l.removePrefix(name).trim().split(" ").map { "$name/${it.substringBefore(':')}" to it.substringAfter(':') } }.toMap()
     private fun differ(before: String, now: String): List<String> { val a = sums(before); val b = sums(now); return (a.keys + b.keys).filter { a[it] != b[it] }.sorted() }
 
+    /** The new lines „Überzahlt: …“ of a page, taken out of it. */
+    private val tooMuch = sortedMapOf<String, List<String>>()
+    private fun page(name: String, texts: List<String>) { texts.filter { it.startsWith("Überzahlt: ") }.takeIf { it.isNotEmpty() }?.let { tooMuch[name] = it.map { t -> t.removePrefix("Überzahlt: ").replace('\u00a0', ' ') } }; piece(name, texts.filterNot { it.startsWith("Überzahlt: ") }.joinToString("\n")) }
+
     private fun compare(kind: String, shown: List<String>) {
         val out = File("build/one-payment").apply { mkdirs() }; val now = record(pieces, shown)
         File(out, "$kind.txt").writeText(now); File(out, "$kind-full.txt").writeText(pieces.entries.joinToString("\n") { "=== ${it.key}\n${it.value}" })
@@ -226,8 +230,11 @@ class OnePaymentStaysTheSameTest {
         // The lists for the tax advisor, line by line; the summary without the minute it was made.
         val all = TaxAdvisorExport.loadAll(app); val period = TaxAdvisorExport.Period(LocalDate.of(2025, 1, 1), day, "TEST"); val chosen = TaxAdvisorExport.select(all, period, TaxAdvisorExport.Options()).first
         val bills = TaxAdvisorExport.invoicesCsv(chosen, day).trim().split("\r\n").map { it.split(";") }
-        // Step 3 adds one column at the end; it is looked at on its own, the rest must be as before.
-        val more = bills[0].last().contains("berzahlt"); if (more) for (b in bills.drop(1)) piece("Überzahlt/${b[0].replace(' ', '_')}", b.last().ifEmpty { "-" })
+        // 772 adds one column at the end, „Überzahlt“: worked out here from the columns before it; the rest must be as before.
+        val more = bills[0].last() == "Überzahlt"
+        fun cents(t: String) = t.replace(".", "").replace(",", "").toLong()
+        val gross = bills[0].indexOf("Brutto"); val paid = bills[0].indexOfFirst { it.startsWith("Bezahlt bis") }
+        if (more) println("ZZ paid too much: " + bills.drop(1).count { b -> val o = if (b[3] == "Storniert" || b[3].startsWith("Stornorechnung")) 0L else (cents(b[paid]) - cents(b[gross])).coerceAtLeast(0); assertEquals(b[0], o, cents(b.last())); o > 0 } + " of ${bills.size - 1}")
         for ((n, b) in bills.withIndex()) piece(if (n == 0) "Rechnungen.csv/head" else "${b[0]}/csv", (if (more) b.dropLast(1) else b).joinToString(";"))
         piece("Zahlungen.csv/all", TaxAdvisorExport.paymentsCsv(all, period)); piece("Positionen.csv/all", TaxAdvisorExport.linesCsv(chosen) { it.description })
         piece("Zusammenfassung.csv/all", TaxAdvisorExport.summaryCsv(chosen, all, period, app.settingsRepository.settingsFlow.first(), 0).lines().filterNot { it.startsWith("Erstellt am") }.joinToString("\n"))
@@ -266,17 +273,27 @@ class OnePaymentStaysTheSameTest {
         runBlocking { fill() }
         rule.setContent { RechnungTheme { page?.let { (k, c) -> key(k) { Box(Modifier.requiredHeight(90_000.dp)) { c() } } } } }
         val issued = made.filter { !it.number.startsWith("Entwurf") }; val names = runBlocking { app.database.customerDao().getAll().associate { it.id to it.name } }
-        open("start", { t -> t.any { it.startsWith("Überfällig: ") } }) { HomeScreen({}, {}, {}, {}, {}, {}, {}, {}, {}) }.also { piece("Seiten/start", it.joinToString("\n")) }
+        open("start", { t -> t.any { it.startsWith("Überfällig: ") } }) { HomeScreen({}, {}, {}, {}, {}, {}, {}, {}, {}) }.also { page("Seiten/start", it) }
         nodes().first { n -> n.config.getOrNull(SemanticsActions.OnClick) != null && n.children.any { c -> c.config.getOrNull(SemanticsProperties.Text)?.any { it.text.startsWith("Alle ") && it.text.endsWith("anzeigen") } == true } }.config[SemanticsActions.OnClick].action!!.let { a -> rule.runOnUiThread { a() } }
-        piece("Seiten/startAlle", settled("start, all", { t -> t.count { " · " in it } > 5 }).joinToString("\n"))
-        piece("Seiten/offene", open("open items", { t -> t.any { it.startsWith("Offen: ") } }) { OffenePostenScreen({}, {}) }.joinToString("\n"))
-        piece("Seiten/rechnungen", open("invoices", { t -> issued.all { m -> t.any { it.startsWith(m.number) } } && "…" !in t }) { InvoicesScreen({}) }.joinToString("\n"))
-        piece("Seiten/kunden", open("customers", { t -> t.any { "offen gesamt" in it } && t.count { it.startsWith("TEST Eine Zahlung") } == 12 }) { CustomersScreen({}, {}) }.joinToString("\n"))
-        for ((n, c) in customers.withIndex()) piece("Seiten/historie${n + 1}", open("history ${names[c]}", { t -> "Übersicht" in t }) { CustomerHistoryScreen(c, {}, {}) }.joinToString("\n"))
+        page("Seiten/startAlle", settled("start, all", { t -> t.count { " · " in it } > 5 }))
+        page("Seiten/offene", open("open items", { t -> t.any { it.startsWith("Offen: ") } }) { OffenePostenScreen({}, {}) })
+        page("Seiten/rechnungen", open("invoices", { t -> issued.all { m -> t.any { it.startsWith(m.number) } } && "…" !in t }) { InvoicesScreen({}) })
+        page("Seiten/kunden", open("customers", { t -> t.any { "offen gesamt" in it } && t.count { it.startsWith("TEST Eine Zahlung") } == 12 }) { CustomersScreen({}, {}) })
+        for ((n, c) in customers.withIndex()) page("Seiten/historie${n + 1}", open("history ${names[c]}", { t -> "Übersicht" in t }) { CustomerHistoryScreen(c, {}, {}) })
         val letters = runBlocking { made.associate { m -> m.id to if (app.database.invoiceDao().getById(m.id)!!.status == InvoiceStatus.FINALIZED) app.database.reminderDao().getForInvoice(m.id).size else 0 } }
         // The picture of the page and the letters arrive after the rest.
-        for (m in made) piece("${m.number}/seite", open("preview ${m.number}", { t -> t.any { it.startsWith("(Rechnung als Seite") || it.startsWith("(Rechnung, Seite ") || m.number.startsWith("Alt") && it.startsWith("Bezahlt: ") } &&
-            t.count { it.endsWith(" teilen oder drucken)") } == letters[m.id] }) { if (m.number.startsWith("Alt")) ImportedInvoiceScreen(m.id, {}) else InvoicePreviewScreen(m.id, {}) }.joinToString("\n"))
+        for (m in made) page("${m.number}/seite", open("preview ${m.number}", { t -> t.any { it.startsWith("(Rechnung als Seite") || it.startsWith("(Rechnung, Seite ") || m.number.startsWith("Alt") && it.startsWith("Bezahlt: ") } &&
+            t.count { it.endsWith(" teilen oder drucken)") } == letters[m.id] }) { if (m.number.startsWith("Alt")) ImportedInvoiceScreen(m.id, {}) else InvoicePreviewScreen(m.id, {}) })
+        // Named on the page of exactly the invoices with more money than their total, and in their customers' histories: there once per invoice and once for all.
+        runBlocking {
+            fun eur(c: Long) = "%,d,%02d €".format(java.util.Locale.GERMANY, c / 100, c % 100)
+            val must = sortedMapOf<String, List<String>>(); val by = sortedMapOf<Int, MutableList<Long>>()
+            for (m in made) { val i = app.database.invoiceDao().getById(m.id)!!; val gross = de.chc.rechnung.domain.TaxCalculator.totalsFor(i, app.database.invoiceLineItemDao().getForInvoice(m.id)).grossTotal.movePointRight(2).longValueExact()
+                val paid = app.database.paymentDao().getForInvoice(m.id).sumOf { Math.round(it.amount * 100) }; val o = paid - gross; if (i.isStornoInvoice || o <= 0) continue
+                must["${m.number}/seite"] = listOf(eur(o)); if (i.status == InvoiceStatus.FINALIZED) by.getOrPut(customers.indexOf(i.customerId) + 1) { mutableListOf() } += o }
+            for ((c, l) in by) must["Seiten/historie$c"] = listOf(eur(l.sum())) + l.map(::eur).reversed()
+            if (tooMuch.isNotEmpty()) assertEquals(must.entries.joinToString("\n"), tooMuch.entries.joinToString("\n")); println("ZZ pages naming what was paid too much: ${tooMuch.size}")
+        }
         val shown = pieces.keys.filter { it.endsWith("/seite") }.first { "2. Mahnung vom" in pieces.getValue(it) }
         compare("pages", listOf("Seiten/start", shown))
     }

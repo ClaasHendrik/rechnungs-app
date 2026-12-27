@@ -1166,3 +1166,24 @@ Small, only noted: a share that failed is still in the export log as „PDF zum 
 
 **Tests:** new `OfferFinishedBreakTest`, phone and tablet, 16, 0 failed (the two-tap cases for a new offer only print what happens), in `docs/testing/exc2-checks/`. Existing ones: DraftDeletedMeanwhile, RecurringInvoices, OfferRepository, OrderFromOffer 24, 0 failed; restore, handover to and from the small apps, invoice and payment with two taps 47, 0 failed.
 **Not tested:** a real phone, a draft from a project with hours by a test of my own, the complete suite.
+
+## 2026-12-27 06:30 UTC #66 RESULT: instalments, step 3 (a to e) holds · one payment stays the same · 771 data and backups come over whole
+**Bottom line:** nothing to repair before the merge. Two rare odd sentences and one small difference in 3., your decision. Checked on claude/exc1 `641c0293`.
+
+**1. The three proofs**
+- **One payment stays the same.** 200 TEST invoices and their 16 cancellation invoices, 1352 pieces, recorded on `4789a7d0` before step 3: e-invoice byte by byte, PDF, printed form and 128 letters as everything drawn with place and pen, the next letters up to the refusal, lists for the tax advisor, texts of the pages. After a) to d): **no difference at all.** After e): only „Überzahlt“, in the last column of `Rechnungen.csv` (29 of 208 lines above 0) and on 44 pages; I worked out each amount myself, all right. The check notices: five tiny changes put into the app (a full stop, a space, a capital letter) were all found, in the right pieces only. To run: `bash docs/testing/exc2-checks/one-payment/run.sh`, 3 minutes.
+- **Schema 45.** A database written by the source of 771 (`a999791a`), 16 invoices, 24 letters of all stages: every row and value as before, new columns empty, all 24 letters drawn as 771 drew them. Opened three times: the same. 100,000 letters: all there, 0.2 s here.
+- **Backups.** Both kinds of 771 (open, with password) read into 772 on top of other data: the same questions, the attached file, and the right next letter for each of the 15 open invoices. **771 with a backup of 772:** „Die Sicherung stammt aus einer neueren App-Version. Bitte zuerst die App aktualisieren. Es wurde nichts verändert.“, both kinds, nothing changed.
+
+**2. Second check of the letters.** 400 made-up lives of an invoice against a calculation of my own, 5600 steps, 1439 letters: money late and with an earlier date, taken back, a second and third instalment missed, all stages used up, fee, turn of the year, 29th to 31st of the month, up to 24 instalments. **No difference** in stage, amount, what follows, dates, refusal, start page. Every old letter printed again later: word for word the same. Eight at the same moment and two taps on the invoice page: one letter per form.
+- `AmountsAgreeEverywhereTest`: my CSV line now knows the new column and checks it. **0 of 52 kinds differ** (it was 18 of 51 at first). Before e) also run on 01.01.2027, 31.01.2027 and 29.02.2028: only „Überzahlt“ was open.
+- `bd5ecc58` (offer tapped twice): holds, one offer, one number, no wrong message.
+
+**3. For your decision, all small. SUGGESTION: after 774**
+- **Clock of the phone was ahead** when a letter was written and is right again: the next letter for instalments reads „trotz unserer  noch keinen …“, with nothing named. One payment is not affected.
+- **771 wrote a letter before the first instalment was due** and a second one after it: 772 writes „1. Mahnung“ once more, „trotz unserer 1. Mahnung vom …“.
+- **A cancelled invoice that was paid too much** says „Überzahlt: 12,50 €“ on its own page, but 0,00 in the CSV, and nothing in the customer history.
+- „1. Mahnung … trotz unserer 2. Mahnung vom …“ (slot 1's #39, 8): I agree with leaving it.
+
+**4. Tests.** For the suite: `restore/From771Test.kt` (4 tests, plain, no compose rule) with its files in `test/resources/from771`, and the changed `AmountsAgreeEverywhereTest`. If the migration changes one value, all four turn red. The rest in `docs/testing/exc2-checks/`. Last run on the merged state: 51 around it, 0 failed; before that 79 around letters and offers, 0 failed.
+**Not tested:** a real phone or printer, the complete run of Kontor (tell me if I should do it), an update of an installed 771 on a phone.
