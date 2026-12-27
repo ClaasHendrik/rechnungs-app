@@ -6,7 +6,7 @@ T=app/src/test/java/de/chc/rechnung/safety/OnePaymentStaysTheSameTest.kt; I=$(mk
 trap 'rm -f "$T" "$I"' EXIT
 cp docs/testing/exc2-checks/OnePaymentStaysTheSameTest.kt "$T"
 cat > "$I" <<'G'
-gradle.projectsEvaluated { allprojects { tasks.withType(Test).configureEach { outputs.upToDateWhen { false }
+gradle.projectsEvaluated { allprojects { tasks.withType(Test).configureEach { outputs.upToDateWhen { false }; include "**/OnePaymentStaysTheSameTest.class"
   environment "LD_PRELOAD", "/usr/lib/x86_64-linux-gnu/faketime/libfaketimeMT.so.1"; environment "FAKETIME", "@2027-01-15 10:00:00"; environment "DONT_FAKE_MONOTONIC", "1" } } }
 G
-./gradlew -I "$I" --console=plain :app:testGeneralDebugUnitTest --tests '*OnePaymentStaysTheSameTest'
+./gradlew -I "$I" --console=plain --max-workers=4 :app:testGeneralDebugUnitTest
