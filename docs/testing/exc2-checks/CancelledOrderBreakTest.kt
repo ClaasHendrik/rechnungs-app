@@ -22,6 +22,8 @@ import de.chc.rechnung.ui.screens.OrderEditorScreen
 import de.chc.rechnung.ui.theme.RechnungTheme
 import de.chc.rechnung.verbund.KontorTermineHandlers
 import androidx.compose.ui.semantics.getOrNull
+import kotlinx.coroutines.async
+import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import org.junit.After
@@ -37,7 +39,7 @@ import java.time.LocalDate
 import java.time.format.DateTimeFormatter
 import de.chc.verbund.KontorTermineContract as T
 
-/** Second check of 58fb4ef6 and b81d90b3: the order is cancelled or deleted while its page is open. TEST data only. */
+/** Second check of 58fb4ef6, b81d90b3 and 902d71dd: the order is cancelled or deleted while its page is open. TEST data only. */
 @RunWith(AndroidJUnit4::class)
 @Config(sdk = [34], qualifiers = "w411dp-h891dp-xxhdpi")
 open class CancelledOrderBreakTest {
@@ -128,28 +130,49 @@ open class CancelledOrderBreakTest {
     }
     /** Cancelled and copied while the page was open: whose project do the hours get? */
     @Test fun hoursCancelled() = hours {
-        mark(confirmed = day); openTurnable(); pause(300); val copy = cancel(); val before = everything(); tap(hoursButton); pause()
-        println("ZZ HOURS FOR A CANCELLED ORDER: window ${count(off)}, opened $opened, projects ${runBlocking { app.database.projectDao().getAll().map { it.orderId } }} (order $order cancelled, copy $copy), changed ${before != everything()}")
+        mark(confirmed = day); openTurnable(); pause(300); cancel(); val before = everything(); twice(button); refused("hours", off, before); assertEquals(0, opened.size); tap("OK"); pause(300); assertEquals(before, everything())
     }
     @Test fun hoursCancelledProjectMoved() = hours {
         mark(confirmed = day); val id = runBlocking { de.chc.rechnung.zeiten.Zeiten.projectFromOrder(app, order) }; openTurnable(); pause(300); val copy = cancel()
         println("ZZ button with a project: ${count("Projekt öffnen (Zeiten)")}"); tap("Projekt öffnen (Zeiten)"); pause(); assertEquals(listOf(id), opened); assertEquals(copy, runBlocking { app.database.projectDao().getById(id) }!!.orderId)
     }
     private fun mine() = runBlocking { app.database.projectDao().getAll().filter { it.orderId == order }.map { it.id } }
+    private val copies = mutableListOf<Long>()
+    private fun openCopying() { turn.setContent { RechnungTheme { OrderEditorScreen(order, {}, onOpenOrder = { copies += it }) } }; until { count("TEST alt") > 0 } }
+    private val again = "Stornieren und als neuen Auftrag kopieren"
+    private val sure = hasText("Stornieren und kopieren") and androidx.compose.ui.test.hasClickAction()
     @Test fun cancelTappedTwice() {
-        mark(confirmed = day); openTurnable(); val before = runBlocking { app.database.orderDao().observeAll().first().size }; tap("Stornieren und als neuen Auftrag kopieren"); twice(hasText("Stornieren und kopieren") and androidx.compose.ui.test.hasClickAction()); pause()
-        println("ZZ CANCEL TAPPED TWICE AT ONCE: new orders ${runBlocking { app.database.orderDao().observeAll().first().size } - before}")
+        mark(confirmed = day); openCopying(); val before = ids(); tap(again); twice(sure); until { copies.isNotEmpty() }; pause()
+        assertEquals("one copy", 1, ids().size - before.size); assertEquals(ids() - before.toSet(), copies); assertEquals(0, count(off))
+    }
+    private fun ids() = runBlocking { app.database.orderDao().observeAll().first().map { it.id } }
+    /** Turned with the question open; then cancelled elsewhere before the answer. After the refusal and a turn the page shows the cancelled order. */
+    @Test fun cancelledWhileTheQuestionIsOpen() {
+        mark(confirmed = day); openCopying(); tap(again); until { compose.onAllNodes(sure).fetchSemanticsNodes().isNotEmpty() }
+        turn.emulateSavedInstanceStateRestore(); pause(300); if (compose.onAllNodes(sure).fetchSemanticsNodes().isEmpty()) tap(again)
+        until { compose.onAllNodes(sure).fetchSemanticsNodes().isNotEmpty() }; cancel(); val before = everything(); twice(sure); refused("question", off, before); assertEquals(1, count(off)); tap("OK"); pause(300); assertEquals(0, count(off)); assertEquals(0, copies.size)
+        turn.emulateSavedInstanceStateRestore(); until { count("Dieser Auftrag ist storniert und bleibt nur zur Nachverfolgung erhalten.") > 0 }; assertEquals("no way to cancel again", 0, count(again)); assertEquals(before, everything())
+    }
+    /** Eight at the same moment: one copy; offer and project go to it and stay there when the others are refused. */
+    @Test fun manyAtOnceOffersFollow() {
+        val offer = runBlocking { val c = stored().customerId
+            val o = app.offerRepository.saveDraft(app.offerRepository.newDraft(c, day), listOf(de.chc.rechnung.data.OfferLineItem(offerId = 0, position = 0, description = "TEST Buche", quantity = 1.0, unit = "RM", unitPriceNet = 80.0, taxRateType = TaxRateType.REDUCED)))
+            app.database.offerDao().upsert(app.database.offerDao().getAll().first { it.id == o }.copy(orderId = order)); o }
+        val project = runBlocking { de.chc.rechnung.zeiten.Zeiten.projectFromOrder(app, order) }
+        mark(confirmed = day); val before = ids(); val drafts = invoices()
+        fun race(id: Long) = runBlocking { (1..8).map { async(kotlinx.coroutines.Dispatchers.IO) { runCatching { app.orderRepository.cancelAndCopy(id) } } }.awaitAll() }
+        fun where() = runBlocking { app.database.offerDao().getAll().first { it.id == offer }.orderId to app.database.projectDao().getById(project)!!.orderId }
+        val first = race(order); val a = first.mapNotNull { it.getOrNull()?.newOrderId }
+        assertEquals("one copy", 1, a.size); assertEquals(7, first.count { it.exceptionOrNull() is de.chc.rechnung.domain.OrderRepository.FixedMeanwhile }); assertEquals(before.size + 1, ids().size); assertEquals(a[0] to a[0], where()); assertEquals("its draft is gone", drafts - 1, invoices())
+        // The copy is confirmed and cancelled itself; the oldest page tries once more.
+        runBlocking { app.orderRepository.markStages(a[0], day) }; val b = race(a[0]).mapNotNull { it.getOrNull()?.newOrderId }; assertEquals(1, b.size); assertEquals(b[0] to b[0], where())
+        assertEquals(8, race(order).count { it.isFailure }); assertEquals(b[0] to b[0], where()); assertEquals(before.size + 2, ids().size); assertEquals(drafts - 1, invoices())
     }
     @Test fun cancelledAgainInAnOlderForm() {
-        mark(confirmed = day); openTurnable(); cancel(); val before = everything(); val label = compose.onAllNodes(androidx.compose.ui.test.hasClickAction()).fetchSemanticsNodes().mapNotNull { it.config.getOrNull(androidx.compose.ui.semantics.SemanticsProperties.Text)?.joinToString { t -> t.text } }.filter { "tornier" in it }
-        println("ZZ cancel buttons $label"); tap(label.first()); tap("Stornieren und kopieren"); pause()
-        println("ZZ CANCELLED A SECOND TIME: orders ${before[1]} -> ${everything()[1]}, window ${count(off)}")
+        mark(confirmed = day); openCopying(); cancel(); val before = everything(); tap(again); tap("Stornieren und kopieren"); refused("again", off, before); assertEquals(0, copies.size)
     }
     @Test fun cancelledAfterDeletion() {
-        mark(confirmed = day); openTurnable(); runBlocking { app.orderRepository.delete(stored()) }; val before = everything(); val seen = mutableListOf<Throwable>(); Thread.setDefaultUncaughtExceptionHandler { _, e -> seen += e }
-        val label = compose.onAllNodes(androidx.compose.ui.test.hasClickAction()).fetchSemanticsNodes().mapNotNull { it.config.getOrNull(androidx.compose.ui.semantics.SemanticsProperties.Text)?.joinToString { t -> t.text } }.first { "tornier" in it }
-        val r = runCatching { tap(label); tap("Stornieren und kopieren"); pause() }
-        println("ZZ CANCEL A DELETED ORDER: ${(r.exceptionOrNull() ?: seen.firstOrNull()) ?: "nothing thrown"}, same ${runCatching { before == everything() }.getOrNull()}")
+        mark(confirmed = day); openCopying(); runBlocking { app.orderRepository.delete(stored()) }; val before = everything(); tap(again); twice(sure); refused("deleted", gone, before); assertEquals(1, count(gone)); assertEquals(0, copies.size)
     }
     /** Termine, on an order cancelled since: done with delivery, done alone, done again, and the date for the invoice. */
     @Test fun termineOnACancelledOrder() {

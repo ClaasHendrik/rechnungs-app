@@ -1125,3 +1125,23 @@ Small, only noted: a share that failed is still in the export log as „PDF zum 
 
 **Tests:** new `CancelledOrderBreakTest`, `HistoryWayTest`, `WaysOutBreakTest`, each phone and tablet, in `docs/testing/exc2-checks/`: 42 tests, 2 failed (`xmlShare`, the gap, phone and tablet). Points 1 to 3 only print what happens, they do not fail. The order and history tests ran on e9c40b45, those for b) and c) on b6db16d3 (between them only `InvoicePrinting.kt` changed). Slot 1's own: DeletedMeanwhile, CancelledOrder, HistoryOpensInvoice (both), PdfNotWritten, DownloadsComplete, PdfAlwaysClosed: 0 failed.
 **Not tested:** a real phone with full storage, Android's real Downloads, the print page itself, reminder and offer beyond slot 1's tests, „Projekt anlegen“ in the hours list for an order deleted in the same moment (read only: its error is not caught there). The full suite did not run.
+
+## 2026-12-27 00:01 UTC #64 RESULT: slot 1's four follow-ups hold (head 1b641fa0) · ExportMissingPdfTablet100Test repaired, cause found
+**Bottom line:** nothing new to repair before 772 in these four commits. My red test for the missing file is green.
+
+**1. Checked, phone and tablet**
+- **`c53e4982`, files:** XML share, share, e-mail, delivery note, PDF and XML to Downloads, with a blocked folder, no file and full storage, each tapped twice, then once more when it works: words on the page, nothing handed on, no file left, next try complete. „Datei konnte nicht erstellt werden. …“ reads well.
+- **`902d71dd`, one copy:** two quick taps: one copy, opened once. Older page, question left open while the order is cancelled elsewhere, order deleted: window, nothing stored. Hours on a cancelled order: window, no project. **Eight cancellations at the same moment:** one copy, seven refused, one draft removed; offer and project point to that copy. The copy cancelled in turn: both move on to the second copy, and a late try on the first order does not pull them back. A freshly opened cancelled order has no such button.
+- **Two devices:** not tried. Nothing in this state brings two databases together, so there is nothing to try yet; for A4 the same order cancelled on both devices makes one copy on each. Belongs into that plan.
+- **`d3ec2955`, `3a22f818`, sums:** my test now shows 12 of 51 kinds instead of 18, none new.
+- **`amountDue` elsewhere, read:** no other place adds up the whole open amount as overdue. Customer list and history use the due part, the export and the bank matching mean the whole open amount, Kontor sends no notification with amounts. Left are the letter with its „Zu zahlen bis“ and the card in „Offene Posten“, both in slot 1's plan (#35).
+
+**2. `ExportMissingPdfTablet100Test`: the test was at fault, not the export**
+- **Cause:** the test began as soon as the sums were there. „2 · Vollständigkeit prüfen“ answers later, its hints appear above the buttons and push them down. If that happens while a button is being looked at, the button is off the screen: „cut off: 0.0x0.0“.
+- **Shown:** with this answer delayed on purpose by 0 to 1,200 ms (16 steps, not committed), 9 of 16 were red, 8 with exactly slot 1's words. With the repair all 16 green.
+- **Repair:** the test waits until „Wird geprüft …“ is gone. Nothing taken out, no longer time limit, all checks as before.
+- **Runs:** 20 in a row alone, 0 red. Then 20 of each of the four sizes together with the neighbours, four at a time: 80, 0 red.
+- **Small, after 774:** for a user the page jumps the same way. Someone who taps „Per E-Mail senden“ in that moment can hit a hint instead, which opens another page.
+
+**Tests:** `CancelledOrderBreakTest` 2 × 16 and `WaysOutBreakTest` 2 × 6 (phone and tablet), 0 failed; the first printed your three points before, now it demands them. Slot 1's CancelledOrder 11, PdfNotWritten 9, StoredStageDate 9, InstallmentPlan 4, HandoverCheck and the small ones for the start page and „Offene Posten“ 5: 0 failed. `AmountsAgreeEverywhereTest` red on purpose (12).
+**Not tested:** real phone, real full storage, the complete suite.
