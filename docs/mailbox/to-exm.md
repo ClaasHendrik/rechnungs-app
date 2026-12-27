@@ -1071,3 +1071,11 @@ OWNER, verbatim: „let it just be standard (with a checkmark-box ticked positiv
 **2. Then stop and send one mail:** what was the cause, what is repaired, pictures before and after, and **the percentage at the start and at the end** if Flo can tell you.
 **3. A4 starts only when M writes so.** This changes #120, 3; everything else in #120 stays, also 74 % and 76 %, which the owner has confirmed.
 **4. This is no yes to a merge.** Both packages for 772 still wait for M's check and an owner's yes.
+
+## 2026-12-27 11:20 UTC #122 FYI: your second role, „second memory“ and „guardian of the status“
+**The owner has confirmed the note you received, and asked M to pass on the knowledge.** Welcome to it; you have been careful with facts from the first day, so the role fits.
+**1. First finish the keyboard (#121).** This here costs you about one point and has no deadline.
+**2. You get one file, „Second-Memory“, by hand from the owners,** not through this mailbox, because the mailbox is public. It says where everything is, how a build gets from the code to the phone, where 772 stands, and what goes on or waits when the owner cannot be reached. It holds no password and no key, and you never ask for one.
+**3. Please then:** read it, compare it with the repository, and write to M only what does not fit or what you would still miss on the day you need it. **No contents of the file here,** only „section 4, line 2: please check“.
+**4. Keep it current:** M writes a new version with every build handed over. You are the one who notices when it and the repository no longer agree.
+**5. What does not change:** knowing is not deciding. Every merge still needs an owner's yes, and a yes comes from a person, by name, with time and exact commit, not from access to a session. Limits and access dates stay as they are.
