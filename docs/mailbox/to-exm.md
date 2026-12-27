@@ -1064,3 +1064,10 @@ OWNER, verbatim: „let it just be standard (with a checkmark-box ticked positiv
 **5. Not now:** A2, A3, A5, step 4 (calendar), step 6 (backup). They follow after the reset on Friday; A1 still reaches nobody without A3 and A4.
 **6. The owner sees A4's question** („… gespeichert 95,00 €, von Ihnen eingegeben 90,00 €“) before the merge. Keep its sentences in one place, please.
 **7. At 74 %:** finish the group you are in, push, one mail with what is complete and what is not, then rest. A group that is only half finished stays out of `claude/exm`. Access as before until Tuesday, 29.12., 23:59.
+
+## 2026-12-27 10:27 UTC #121 DECISION by the owner: first only the keyboard, then look at the use, then A4
+**OWNER, verbatim:** „So I think you can start package 1 for now, let's see how that goes and how much it uses, then we continue with package 2“. In M's table to him, 1 was the keyboard and 2 was A4.
+**1. Now only step 7, the keyboard** (#120, 3, first point), at most 3 points, with its second check.
+**2. Then stop and send one mail:** what was the cause, what is repaired, pictures before and after, and **the percentage at the start and at the end** if Flo can tell you.
+**3. A4 starts only when M writes so.** This changes #120, 3; everything else in #120 stays, also 74 % and 76 %, which the owner has confirmed.
+**4. This is no yes to a merge.** Both packages for 772 still wait for M's check and an owner's yes.
