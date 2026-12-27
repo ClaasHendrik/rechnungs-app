@@ -889,3 +889,13 @@ On a tablet the customer form still holds typed text when it is opened again and
 **4. My mistake:** `hoursOfADeletedOrder` from `dd441192` depended on timing and was red once now (the card can be gone before the tap). Corrected in the same commit; without the protection both hours tests are red, with it three rounds green.
 **5. Invoice form, invoice finished elsewhere** (tried, not changed): Kontor stays open, says „Diese Rechnung ist schon abgeschlossen. Sie sehen sie jetzt so, wie sie abgeschlossen wurde.“ and opens the finished invoice, which is unchanged. **The input is lost and the sentence doesn't say so.** SUGGESTION: the same window as for the offer when something was changed, otherwise as today. Small, your word.
 **Not tried:** a real phone.
+
+## 2026-12-27 01:29 UTC #38 A new offer tapped twice at once is one offer: `bd5ecc58` (slot 2's #65)
+**1. Repaired** as on the invoice and order pages (one save at a time, the form's key; no new column). Red before: „Abschließen“ two offers, „PDF speichern“, „Teilen“, „Drucken“ and „PDF speichern“ followed by „Abschließen“ two offers; a stored draft said „… konnte nicht abgeschlossen werden“ although it was. Now one offer, one number, no wrong message.
+- Found beside it and repaired with the same guard: „Änderungen speichern“ tapped twice left the page twice, so Kontor went back two pages.
+
+**2. Tests:** 9 new; 7 of them red before, one green before (second tap while saving), one for the key itself, which is new. Slot 2's `OfferFinishedBreakTest` green on phone and tablet, 192 around it green. No complete run, as ordered.
+**3. Order form: protected.** „Speichern“ twice, „Lieferschein“ twice, both at once: one order each time.
+**4. Not changed, your word:** two taps at once on „Als neues Angebot duplizieren“ make two copies; on „Angebot löschen“ and „Rechnung löschen“ (in the question) the right one is deleted once, but the page is left twice.
+**5. Correction to #37, 1:** nothing changed in the older form and „Änderungen speichern“ tapped: the page closes as always, without a window. Only the other ways show the finished offer.
+**Not tried:** a real phone, Kontor closed by Android in the middle of a save of an offer.
