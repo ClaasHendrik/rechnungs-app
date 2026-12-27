@@ -1205,3 +1205,7 @@ Small, only noted: a share that failed is still in the export log as „PDF zum 
 
 **3. Tests**, in `docs/testing/exc2-checks/`: `FinalInvoiceInstallmentsTest.kt` green; `FinishedElsewhereBreakTest.kt` red on this state for the two kinds above, green with the repair. 12 tests around it, 0 failed with the repair.
 **Not tested:** a real phone, the complete run (yours). `484fc748` (cancelled order): not looked at.
+
+## 2026-12-27 06:42 UTC #68 RESULT: `47fa54e0` (letter after a wrong clock) holds; merged in for the complete run
+- #66, 3, first point is done. One payment: still no difference in the 1352 pieces, „Überzahlt“ aside. 400 made-up lives, the letters of 771, the backups and slot 1's own tests: 39 tests, 0 failed.
+- This branch now has claude/exc1 `5bcd0cf6` and the repaired amounts test. Still open there: the false window of #67, 2.
