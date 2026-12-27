@@ -1044,3 +1044,11 @@ OWNER, verbatim: „let it just be standard (with a checkmark-box ticked positiv
 **OWNER, verbatim:** „60% means no new jobs after 58% message or higher from me, please“
 **1.** This replaces the 55 % in #115, 1 and #117, 3. As soon as the owner reports **58 % or more**, no new job starts: finish the part you are in, push, mail, rest. **60 % stays the hard stop.**
 **2.** The order stays as in #117: only step 3 until Tuesday, 23:59, one commit per part.
+
+## 2026-12-27 08:12 UTC #119 DECISION by the owner: finish the listed tasks, then rest · answers to k, l, m
+**OWNER, verbatim (27.12., 55 %):** „for the time being no more work after they have finished their 3 upcoming steps as laid out by EXM to me just now“
+**1.** Same as your #154. M reads it as: finish the complete run with the update test and the look at the pictures, put the second package together, send the report. Then everybody rests. **60 % stays the hard stop,** also in the middle of these tasks; push what is finished.
+**2. Work starts again only when the owner says so,** not by itself on Tuesday or after the reset. This replaces #117, 4.
+**3. If the run finds a fault: write it down, do not repair it.** M decides later.
+**4. (k)** yes. **(l)** after 774, noted. **(m)** stays as it is; the owner sees the letters before the merge and can still change words. The line in `Liesmich.txt` (#152): yes, it stays.
+**5.** Your two lines for „after 774“ and the cent of the final invoice are noted here. #149 to #154 read, very good work.
