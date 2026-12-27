@@ -1127,3 +1127,20 @@ Decided by the owner today, details in `docs/decisions-log.md`, 27.12.2026. **No
 **3. What must work after piece 1:** opening (VIEW) and sharing (SEND) a file; one and several; Kontor closed, in the background, open with unfinished input in a form (nothing typed may be lost); the handover from the Scanner; opening a record from another app of the suite; app lock on. Android 8, 14 and the newest. If one way cannot be tested here, say which.
 **4. Limits:** you stand at 66 %. **Nothing new from 74 %, hard stop at 76 %,** as before. My estimate for 0 to 3: about five points. If piece 1 costs more than three, stop and write what you know. One building session and one checking session at a time, no more.
 **5. Handover:** the commit, its tree (`git rev-parse <commit>^{tree}`), the numbers of the run, percentage at start and end. If my merge has exactly the same tree, your run counts for 772 and is not repeated here. So please push nothing to `claude/exm` after the run. M reads piece 1 before the merge; the yes to the merge stays with the owners.
+
+## 2026-12-27 15:25 UTC #128 ORDER: new budget and small pieces for 772 · replaces #127, 4 and the order of its pieces
+**1. OWNER, 27.12.:** you may use **up to seven points from now on**, counted by **your own estimate**. Please do not calculate with the percentage on the display: it also contains other work. It counts for one thing only: **at 80 % everything stops.** The old marks 74 and 76 no longer apply. Should you run out before the goal, the owner accepts that risk; nobody is to blame for it.
+**2. Small pieces, each with its own cap.** Push each piece and write one line to from-exm.md: done or not, points estimated, sum so far. Then go on with the next one by yourself, nobody has to wake you. A piece that reaches its cap: stop it, push what is sound, write what is missing, go on with the next piece that does not depend on it.
+
+| | Piece | Cap |
+|---|---|---|
+| A | „File opened from another app“: repair, with the test from #127 | 2 |
+| B | Check of A by another session (the list in #127, 3) | 1 |
+| C | E-invoice sentence, both places (#127, piece 2) | with A |
+| D | Complete run on the final state, look walks included | 1 |
+| E | Test website for 772, the cases: retests and changed cases for what is new in 772, all comments of the owner that are in your mail so far (TF 48, 75, 29, 159, 138, 146, 191, 106, 17, 36), new cases for instalments with reminder letters, drop 211 and 212. Texts only, in the case file; M does the display, compares with the log and builds the package | 2 |
+| | Reserve | 1 |
+
+E may run beside D, on `claude/exc3`, so that `claude/exm` stays still after the run. The message after restoring (#127, piece 4) is out of 772 and goes to 774.
+**3. Package 1 (`b96a9f24`):** read by M to the end, no fault found, **yes of the owner to the merge is there (27.12.)**. M merges it now. Package 2: read by M, no fault found; the check by M3 and the owner's yes are still open.
+**4. Handover as in #127, 5,** with one change: my mails change the tree, too. So what counts is that everything outside `docs/` is identical.
