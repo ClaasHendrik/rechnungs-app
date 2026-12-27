@@ -15,6 +15,9 @@ val verbundPermission = when {
 }
 
 android {
+    // Names and icons of the „Neu“ set (fresh installs, decisions log 27.12.2026).
+    if (project.hasProperty("unterwegs")) sourceSets.getByName("release").res.srcDir("src/unterwegs/res")
+
     namespace = "de.chc.einkauf"
     compileSdk = 36
 
@@ -35,9 +38,7 @@ android {
             // Test builds: separate id + this machine's debug key (Z signs handed-over builds with the test key).
             if (project.hasProperty("unterwegs")) {
                 applicationIdSuffix = ".unterwegs"
-                versionNameSuffix = "-unterwegs"
-                signingConfig = signingConfigs.getByName("debug")
-                resValue("string", "app_name", "Einkauf & Lager (Test)")
+                versionNameSuffix = "-neu"
             }
         }
     }
