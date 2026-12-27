@@ -39,6 +39,9 @@ data class PaymentStatus(
     val installments: List<InstallmentState> = emptyList()
 ) {
     val inInstallments: Boolean get() = installments.size > 1
+
+    /** Paid beyond the total (0 if not): [amountPaid] + [amountDue] - this is always [grossTotal]. */
+    val overpaid: BigDecimal get() = (amountPaid - grossTotal).max(BigDecimal.ZERO)
 }
 
 /** Due date of the single payment or first installment; older invoices without the field fall back to date + payment term. */
