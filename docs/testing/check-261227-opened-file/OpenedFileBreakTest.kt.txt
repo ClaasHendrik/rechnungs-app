@@ -1,0 +1,139 @@
+package de.chc.rechnung.round772
+import android.content.ContentProvider
+import android.content.Intent
+import android.net.Uri
+import android.os.Bundle
+import androidx.compose.ui.semantics.getOrNull
+import androidx.compose.ui.test.*
+import androidx.test.ext.junit.runners.AndroidJUnit4
+import de.chc.rechnung.IncomingFiles
+import de.chc.rechnung.MainActivity
+import de.chc.rechnung.data.Customer
+import de.chc.rechnung.data.Offer
+import de.chc.rechnung.onboarding.ErsterStart
+import de.chc.rechnung.ui.legal.LegalTexts
+import de.chc.rechnung.verbund.OpenRecordActivity
+import de.chc.rechnung.verbund.ScannerHandoverActivity
+import de.chc.verbund.ScannerHandover
+import de.chc.verbund.KontorZeitenContract as C
+import kotlinx.coroutines.runBlocking
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.Robolectric
+import org.robolectric.Shadows.shadowOf
+import org.robolectric.annotation.Config
+import org.robolectric.shadows.ShadowToast
+import java.io.File
+import java.io.InputStream
+
+class NamedFiles : ContentProvider() {
+    override fun onCreate() = true
+    override fun query(u: Uri, p: Array<String>?, s: String?, a: Array<String>?, o: String?) = android.database.MatrixCursor(p!!).apply { addRow(p.map { if (it == android.provider.OpenableColumns.DISPLAY_NAME) u.lastPathSegment + ".csv" else null }) }
+    override fun getType(u: Uri) = "text/csv"; override fun insert(u: Uri, v: android.content.ContentValues?) = null
+    override fun delete(u: Uri, s: String?, a: Array<String>?) = 0; override fun update(u: Uri, v: android.content.ContentValues?, s: String?, a: Array<String>?) = 0
+}
+abstract class OpenedFileBreak : OpenedFileBase() {
+    @org.junit.Before fun names() { org.robolectric.shadows.ShadowContentResolver.registerProviderInternal("TEST.files", Robolectric.setupContentProvider(NamedFiles::class.java, "TEST.files")) }
+    private fun die(a: org.robolectric.android.controller.ActivityController<MainActivity>, i: Intent): org.robolectric.android.controller.ActivityController<MainActivity> { val b = Bundle().also { a.saveInstanceState(it) }; a.pause().stop().destroy(); died(); return again(i, b) }
+    private fun page() = rule.onAllNodes(hasText("", substring = true)).fetchSemanticsNodes(false).mapNotNull { it.config.getOrNull(androidx.compose.ui.semantics.SemanticsProperties.Text)?.joinToString() }.take(9)
+    private val invoice get() = de.chc.rechnung.einvoice.ZugferdXml.build(de.chc.rechnung.print.InvoiceRenderData(invoiceNumberOrDraftLabel = "2026-001", invoiceDate = java.time.LocalDate.of(2026, 12, 1), performanceDate = java.time.LocalDate.of(2026, 11, 28), paymentTermsDays = 14,
+        customer = Customer(name = "TEST Maria Beispiel", street = "Hauptstraße", houseNumber = "1", postalCode = "67471", city = "Elmstein"), lineItems = listOf(de.chc.rechnung.data.InvoiceLineItem(invoiceId = 1, position = 0, description = "Brennholz", quantity = 4.0, unit = "Ster", unitPriceNet = 95.0, taxRateType = de.chc.rechnung.data.TaxRateType.REDUCED)),
+        business = de.chc.rechnung.data.BusinessSettings(businessName = "TEST Holz", ownerName = "TEST", street = "Waldweg", houseNumber = "1", postalCode = "29999", city = "Musterdorf", taxNumber = "12/345/67890", vatId = "DE123456789", iban = "DE02120300000000202051"), kleinunternehmer = false, discountPercent = 0, paymentTerms = de.chc.rechnung.data.PaymentTerms.DAYS, customerNumber = "10007")).toByteArray()
+    @Test fun endedInTheInvoiceWindow() {
+        val u = Uri.parse("content://TEST.files/rechnung"); shadowOf(app.contentResolver).registerInputStreamSupplier(u) { invoice.inputStream() }
+        val i = handedOn(Intent(Intent.ACTION_VIEW).setDataAndType(u, "application/xml")); val a = kontor(i); chooser(); tap(hasText("Weiter")); rest(20); val s = shown("E-Rechnung übernehmen?")
+        val c = die(a, i); rest(30); say("e-invoice window $s; ended by Android: window ${shown("E-Rechnung übernehmen?")}, ${state()}, page ${page()}"); c.close()
+    }
+    private fun say(s: String) = File(System.getenv("ZOUT")!!).appendText("${android.os.Build.VERSION.SDK_INT} $s\n")
+    private fun rest(n: Int = 12) = repeat(n) { rule.waitForIdle(); Thread.sleep(50) }
+    private fun shown(t: String) = rule.onAllNodesWithText(t, substring = true).fetchSemanticsNodes(false).size
+    private fun state() = "chooser ${count("Datei übernehmen")}, waiting ${IncomingFiles.uri.value != null}, record ${OpenRecordActivity.pending.value}"
+    private fun file(n: String, wait: Long = 0, head: String = "Name;Straße;PLZ;Ort"): Uri = Uri.parse("content://TEST.files/$n").also { u ->
+        shadowOf(app.contentResolver).registerInputStreamSupplier(u) { Thread.sleep(wait); "$head\r\nTEST $n;Testweg 1;12345;Teststadt\r\n".toByteArray().inputStream() } }
+    private fun died() { IncomingFiles.uri.value = null; OpenRecordActivity.pending.value = null }
+    private fun again(i: Intent, b: Bundle) = Robolectric.buildActivity(MainActivity::class.java, i).setup(b)
+    private fun offer() = runBlocking { app.database.offerDao().upsert(Offer(customerId = app.database.customerDao().upsert(Customer(name = "TEST Kundin")))) }
+
+    @Test fun consentPageThenEnded() {
+        runBlocking { app.settingsRepository.saveConsent(0) }
+        val i = handedOn(opened()); val a = kontor(i); rest(); val before = state(); val b = Bundle().also { a.saveInstanceState(it) }; a.pause().stop().close(); died()
+        val c = again(i, b); rest(); runBlocking { app.settingsRepository.saveConsent(LegalTexts.VERSION) }; rest(30); say("consent page: $before; ended by Android, then agreed: ${state()}"); c.close()
+    }
+    @Test fun consentPageThenAgreed() {
+        runBlocking { app.settingsRepository.saveConsent(0) }
+        val a = kontor(handedOn(opened())); rest(); val before = state(); runBlocking { app.settingsRepository.saveConsent(LegalTexts.VERSION) }; rest(30); say("consent page: $before; agreed: ${state()}"); a.close()
+    }
+    @Test fun fileAndRecordAtOnce() {
+        val id = offer(); val hidden = kontor().hide(); val i = handedOn(opened())
+        OpenRecordActivity.pending.value = C.KIND_OFFER to id; IncomingFiles.offer(i); rest(); val h = state()
+        val seen = kontor(); rest(30); say("record and file at once: hidden $h; seen ${state()}, offer page ${shown("TEST Kundin")}"); tap(hasText("Abbrechen")); rest(); say("   after Abbrechen ${state()}, offer page ${shown("TEST Kundin")}"); seen.close(); hidden.close()
+    }
+    @Test fun sameFileTwice() {
+        val i = handedOn(opened()); val a = kontor(i); chooser(); a.hide().comesBackWith(handedOn(opened())); rest(); val s = state(); tap(hasText("Abbrechen")); rest(20); say("same file twice: $s; after Abbrechen ${state()}"); a.close()
+    }
+    @Test fun secondWhileOpen() {
+        val a = kontor(handedOn(opened(file("eins")))); chooser(); a.hide().comesBackWith(handedOn(opened(file("zwei")))); rest(20); val s = "${state()} eins ${shown("eins")} zwei ${shown("zwei")}"
+        tap(hasText("Abbrechen")); rest(20); say("second while the chooser is open: $s; after Abbrechen ${state()}; toast ${ShadowToast.getTextOfLatestToast()}"); a.close()
+    }
+    @Test fun slowThenQuick() {
+        val a = kontor(handedOn(opened(file("langsam", 2500)))); rest(6); a.hide().comesBackWith(handedOn(opened(file("schnell")))); rest(8); val s = "schnell ${shown("schnell")} langsam ${shown("langsam")}"
+        Thread.sleep(2500); rest(20); say("slow first, quick second: $s; later schnell ${shown("schnell")} langsam ${shown("langsam")}"); a.close()
+    }
+    @Test fun brokenWhileOpen() {
+        val a = kontor(handedOn(opened(file("gut")))); chooser(); a.hide().comesBackWith(handedOn(opened(Uri.parse("content://TEST.files/fehlt")))); rest(20)
+        say("unreadable second while the chooser is open: ${state()}, gut ${shown("gut")}, toast ${ShadowToast.getTextOfLatestToast()}")
+        val b = Bundle().also { a.saveInstanceState(it) }; a.close(); died(); val c = again(Intent(Intent.ACTION_MAIN), b); rest(20); say("   ended by Android: ${state()}, gut ${shown("gut")}"); c.close()
+    }
+    @Test fun overADialog() {
+        val a = kontor(); waitFor(hasText("Kunden") and isSelectable()); de.chc.rechnung.domain.RecurringInvoices.lastCreated.value = 2; waitFor(hasText("Wiederkehrende Rechnungen"))
+        a.hide().comesBackWith(handedOn(opened())); rest(20); val s = state(); tap(hasText("Abbrechen")); rest(); say("over a dialog: $s; after Abbrechen ${state()}, the dialog ${shown("Rechnungen zum Prüfen wurden")}"); de.chc.rechnung.domain.RecurringInvoices.lastCreated.value = 0; a.close()
+    }
+    @Test fun refused() {
+        val large = Uri.parse("content://TEST.files/gross"); shadowOf(app.contentResolver).registerInputStreamSupplier(large) { object : InputStream() { var n = 0L; override fun read() = if (n++ < 21L * 1024 * 1024) 65 else -1
+            override fun read(b: ByteArray, o: Int, l: Int) = if (n >= 21L * 1024 * 1024) -1 else { n += l; l } } }
+        val denied = Uri.parse("content://TEST.files/verboten"); shadowOf(app.contentResolver).registerInputStreamSupplier(denied) { throw SecurityException("TEST") }
+        for (u in listOf(Uri.parse("content://TEST.files/fehlt"), large, denied, Uri.parse("file:///sdcard/TEST.csv"), Uri.parse("https://example.com/TEST.csv"))) {
+            died(); ShadowToast.reset(); val i = handedOn(opened(u)); val a = kontor(i); rest(25); val s = "${state()}, toast ${ShadowToast.getTextOfLatestToast()}"
+            ShadowToast.reset(); val b = Bundle().also { a.saveInstanceState(it) }; a.close(); died(); val c = again(i, b); rest(20); say("$u: $s; ended by Android: ${state()}, toast ${ShadowToast.getTextOfLatestToast()}"); c.close()
+        }
+    }
+    @Test fun endedInTheBackgroundThenAFile() {
+        val a = kontor(); tap(hasText("Kunden") and isSelectable()); tap(hasContentDescription("Neuer Kunde")); val f = hasText("Notizen") and hasSetTextAction(); waitFor(f)
+        rule.onNode(f).performScrollTo().performTextInput("TEST halb fertig"); rule.waitForIdle(); a.pause().stop(); val b = Bundle().also { a.saveInstanceState(it) }; a.destroy(); died()
+        val i = handedOn(opened()); val c = Robolectric.buildActivity(MainActivity::class.java, Intent(Intent.ACTION_MAIN)).create(b).start().restoreInstanceState(b).postCreate(b).newIntent(i).resume().visible(); rest(30)
+        val s = state(); tap(hasText("Abbrechen")); rest(20); say("ended in the background with input, then a file: $s; after Abbrechen input ${shown("TEST halb fertig")}, offered ${shown("nicht gespeichert")}/${shown("Angefangen")}"); c.close()
+    }
+    @Test fun endedAfterWeiter() {
+        val i = handedOn(opened()); val a = kontor(i); chooser(); tap(hasText("Weiter")); waitFor(hasText("Welche Spalte enthält was?", substring = true)); val b = Bundle().also { a.saveInstanceState(it) }; a.close(); died()
+        val c = again(i, b); rest(30); say("ended after Weiter (table): ${state()}, page ${page()}"); c.close()
+    }
+    @Test fun scannerClosedAndBackground() {
+        fun scan() = Robolectric.buildActivity(ScannerHandoverActivity::class.java, Intent(ScannerHandover.ACTION).putExtra(ScannerHandover.EXTRA_JSON,
+            ScannerHandover(ScannerHandover.Art.KUNDEN, customers = listOf(ScannerHandover.Party("TEST Anna", "Birkenweg 3", "12345", "TEST-Dorf"))).toJson())).create().get().let { shadowOf(it).nextStartedActivity }
+        val i = scan(); val a = kontor(i); rest(25); say("scanner, closed: ${state()}, list ${shown("Kundenliste_Scanner")}, new task ${i.flags and Intent.FLAG_ACTIVITY_NEW_TASK != 0}"); tap(hasText("Abbrechen")); rest(); a.hide()
+        val j = scan(); val b = kontor(j); rest(25); say("scanner, Kontor in the background: ${state()}, list ${shown("Kundenliste_Scanner")}"); tap(hasText("Abbrechen")); rest(); b.close(); a.restart().start().resume(); rest(20); say("   own window afterwards: ${state()}"); a.close()
+    }
+    @Test fun againAtOnce() {
+        val a = kontor(); waitFor(hasText("Kunden") and isSelectable()); val i = handedOn(opened())
+        rule.runOnUiThread { IncomingFiles.offer(i) }; rule.waitUntil(5000) { IncomingFiles.uri.value == null }; IncomingFiles.offer(i); rest(25); say("same file again right after it was taken: ${state()}"); a.close()
+    }
+    @Test fun recordWithInput() {
+        val id = offer(); val a = kontor(); tap(hasText("Kunden") and isSelectable()); tap(hasContentDescription("Neuer Kunde")); val f = hasText("Notizen") and hasSetTextAction(); waitFor(f)
+        rule.onNode(f).performScrollTo().performTextInput("TEST halb fertig"); a.hide(); OpenRecordActivity.pending.value = C.KIND_OFFER to id; rest(); a.restart().start().resume(); rest(25); val s = "offer ${shown("TEST Kundin")} ${state()}"
+        rule.runOnUiThread { a.get().onBackPressedDispatcher.onBackPressed() }; rest(20); say("record while a form has input: $s; back: input ${shown("TEST halb fertig")}"); a.close()
+    }
+}
+@RunWith(AndroidJUnit4::class) @Config(sdk = [26], qualifiers = "w360dp-h740dp-xhdpi") class OpenedFileBreakAndroid8Test : OpenedFileBreak()
+@RunWith(AndroidJUnit4::class) @Config(sdk = [28], qualifiers = "w360dp-h740dp-xhdpi") class OpenedFileBreakAndroid9Test : OpenedFileBreak()
+@RunWith(AndroidJUnit4::class) @Config(sdk = [29], qualifiers = "w360dp-h740dp-xhdpi") class OpenedFileBreakAndroid10Test : OpenedFileBreak()
+@RunWith(AndroidJUnit4::class) @Config(sdk = [34], qualifiers = "w360dp-h740dp-xhdpi") class OpenedFileBreakAndroid14Test : OpenedFileBreak()
+@RunWith(AndroidJUnit4::class) @Config(sdk = [34], qualifiers = "w360dp-h740dp-xhdpi") class OpenedFileBreakSetupSetupTest : OpenedFileBase() {
+    @Test fun firstSetupThenEnded() {
+        app.getSharedPreferences("erster_start", android.content.Context.MODE_PRIVATE).edit().clear().commit()
+        val i = handedOn(opened()); val a = kontor(i); noChooser(); val w = IncomingFiles.uri.value != null
+        val b = Bundle().also { a.saveInstanceState(it) }; a.pause().stop().destroy(); IncomingFiles.uri.value = null
+        val c = Robolectric.buildActivity(MainActivity::class.java, i).setup(b); noChooser(); val w2 = IncomingFiles.uri.value != null; c.pause().stop().destroy(); ErsterStart.finish(app)
+        val d = kontor(); repeat(30) { rule.waitForIdle(); Thread.sleep(50) }
+        File(System.getenv("ZOUT")!!).appendText("34 first setup: waiting $w; ended by Android: waiting $w2, chooser after the setup ${count("Datei übernehmen")}\n"); d.close()
+    }
+}

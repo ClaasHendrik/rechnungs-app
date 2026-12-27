@@ -1,0 +1,93 @@
+26 consent page: chooser 0, waiting true, record null; ended by Android, then agreed: chooser 0, waiting false, record null
+26 same file again right after it was taken: chooser 1, waiting true, record null
+26 consent page: chooser 0, waiting true, record null; agreed: chooser 1, waiting false, record null
+26 over a dialog: chooser 1, waiting false, record null; after Abbrechen chooser 0, waiting false, record null, the dialog 1
+26 record and file at once: hidden chooser 0, waiting true, record (offer, 1); seen chooser 1, waiting false, record null, offer page 2
+26    after Abbrechen chooser 0, waiting false, record null, offer page 2
+26 slow first, quick second: schnell 1 langsam 0; later schnell 0 langsam 1
+26 same file twice: chooser 1, waiting false, record null; after Abbrechen chooser 0, waiting false, record null
+26 record while a form has input: offer 2 chooser 0, waiting false, record null; back: input 1
+26 scanner, closed: chooser 1, waiting false, record null, list 1, new task false
+26 scanner, Kontor in the background: chooser 1, waiting false, record null, list 1
+26    own window afterwards: chooser 0, waiting false, record null
+26 content://TEST.files/fehlt: chooser 0, waiting false, record null, toast Die Datei konnte nicht gelesen werden (oder ist größer als 20 MB).; ended by Android: chooser 0, waiting false, record null, toast null
+26 content://TEST.files/gross: chooser 0, waiting false, record null, toast Die Datei konnte nicht gelesen werden (oder ist größer als 20 MB).; ended by Android: chooser 0, waiting false, record null, toast null
+26 content://TEST.files/verboten: chooser 0, waiting false, record null, toast Die Datei konnte nicht gelesen werden (oder ist größer als 20 MB).; ended by Android: chooser 0, waiting false, record null, toast null
+26 file:///sdcard/TEST.csv: chooser 0, waiting false, record null, toast Diese Datei kann nicht übernommen werden. Bitte über „Teilen“ aus der anderen App senden.; ended by Android: chooser 0, waiting false, record null, toast null
+26 https://example.com/TEST.csv: chooser 0, waiting false, record null, toast Diese Datei kann nicht übernommen werden. Bitte über „Teilen“ aus der anderen App senden.; ended by Android: chooser 0, waiting false, record null, toast null
+26 unreadable second while the chooser is open: chooser 1, waiting false, record null, gut 1, toast Die Datei konnte nicht gelesen werden (oder ist größer als 20 MB).
+26    ended by Android: chooser 0, waiting false, record null, gut 0
+26 e-invoice window 1; ended by Android: window 0, chooser 0, waiting false, record null, page [Ihr Betrieb, Sonntag, 27. Dezember 2026 · Nächste Rechnungsnummer: 2026-001, Neue Rechnung, Zahlung erfassen, Neues Angebot, Neuer Kunde, Neuer Auftrag, To Do, Datensicherung ist noch nicht eingerichtet. Tippen zum Einrichten.]
+26 ended after Weiter (table): chooser 0, waiting false, record null, page [Aus Excel oder CSV übernehmen, Wählen Sie eine Excel-Datei (.xlsx) oder eine CSV-Datei. In der ersten Zeile sollten die Spaltennamen stehen, darunter ein Eintrag je Zeile, zum Beispiel:, Name · Straße · PLZ · Ort · E-Mail · Telefon · Kundennummer, Im nächsten Schritt prüfen Sie, welche Spalte was enthält. Bevor etwas gespeichert wird, sehen Sie jede Zeile. Was es schon gibt, wird nicht überschrieben., Datei wählen, Kunden übernehmen, Start, Rechnungen, Kunden]
+26 ended in the background with input, then a file: chooser 1, waiting false, record null; after Abbrechen input 0, offered 1/1
+26 second while the chooser is open: chooser 1, waiting false, record null eins 0 zwei 1; after Abbrechen chooser 0, waiting false, record null; toast null
+28 consent page: chooser 0, waiting true, record null; ended by Android, then agreed: chooser 0, waiting false, record null
+28 same file again right after it was taken: chooser 1, waiting true, record null
+28 consent page: chooser 0, waiting true, record null; agreed: chooser 1, waiting false, record null
+28 over a dialog: chooser 1, waiting false, record null; after Abbrechen chooser 0, waiting false, record null, the dialog 1
+28 record and file at once: hidden chooser 0, waiting true, record (offer, 1); seen chooser 1, waiting false, record null, offer page 2
+28    after Abbrechen chooser 0, waiting false, record null, offer page 2
+28 slow first, quick second: schnell 1 langsam 0; later schnell 0 langsam 1
+28 same file twice: chooser 1, waiting false, record null; after Abbrechen chooser 0, waiting false, record null
+28 record while a form has input: offer 2 chooser 0, waiting false, record null; back: input 1
+28 scanner, closed: chooser 1, waiting false, record null, list 1, new task false
+28 scanner, Kontor in the background: chooser 1, waiting false, record null, list 1
+28    own window afterwards: chooser 0, waiting false, record null
+28 content://TEST.files/fehlt: chooser 0, waiting false, record null, toast Die Datei konnte nicht gelesen werden (oder ist größer als 20 MB).; ended by Android: chooser 0, waiting false, record null, toast null
+28 content://TEST.files/gross: chooser 0, waiting false, record null, toast Die Datei konnte nicht gelesen werden (oder ist größer als 20 MB).; ended by Android: chooser 0, waiting false, record null, toast null
+28 content://TEST.files/verboten: chooser 0, waiting false, record null, toast Die Datei konnte nicht gelesen werden (oder ist größer als 20 MB).; ended by Android: chooser 0, waiting false, record null, toast null
+28 file:///sdcard/TEST.csv: chooser 0, waiting false, record null, toast Diese Datei kann nicht übernommen werden. Bitte über „Teilen“ aus der anderen App senden.; ended by Android: chooser 0, waiting false, record null, toast null
+28 https://example.com/TEST.csv: chooser 0, waiting false, record null, toast Diese Datei kann nicht übernommen werden. Bitte über „Teilen“ aus der anderen App senden.; ended by Android: chooser 0, waiting false, record null, toast null
+28 unreadable second while the chooser is open: chooser 1, waiting false, record null, gut 1, toast Die Datei konnte nicht gelesen werden (oder ist größer als 20 MB).
+28    ended by Android: chooser 0, waiting false, record null, gut 0
+28 e-invoice window 1; ended by Android: window 0, chooser 0, waiting false, record null, page [Ihr Betrieb, Sonntag, 27. Dezember 2026 · Nächste Rechnungsnummer: 2026-001, Neue Rechnung, Zahlung erfassen, Neues Angebot, Neuer Kunde, Neuer Auftrag, To Do, Datensicherung ist noch nicht eingerichtet. Tippen zum Einrichten.]
+28 ended after Weiter (table): chooser 0, waiting false, record null, page [Aus Excel oder CSV übernehmen, Wählen Sie eine Excel-Datei (.xlsx) oder eine CSV-Datei. In der ersten Zeile sollten die Spaltennamen stehen, darunter ein Eintrag je Zeile, zum Beispiel:, Name · Straße · PLZ · Ort · E-Mail · Telefon · Kundennummer, Im nächsten Schritt prüfen Sie, welche Spalte was enthält. Bevor etwas gespeichert wird, sehen Sie jede Zeile. Was es schon gibt, wird nicht überschrieben., Datei wählen, Kunden übernehmen, Start, Rechnungen, Kunden]
+28 ended in the background with input, then a file: chooser 1, waiting false, record null; after Abbrechen input 0, offered 1/1
+28 second while the chooser is open: chooser 1, waiting false, record null eins 0 zwei 1; after Abbrechen chooser 0, waiting false, record null; toast null
+29 consent page: chooser 0, waiting true, record null; ended by Android, then agreed: chooser 0, waiting false, record null
+29 same file again right after it was taken: chooser 1, waiting true, record null
+29 consent page: chooser 0, waiting true, record null; agreed: chooser 1, waiting false, record null
+29 over a dialog: chooser 1, waiting false, record null; after Abbrechen chooser 0, waiting false, record null, the dialog 1
+29 record and file at once: hidden chooser 0, waiting true, record (offer, 1); seen chooser 1, waiting false, record null, offer page 2
+29    after Abbrechen chooser 0, waiting false, record null, offer page 2
+29 slow first, quick second: schnell 1 langsam 0; later schnell 0 langsam 1
+29 same file twice: chooser 1, waiting false, record null; after Abbrechen chooser 0, waiting false, record null
+29 record while a form has input: offer 2 chooser 0, waiting false, record null; back: input 1
+29 scanner, closed: chooser 1, waiting false, record null, list 1, new task false
+29 scanner, Kontor in the background: chooser 1, waiting false, record null, list 1
+29    own window afterwards: chooser 0, waiting false, record null
+29 content://TEST.files/fehlt: chooser 0, waiting false, record null, toast Die Datei konnte nicht gelesen werden (oder ist größer als 20 MB).; ended by Android: chooser 0, waiting false, record null, toast null
+29 content://TEST.files/gross: chooser 0, waiting false, record null, toast Die Datei konnte nicht gelesen werden (oder ist größer als 20 MB).; ended by Android: chooser 0, waiting false, record null, toast null
+29 content://TEST.files/verboten: chooser 0, waiting false, record null, toast Die Datei konnte nicht gelesen werden (oder ist größer als 20 MB).; ended by Android: chooser 0, waiting false, record null, toast null
+29 file:///sdcard/TEST.csv: chooser 0, waiting false, record null, toast Diese Datei kann nicht übernommen werden. Bitte über „Teilen“ aus der anderen App senden.; ended by Android: chooser 0, waiting false, record null, toast null
+29 https://example.com/TEST.csv: chooser 0, waiting false, record null, toast Diese Datei kann nicht übernommen werden. Bitte über „Teilen“ aus der anderen App senden.; ended by Android: chooser 0, waiting false, record null, toast null
+29 unreadable second while the chooser is open: chooser 1, waiting false, record null, gut 1, toast Die Datei konnte nicht gelesen werden (oder ist größer als 20 MB).
+29    ended by Android: chooser 0, waiting false, record null, gut 0
+29 e-invoice window 1; ended by Android: window 0, chooser 0, waiting false, record null, page [Ihr Betrieb, Sonntag, 27. Dezember 2026 · Nächste Rechnungsnummer: 2026-001, Neue Rechnung, Zahlung erfassen, Neues Angebot, Neuer Kunde, Neuer Auftrag, To Do, Datensicherung ist noch nicht eingerichtet. Tippen zum Einrichten.]
+29 ended after Weiter (table): chooser 0, waiting false, record null, page [Aus Excel oder CSV übernehmen, Wählen Sie eine Excel-Datei (.xlsx) oder eine CSV-Datei. In der ersten Zeile sollten die Spaltennamen stehen, darunter ein Eintrag je Zeile, zum Beispiel:, Name · Straße · PLZ · Ort · E-Mail · Telefon · Kundennummer, Im nächsten Schritt prüfen Sie, welche Spalte was enthält. Bevor etwas gespeichert wird, sehen Sie jede Zeile. Was es schon gibt, wird nicht überschrieben., Datei wählen, Kunden übernehmen, Start, Rechnungen, Kunden]
+29 ended in the background with input, then a file: chooser 1, waiting false, record null; after Abbrechen input 0, offered 1/1
+29 second while the chooser is open: chooser 1, waiting false, record null eins 0 zwei 1; after Abbrechen chooser 0, waiting false, record null; toast null
+34 consent page: chooser 0, waiting true, record null; ended by Android, then agreed: chooser 0, waiting false, record null
+34 same file again right after it was taken: chooser 1, waiting true, record null
+34 consent page: chooser 0, waiting true, record null; agreed: chooser 1, waiting false, record null
+34 over a dialog: chooser 1, waiting false, record null; after Abbrechen chooser 0, waiting false, record null, the dialog 1
+34 record and file at once: hidden chooser 0, waiting true, record (offer, 1); seen chooser 1, waiting false, record null, offer page 2
+34    after Abbrechen chooser 0, waiting false, record null, offer page 2
+34 slow first, quick second: schnell 1 langsam 0; later schnell 0 langsam 1
+34 same file twice: chooser 1, waiting false, record null; after Abbrechen chooser 0, waiting false, record null
+34 record while a form has input: offer 2 chooser 0, waiting false, record null; back: input 1
+34 scanner, closed: chooser 1, waiting false, record null, list 1, new task false
+34 scanner, Kontor in the background: chooser 1, waiting false, record null, list 1
+34    own window afterwards: chooser 0, waiting false, record null
+34 content://TEST.files/fehlt: chooser 0, waiting false, record null, toast Die Datei konnte nicht gelesen werden (oder ist größer als 20 MB).; ended by Android: chooser 0, waiting false, record null, toast null
+34 content://TEST.files/gross: chooser 0, waiting false, record null, toast Die Datei konnte nicht gelesen werden (oder ist größer als 20 MB).; ended by Android: chooser 0, waiting false, record null, toast null
+34 content://TEST.files/verboten: chooser 0, waiting false, record null, toast Die Datei konnte nicht gelesen werden (oder ist größer als 20 MB).; ended by Android: chooser 0, waiting false, record null, toast null
+34 file:///sdcard/TEST.csv: chooser 0, waiting false, record null, toast Diese Datei kann nicht übernommen werden. Bitte über „Teilen“ aus der anderen App senden.; ended by Android: chooser 0, waiting false, record null, toast null
+34 https://example.com/TEST.csv: chooser 0, waiting false, record null, toast Diese Datei kann nicht übernommen werden. Bitte über „Teilen“ aus der anderen App senden.; ended by Android: chooser 0, waiting false, record null, toast null
+34 unreadable second while the chooser is open: chooser 1, waiting false, record null, gut 1, toast Die Datei konnte nicht gelesen werden (oder ist größer als 20 MB).
+34    ended by Android: chooser 0, waiting false, record null, gut 0
+34 e-invoice window 1; ended by Android: window 0, chooser 0, waiting false, record null, page [Ihr Betrieb, Sonntag, 27. Dezember 2026 · Nächste Rechnungsnummer: 2026-001, Neue Rechnung, Zahlung erfassen, Neues Angebot, Neuer Kunde, Neuer Auftrag, To Do, Datensicherung ist noch nicht eingerichtet. Tippen zum Einrichten.]
+34 ended after Weiter (table): chooser 0, waiting false, record null, page [Aus Excel oder CSV übernehmen, Wählen Sie eine Excel-Datei (.xlsx) oder eine CSV-Datei. In der ersten Zeile sollten die Spaltennamen stehen, darunter ein Eintrag je Zeile, zum Beispiel:, Name · Straße · PLZ · Ort · E-Mail · Telefon · Kundennummer, Im nächsten Schritt prüfen Sie, welche Spalte was enthält. Bevor etwas gespeichert wird, sehen Sie jede Zeile. Was es schon gibt, wird nicht überschrieben., Datei wählen, Kunden übernehmen, Start, Rechnungen, Kunden]
+34 ended in the background with input, then a file: chooser 1, waiting false, record null; after Abbrechen input 0, offered 1/1
+34 second while the chooser is open: chooser 1, waiting false, record null eins 0 zwei 1; after Abbrechen chooser 0, waiting false, record null; toast null
+34 first setup: waiting true; ended by Android: waiting false, chooser after the setup 0

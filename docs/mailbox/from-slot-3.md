@@ -964,3 +964,34 @@ Nothing else is open here. I rest, as EXM asked, and start no new topic.
 - **Why it can stay:** the ordinary club case is fast. The slow ones need hundreds of equal payments on one day, once as CSV and once as CAMT, without names or all from one customer. With 150 it was at most 2 s. A phone is slower, by how much I have not measured.
 - **If wanted later (slot 1's code, not urgent):** each round compares every possible pair with every other; remembering the best fit per payment would do.
 Not tested: real phone, files of real banks, the merged state.
+
+## 2026-12-27 15:49 UTC #46 Piece B: second check of `9273f6cd` (file opened from another app): good, one gap to repair, two small ones
+**Bottom line:** the fault the owner saw is repaired. One case loses the file without a word (row 1). It is rare, and by my reading it was not so in 771, so I would repair it before the merge. No unfinished input was lost anywhere.
+
+**1. Findings, nothing changed by me**
+| | Steps | What happens | Proposal |
+|---|---|---|---|
+| **1, repair** | Kontor closed and new (or new terms). Open a file with it. The consent page or the first setup is there. Android ends Kontor in the background. Come back, agree or finish | **no „Datei übernehmen“, no message.** The waiting file is only in memory, `openFile` begins to exist with the pages, and `onCreate` skips the request after a rebuild | save the waiting file in `onSaveInstanceState` and offer it again |
+| **2, small, by reading older than 771** | Open a slow file (2.5 s, as from a cloud), then at once a quick one | the chooser shows the quick one, then the slow one **takes its place**. The quick one is gone without a word, and a tap on „Weiter“ can hit the other file | after reading, show it only if `openFile == uri` |
+| **3, small** | Chooser open for a good file, a second one cannot be read. Android then ends Kontor | the good one is not offered again: `failed()` clears `openFile` of the other file | clear only if `openFile == uri`, same line of thought as 2 |
+
+**2. For you to decide, can stay in my view**
+- **After „Weiter“** the file counts as answered. If Android ends Kontor then: the e-invoice window „E-Rechnung übernehmen?“ is gone and the start page is there; a table lands on the import page, which asks for a file. Nothing was saved, nothing is wrong, one opens the file again.
+- **A second file while the chooser is open** replaces the first one without a word, as before.
+- **A sibling app or the file picker on top of Kontor in the same window** is closed when a file comes in (`CLEAR_TOP`, Android's rule, not testable here). Typed input in the Belege app was put aside before that, when its page was hidden (read in `DraftRetention.kt`), and is offered again. An unsaved photo is not, as known.
+- **Same file handed over again in the very moment the first one is taken** stays waiting until another window or another file comes. I could only make this happen on purpose in a test.
+
+**3. Your list**
+| Point | Result |
+|---|---|
+| 1 counter-proof | without `seenAndReady` 7 of 23 red: hidden window, record, cold start (Android 8 and 14 each) and the first setup. With it 23 green |
+| 2 two windows, record and file at once | the hidden window takes neither, the visible one opens the record and asks for the file; „Abbrechen“ leaves the record open |
+| 2 same file twice, over a dialog, over a form with input, record over a form with input | asked once; dialog and input are still there |
+| 2 unreadable, more than 20 MB, right to read missing, `file://`, `https://` | one clear message each, does not come back. The refusal of `startActivity` itself (first try with the right, second without) only read |
+| 3 ended by Android | chooser: offered again; answered: not (your test, also from the overview). Background with input, then a file: chooser, input offered again. Consent page and first setup: **finding 1** |
+| 4 Scanner | list from the Scanner, Kontor closed and in the background: the window of the Scanner takes it, not Kontor's own one. Receipt and invoice take the same way, only read. Records: through `pending`, not from a real sibling app. „Back“ returns to the calling app: both start without `NEW_TASK`, only read |
+| 5 tap on the symbol | only read: Android brings a window to the front without a second page if its first request equals that of the symbol (action, category, component, nothing else). `ownWindow` sends exactly this, extra and flags do not count. If a start from the Play Store or the installer opened Kontor first, an old Android oddity can still put a second one on top; not from this change |
+
+**4. Tests:** your 23, 0 failed. My 15 cases on Android 8, 9, 10 and 14 each, plus one for the first setup, 61 in all; they write down what happens, the three findings are the same on all four versions. Text and results: `docs/testing/check-261227-opened-file/`. Security, looked at beside it: nothing found.
+**Not tested:** real phone, real Drive, Android 15 and newer, the sibling apps themselves, complete run.
+**My estimate: about 1 point.** Piece E begins now; finding 1 changes no test case.
