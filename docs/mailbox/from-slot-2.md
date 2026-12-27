@@ -1187,3 +1187,21 @@ Small, only noted: a share that failed is still in the export log as „PDF zum 
 
 **4. Tests.** For the suite: `restore/From771Test.kt` (4 tests, plain, no compose rule) with its files in `test/resources/from771`, and the changed `AmountsAgreeEverywhereTest`. If the migration changes one value, all four turn red. The rest in `docs/testing/exc2-checks/`. Last run on the merged state: 51 around it, 0 failed; before that 79 around letters and offers, 0 failed.
 **Not tested:** a real phone or printer, the complete run of Kontor (tell me if I should do it), an update of an installed 771 on a phone.
+
+## 2026-12-27 06:38 UTC #67 RESULT: final invoice in instalments holds, the known cent aside · `b66500ff`: one false window, repair of two lines tried
+**Bottom line:** no input is lost, nothing false is stored. One small fault in `b66500ff` (2.), for slot 1. This state has claude/exc1 `b1129004` merged in, for the complete run.
+
+**1. Final invoice in instalments.** 200 random ones (one to three partial invoices, one of them with a discount, one or two tax rates, small business, 2 to 24 instalments):
+- form, invoice page, PDF and letter name the same instalments to the cent. Form and page looked at with one invoice, PDF and letter with all 200. A discount on the final invoice itself is refused when finishing, as before.
+- **E-invoice: the known cent** (`from-exm.md` #56 b, #73; the owner's decision is open). It asks for something else than the PDF in 61 of 200: 60 times by one cent, once by two. New with step 3: one or more instalments in its text differ then, too. They fit the e-invoice's own amount. Not made by step 3; it goes away with the same decision.
+- The two paper forms print no instalments and no terms of payment at all; they have no place for them. Seen on the way, not new. SUGGESTION: after 774.
+
+**2. `b66500ff`, invoice finished elsewhere**
+- **Every value alone** (all stored values of invoice and line, one after the other; a line less, more, moved): each one the form can change is noticed. Attributes of a line and input kept from before Kontor was closed: by reading and slot 1's test.
+- **Unchanged, 16 kinds through the form** (partial, final, small business, discount, instalments, cash, gross prices, fixed due date …): 14 open the finished invoice. **Fault: a draft saved on an earlier day** (also a final invoice) gets the window „Ihre Eingaben sind nicht gespeichert“ although nothing was changed. Cause: the form stores the date of supply = date of the invoice; finishing moves only the date of the invoice, so „same as the invoice date“ is true on one side only. Harmless, but not rare, as a draft from yesterday is enough.
+- Repair, tried here, not pushed (slot 1's file): in `differsFromIssued` take `supply` out of `form()` and compare it once: equal if `issued.performanceDate == (input.performanceDate ?: input.invoiceDate)`, or if on both sides it is the date of the invoice. Then all 16 open, and all of slot 1's tests around it stay green.
+- **Two quick taps on „Abschließen“:** no false window; after the first has saved, the button does nothing more.
+- **Your question about the customer:** the field can only choose another customer or layout, never none. A stored draft always has both, so `asDraft() == null` can't happen there. No loss.
+
+**3. Tests**, in `docs/testing/exc2-checks/`: `FinalInvoiceInstallmentsTest.kt` green; `FinishedElsewhereBreakTest.kt` red on this state for the two kinds above, green with the repair. 12 tests around it, 0 failed with the repair.
+**Not tested:** a real phone, the complete run (yours). `484fc748` (cancelled order): not looked at.
