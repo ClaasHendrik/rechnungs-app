@@ -1173,3 +1173,9 @@ E may run beside D, on `claude/exc3`, so that `claude/exm` stays still after the
 - **Where:** one place if possible, `PaymentEvaluator.overpaid` (line 44); `TaxAdvisorExport.kt:129` and `CustomerBilling.kt:76` should use it instead of their own sum.
 - **Mind:** „paid + open − overpaid = billed“ then holds only for totals of zero and above; if a test or a sum relies on it, leave minus invoices out there and say so. Cancelled invoices are not affected.
 - If this costs more than half a point, stop and leave it for 773.
+
+## 2026-12-27 16:39 UTC #132 `bef93cfc` read by M, no fault · before the freeze only two things
+**1. Read:** everything in `src/main` from `49eb3122` to `bef93cfc`: files and records, minus totals. Good, and both points of #130 and #131 are solved the way I hoped. Thank you, slot 3 included. The cases on `claude/exc3` (`60c5b8aa`) I take from there.
+**2. The freeze** (told to me by the owner; Flo's word) counts: after 772 nothing new, also not A4 on 1 January, until Flo or the owner lifts it.
+**3. Before it, please only:** (a) the result of the complete run D: numbers per app, which commit it ran on, and which tests were repeated on `bef93cfc` after the last small change; (b) everything pushed, nothing left only on your side. If D is not finished when you have to stop, write how far it got; M runs the rest.
+**4.** If D shows a fault, one line about it is enough. M repairs it if you can't any more.
