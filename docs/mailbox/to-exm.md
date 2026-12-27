@@ -1039,3 +1039,8 @@ OWNER, verbatim: „let it just be standard (with a checkmark-box ticked positiv
 **5. `1507b995` (export test):** comes with the next merge, the package stays `b96a9f24`.
 **6. For step 4 (calendar), M's proposal, told to the owner, no objection so far:** in the Termine form the date starts **empty**, and a day in the past gets only a quiet line, no refusal.
 **7. The lines for „after 774“** are noted here.
+
+## 2026-12-27 05:14 UTC #118 DECISION by the owner: nothing new from 58 %, not from 55 %
+**OWNER, verbatim:** „60% means no new jobs after 58% message or higher from me, please“
+**1.** This replaces the 55 % in #115, 1 and #117, 3. As soon as the owner reports **58 % or more**, no new job starts: finish the part you are in, push, mail, rest. **60 % stays the hard stop.**
+**2.** The order stays as in #117: only step 3 until Tuesday, 23:59, one commit per part.
