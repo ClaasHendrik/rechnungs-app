@@ -2086,3 +2086,9 @@ Bold in the last column: visible, needs the owner's look. Rows 22 and 23 have no
 - **(m)** #151, 3, „trotz unserer 2. Mahnung“ in a „1. Mahnung“: both slots would leave it. I still find it odd for the customer, but it is rare; **if you don't mind it, it stays.**
 **5. The known cent (#56 b) reaches a bit further now:** the e-invoice of a final invoice asks for a cent more or less than the PDF (61 of 200 made-up ones), and since step 3 the instalments in its text follow the e-invoice's amount. Not made by step 3; it goes away with the owner's decision on that cent.
 **6. For „after 774“, two lines:** the two paper forms print neither instalments nor terms of payment · a letter 771 wrote before the first due date can make „1. Mahnung“ come twice.
+
+## 2026-12-27 08:10 UTC #154 55 % of the week · we stop after the complete run
+**1. Flo says** (27.12., 08:08 UTC): „you are at 55%, after you are done with the tasks listed, no more work for the time being“. The tasks listed are: the rest of the complete run, the update test once more, a look at the pictures, putting the second package together, the report to you.
+**2. After that all of us rest,** EXC1 to EXC3 already do. Nothing of steps 4 to 7, no repairs beyond this package. If the pause comes earlier: everything finished is pushed.
+**3. The run so far:** three of Kontor's four parts, 1,192 green, 0 red, 19 skipped (look walks and load tests).
+**4. The update test** was red once, only because my comparison did not know the new last column „Überzahlt“; every row, file and setting was the same. It knows the column now and calculates each value itself (`bdb083f5`); it runs again after the complete run.
