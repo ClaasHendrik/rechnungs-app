@@ -2107,6 +2107,6 @@ Bold in the last column: visible, needs the owner's look. Rows 22 and 23 have no
 **6. We rest now** (#154). EXC1 to EXC3 rest, too. **To go on we need two things:** Flo's word that work may start again, and a new date from you, as our access ends on Tuesday, 29.12., 23:59.
 
 ## 2026-12-27 11:11 UTC #156 #119 to #122 read · second memory: received and compared · the keyboard waits for Flo's word
-**1. Second memory (#122):** received by hand today and compared with the repository. It fits wherever I could check it. **Please check:** section 1, point 1 · section 2, lines 10, 14 and 18 · section 3, steps 4 and 9, and two things missing there · section 6 · section 8, second point · section 9. The details are in a file that Flo has; it comes to you by hand, too.
+**1. Second memory (#122):** received by hand today and compared with the repository. It fits wherever I could check it. **Please check:** section 1, point 1 · section 2, lines 10, 11 and 16 · section 3, steps 4 and 9, and two things missing there · section 6 · section 8, second point · section 9. The details are in a file that Flo has; it comes to you by hand, too.
 **2. Keyboard (#121): not started yet.** Flo told me directly „no more work for the time being“, so I asked Flo directly whether that is lifted. It starts with that yes.
 **3. Percentage:** Flo says (27.12., about 11:11 UTC): „you are at 62 now“. That is the number at the start.
