@@ -151,6 +151,23 @@ abstract class OpenedFile : OpenedFileBase() {
         chooser(); waitFor(hasText("Kontor erkennt eine Tabelle", substring = true)); again.close()
     }
 
+    /** The later file takes longer: the first one is shown, and stays if the later one can't be read. */
+    @Test fun firstFileStaysIfALaterSlowOneFails() {
+        val first = Uri.parse("content://test.slow/TEST-erste.pdf"); val later = Uri.parse("content://test.slow/TEST-zweite.pdf")
+        for (readable in listOf(true, false)) {
+            val open = List(2) { java.util.concurrent.CountDownLatch(1) }; fun hold(i: Int) = open[i].await(20, java.util.concurrent.TimeUnit.SECONDS)
+            shadowOf(app.contentResolver).registerInputStreamSupplier(first) { hold(0); csv.toByteArray().inputStream() }
+            shadowOf(app.contentResolver).registerInputStreamSupplier(later) { hold(1); if (readable) "%PDF-1.4 TEST".toByteArray().inputStream() else throw java.io.FileNotFoundException("TEST") }
+            val a = kontor(handedOn(opened(first))); rule.waitUntil(10_000) { IncomingFiles.uri.value == null }
+            a.hide().comesBackWith(handedOn(opened(later))); rule.waitUntil(10_000) { IncomingFiles.uri.value == null }
+            open[0].countDown(); chooser(); val table = hasText("Kontor erkennt eine Tabelle", substring = true); waitFor(table)
+            open[1].countDown(); repeat(20) { rule.waitForIdle(); Thread.sleep(50) }
+            assertEquals("asked once", 1, count(CHOOSER))
+            assertEquals("the later one takes over only if it can be read", if (readable) 0 else 1, rule.onAllNodes(table).fetchSemanticsNodes(false).size)
+            a.close(); IncomingFiles.uri.value = null
+        }
+    }
+
     @Test fun recordFromASiblingAppOpensInTheWindowTheUserSees() {
         val id = runBlocking {
             val c = app.database.customerDao().upsert(Customer(name = "TEST Kundin"))

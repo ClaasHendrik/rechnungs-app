@@ -189,7 +189,7 @@ private fun CustomerHistorySummaryCard(s: CustomerBilling.Summary) {
                 s.totalOverdue,
                 if (s.totalOverdue.signum() > 0) colorOverdue else colorMuted
             )
-            // 772: without it „Bezahlt“ and „Offen“ would not add up to „Abgerechnet“.
+            // 772: without it „Bezahlt“ and „Offen“ would not add up to „Abgerechnet“ (as long as there is no return).
             if (s.totalOverpaid.signum() > 0) Text("Überzahlt: ${historyEur.format(s.totalOverpaid)}", style = MaterialTheme.typography.bodyMedium)
             val extra = listOfNotNull(
                 s.draftCount.takeIf { it > 0 }?.let { if (it == 1) "1 Entwurf" else "$it Entwürfe" },

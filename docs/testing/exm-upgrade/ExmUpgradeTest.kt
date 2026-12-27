@@ -81,7 +81,7 @@ private fun withoutOverpaid(k: String, s: String, problems: MutableList<String>)
     return l.mapIndexed { i, line ->
         if (line.isBlank()) return@mapIndexed line
         val end = line.trimEnd(); val c = end.split(";").takeLast(5) // Brutto, Bezahlt, Offen, Letzte Zahlung, Überzahlt
-        if (i > 0) { val more = if (end.split(";")[3].startsWith("Storn")) 0L else (cents(c[1]) - cents(c[0])).coerceAtLeast(0)
+        if (i > 0) { val more = if (end.split(";")[3].startsWith("Storn") || cents(c[0]) < 0) 0L else (cents(c[1]) - cents(c[0])).coerceAtLeast(0)
             if (cents(c[4]) != more) problems += "$k: Überzahlt ${c[4]} instead of $more cents in ${end.take(60)}" }
         end.substringBeforeLast(";") + line.substring(end.length)
     }.joinToString("\n")

@@ -36,7 +36,7 @@ object CustomerBilling {
         val totalOutstanding: BigDecimal,
         val totalOverdue: BigDecimal,
         val overdueCount: Int,
-        /** Paid beyond the total, over all finished invoices: totalPaid + totalOutstanding - this = totalBilled. */
+        /** Paid beyond the total, over all finished invoices; without returns totalPaid + totalOutstanding - this = totalBilled. */
         val totalOverpaid: BigDecimal
     )
 

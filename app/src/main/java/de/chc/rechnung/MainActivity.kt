@@ -204,9 +204,10 @@ internal fun RechnungAppRoot() {
             }
             // ---- Z 749 (M #12): any shared file – Kontor guesses what it is, the user picks where it goes.
             val read = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Default) { de.chc.rechnung.eingang.ui.eingangLesen(uri, name, bytes) }
-            // A slow file must not replace the one opened after it.
-            if (openFile != null && openFile != uri) return@launch
-            openFile = uri
+            // A slow file must not replace the one opened after it. While that one is still being read, it is shown until then:
+            // the later one may turn out unreadable.
+            if (eingangDatei != null && openFile != uri) return@launch
+            if (openFile == null) openFile = uri
             eingangDatei = read
         }
     }
