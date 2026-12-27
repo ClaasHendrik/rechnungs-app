@@ -45,11 +45,13 @@ import org.robolectric.annotation.Config
  * A file opened or shared from another app while Kontor is closed, in the background or has unfinished input: „Datei übernehmen“
  * appears, in Kontor's own window. Up to 771 a hidden Kontor took the file and the user saw nothing. TEST data only.
  */
-abstract class OpenedFile {
+private const val CHOOSER = "Datei übernehmen"
+
+abstract class OpenedFileBase {
     @get:Rule val rule = createMainThreadAndroidComposeRule<ComponentActivity>()
-    private val app get() = ApplicationProvider.getApplicationContext<RechnungApp>()
-    private val uri = Uri.parse("content://com.google.android.apps.docs.storage.legacy/enc=TEST")
-    private val csv = "Name;Straße;PLZ;Ort\r\nTEST Herr Volkmann;Testweg 1;12345;Teststadt\r\n"
+    protected val app get() = ApplicationProvider.getApplicationContext<RechnungApp>()
+    protected val uri = Uri.parse("content://com.google.android.apps.docs.storage.legacy/enc=TEST")
+    protected val csv = "Name;Straße;PLZ;Ort\r\nTEST Herr Volkmann;Testweg 1;12345;Teststadt\r\n"
 
     @Before fun prepare() = runBlocking {
         IncomingFiles.uri.value = null; OpenRecordActivity.pending.value = null
@@ -58,23 +60,26 @@ abstract class OpenedFile {
         shadowOf(app.contentResolver).registerInputStreamSupplier(uri) { csv.toByteArray().inputStream() }
     }
 
-    private fun opened(u: Uri = uri) = Intent(Intent.ACTION_VIEW).setDataAndType(u, "text/csv").addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
-    private fun shared() = Intent(Intent.ACTION_SEND).setType("text/csv").putExtra(Intent.EXTRA_STREAM, uri).addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+    protected fun opened(u: Uri = uri) = Intent(Intent.ACTION_VIEW).setDataAndType(u, "text/csv").addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+    protected fun shared() = Intent(Intent.ACTION_SEND).setType("text/csv").putExtra(Intent.EXTRA_STREAM, uri).addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
     /** The request Kontor's window gets when another app sends [from]. */
-    private fun handedOn(from: Intent): Intent {
+    protected fun handedOn(from: Intent): Intent {
         val door = Robolectric.buildActivity(OpenFileActivity::class.java, from.setClass(app, OpenFileActivity::class.java)).create().get()
         assertTrue("the entrance closes at once", door.isFinishing)
         return shadowOf(door).nextStartedActivity
     }
-    private fun kontor(i: Intent = Intent(Intent.ACTION_MAIN)) = Robolectric.buildActivity(MainActivity::class.java, i).setup()
-    private fun ActivityController<MainActivity>.hide() = apply { rule.waitForIdle(); pause(); stop() }
-    private fun ActivityController<MainActivity>.comesBackWith(i: Intent) = apply { restart(); start(); newIntent(i); resume() }
-    private fun count(text: String) = rule.onAllNodesWithText(text).fetchSemanticsNodes(false).size
-    private fun waitFor(m: SemanticsMatcher) = rule.waitUntil(15_000) { rule.onAllNodes(m).fetchSemanticsNodes(false).isNotEmpty() }
-    private fun chooser() { waitFor(hasText(CHOOSER)); assertEquals("asked once", 1, count(CHOOSER)); assertNull(IncomingFiles.uri.value) }
-    private fun noChooser() { repeat(20) { rule.waitForIdle(); Thread.sleep(50) }; assertEquals(0, count(CHOOSER)) }
-    private fun tap(m: SemanticsMatcher) { waitFor(m); rule.onNode(m).performClick() }
+    protected fun kontor(i: Intent = Intent(Intent.ACTION_MAIN)) = Robolectric.buildActivity(MainActivity::class.java, i).setup()
+    protected fun ActivityController<MainActivity>.hide() = apply { rule.waitForIdle(); pause(); stop() }
+    protected fun ActivityController<MainActivity>.comesBackWith(i: Intent) = apply { restart(); start(); newIntent(i); resume() }
+    protected fun count(text: String) = rule.onAllNodesWithText(text).fetchSemanticsNodes(false).size
+    protected fun waitFor(m: SemanticsMatcher) = rule.waitUntil(15_000) { rule.onAllNodes(m).fetchSemanticsNodes(false).isNotEmpty() }
+    protected fun chooser() { waitFor(hasText(CHOOSER)); assertEquals("asked once", 1, count(CHOOSER)); assertNull(IncomingFiles.uri.value) }
+    protected fun noChooser() { repeat(20) { rule.waitForIdle(); Thread.sleep(50) }; assertEquals(0, count(CHOOSER)) }
+    protected fun tap(m: SemanticsMatcher) { waitFor(m); rule.onNode(m).performClick() }
 
+}
+
+abstract class OpenedFile : OpenedFileBase() {
     @Test fun kontorClosed() { val a = kontor(handedOn(opened())); chooser(); a.close() }
     @Test fun sharedWhileClosed() { val a = kontor(handedOn(shared())); chooser(); a.close() }
     @Test fun kontorInTheBackground() { val a = kontor().hide().comesBackWith(handedOn(opened())); chooser(); a.close() }
@@ -138,14 +143,6 @@ abstract class OpenedFile {
         val a = kontor(); waitFor(hasText("TEST Kundin", substring = true)); assertNull(OpenRecordActivity.pending.value); a.close()
     }
 
-    @Test fun fileWaitsForTheEndOfTheFirstSetup() {
-        app.getSharedPreferences("erster_start", android.content.Context.MODE_PRIVATE).edit().clear().commit()
-        val i = handedOn(opened())
-        val setup = kontor(i); noChooser(); assertEquals(uri, IncomingFiles.uri.value); setup.hide().close()
-        ErsterStart.finish(app)
-        val a = kontor(); chooser(); a.close()
-    }
-
     /** Kontor's own window, opened as the app symbol opens it: otherwise the next tap on the symbol puts a second Kontor on top. */
     @Test fun handedOnToKontorsOwnWindowWithTheRightToRead() {
         for (from in listOf(opened(), shared())) handedOn(from).let {
@@ -167,9 +164,19 @@ abstract class OpenedFile {
         assertNotEquals("does not hide Kontor from the overview", app.packageName,
             app.packageManager.getActivityInfo(ComponentName(app, OpenFileActivity::class.java), 0).taskAffinity)
     }
-
-    private companion object { const val CHOOSER = "Datei übernehmen" }
 }
 
 @RunWith(AndroidJUnit4::class) @Config(sdk = [26], qualifiers = "w360dp-h740dp-xhdpi") class OpenedFileAndroid8Test : OpenedFile()
 @RunWith(AndroidJUnit4::class) @Config(sdk = [34], qualifiers = "w360dp-h740dp-xhdpi") class OpenedFileAndroid14Test : OpenedFile()
+
+/** On its own: the first setup only runs as long as nothing at all is stored. */
+@RunWith(AndroidJUnit4::class) @Config(sdk = [34], qualifiers = "w360dp-h740dp-xhdpi")
+class OpenedFileFirstSetupTest : OpenedFileBase() {
+    @Test fun fileWaitsForTheEndOfTheFirstSetup() {
+        app.getSharedPreferences("erster_start", android.content.Context.MODE_PRIVATE).edit().clear().commit()
+        val i = handedOn(opened())
+        val setup = kontor(i); noChooser(); assertEquals("setup is over it", 0, rule.onAllNodes(hasText("Kunden") and isSelectable()).fetchSemanticsNodes(false).size); assertEquals(uri, IncomingFiles.uri.value); setup.hide().close()
+        ErsterStart.finish(app)
+        val a = kontor(); chooser(); a.close()
+    }
+}
