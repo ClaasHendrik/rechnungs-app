@@ -116,12 +116,12 @@ open class OfferFinishedBreakTest {
     @Test fun finishedTwiceAtOnce() {
         val id = runBlocking { offers.saveDraft(rich(), lines) }; val n = stored().size; val seq = next(); page(id); put("Bedingungen", "TEST neu"); tap("Angebot abschließen"); twice("Abschließen")
         val o = runBlocking { offers.getOfferWithLineItems(id)!!.offer }
-        println("ZZ STORED OFFER FINISHED TWICE: rows +${stored().size - n}, numbers +${next() - seq}, toast ${ShadowToast.getTextOfLatestToast()}"); assertEquals("TEST neu", o.notes); assertEquals(n, stored().size); assertEquals(seq + 1, next()); assertEquals(seq + 1, o.offerSeq)
+        assertEquals(null, ShadowToast.getTextOfLatestToast()); assertEquals("TEST neu", o.notes); assertEquals(n, stored().size); assertEquals(seq + 1, next()); assertEquals(seq + 1, o.offerSeq)
     }
-    @Test fun newOfferFinishedTwiceAtOnce() { page(0L); fillNew(); val n = stored().size; val seq = next(); tap("Angebot abschließen"); twice("Abschließen"); println("ZZ NEW OFFER FINISHED TWICE: rows +${stored().size - n}, numbers +${next() - seq}, toast ${ShadowToast.getTextOfLatestToast()}") }
-    @Test fun newOfferSharedTwiceAtOnce() { page(0L); fillNew(); val n = stored().size; twice("PDF speichern"); println("ZZ NEW OFFER SAVED AS PDF TWICE: rows +${stored().size - n}") }
+    @Test fun newOfferFinishedTwiceAtOnce() { page(0L); fillNew(); val n = stored().size; val seq = next(); tap("Angebot abschließen"); twice("Abschließen"); assertEquals("one offer, one number, no message", listOf<Any?>(1, 1, null), listOf(stored().size - n, next() - seq, ShadowToast.getTextOfLatestToast())) }
+    @Test fun newOfferSharedTwiceAtOnce() { page(0L); fillNew(); val n = stored().size; twice("PDF speichern"); assertEquals(1, stored().size - n) }
     /** Two real touches of a finger, one after the other. */
-    @Test fun newOfferTouchedTwice() { page(0L); fillNew(); val n = stored().size; until { there("PDF speichern") }; val b = last(hasText("PDF speichern") and hasClickAction()); b.performScrollTo(); b.performClick(); b.performClick(); pause(); println("ZZ NEW OFFER, TWO TOUCHES: rows +${stored().size - n}") }
+    @Test fun newOfferTouchedTwice() { page(0L); fillNew(); val n = stored().size; until { there("PDF speichern") }; val b = last(hasText("PDF speichern") and hasClickAction()); b.performScrollTo(); b.performClick(); b.performClick(); pause(); assertEquals(1, stored().size - n) }
 
     @Test fun manyFinishAtTheSameMoment() = runBlocking<Unit> {
         val id = offers.saveDraft(rich(), lines); val seq = next()
