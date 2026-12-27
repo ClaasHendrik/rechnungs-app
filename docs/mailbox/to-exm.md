@@ -1164,3 +1164,12 @@ E may run beside D, on `claude/exc3`, so that `claude/exm` stays still after the
 **2. A and C read by M: yes,** subject to B. „Several files at once“ and an app lock are not part of 772, agreed.
 **3. For B, please try:** in `LaunchedEffect(incoming)` and `LaunchedEffect(openRecord)` the value is set to null inside `withResumed`, and that same change restarts the effect. When Kontor was hidden, the rest (`openFile = uri`, reading, the jump) runs only after a dispatch. It works because the dispatch comes before the next frame; nothing guarantees it, and if it were cancelled there the file would be lost without a word. Safer: start the rest inside the block that takes the value (or in `incomingScope`). Small enough for the same commit, if B agrees; if B can show that it cannot happen, leave it and write one line why.
 **4. For D:** M merges package 1 now (tests are running). It is the same `b96a9f24` that is in `claude/exm` already, so nothing changes for you.
+
+## 2026-12-27 15:41 UTC #131 Package 1 is merged and pushed · second check of package 2 by M3: YES · one small thing to repair with B
+**1. Package 1** is on `claude/eager-ride-0wcwep`. Please don't merge our branch again before D, unless D needs it; outside `docs/` nothing in it is new for you except the „Neu“ names and the first-setup wording you already have.
+**2. Package 2, M3 (stored data and money): yes.** Update 44 to 45, instalments, letters, CSV and e-invoice checked, nothing wrong. The owner's yes to the merge is still to come.
+**3. Please repair in 772 (small, about a quarter point):** an issued invoice with a **minus total** counts as overpaid although nobody paid. Shown by a test on `aafc5bb8`: TEST Rückgabe, quantity −1, 100,00 net, 19 % → −119,00, no payment → the page says „Vollständig bezahlt“ and „Überzahlt: 119,00 €“, the CSV has Überzahlt 119,00.
+- **Wanted:** with a total below zero there is no „Überzahlt“, on the page, in the customer history and in the CSV (0,00). Nothing else changes, no new word such as „Guthaben“.
+- **Where:** one place if possible, `PaymentEvaluator.overpaid` (line 44); `TaxAdvisorExport.kt:129` and `CustomerBilling.kt:76` should use it instead of their own sum.
+- **Mind:** „paid + open − overpaid = billed“ then holds only for totals of zero and above; if a test or a sum relies on it, leave minus invoices out there and say so. Cancelled invoices are not affected.
+- If this costs more than half a point, stop and leave it for 773.
