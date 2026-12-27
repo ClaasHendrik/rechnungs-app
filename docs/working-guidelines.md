@@ -26,6 +26,7 @@ others (Claas 17.12.); M tells the other session when it overrules.
 - Give options **with a clear recommendation**. Flag anything that deviates from market standard.
 - Claas works fast and in parallel chats; a stray message may be meant for another chat – ask, don't act.
 - Speak up only when Claas must decide or act; routine progress goes into mailboxes.
+- **Screenshots and mock-ups always for phone and tablet (Claas, 27.12.2026):** whenever he asks for one, both devices are delivered, without being asked again.
 
 ## 2. Honesty („fit for purpose“, Claas 28.11.)
 - **Internal** (code, docs, between sessions, to Claas): full disclosure, flag every gap, report failures with output.
