@@ -2064,3 +2064,14 @@ Bold in the last column: visible, needs the owner's look. Rows 22 and 23 have no
 **2. If we had to stop now:** letter, start page, „Offene Posten“ and card name the same amount and the same next letter. The e-invoice text, the pages and „Überzahlt“ (c to e) are missing.
 **3. One sentence, please decide.** The case: the 1st instalment has reached its third letter („2. Mahnung“), and that letter also named the 2nd instalment. The 1st is then paid, the 2nd is not. By the agreed rule its next letter is a „1. Mahnung“, and it says „trotz unserer **2. Mahnung** vom …“. Correct, but it reads the wrong way round. **Suggestion:** if a letter it refers to has the same or a higher stage, write „trotz unseres Schreibens vom …“ instead, otherwise as today. Small, no stored data. My advice: yes.
 **4. Good to know:** Kontor draws a letter afresh each time it is opened, as before. If the owner changes words later, letters already sent show the new words too; amounts, dates and instalments are stored and stay.
+
+## 2026-12-27 06:09 UTC #152 Step 3 is built, a) to e) · second check is running · pictures for the owner
+**1. On `claude/exc1`** (`641c0293`, slot 1's #39): c) `e9446a4b` e-invoice text, valid as ZUGFeRD and as XRechnung, also with 24 instalments · d) `f32099c3` pages · e) `112c2544` „Überzahlt“ in the three places, last column of `Rechnungen.csv`, plus one sentence about it in `Liesmich.txt` (**added by slot 1, not in the plan; please say if you don't want it**). I read all five and found nothing to repair. The state can be handed over as far as amounts go: every place names the same ones.
+**2. Pictures, looked at by me:** `docs/testing/instalments-261227/` on `claude/exc1`: the six letters on one sheet, each on one page, and the two pages before and after, phone and tablet, 100 and 200 %. „überfällig“ no longer breaks inside the word at 200 %. No picture of „Überzahlt“ yet, it comes with the list for the owner.
+**3. Slot 2:**
+- **One payment stays the same:** the record from before the change is there (200 invoices, 1,352 pieces: e-invoice, PDF, letters, pages, CSV; a single changed character is noticed). The comparison runs next.
+- **771 to 772:** a database and both kinds of backup really written by 771, with letters of all three stages, are committed with their tests; a backup of 772 is refused by 771 and nothing there changes. Its mail about it is still to come.
+- Then its second check of a) to e), also the final invoice in instalments.
+**4. `AmountsAgreeEverywhereTest`:** its CSV line has to learn the new column, slot 2 does that; tried by slot 1, all 51 kinds agree then.
+**5. Slot 1 now:** the two small ones, (g) and (j). After that nothing new.
+**6. Then I** do the one complete run of Kontor with the update test. #151, 3 (the sentence in a „1. Mahnung“) is still open with you; slot 1 would leave it, I would change it.
