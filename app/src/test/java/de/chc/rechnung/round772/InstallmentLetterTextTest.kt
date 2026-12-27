@@ -92,6 +92,26 @@ class InstallmentLetterTextTest {
         assertEquals("leider konnten wir trotz unserer 2. Mahnung vom 19.02.2027 noch keinen vollständigen Zahlungseingang", read(r).first.substringBefore(" für die"))
     }
 
+    /** The phone's clock was three months ahead at the first letter and is right again. The next ones name it, with the date that is printed on it. */
+    @Test fun clockWasAhead() {
+        for (old in listOf(false, true)) {
+            issue(3); val ahead = letter(due.plusMonths(3)); if (old) runBlocking { db.reminderDao().upsert(ahead.copy(firstInstallment = null, laterAmount = 0.0)) }
+            val second = letter(due.plusDays(12)); val third = letter(due.plusDays(24)); assertEquals(listOf(1, 2, 3), listOf(ahead.level, second.level, third.level))
+            assertEquals("leider konnten wir trotz unserer Zahlungserinnerung vom 18.04.2027 noch keinen vollständigen Zahlungseingang", read(second).first.substringBefore(" für die"))
+            assertEquals("trotz unserer Zahlungserinnerung vom 18.04.2027 und unserer 1. Mahnung vom 30.01.2027", read(third).first.substringBefore(" ist die"))
+            assertEquals("the last one that was written", third.id, runBlocking { Reminders.stage(db.reminderDao().getForInvoice(id), de.chc.rechnung.domain.PaymentEvaluator.evaluateInvoice(db.invoiceDao().getById(id)!!, java.math.BigDecimal("330.00"), emptyList(), due.plusDays(25))).last!!.id })
+        }
+    }
+
+    /** No earlier letter is there at all: nothing is referred to, in instalments or with one payment. */
+    @Test fun nothingToReferTo() {
+        for (count in listOf(3, 1)) {
+            issue(count); val r = letter(due.plusDays(1)); fun text(level: Int) = r.copy(level = level).let { runBlocking { db.reminderDao().upsert(it) }; read(it).first }
+            assertEquals("leider konnten wir noch keinen vollständigen Zahlungseingang für die Rechnung Nr. $number vom 04.01.2027 feststellen.", text(2).substringBefore(" Vereinbart").substringBefore(" Bitte"))
+            assertEquals("die Rechnung Nr. $number vom 04.01.2027 ist weiterhin nicht vollständig bezahlt.", text(3).substringBefore(" Vereinbart").substringBefore(" Wir"))
+        }
+    }
+
     /** A letter from before 772 keeps its words and its amount, also when newer ones follow. */
     @Test fun fromBefore() {
         issue(3)

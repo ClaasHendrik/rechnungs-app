@@ -46,8 +46,8 @@ object Reminders {
 
     private fun next(sent: Int) = if (sent >= Reminder.MAX_LEVEL) null else sent + 1
 
-    /** As they were written. */
-    val inOrder = compareBy<Reminder>({ it.date }, { it.id })
+    /** As they were written. Not by date: the phone's clock may have been wrong. */
+    val inOrder = compareBy<Reminder> { it.id }
 
     /** A letter is about its first instalment and all after it that were due by then; one from before schema 45 about all that were due by then. */
     fun isAbout(letter: Reminder, installment: Installment): Boolean =
