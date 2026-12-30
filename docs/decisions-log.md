@@ -3557,3 +3557,12 @@ One line for all industry packages (`PaketKatalog.kt`). Comes with 772.
 Ihnen.“; of „1. Mahnung“: „leider fehlen uns trotz unserer … weiterhin Zahlungen für die Rechnung …“ (without an earlier letter „noch“);
 „2. Mahnung“ unchanged. With and without instalments. Letters are drawn afresh when opened, so letters sent before show the new sentence.
 **27.12.2026, build 772 (0.9.56):** packages 1 and 2 merged, schema 45. For test devices with TEST data; 771 can't read its backups.
+
+## 30.12.2026 – The long update step, tested
+
+`FromDecemberTest`: a database of schema 24 (builds 719/720, 6 December) and of schema 36 (build 743) goes straight to today's schema 45.
+Three rows in every table: no row lost, no value changed, invoice numbers, totals and open amounts as before; integrity check „ok“.
+Not covered: installing over the old app on a real device, restoring an old backup file, receipts and photos on disk.
+
+**Order of the next builds (owner, 30.12.):** 773 unfinished input · 774 look of the overview page and the start pages of the module apps ·
+775 phone calendar, backup rules, message after restoring · then the rest. This replaces the numbers in the table of 27.12. („Smaller builds“).
