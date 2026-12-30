@@ -7,6 +7,7 @@ import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Dp
 import de.chc.rechnung.ui.components.actionButton
 import de.chc.rechnung.ui.components.retain
+import de.chc.rechnung.ui.components.valuesOf
 import de.chc.rechnung.ui.components.TopAppBar
 import de.chc.rechnung.ui.components.AlertDialog
 import de.chc.rechnung.ui.components.Button
@@ -230,7 +231,7 @@ fun ProductsScreen(
                                 layout = layout, cardIndex = ci, products = tableProducts, cellFocus = cellFocus,
                                 mode = if (kleinunternehmer) ProductPriceEntryMode.NET else priceMode,
                                 kleinunternehmer = kleinunternehmer,
-                                onPriceChange = { product, net -> app.database.productDao().upsert(product.copy(defaultUnitPriceNet = net)) }
+                                onPriceChange = { product, net -> ProductParts.savePrice(app.database, product.id, net) }
                             )
                         }
                     }
@@ -567,29 +568,39 @@ fun ProductEditorScreen(productId: Long, onDone: () -> Unit) {
         unitId = u.id; unit = u.label; unitTypeFilter = u.type
     }
 
+    // 773: what the form started from, as plain text; only what differs from it is saved (see ChangedMeanwhile.kt).
+    var startStored by retain(id = "ProductsScreen.ProductEditorScreen.startStored") { mutableStateOf<Map<String, String>?>(null) }
+    var startInForm by retain(id = "ProductsScreen.ProductEditorScreen.startInForm") { mutableStateOf<Map<String, String>?>(null) }
+    var clashes by remember { mutableStateOf<List<de.chc.rechnung.ui.components.Clash>>(emptyList()) }
+
+    fun entered() = Product(
+        id = if (productId > 0L) productId else 0L,
+        name = name, description = description, unit = unit, unitId = unitId,
+        defaultUnitPriceNet = de.chc.rechnung.domain.Amounts.parseOrZero(priceText), defaultTaxRate = taxRate,
+        attributeValuesJson = AttributeJson.encode(attributeValues),
+        catalogGroup = catalogGroup.trim(),
+        productUse = productUse,
+        purchasePriceNet = if (productUse.isBought) purchasePriceText.trim().takeIf { it.isNotEmpty() }?.let { de.chc.rechnung.domain.Amounts.parseOrZero(it) } else null
+    )
+
     val discardUnfinished = de.chc.rechnung.ui.components.rememberDraftDiscard()
-    fun saveProduct() {
+    fun saveProduct(answers: Map<String, de.chc.rechnung.ui.components.ClashAnswer> = emptyMap()) {
         if (name.isBlank()) return
         // 770: a number that cannot be right is never stored as 0.
         val problem = absurdHint(priceText, "Der Preis") ?: if (productUse.isBought) absurdHint(purchasePriceText, "Der Einkaufspreis") else null
         if (problem != null) { toastOnMain(context, problem, long = true); return }
-        val price = de.chc.rechnung.domain.Amounts.parseOrZero(priceText)
+        val entered = entered()
+        val parts = ProductParts.all(settings.isKleinunternehmer) { AttributeFormatter.compactSummary(AttributeJson.decode(it.attributeValuesJson), categories, optionsByCategory) }
+        val start = de.chc.rechnung.ui.components.FormStart(startStored, startInForm)
         scope.launch {
-            app.database.productDao().upsert(
-                Product(
-                    id = if (productId > 0L) productId else 0L,
-                    name = name, description = description, unit = unit, unitId = unitId,
-                    defaultUnitPriceNet = price, defaultTaxRate = taxRate,
-                    attributeValuesJson = AttributeJson.encode(attributeValues),
-                    catalogGroup = catalogGroup.trim(),
-                    productUse = productUse,
-                    purchasePriceNet = if (productUse.isBought) purchasePriceText.trim().takeIf { it.isNotEmpty() }?.let { de.chc.rechnung.domain.Amounts.parseOrZero(it) } else null
-                )
-            )
+            val open = ProductParts.save(app.database, entered, parts, start, answers)
+            clashes = open
+            if (open.isNotEmpty()) return@launch
             discardUnfinished()
             onDone()
         }
     }
+    if (clashes.isNotEmpty()) de.chc.rechnung.ui.components.ChangedMeanwhileDialog(clashes, onBack = { clashes = emptyList() }) { clashes = emptyList(); saveProduct(it) }
     de.chc.rechnung.ui.input.OnShortcut(de.chc.rechnung.ui.input.Shortcut.SAVE, enabled = loaded) { saveProduct() }
 
     val draftLoaded = retain(id = "ProductsScreen.ProductEditorScreen.draftLoaded") { booleanArrayOf(false) }
@@ -607,6 +618,8 @@ fun ProductEditorScreen(productId: Long, onDone: () -> Unit) {
                 purchasePriceText = p.purchasePriceNet?.let { String.format(Locale.GERMANY, "%.2f", it) } ?: ""
                 unitId = p.unitId
                 app.database.unitDao().getById(p.unitId)?.let { unitTypeFilter = it.type }
+                val parts = ProductParts.all(false) { "" }
+                startStored = parts.valuesOf(p); startInForm = parts.valuesOf(entered())
             }
             productId < 0L -> app.database.productDao().getById(-productId)?.let { source ->
                 name = "${source.name} (Kopie)"; description = source.description

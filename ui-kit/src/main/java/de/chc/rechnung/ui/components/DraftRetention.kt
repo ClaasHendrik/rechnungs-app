@@ -539,6 +539,19 @@ object Unfinished {
             if (!ok) throw java.io.InvalidClassException(desc.name, "not allowed in unfinished input")
             return super.resolveClass(desc)
         }
+
+        /**
+         * Java numbers a class by its fields and also by its functions, so an update that only adds a function would make kept input
+         * unreadable. The number is ignored when the fields are the same, name by name and type by type. With other fields nothing
+         * is guessed: a missing one would be read as empty or 0.
+         */
+        override fun readClassDescriptor(): ObjectStreamClass {
+            val written = super.readClassDescriptor()
+            if (!written.name.startsWith("de.chc.rechnung.")) return written
+            val own = runCatching { ObjectStreamClass.lookup(Class.forName(written.name, false, javaClass.classLoader)) }.getOrNull() ?: return written
+            fun fields(c: ObjectStreamClass) = c.fields.map { it.name to (it.typeString ?: it.typeCode.toString()) }
+            return if (own.serialVersionUID != written.serialVersionUID && fields(own) == fields(written)) own else written
+        }
     }
 
     fun savedAtText(at: Long): String =

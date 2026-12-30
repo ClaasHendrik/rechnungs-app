@@ -3566,3 +3566,18 @@ Not covered: installing over the old app on a real device, restoring an old back
 
 **Order of the next builds (owner, 30.12.):** 773 unfinished input · 774 look of the overview page and the start pages of the module apps ·
 775 phone calendar, backup rules, message after restoring · then the rest. This replaces the numbers in the table of 27.12. („Smaller builds“).
+
+## 30.12.2026 – 773 begun: a form saves only what the user has changed (articles first)
+
+- **Rule:** three values per part of a record: loaded, entered, stored now. Untouched → the stored value stays. Changed only by the user → the
+  user's value. Changed in both places to different values → one page asks, naming both; nothing is written until every question is answered.
+  Compared and written in the same transaction (`ChangedMeanwhile.kt`, `ProductParts.kt`).
+- **What the form started from is kept as plain text,** not as a class, so an update that changes a class does not make it unreadable. It is
+  kept twice, as stored and as the form shows it: a price of 1,005 € shown as 1,01 € is not a change by the user.
+- **Instead of fixed class numbers** (the first step planned for 773): kept input is read whenever the fields of a class are the same, whatever
+  number Java gave the class. **Open:** a new column still makes kept changes to a stored record unreadable; that ends for a form when its
+  values are kept as plain text too.
+- **Input kept by 772** does not say what the form started from: every difference is asked once.
+- The price table now changes only the price, on the article as it is at that moment.
+- **Still to do in 773:** customer, order, offer, invoice, receipt, project, time entry; then the line at the top of the form, the reminder in
+  „To Do“, and the note in the price change for all articles. Second check by M3 before anything is handed over.
