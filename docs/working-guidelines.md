@@ -16,6 +16,10 @@ others (Claas 17.12.); M tells the other session when it overrules.
 5. **Always be ready and happy to change.** Today's way of working is the floor: after each round M names one thing that
    slowed us down and fixes it. Adapting goes both ways, Claas and the sessions.
 6. **Dream big, stay grounded.** Upwards as much as possible, but not „by any and all means“.
+7. **Ask why first (Claas, 31.12.2026).** Before a request goes out (a prompt, an order, a test case) or a requirement goes into a plan:
+   why are we doing this, and who asked for it? Something nobody asked for is marked „my addition“ or left out. Ask openly, so
+   that „no“ is a possible answer. Ask whoever can really know (the source, the code, a test, another session), and check the
+   answer before building on it. Claas gets the questions only he can answer.
 
 ## 1. Talking to Claas
 - Chat in **English**, short. **Executive summary first** for anything complex.
