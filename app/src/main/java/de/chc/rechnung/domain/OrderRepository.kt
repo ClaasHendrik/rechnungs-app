@@ -1,5 +1,7 @@
 package de.chc.rechnung.domain
 
+import de.chc.rechnung.ui.components.NeedsAnswer
+import de.chc.rechnung.ui.components.merge
 import androidx.room.withTransaction
 import de.chc.rechnung.data.AppDatabase
 import de.chc.rechnung.data.AttributeJson
@@ -177,8 +179,9 @@ class OrderRepository(
      * Creates or updates an order and replaces its line items, all in one transaction (same reasoning as [InvoiceRepository.saveDraft]).
      * [editing]: the user could change the order in the form. If it has been fixed meanwhile and something would be lost, [FixedMeanwhile] says so.
      * An order with a number that is not there any more: [DeletedMeanwhile]. A new one has none.
+     * [edit] (773): from a form; only what the user has changed is written. Changed here and elsewhere: [NeedsAnswer], nothing is written.
      */
-    suspend fun save(input: Order, lineItems: List<OrderLineItem>, formKey: String? = null, editing: Boolean = false): Long = db.withTransaction {
+    suspend fun save(input: Order, lineItems: List<OrderLineItem>, formKey: String? = null, editing: Boolean = false, edit: FormEdit? = null): Long = db.withTransaction {
         // Saved from the same form again: the same order, never a second one.
         val same = FormKeys.stored(db, formKey)?.takeIf { input.id == 0L && db.orderDao().getById(it) != null }
         val order = if (same != null) input.copy(id = same) else input
@@ -189,8 +192,16 @@ class OrderRepository(
             if (editing && differs(stored, order, lineItems)) throw FixedMeanwhile(stored)
             return@withTransaction stored.id
         }
+        // A new order saved a second time from the same form: the form is right.
+        val record = if (stored == null || edit == null || input.id == 0L) OrderRecord(order, lineItems) else {
+            val names = listOf(order.customerId, stored.customerId).distinct().mapNotNull { db.customerDao().getById(it) }.associate { it.id to it.name }
+            val now = OrderRecord(stored, db.orderDao().getWithLineItems(stored.id)?.lineItems.orEmpty().sortedBy { it.position })
+            val merged = OrderParts.all(edit.kleinunternehmer, names).merge(edit.start, OrderRecord(order, lineItems), now, edit.answers)
+            if (merged.clashes.isNotEmpty()) throw NeedsAnswer(merged.clashes)
+            merged.record
+        }
         val kept = stored?.let { old ->
-            order.copy(deliveryNoteNumber = old.deliveryNoteNumber, deliveryNoteYear = old.deliveryNoteYear,
+            record.order.copy(deliveryNoteNumber = old.deliveryNoteNumber, deliveryNoteYear = old.deliveryNoteYear,
                 deliveryNoteSeq = old.deliveryNoteSeq, deliveryNoteSeries = old.deliveryNoteSeries,
                 cancelledAt = old.cancelledAt,
                 // The steps have their own way ([step]). A form can be older than what is stored.
@@ -201,7 +212,7 @@ class OrderRepository(
         val returned = db.orderDao().upsert(kept)
         val id = if (order.id != 0L) order.id else returned
         db.orderLineItemDao().deleteForOrder(id)
-        db.orderLineItemDao().upsertAll(lineItems.mapIndexed { index, item -> item.copy(orderId = id, position = index) })
+        db.orderLineItemDao().upsertAll(record.lines.mapIndexed { index, item -> item.copy(orderId = id, position = index) })
         FormKeys.remember(db, formKey, "order", id)
         id
     }

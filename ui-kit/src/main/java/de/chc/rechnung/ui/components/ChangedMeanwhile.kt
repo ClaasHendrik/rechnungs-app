@@ -36,7 +36,17 @@ fun <T> List<FormPart<T>>.valuesOf(record: T): HashMap<String, String> = associa
  * change. They can differ (a price of 1,005 € is shown as 1,01 €), and only the second one says whether the user touched a field.
  * Both null for input that 772 or older left on the disk: then nobody knows, and every difference is asked.
  */
-class FormStart(val stored: Map<String, String>?, val inForm: Map<String, String>?)
+class FormStart(val stored: Map<String, String>?, val inForm: Map<String, String>?) {
+    /**
+     * After a save on a page that stays open. Where something else is stored than the form shows, the old start stays: untouched, the
+     * part is left alone again; changed now, it is asked.
+     */
+    fun afterSave(entered: Map<String, String>, storedNow: Map<String, String>) =
+        FormStart(storedNow.mapValues { (k, now) -> if (entered[k] == now) now else stored?.get(k) ?: "" }, entered)
+}
+
+/** Nothing was saved: the user has to decide [clashes] first. The page shows [ChangedMeanwhileDialog]. */
+class NeedsAnswer(val clashes: List<Clash>) : Exception()
 
 /** The same thing was changed here and elsewhere. [stored] and [entered] are texts for the user. */
 data class Clash(val key: String, val label: String, val stored: String, val entered: String, val storedValue: String)

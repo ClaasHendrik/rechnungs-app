@@ -1,5 +1,8 @@
 package de.chc.rechnung.ui.screens
 
+import de.chc.rechnung.domain.OrderParts
+import de.chc.rechnung.domain.OrderRecord
+import de.chc.rechnung.ui.components.valuesOf
 import de.chc.rechnung.ui.components.NewPosition
 import de.chc.rechnung.ui.components.PositionsHeader
 import de.chc.rechnung.ui.components.rememberPositionPlace
@@ -158,29 +161,52 @@ fun OrderEditorScreen(orderId: Long, onDone: () -> Unit, onOpenInvoice: (Long) -
     val businessSettings by app.settingsRepository.settingsFlow.collectAsState(initial = BusinessSettings())
 
     val draftLoaded = retain(id = "OrderEditorScreen.OrderEditorScreen.draftLoaded") { booleanArrayOf(false) }
+    // 773: what the form started from, as plain text; only what differs from it is saved (see ChangedMeanwhile.kt).
+    var startStored by retain(id = "OrderEditorScreen.OrderEditorScreen.startStored") { mutableStateOf<Map<String, String>?>(null) }
+    var startInForm by retain(id = "OrderEditorScreen.OrderEditorScreen.startInForm") { mutableStateOf<Map<String, String>?>(null) }
+    var asked by remember { mutableStateOf<List<de.chc.rechnung.ui.components.Clash>?>(null) }
+    var askedBySave by remember { mutableStateOf(false) }
+    var answers by remember { mutableStateOf<Map<String, de.chc.rechnung.ui.components.ClashAnswer>>(emptyMap()) }
+    fun values(o: Order, items: List<OrderLineItem>): Map<String, String> = OrderParts.all(businessSettings.isKleinunternehmer).valuesOf(OrderRecord(o, items))
+
+    fun show(order: Order, items: List<OrderLineItem>) {
+        customerId = order.customerId
+        orderDate = order.orderDate
+        notes = order.notes
+        deliveryAddressEnabled = order.deliveryAddressEnabled
+        deliveryName = order.deliveryName
+        deliveryStreet = order.deliveryStreet
+        deliveryHouseNumber = order.deliveryHouseNumber
+        deliveryPostalCode = order.deliveryPostalCode
+        deliveryCity = order.deliveryCity
+        deliveryPostalConfirmed = order.deliveryPostalConfirmed
+        bestaetigtAt = order.bestaetigtAt
+        unterwegsAt = order.unterwegsAt
+        geliefertAt = order.geliefertAt
+        invoiceId = order.invoiceId
+        deliveryNoteNumber = order.deliveryNoteNumber
+        cancelledAt = order.cancelledAt
+        lines.clear()
+        lines.addAll(items.map { it.toEditable() })
+    }
+    /** The order as the form holds it now. */
+    fun entered(customer: Long) = Order(
+        id = savedId, customerId = customer, orderDate = orderDate, notes = notes,
+        deliveryAddressEnabled = deliveryAddressEnabled, deliveryName = deliveryName,
+        deliveryStreet = deliveryStreet, deliveryHouseNumber = deliveryHouseNumber,
+        deliveryPostalCode = deliveryPostalCode, deliveryCity = deliveryCity,
+        deliveryPostalConfirmed = de.chc.rechnung.ui.components.PostalCheck.toStore("Deutschland", deliveryPostalCode, deliveryCity, deliveryPostalConfirmed),
+        bestaetigtAt = bestaetigtAt, unterwegsAt = unterwegsAt, geliefertAt = geliefertAt,
+        invoiceId = invoiceId
+    )
+    fun enteredLines() = lines.mapIndexed { i, l -> l.toOrderLineItem(0, i) }
+    /** To call right after [show]. */
+    fun startFrom(order: Order, items: List<OrderLineItem>) { startStored = values(order, items); startInForm = values(entered(order.customerId), enteredLines()) }
+
     LaunchedEffect(orderId) {
         if (draftLoaded[0]) return@LaunchedEffect // 721: kept draft – do not reload over it
         if (orderId != 0L) {
-            app.orderRepository.getOrderWithLineItems(orderId)?.let { (order, items) ->
-                customerId = order.customerId
-                orderDate = order.orderDate
-                notes = order.notes
-                deliveryAddressEnabled = order.deliveryAddressEnabled
-                deliveryName = order.deliveryName
-                deliveryStreet = order.deliveryStreet
-                deliveryHouseNumber = order.deliveryHouseNumber
-                deliveryPostalCode = order.deliveryPostalCode
-                deliveryCity = order.deliveryCity
-                deliveryPostalConfirmed = order.deliveryPostalConfirmed
-                bestaetigtAt = order.bestaetigtAt
-                unterwegsAt = order.unterwegsAt
-                geliefertAt = order.geliefertAt
-                invoiceId = order.invoiceId
-                deliveryNoteNumber = order.deliveryNoteNumber
-                cancelledAt = order.cancelledAt
-                lines.clear()
-                lines.addAll(items.map { it.toEditable() })
-            }
+            app.orderRepository.getOrderWithLineItems(orderId)?.let { (order, items) -> show(order, items); startFrom(order, items) }
         }
         loaded = true
         draftLoaded[0] = true
@@ -197,7 +223,7 @@ fun OrderEditorScreen(orderId: Long, onDone: () -> Unit, onOpenInvoice: (Long) -
     var messageFixed by retain(id = "OrderEditorScreen.OrderEditorScreen.messageFixed") { mutableStateOf<String?>(null) }
     var saves by remember { mutableStateOf(0) }
     val saving = de.chc.rechnung.ui.components.rememberOneSave<Long>("OrderEditorScreen.OrderEditorScreen", onSaved = { saves++; onDone() },
-        onError = { if (it is de.chc.rechnung.domain.OrderRepository.NotChanged) messageFixed = it.message else toastOnMain(context, de.chc.rechnung.ui.components.ownReason(it) ?: "Der Auftrag konnte nicht gespeichert werden. Bitte versuchen Sie es noch einmal.", long = true) }, onBack = onDone)
+        onError = { if (it is de.chc.rechnung.ui.components.NeedsAnswer) { askedBySave = true; asked = it.clashes } else if (it is de.chc.rechnung.domain.OrderRepository.NotChanged) messageFixed = it.message else toastOnMain(context, de.chc.rechnung.ui.components.ownReason(it) ?: "Der Auftrag konnte nicht gespeichert werden. Bitte versuchen Sie es noch einmal.", long = true) }, onBack = onDone)
 
     // Still here a moment after a save: the same order can be saved again. While the page goes, nothing can be tapped.
     val lifecycle = androidx.lifecycle.compose.LocalLifecycleOwner.current.lifecycle
@@ -211,20 +237,25 @@ fun OrderEditorScreen(orderId: Long, onDone: () -> Unit, onOpenInvoice: (Long) -
         val cust = customerId ?: return null
         // 770: a number that cannot be right is never stored as 0. A fixed order keeps its stored positions anyway.
         if (!fixed) positionsProblem(lines.map { it.quantity to it.unitPriceNet })?.let { toastOnMain(context, it, long = true); return null }
-        val order = Order(
-            id = savedId, customerId = cust, orderDate = orderDate, notes = notes,
-            deliveryAddressEnabled = deliveryAddressEnabled, deliveryName = deliveryName,
-            deliveryStreet = deliveryStreet, deliveryHouseNumber = deliveryHouseNumber,
-            deliveryPostalCode = deliveryPostalCode, deliveryCity = deliveryCity,
-            deliveryPostalConfirmed = de.chc.rechnung.ui.components.PostalCheck.toStore("Deutschland", deliveryPostalCode, deliveryCity, deliveryPostalConfirmed),
-            bestaetigtAt = bestaetigtAt, unterwegsAt = unterwegsAt, geliefertAt = geliefertAt,
-            invoiceId = invoiceId
-        )
-        return app.orderRepository.save(order, lines.mapIndexed { i, l -> l.toOrderLineItem(0, i) }, saving.key, editing = !fixed).also { savedId = it; discardUnfinished() }
+        val order = entered(cust)
+        val items = enteredLines()
+        val edit = de.chc.rechnung.domain.FormEdit(de.chc.rechnung.ui.components.FormStart(startStored, startInForm), answers, businessSettings.isKleinunternehmer)
+        val id = app.orderRepository.save(order, items, saving.key, editing = !fixed, edit = edit)
+        savedId = id
+        discardUnfinished()
+        answers = emptyMap()
+        // The page may stay: from now on this is where it starts, and it shows what came from elsewhere, unless the user has typed on.
+        if (!fixed) app.orderRepository.getOrderWithLineItems(id)?.let { (stored, storedItems) ->
+            val was = values(order, items); val now = values(stored, storedItems)
+            if (was != now && customerId == cust && values(entered(cust), enteredLines()) == was) { show(stored, storedItems); startFrom(stored, storedItems) }
+            else edit.start.afterSave(was, now).let { startStored = it.stored; startInForm = it.inForm }
+        }
+        return id
     }
 
     /** For the actions that save first. */
     suspend fun persistOrSay(): Long? = try { persist() } catch (e: de.chc.rechnung.domain.OrderRepository.NotChanged) { messageFixed = e.message; null }
+        catch (e: de.chc.rechnung.ui.components.NeedsAnswer) { askedBySave = false; asked = e.clashes; null }
 
     val snackbar = remember { androidx.compose.material3.SnackbarHostState() }
 
@@ -435,6 +466,14 @@ fun OrderEditorScreen(orderId: Long, onDone: () -> Unit, onOpenInvoice: (Long) -
     }
 
     messageFixed?.let { de.chc.rechnung.ui.components.NotSavedDialog(it) { messageFixed = null } }
+    // Asked by another action (confirm, Lieferschein …): only saved, so that the user sees the result before going on.
+    asked?.let { open ->
+        de.chc.rechnung.ui.components.ChangedMeanwhileDialog(open, onBack = { asked = null }) { a ->
+            asked = null; answers = a
+            if (askedBySave) saving.start { persist() }
+            else scope.launch { if (persistOrSay() != null) toastOnMain(context, "Auftrag gespeichert") }
+        }
+    }
 
     if (showFixDialog) {
         AlertDialog(

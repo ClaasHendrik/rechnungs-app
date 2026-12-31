@@ -3590,3 +3590,13 @@ Not covered: installing over the old app on a real device, restoring an old back
 - Further addresses that did not change are no longer written again; removed ones are found by comparison.
 - Room's upsert returns -1 without an error when the customer number is taken. The form checks the number first; the write now also stops instead of losing the customer silently.
 - Tests: `CustomerSavesOnlyChangesTest` (incl. „every column is in a part“).
+
+## 31.12.2026 – 773: orders save only what the user has changed
+
+- `OrderParts.kt`: customer, order date, notes, delivery address, and all positions together as one part. A question about positions shows every line and the total of both versions (`LineTexts`, also meant for offers and invoices).
+- `OrderRepository.save(…, edit = FormEdit)` merges in the same transaction; changed on both sides: `NeedsAnswer`, nothing is written. Callers without `edit` write the order as a whole, as before.
+- Asked by an action that saves first (confirm, Lieferschein): after the answer the order is only saved and shown; the user starts the action again, having seen the result. Confirming is final, so it never follows a question unseen.
+- After a save on a page that stays open, the form shows what came from elsewhere, unless the user has typed on.
+- An order fixed meanwhile still refuses as before.
+- Known gap: if two versions of the positions differ only in their Merkmale, both choices read the same.
+- Tests: `OrderSavesOnlyChangesTest`.
