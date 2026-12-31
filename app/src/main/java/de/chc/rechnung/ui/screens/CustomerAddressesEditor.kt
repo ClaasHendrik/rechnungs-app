@@ -18,6 +18,10 @@ import de.chc.rechnung.data.Customer
 import de.chc.rechnung.data.CustomerAddress
 import de.chc.rechnung.data.CustomerAddressLog
 import de.chc.rechnung.ui.components.Checkbox
+import de.chc.rechnung.ui.components.Clash
+import de.chc.rechnung.ui.components.ClashAnswer
+import de.chc.rechnung.ui.components.FormStart
+import de.chc.rechnung.ui.components.merge
 import de.chc.rechnung.ui.components.IconButton
 import de.chc.rechnung.ui.components.OutlinedButton
 import de.chc.rechnung.ui.components.OutlinedTextField
@@ -58,7 +62,10 @@ internal data class AddressesState(
     val extras: List<AddressDraft> = emptyList(),
     val billing: Int = -1,
     val removedIds: List<Long> = emptyList(),
-) : java.io.Serializable
+) : java.io.Serializable {
+    /** The further address that becomes the Rechnungsadresse, null = the main one stays. */
+    val swapped get() = extras.getOrNull(billing)?.takeIf { !it.isBlank }
+}
 
 @Composable
 internal fun CustomerAddressesSection(
@@ -139,39 +146,41 @@ internal object CustomerAddressesStore {
         listOf("$street $no".trim(), "$plz $city".trim()).filter { it.isNotBlank() }.joinToString(", ")
     private fun oneLine(c: Customer) = oneLine(c.street, c.houseNumber, c.postalCode, c.city)
 
-    /**
-     * Saves [customer] (as built from the form) together with the extra addresses in one transaction. Returns the
-     * customer id. Blank extra addresses are dropped. A chosen further Rechnungsadresse swaps places with the main one.
-     */
+    /** Saves [customer] (as built from the form) with the extra addresses as a whole, in one transaction. Returns the customer id. */
     suspend fun save(db: AppDatabase, customer: Customer, state: AddressesState, now: Long = System.currentTimeMillis()): Long =
-        db.withTransaction {
-            val dao = db.customerAddressDao()
-            val before = if (customer.id != 0L) db.customerDao().getById(customer.id) else null
-            var toSave = customer
-            val extras = state.extras.toMutableList()
-            var source = "EDIT"
-            val b = state.billing
-            if (b >= 0 && b < extras.size && !extras[b].isBlank) {
-                val e = extras[b]
-                extras[b] = AddressDraft(
-                    id = e.id, label = "Frühere Rechnungsadresse", street = customer.street, houseNumber = customer.houseNumber,
-                    postalCode = customer.postalCode, city = customer.city, country = customer.country, isDelivery = customer.mainIsDelivery,
-                )
-                toSave = customer.copy(street = e.street.trim(), houseNumber = e.houseNumber.trim(), postalCode = e.postalCode.trim().uppercase(),
-                    city = e.city.trim(), country = e.country.ifBlank { customer.country }, mainIsDelivery = e.isDelivery)
-                source = "SWAP"
-            }
-            val upserted = db.customerDao().upsert(toSave)
-            val id = if (toSave.id != 0L) toSave.id else upserted
-            state.removedIds.forEach { dao.deleteAddress(it) }
-            extras.forEach { a ->
-                if (a.isBlank) { if (a.id != 0L) dao.deleteAddress(a.id) } else dao.upsertAddress(a.toEntity(id, now))
-            }
-            val oldLine = before?.let(::oneLine)
-            val newLine = oneLine(toSave)
-            if (oldLine != null && oldLine != newLine) {
-                dao.addLog(CustomerAddressLog(customerId = id, changedAt = now, oldAddress = oldLine, newAddress = newLine, source = source))
-            }
-            id
+        db.withTransaction { write(db, stored(db, customer.id), CustomerRecord.of(customer, state), state, now) }
+
+    /**
+     * 773: saves only what the user has changed since the form was opened. Returns what the user has to decide first; then nothing
+     * is written. A customer deleted meanwhile is saved again as entered.
+     */
+    suspend fun saveChanges(db: AppDatabase, customer: Customer, state: AddressesState, start: FormStart, answers: Map<String, ClashAnswer> = emptyMap(),
+                            now: Long = System.currentTimeMillis()): List<Clash> = db.withTransaction {
+        val entered = CustomerRecord.of(customer, state)
+        val before = stored(db, customer.id)
+        if (before == null) { write(db, null, entered, state, now); return@withTransaction emptyList() }
+        val merged = CustomerParts.all(state.swapped != null).merge(start, entered, before, answers)
+        if (merged.clashes.isEmpty()) write(db, before, merged.record, state, now)
+        merged.clashes
+    }
+
+    suspend fun stored(db: AppDatabase, id: Long): CustomerRecord? =
+        if (id == 0L) null else db.customerDao().getById(id)?.let { CustomerRecord(it, load(db, id).extras) }
+
+    private suspend fun write(db: AppDatabase, before: CustomerRecord?, record: CustomerRecord, state: AddressesState, now: Long): Long {
+        val dao = db.customerAddressDao()
+        val upserted = db.customerDao().upsert(record.customer)
+        val id = if (record.customer.id != 0L) record.customer.id else upserted
+        check(id > 0) { "Customer not stored: the number is taken" } // Room's upsert only returns -1 then
+        // Only addresses that were there and are not wanted any more; unchanged ones are not touched.
+        val keep = record.extras.map { it.id }.toSet()
+        before?.extras.orEmpty().filter { it.id !in keep }.forEach { dao.deleteAddress(it.id) }
+        record.extras.filter { it !in before?.extras.orEmpty() }.forEach { dao.upsertAddress(it.toEntity(id, now)) }
+        val oldLine = before?.customer?.let(::oneLine)
+        val newLine = oneLine(record.customer)
+        if (oldLine != null && oldLine != newLine) {
+            dao.addLog(CustomerAddressLog(customerId = id, changedAt = now, oldAddress = oldLine, newAddress = newLine, source = if (state.swapped != null) "SWAP" else "EDIT"))
         }
+        return id
+    }
 }

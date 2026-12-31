@@ -216,16 +216,29 @@ fun CustomerEditorScreen(customerId: Long, onDone: () -> Unit, onOpenHistory: (L
 
     val pickContact = rememberPhoneContactPicker { c -> form = form.fromContact(c) }
 
+    // 773: what the form started from, as plain text; only what differs from it is saved (see ChangedMeanwhile.kt).
+    var startStored by retain(id = "CustomersScreen.CustomerEditorScreen.startStored") { mutableStateOf<Map<String, String>?>(null) }
+    var startInForm by retain(id = "CustomersScreen.CustomerEditorScreen.startInForm") { mutableStateOf<Map<String, String>?>(null) }
+    var asked by remember { mutableStateOf<Pair<de.chc.rechnung.data.Customer, List<de.chc.rechnung.ui.components.Clash>>?>(null) }
+
     val discardUnfinished = de.chc.rechnung.ui.components.rememberDraftDiscard()
+    suspend fun store(customer: de.chc.rechnung.data.Customer, answers: Map<String, de.chc.rechnung.ui.components.ClashAnswer> = emptyMap()) {
+        val open = CustomerAddressesStore.saveChanges(app.database, customer, addresses, de.chc.rechnung.ui.components.FormStart(startStored, startInForm), answers)
+        asked = if (open.isEmpty()) null else customer to open
+        if (open.isNotEmpty()) return
+        discardUnfinished()
+        kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Main) { onDone() } // back to the main thread before navigating
+    }
+    asked?.let { (customer, open) ->
+        de.chc.rechnung.ui.components.ChangedMeanwhileDialog(open, onBack = { asked = null }) { answers -> asked = null; scope.launch { store(customer, answers) } }
+    }
     fun save(force: Boolean = false) {
         scope.launch {
             numberProblem = de.chc.rechnung.domain.CustomerNumbers.problem(app.database, form.customerNumber, customerId)
             val toSave = form
             checkState.attemptSave(scope, toSave.checks(numberProblem), force) {
                 toSave.logExplicitChoices(checkState)
-                CustomerAddressesStore.save(app.database, toSave.toCustomer(customerId), addresses)
-                discardUnfinished()
-                kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Main) { onDone() } // back to the main thread before navigating
+                store(toSave.toCustomer(customerId))
             }
         }
     }
@@ -240,9 +253,7 @@ fun CustomerEditorScreen(customerId: Long, onDone: () -> Unit, onOpenHistory: (L
             if (must.any { !it.ok }) { checkState.attemptSave(scope, must) {}; return@launch }
             checkState.saveDraft(scope, all) {
                 toSave.logExplicitChoices(checkState)
-                CustomerAddressesStore.save(app.database, toSave.toCustomer(customerId, draft = true), addresses)
-                discardUnfinished()
-                kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Main) { onDone() } // back to the main thread before navigating
+                store(toSave.toCustomer(customerId, draft = true))
             }
         }
     }
@@ -252,8 +263,12 @@ fun CustomerEditorScreen(customerId: Long, onDone: () -> Unit, onOpenHistory: (L
     LaunchedEffect(customerId) {
         if (draftLoaded[0]) return@LaunchedEffect // 721: kept draft – do not reload over it
         if (customerId != 0L) {
-            app.database.customerDao().getById(customerId)?.let { c -> form = CustomerForm.of(c) }
-            addresses = CustomerAddressesStore.load(app.database, customerId)
+            CustomerAddressesStore.stored(app.database, customerId)?.let { r ->
+                form = CustomerForm.of(r.customer)
+                addresses = AddressesState(r.extras)
+                startStored = CustomerParts.values(r)
+                startInForm = CustomerParts.values(CustomerRecord.of(form.toCustomer(customerId, draft = r.customer.isDraft), addresses))
+            }
         } else {
             form = CustomerForm(customerNumber = de.chc.rechnung.domain.CustomerNumbers.nextFree(app.database))
         }

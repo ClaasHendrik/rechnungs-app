@@ -3581,3 +3581,12 @@ Not covered: installing over the old app on a real device, restoring an old back
 - The price table now changes only the price, on the article as it is at that moment.
 - **Still to do in 773:** customer, order, offer, invoice, receipt, project, time entry; then the line at the top of the form, the reminder in
   „To Do“, and the note in the price change for all articles. Second check by M3 before anything is handed over.
+
+## 31.12.2026 – 773: customers save only what the user has changed
+
+- Same rule as for articles (`ChangedMeanwhile.kt`): `CustomerParts.kt` splits a customer with the further addresses into parts; `CustomerAddressesStore.saveChanges` compares and writes in one transaction.
+- The address is one part (street, number, PLZ, place, country, its ticks). All further addresses together are one part.
+- Choosing another Rechnungsadresse moves both, so then main and further addresses are **one** question („Adressen“); answering half of it could lose an address.
+- Further addresses that did not change are no longer written again; removed ones are found by comparison.
+- Room's upsert returns -1 without an error when the customer number is taken. The form checks the number first; the write now also stops instead of losing the customer silently.
+- Tests: `CustomerSavesOnlyChangesTest` (incl. „every column is in a part“).
