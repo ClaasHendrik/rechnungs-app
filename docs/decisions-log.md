@@ -3600,3 +3600,10 @@ Not covered: installing over the old app on a real device, restoring an old back
 - An order fixed meanwhile still refuses as before.
 - Known gap: if two versions of the positions differ only in their Merkmale, both choices read the same.
 - Tests: `OrderSavesOnlyChangesTest`.
+
+## 31.12.2026 – 773: offers save only what the user has changed; nothing final with unseen content
+
+- `OfferParts.kt`, `OfferRepository.saveDraft(…, edit)`: as for orders.
+- `FormChanges.kt` (ui-kit) holds the start values, the question and the answers for a form; orders use it too. The names in a question are the labels of the form.
+- **Rule for every form:** what goes out or is final (confirm, finish, Lieferschein, offer PDF) stops once if the save before it brought something from elsewhere. The form then shows it, and the user taps again (`persistSeen`, `FormChanges.LOOK_FIRST`). Without this, the merge would have let somebody finish positions they never saw.
+- Tests: `OfferSavesOnlyChangesTest`, `OrderSavesOnlyChangesTest.nothingFinalWithUnseenContent`.

@@ -1,0 +1,50 @@
+package de.chc.rechnung.ui.components
+
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.MutableState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+
+/** 773: what a form started from, kept with unfinished input, and the question when something was changed here and elsewhere. */
+class FormChanges internal constructor(private val stored: MutableState<Map<String, String>?>, private val inForm: MutableState<Map<String, String>?>) {
+    private var asked by mutableStateOf<List<Clash>?>(null)
+    private var again: () -> Unit = {}
+    var answers by mutableStateOf<Map<String, ClashAnswer>>(emptyMap())
+        private set
+    val start get() = FormStart(stored.value, inForm.value)
+
+    /** The form shows a record as it was just read: its parts as stored, and as the form would save them now. */
+    fun begin(storedNow: Map<String, String>, shown: Map<String, String>) { stored.value = storedNow; inForm.value = shown }
+
+    /** [again] saves once more, with the [answers]. */
+    fun ask(e: NeedsAnswer, again: () -> Unit) { this.again = again; asked = e.clashes }
+
+    /**
+     * After a save, for a page that may stay. [show] shows the stored record and calls [begin]; not while the user has typed on.
+     * True: something came from elsewhere that the user has not seen. Nothing final may follow then ([LOOK_FIRST]).
+     */
+    fun saved(entered: Map<String, String>, storedNow: Map<String, String>, untouchedSince: Boolean, show: () -> Unit): Boolean {
+        answers = emptyMap()
+        if (entered != storedNow && untouchedSince) show() else start.afterSave(entered, storedNow).let { stored.value = it.stored; inForm.value = it.inForm }
+        return entered != storedNow
+    }
+
+    @Composable
+    fun Question() {
+        asked?.let { open -> ChangedMeanwhileDialog(open, onBack = { asked = null }) { asked = null; answers = it; again() } }
+    }
+
+    companion object {
+        const val LOOK_FIRST = "Hier wurde inzwischen auch an anderer Stelle etwas geändert. Bitte sehen Sie kurz nach und tippen Sie dann noch einmal."
+    }
+}
+
+/** @param form "File.function", unique like the ids of [retain]. */
+@Composable
+fun rememberFormChanges(form: String): FormChanges {
+    val stored = retain(id = "$form.startStored") { mutableStateOf<Map<String, String>?>(null) }
+    val inForm = retain(id = "$form.startInForm") { mutableStateOf<Map<String, String>?>(null) }
+    return remember(stored, inForm) { FormChanges(stored, inForm) }
+}

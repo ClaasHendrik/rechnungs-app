@@ -90,4 +90,20 @@ class OrderSavesOnlyChangesTest {
         compose.waitUntil(30_000) { !there("Notizen") }
         assertEquals("TEST von hier" to 7.0, now(id).let { it.order.notes to it.lines.single().quantity })
     }
+
+    /** Positions changed elsewhere, then „bestätigen“: not before the user has seen them. */
+    @Test fun nothingFinalWithUnseenContent() {
+        val id = new(); show(id)
+        elsewhere(id) { it.copy(lines = listOf(line.copy(quantity = 7.0))) }
+        confirm(); compose.waitUntil(30_000) { there("7", true) && compose.onAllNodes(hasSetTextAction() and hasText("7", true)).fetchSemanticsNodes().isNotEmpty() }
+        assertEquals("not confirmed yet", null, now(id).order.bestaetigtAt)
+        confirm(); compose.waitUntil(30_000) { there("Notizen", true); now(id).order.bestaetigtAt != null }
+        assertEquals(7.0, now(id).lines.single().quantity, 0.0)
+    }
+    private fun confirm() {
+        val label = compose.onNode(hasText("Bestätigt (festschreiben)")).performScrollTo().fetchSemanticsNode().boundsInRoot.center.y
+        val switches = compose.onAllNodes(androidx.compose.ui.test.isToggleable())
+        switches[switches.fetchSemanticsNodes().withIndex().minBy { kotlin.math.abs(it.value.boundsInRoot.center.y - label) }.index].performClick()
+        wait("Festschreiben"); compose.onNode(hasText("Festschreiben")).performClick(); compose.waitForIdle()
+    }
 }

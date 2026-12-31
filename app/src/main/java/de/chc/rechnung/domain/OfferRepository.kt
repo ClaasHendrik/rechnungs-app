@@ -1,5 +1,7 @@
 package de.chc.rechnung.domain
 
+import de.chc.rechnung.ui.components.NeedsAnswer
+import de.chc.rechnung.ui.components.merge
 import androidx.room.withTransaction
 import de.chc.rechnung.data.AppDatabase
 import de.chc.rechnung.data.BusinessSettingsRepository
@@ -137,18 +139,26 @@ class OfferRepository(
      * Creates or updates a draft and replaces its line items in one transaction. A finalized offer is locked: nothing is
      * written, and if something would be lost, [FinishedMeanwhile] says so. One with an id that is not there any more: [DeletedMeanwhile].
      * A new one has none. [formKey] belongs to the opened form: what is saved from the same form again is the same offer, never a second one.
+     * [edit] (773): from a form; only what the user has changed is written. Changed here and elsewhere: [NeedsAnswer], nothing is written.
      */
-    suspend fun saveDraft(input: Offer, lineItems: List<OfferLineItem>, formKey: String? = null): Long = db.withTransaction {
+    suspend fun saveDraft(input: Offer, lineItems: List<OfferLineItem>, formKey: String? = null, edit: FormEdit? = null): Long = db.withTransaction {
         val same = FormKeys.stored(db, formKey)?.takeIf { input.id == 0L && db.offerDao().getById(it) != null }
         val offer = if (same != null) input.copy(id = same) else input
         val stored = if (offer.id == 0L) null else db.offerDao().getById(offer.id) ?: throw DeletedMeanwhile()
         check(offer.isDraft) { "Only a draft offer can be edited" }
         if (stored?.isDraft == false) { if (differs(stored, offer, lineItems)) throw FinishedMeanwhile(); return@withTransaction stored.id }
         // Level B: the internal note is changed only through setInternalNote, never by a (possibly stale) editor copy.
-        val returned = db.offerDao().upsert(offer.copy(internalNote = stored?.internalNote ?: ""))
+        val record = if (stored == null || edit == null || input.id == 0L) OfferRecord(offer, lineItems) else {
+            val names = listOf(offer.customerId, stored.customerId).distinct().mapNotNull { db.customerDao().getById(it) }.associate { it.id to it.name }
+            val now = OfferRecord(stored, db.offerDao().getWithLineItems(stored.id)?.lineItems.orEmpty().sortedBy { it.position })
+            val merged = OfferParts.all(edit.kleinunternehmer, names).merge(edit.start, OfferRecord(offer, lineItems), now, edit.answers)
+            if (merged.clashes.isNotEmpty()) throw NeedsAnswer(merged.clashes)
+            merged.record
+        }
+        val returned = db.offerDao().upsert(record.offer.copy(internalNote = stored?.internalNote ?: ""))
         val id = if (offer.id != 0L) offer.id else returned
         db.offerLineItemDao().deleteForOffer(id)
-        db.offerLineItemDao().upsertAll(lineItems.mapIndexed { index, item -> item.copy(offerId = id, position = index) })
+        db.offerLineItemDao().upsertAll(record.lines.mapIndexed { index, item -> item.copy(offerId = id, position = index) })
         FormKeys.remember(db, formKey, "offer", id)
         id
     }

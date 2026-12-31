@@ -32,6 +32,9 @@ internal object LineTexts {
     }
 }
 
+internal fun deliveryText(on: Boolean, name: String, street: String, no: String, plz: String, city: String) =
+    if (!on) "keine eigene" else listOf(name, "$street $no".trim(), "$plz $city".trim()).filter(String::isNotBlank).joinToString(", ")
+
 internal data class OrderRecord(val order: Order, val lines: List<OrderLineItem>)
 
 /** 773: an order in parts, so that its form saves only what the user has changed. Steps, numbers and the internal note have their own ways. */
@@ -48,8 +51,7 @@ internal object OrderParts {
         },
         FormPart("notes", "Notizen", { it.order.notes }, { it.order.notes }) { a, b -> a.copy(order = a.order.copy(notes = b.order.notes)) },
         FormPart("delivery", "Lieferadresse", { it.order.run { listOf(deliveryAddressEnabled, deliveryName, deliveryStreet, deliveryHouseNumber, deliveryPostalCode, deliveryCity, deliveryPostalConfirmed).toString() } },
-            { it.order.run { if (!deliveryAddressEnabled) "keine eigene" else
-                listOf(deliveryName, "$deliveryStreet $deliveryHouseNumber".trim(), "$deliveryPostalCode $deliveryCity".trim()).filter(String::isNotBlank).joinToString(", ") } }) { a, b ->
+            { it.order.run { deliveryText(deliveryAddressEnabled, deliveryName, deliveryStreet, deliveryHouseNumber, deliveryPostalCode, deliveryCity) } }) { a, b ->
             a.copy(order = a.order.copy(deliveryAddressEnabled = b.order.deliveryAddressEnabled, deliveryName = b.order.deliveryName, deliveryStreet = b.order.deliveryStreet,
                 deliveryHouseNumber = b.order.deliveryHouseNumber, deliveryPostalCode = b.order.deliveryPostalCode, deliveryCity = b.order.deliveryCity,
                 deliveryPostalConfirmed = b.order.deliveryPostalConfirmed))

@@ -1,5 +1,9 @@
 package de.chc.rechnung.ui.screens
 
+import de.chc.rechnung.domain.FormEdit
+import de.chc.rechnung.domain.OfferParts
+import de.chc.rechnung.domain.OfferRecord
+import de.chc.rechnung.ui.components.valuesOf
 import de.chc.rechnung.ui.components.PositionsHeader
 import de.chc.rechnung.ui.components.removeWithUndo
 import androidx.compose.foundation.layout.offset
@@ -138,9 +142,24 @@ fun OfferEditorScreen(offerId: Long, onDone: () -> Unit, onOpenInvoice: (Long) -
         lines.addAll(items.map { it.toEditableLine() })
     }
 
+    // 773: only what differs from what the form started with is saved (see FormChanges.kt).
+    val changes = de.chc.rechnung.ui.components.rememberFormChanges("OfferEditorScreen.OfferEditorScreen")
+    fun values(o: Offer, items: List<OfferLineItem>): Map<String, String> = OfferParts.all(businessSettings.isKleinunternehmer).valuesOf(OfferRecord(o, items))
+    /** The offer as the form holds it now. */
+    fun entered(customer: Long) = (current ?: Offer(customerId = customer)).copy(
+        id = savedId, customerId = customer, offerDate = offerDate, validUntil = validUntil,
+        introText = introText, closingText = closingText, notes = notes,
+        deliveryAddressEnabled = deliveryAddressEnabled, deliveryName = deliveryName,
+        deliveryStreet = deliveryStreet, deliveryHouseNumber = deliveryHouseNumber,
+        deliveryPostalCode = deliveryPostalCode, deliveryCity = deliveryCity,
+        deliveryPostalConfirmed = de.chc.rechnung.ui.components.PostalCheck.toStore("Deutschland", deliveryPostalCode, deliveryCity, deliveryPostalConfirmed)
+    )
+    fun enteredLines() = lines.mapIndexed { i, l -> l.toOfferLineItem(i) }
+    fun show(offer: Offer, items: List<OfferLineItem>) { apply(offer, items); changes.begin(values(offer, items), values(entered(offer.customerId), enteredLines())) }
+
     suspend fun reload(id: Long) {
         savedId = id
-        app.offerRepository.getOfferWithLineItems(id)?.let { apply(it.offer, it.lineItems) }
+        app.offerRepository.getOfferWithLineItems(id)?.let { show(it.offer, it.lineItems.sortedBy { l -> l.position }) }
     }
 
     val draftLoaded = retain(id = "OfferEditorScreen.OfferEditorScreen.draftLoaded") { booleanArrayOf(false) }
@@ -192,24 +211,45 @@ fun OfferEditorScreen(offerId: Long, onDone: () -> Unit, onOpenInvoice: (Long) -
         if (lifecycle.currentState.isAtLeast(androidx.lifecycle.Lifecycle.State.RESUMED)) saving.ready()
     }
 
+    // The last save brought something from elsewhere that the user has not seen yet.
+    var unseen by remember { mutableStateOf(false) }
     suspend fun persist(): Long? {
         val cust = customerId ?: return null
         if (absurdNumber()) return null
-        val offer = (current ?: Offer(customerId = cust)).copy(
-            id = savedId, customerId = cust, offerDate = offerDate, validUntil = validUntil,
-            introText = introText, closingText = closingText, notes = notes,
-            deliveryAddressEnabled = deliveryAddressEnabled, deliveryName = deliveryName,
-            deliveryStreet = deliveryStreet, deliveryHouseNumber = deliveryHouseNumber,
-            deliveryPostalCode = deliveryPostalCode, deliveryCity = deliveryCity,
-            deliveryPostalConfirmed = de.chc.rechnung.ui.components.PostalCheck.toStore("Deutschland", deliveryPostalCode, deliveryCity, deliveryPostalConfirmed)
-        )
-        return app.offerRepository.saveDraft(offer, lines.mapIndexed { i, l -> l.toOfferLineItem(i) }, saving.key).also { savedId = it; discardUnfinished() }
+        val offer = entered(cust)
+        val items = enteredLines()
+        val id = app.offerRepository.saveDraft(offer, items, saving.key, FormEdit(changes.start, changes.answers, businessSettings.isKleinunternehmer))
+        savedId = id
+        discardUnfinished()
+        unseen = false
+        app.offerRepository.getOfferWithLineItems(id)?.takeIf { it.offer.isDraft }?.let { r ->
+            val storedItems = r.lineItems.sortedBy { it.position }
+            val was = values(offer, items)
+            unseen = changes.saved(was, values(r.offer, storedItems), customerId == cust && values(entered(cust), enteredLines()) == was) { show(r.offer, storedItems) }
+        }
+        return id
     }
 
-    /** For the buttons. Finished elsewhere and nothing changed here: the page shows the offer as it is now. */
-    suspend fun persistOrSay(): Long? = try {
+    /**
+     * For the buttons. Finished elsewhere and nothing changed here: the page shows the offer as it is now. Null: not saved, and the user knows why.
+     * After a question ([changes]) [again] runs, by default only this save: the user sees the result before anything final.
+     */
+    suspend fun persistOrSay(again: (() -> Unit)? = null): Long? = try {
         persist()?.also { id -> if (app.offerRepository.getOfferWithLineItems(id)?.offer?.isDraft == false) reload(id) }
     } catch (e: de.chc.rechnung.domain.OfferRepository.NotChanged) { messageNotSaved = e.message; null }
+    catch (e: de.chc.rechnung.ui.components.NeedsAnswer) {
+        changes.ask(e, again ?: { scope.launch { if (persistOrSay() != null) toastOnMain(context, "Änderungen gespeichert") }; Unit })
+        null
+    }
+
+    fun saveAndLeave() { saving.start { persistOrSay(again = ::saveAndLeave)?.let { true } } }
+
+    /** Before something that goes out or is final: never with content the user has not seen. */
+    suspend fun persistSeen(): Long? {
+        val id = persistOrSay() ?: return null
+        if (unseen) { toastOnMain(context, de.chc.rechnung.ui.components.FormChanges.LOOK_FIRST, long = true); return null }
+        return id
+    }
 
     var actionProblem by remember { mutableStateOf<String?>(null) }
 
@@ -256,7 +296,7 @@ fun OfferEditorScreen(offerId: Long, onDone: () -> Unit, onOpenInvoice: (Long) -
 
     /** The stored offer; a draft is saved first so the PDF shows what is on screen. */
     suspend fun offerData(): OfferRenderData? {
-        if (!locked) persistOrSay() ?: return null
+        if (!locked) persistSeen() ?: return null
         return OfferRenderDataLoader.load(app, savedId)
     }
 
@@ -362,7 +402,7 @@ fun OfferEditorScreen(offerId: Long, onDone: () -> Unit, onOpenInvoice: (Long) -
                     "Ihre Eingaben werden automatisch gemerkt – auch wenn Sie die Seite verlassen. Eine Nummer bekommt das Angebot erst beim Abschließen.",
                     style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant
                 ) else OutlinedButton(
-                    onClick = { saving.start { persistOrSay()?.let { true } } },
+                    onClick = ::saveAndLeave,
                     enabled = customerId != null && !saving.running,
                     modifier = Modifier.actionButton()
                 ) { de.chc.rechnung.ui.components.FitText("Änderungen speichern (noch keine Nummer)", fontWeight = FontWeight.Bold) }
@@ -546,7 +586,7 @@ fun OfferEditorScreen(offerId: Long, onDone: () -> Unit, onOpenInvoice: (Long) -
                 TextButton(onClick = {
                     showFinalizeDialog = false
                     saving.start {
-                        val id = persistOrSay() ?: return@start null
+                        val id = persistSeen() ?: return@start null
                         if (current?.isDraft == false) return@start false
                         val problem = runCatching { app.offerRepository.finalize(id) }.exceptionOrNull()?.let { de.chc.rechnung.ui.components.ownReason(it) ?: "Das Angebot konnte nicht abgeschlossen werden. Bitte versuchen Sie es noch einmal." }
                         if (problem != null) android.widget.Toast.makeText(context, problem, android.widget.Toast.LENGTH_LONG).show()
@@ -570,6 +610,7 @@ fun OfferEditorScreen(offerId: Long, onDone: () -> Unit, onOpenInvoice: (Long) -
         )
     }
 
+    changes.Question()
     messageNotSaved?.let { de.chc.rechnung.ui.components.NotSavedDialog(it) { messageNotSaved = null } }
 
     if (showDeleteDialog) {
