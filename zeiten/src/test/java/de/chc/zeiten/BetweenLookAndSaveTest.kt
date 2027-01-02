@@ -4,7 +4,12 @@ import android.os.Bundle
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import de.chc.rechnung.RechnungApp
+import de.chc.rechnung.ui.components.FormEntry
+import de.chc.rechnung.ui.components.FormStart
+import de.chc.rechnung.ui.components.valuesOf
+import de.chc.rechnung.zeiten.EntryParts
 import de.chc.rechnung.zeiten.Project
+import de.chc.rechnung.zeiten.ProjectParts
 import de.chc.rechnung.zeiten.TimeEntry
 import de.chc.rechnung.zeiten.Zeiten
 import de.chc.verbund.KontorZeitenContract as C
@@ -126,5 +131,22 @@ class BetweenLookAndSaveTest {
         olderKontor = true
         val (_, refused) = forced(0, {}, { id -> Zeiten.saveEntries(app, entry(660, id), listOf(""), opened = entry(600, id)) })
         assertEquals(null, refused); assertEquals(660, total())
+    }
+
+    /** 773: a note written in Kontor in between stays, whenever it comes; the app's own change is there, too. */
+    @Test fun anotherFieldChangedInKontor() = atEveryCall({ dao.forProject(project).firstOrNull()?.let { dao.upsert(it.copy(worker = "TEST Petra")) } }, { id ->
+        val v = EntryParts.all().valuesOf(entry(600, id))
+        Zeiten.saveEntries(app, entry(600, id).copy(description = "TEST neu"), listOf(""), edit = FormEntry(FormStart(v, v)))
+    }) { at, refused ->
+        assertEquals("call $at", null, refused)
+        assertTrue("before call $at: both", entries().any { it.worker == "TEST Petra" && it.description == "TEST neu" })
+    }
+    @Test fun aProjectChangedInKontor() = atEveryCall({ kontor.db.projectDao().let { it.upsert(it.getById(project)!!.copy(notes = "TEST dort")) } }, {
+        val p = Project(id = project, name = "TEST Dach", customerId = 5, orderId = 3)
+        val v = ProjectParts.all().valuesOf(p)
+        Zeiten.saveProject(app, p.copy(name = "TEST Keller"), edit = FormEntry(FormStart(v, v)))
+    }) { at, refused ->
+        assertEquals("call $at", null, refused)
+        assertEquals("before call $at: both", "TEST Keller" to "TEST dort", runBlocking { kontor.db.projectDao().getById(project)!! }.let { it.name to it.notes })
     }
 }
