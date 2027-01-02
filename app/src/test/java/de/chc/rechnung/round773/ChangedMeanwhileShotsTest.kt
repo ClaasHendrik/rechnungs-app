@@ -112,6 +112,25 @@ abstract class ChangedMeanwhileShots(private val device: String) {
         compose.onNode(hasText("Beide Fassungen sehen hier gleich aus", substring = true)).assertExists()
     }
 
+    private fun cardText(start: String) = compose.onNode(hasText(start, substring = true) and isSelectable()).performScrollTo()
+        .fetchSemanticsNode().config[SemanticsProperties.Text].joinToString { it.text }
+
+    /** Notes are free text: no total is read out of them, no line moves, and an empty line gets no dot. */
+    @Test fun freeTextStaysAsTyped() {
+        val notes = listOf(Clash("notes", "Notizen", "TEST Holz\n\nGesamt: 12 Paletten", "TEST Holz\n\nGesamt: 14 Paletten", "x"))
+        compose.setContent { RechnungTheme { ChangedMeanwhileDialog(notes, onBack = {}, onAnswered = {}) } }
+        compose.onNode(hasText("Gesamtbetrag", substring = true)).assertDoesNotExist()
+        assertEquals("Ihre Eingabe: \n•  TEST Holz\n\n≠  Gesamt: 14 Paletten", cardText("Ihre Eingabe: "))
+    }
+
+    /** The legend explains the sign only where the sign is. */
+    @Test fun onlyTheOrderDiffers() {
+        val swapped = listOf(Clash("lines", "Positionen", "TEST Buche\nTEST Eiche", "TEST Eiche\nTEST Buche", "x"))
+        compose.setContent { RechnungTheme { ChangedMeanwhileDialog(swapped, onBack = {}, onAnswered = {}) } }
+        compose.onNode(hasText("Nur die Reihenfolge ist anders.")).assertExists()
+        compose.onNode(hasText("≠", substring = true)).assertDoesNotExist()
+    }
+
     @Test fun simple() = show("simple", "simple")
     @Test fun long() = show("long", "long")
     @Test fun three() = show("three", "three")

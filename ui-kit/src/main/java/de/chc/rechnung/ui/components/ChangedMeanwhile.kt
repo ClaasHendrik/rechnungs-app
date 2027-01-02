@@ -116,12 +116,17 @@ fun ChangedMeanwhileDialog(clashes: List<Clash>, onBack: () -> Unit, onAnswered:
                         val stored = clash.stored.ifBlank { "leer" }
                         val entered = clash.entered.ifBlank { "leer" }
                         if (stored == entered) Text(SAME_TO_READ, style = MaterialTheme.typography.bodyMedium)
-                        val totals = listOf(stored, entered).map(::total)
+                        // Sums and their order belong to the positions only; in free text a line like "Gesamt: 12 Paletten" stays where it was typed.
+                        val positions = clash.key == POSITIONS
+                        val totals = listOf(stored, entered).map { if (positions) total(it) else null }
                         // The two totals side by side, before the long lists: what differs in money is seen without scrolling.
                         if (totals.all { it != null } && totals[0] != totals[1]) Text("Gesamtbetrag: gespeichert ${totals[0]}, Ihre ${totals[1]}", style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Bold)
-                        if (stored != entered && ('\n' in stored || '\n' in entered)) Text("≠ steht so nicht in der anderen Fassung", style = MaterialTheme.typography.bodySmall)
-                        VersionCard(versionText("Gespeichert: ", stored, entered), chosen[clash.key] == false) { chosen[clash.key] = false }
-                        VersionCard(versionText("Ihre Eingabe: ", entered, stored), chosen[clash.key] == true) { chosen[clash.key] = true }
+                        if (stored != entered && ('\n' in stored || '\n' in entered)) {
+                            val marked = stored.lines().sorted() != entered.lines().sorted()
+                            Text(if (marked) "≠ steht so nicht in der anderen Fassung" else "Nur die Reihenfolge ist anders.", style = MaterialTheme.typography.bodySmall)
+                        }
+                        VersionCard(versionText("Gespeichert: ", stored, entered, positions), chosen[clash.key] == false) { chosen[clash.key] = false }
+                        VersionCard(versionText("Ihre Eingabe: ", entered, stored, positions), chosen[clash.key] == true) { chosen[clash.key] = true }
                     }
                 }
             }
@@ -138,22 +143,25 @@ fun ChangedMeanwhileDialog(clashes: List<Clash>, onBack: () -> Unit, onAnswered:
 
 private const val SAME_TO_READ = "Beide Fassungen sehen hier gleich aus, unterscheiden sich aber in einer Angabe, die hier nicht gezeigt wird."
 
+/** The key of the part with the positions of an offer, order or invoice. */
+private const val POSITIONS = "lines"
+
 private fun total(version: String) = version.lines().lastOrNull { it.startsWith("Gesamt: ") }?.removePrefix("Gesamt: ")
 
 /**
  * One version as the user reads it, every line of it. Of several lines, those the [other] version does not have are marked with a
- * sign and in bold; discount and total stand first, so that they are not behind a long list.
+ * sign and in bold. With [positions], discount and total stand first, so that they are not behind a long list.
  */
-private fun versionText(start: String, version: String, other: String): AnnotatedString {
+private fun versionText(start: String, version: String, other: String, positions: Boolean): AnnotatedString {
     val lines = version.lines()
     if (lines.size == 1 && '\n' !in other) return AnnotatedString(start + version)
     val left = other.lines().groupingBy { it }.eachCount().toMutableMap()
-    val (sums, rest) = lines.partition { it.startsWith("Rabatt: ") || it.startsWith("Gesamt: ") }
+    val (sums, rest) = lines.partition { positions && (it.startsWith("Rabatt: ") || it.startsWith("Gesamt: ")) }
     return buildAnnotatedString {
         append(start)
         (sums + rest).forEach { line ->
             val n = left[line] ?: 0
-            if (n > 0) { left[line] = n - 1; append("\n•  $line") }
+            if (n > 0) { left[line] = n - 1; append(if (line.isEmpty()) "\n" else "\n•  $line") }
             else withStyle(SpanStyle(fontWeight = FontWeight.Bold)) { append("\n≠  $line") }
         }
     }
