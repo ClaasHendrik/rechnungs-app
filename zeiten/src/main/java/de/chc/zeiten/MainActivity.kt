@@ -176,13 +176,21 @@ private fun ZeitenAppPages(onExit: () -> Unit, start: Pair<String, Long>?) {
     de.chc.rechnung.ui.components.WithKontorRetry("Zeiten & Projekte") { when (top[0]) {
         "home" -> Column(Modifier.fillMaxSize()) {
             Box(Modifier.weight(1f)) {
-                ZeitenScreen(
-                    onBack = onExit,
-                    onOpenProject = { push(page("project", it)) },
-                    onNewProject = { push(page("projectEdit", 0)) },
-                    onNewEntry = { push(page("entry", 0, 0)) },
-                    onOpenOpenHours = { push("open") },
-                )
+                // 773 (A3): input that still waits to be saved is listed on the start page.
+                androidx.compose.runtime.CompositionLocalProvider(de.chc.rechnung.ui.components.LocalStartGroup provides {
+                    val waiting = de.chc.rechnung.ui.components.rememberWaiting(setOf("project", "timeentry")) { slot -> aboutWaiting(app, slot) }
+                    de.chc.rechnung.ui.components.WaitingGroup(waiting.orEmpty()) {
+                        push(if (it.type == "project") page("projectEdit", it.recordId) else page("entry", it.recordId, 0))
+                    }
+                }) {
+                    ZeitenScreen(
+                        onBack = onExit,
+                        onOpenProject = { push(page("project", it)) },
+                        onNewProject = { push(page("projectEdit", 0)) },
+                        onNewEntry = { push(page("entry", 0, 0)) },
+                        onOpenOpenHours = { push("open") },
+                    )
+                }
             }
             // Licence list: a quiet link below the shared home screen (that screen comes from Kontor's code).
             androidx.compose.material3.TextButton(onClick = { push("licenses") }, modifier = Modifier.align(androidx.compose.ui.Alignment.CenterHorizontally)) {
@@ -209,6 +217,17 @@ private fun ZeitenAppPages(onExit: () -> Unit, start: Pair<String, Long>?) {
         "licenses" -> LicensesScreen(onBack = pop)
         else -> stack = listOf("home")
     } }
+}
+
+/** 773 (A3): the name of the project a waiting input belongs to; null if its record can no longer be saved. */
+private suspend fun aboutWaiting(app: de.chc.rechnung.RechnungApp, slot: de.chc.rechnung.ui.components.Unfinished.Slot): String? {
+    fun value(name: String) = de.chc.rechnung.ui.components.Unfinished.value(slot, name)
+    if (slot.type == "project") {
+        if (slot.recordId != 0L && app.database.projectDao().getById(slot.recordId) == null) return null
+        return value("name") as? String ?: ""
+    }
+    if (slot.recordId != 0L && app.database.timeEntryDao().getById(slot.recordId)?.isBilled != false) return null
+    return (value("project") as? Long)?.let { app.database.projectDao().getById(it)?.name } ?: ""
 }
 
 @Composable

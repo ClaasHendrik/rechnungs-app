@@ -157,6 +157,7 @@ fun ZeitenScreen(onBack: () -> Unit, onOpenProject: (Long) -> Unit, onNewProject
 
     // On a phone „Neues Projekt“ would squeeze the title into two lines, so it sits below it there.
     val narrow = androidx.compose.ui.platform.LocalConfiguration.current.screenWidthDp < 600
+    val startGroup = de.chc.rechnung.ui.components.LocalStartGroup.current // 773 (A3): only set in the Zeiten app
     Scaffold(
         topBar = {
             TopAppBar(
@@ -175,6 +176,7 @@ fun ZeitenScreen(onBack: () -> Unit, onOpenProject: (Long) -> Unit, onNewProject
                 Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.CenterEnd) { TextButton(onClick = onNewProject) { Text("Neues Projekt") } }
             }
             readOnly?.let { notice -> item { notice() } }
+            startGroup?.let { group -> item { group() } }
             if (projects.isEmpty()) item {
                 InfoNote("Arbeitszeiten je Projekt oder Baustelle erfassen – für sich selbst oder für mehrere Personen auf einmal. " +
                     "Abrechenbare Stunden werden mit einem Tipp zum Rechnungsentwurf. Kunde, Adresse und Stundensätze kommen aus dem, " +
@@ -613,8 +615,7 @@ fun ProjectEditorScreen(id: Long, onDone: (Long?) -> Unit, onNewCustomer: () -> 
             OutlinedTextField(value = notes, onValueChange = { notes = it }, label = { Text("Notiz (intern)") }, modifier = Modifier.fillMaxWidth(), minLines = 2, maxLines = 5)
             message?.let { Text(it, color = MaterialTheme.colorScheme.error) }
             SaveHint()
-            Button(
-                onClick = {
+            val saveProject: () -> Unit = {
                     formSave.start {
                         val base = existing ?: Project(name = "")
                         Zeiten.saveProject(app, base.copy(
@@ -622,7 +623,10 @@ fun ProjectEditorScreen(id: Long, onDone: (Long?) -> Unit, onNewCustomer: () -> 
                             siteStreet = street.trim(), siteHouseNumber = houseNumber.trim(), sitePostalCode = postalCode.trim(), siteCity = city.trim(), notes = notes.trim()
                         ), opened = existing)
                     }
-                },
+            }
+            de.chc.rechnung.ui.components.KeptSave(name.isNotBlank() && !formSave.running, saveProject)
+            Button(
+                onClick = saveProject,
                 enabled = name.isNotBlank() && !formSave.running,
                 modifier = Modifier.actionButton()
             ) { Text("Speichern") }
@@ -939,8 +943,7 @@ fun TimeEntryEditorScreen(id: Long, projectId: Long, onDone: () -> Unit, onNewPr
                 modifier = Modifier.fillMaxWidth(), minLines = 2, maxLines = 4)
             message?.let { Text(it, color = MaterialTheme.colorScheme.error) }
             if (!locked) SaveHint()
-            if (!locked) Button(
-                onClick = {
+            val saveTime: () -> Unit = {
                     formSave.start {
                         try {
                             val base = existing ?: TimeEntry(projectId = project!!, date = date, minutes = 0)
@@ -953,7 +956,10 @@ fun TimeEntryEditorScreen(id: Long, projectId: Long, onDone: () -> Unit, onNewPr
                             ), workers + listOfNotNull(newWorker.trim().takeIf { it.isNotEmpty() && workers.isEmpty() }), opened = existing).first()
                         } catch (e: Zeiten.TimeChanged) { onMain { existing = e.stored; showTime(e.stored) }; throw e }
                     }
-                },
+            }
+            if (!locked) de.chc.rechnung.ui.components.KeptSave(canSave && !formSave.running, saveTime)
+            if (!locked) Button(
+                onClick = saveTime,
                 enabled = canSave && !formSave.running,
                 modifier = Modifier.actionButton()
             ) { Text(if (existing == null && workers.size > 1) "${workers.size} Einträge speichern" else "Speichern") }

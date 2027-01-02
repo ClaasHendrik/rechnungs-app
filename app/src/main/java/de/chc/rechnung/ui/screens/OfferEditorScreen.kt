@@ -398,14 +398,14 @@ fun OfferEditorScreen(offerId: Long, onDone: () -> Unit, onOpenInvoice: (Long) -
             Spacer(Modifier.height(8.dp))
             if (!locked) {
                 // 744 (rule 3): a new offer is kept automatically until it is finished; a stored one saves changes.
-                if (savedId == 0L) Text(
-                    "Ihre Eingaben werden automatisch gemerkt – auch wenn Sie die Seite verlassen. Eine Nummer bekommt das Angebot erst beim Abschließen.",
-                    style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant
-                ) else OutlinedButton(
-                    onClick = ::saveAndLeave,
-                    enabled = customerId != null && !saving.running,
-                    modifier = Modifier.actionButton()
-                ) { de.chc.rechnung.ui.components.FitText("Änderungen speichern (noch keine Nummer)", fontWeight = FontWeight.Bold) }
+                if (savedId != 0L) {
+                    de.chc.rechnung.ui.components.KeptSave(customerId != null && !saving.running, ::saveAndLeave)
+                    OutlinedButton(
+                        onClick = ::saveAndLeave,
+                        enabled = customerId != null && !saving.running,
+                        modifier = Modifier.actionButton()
+                    ) { de.chc.rechnung.ui.components.FitText("Änderungen speichern (noch keine Nummer)", fontWeight = FontWeight.Bold) }
+                }
                 Button(
                     onClick = { if (!absurdNumber()) showFinalizeDialog = true },
                     enabled = customerId != null && lines.isNotEmpty(),

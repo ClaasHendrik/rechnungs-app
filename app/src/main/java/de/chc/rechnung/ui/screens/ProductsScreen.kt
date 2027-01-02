@@ -773,6 +773,7 @@ fun ProductEditorScreen(productId: Long, onDone: () -> Unit) {
             }
 
             Spacer(Modifier.height(8.dp))
+            de.chc.rechnung.ui.components.KeptSave(name.isNotBlank()) { saveProduct() }
             Button(
                 onClick = { saveProduct() },
                 enabled = name.isNotBlank(),

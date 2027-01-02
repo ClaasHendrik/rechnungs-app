@@ -463,6 +463,7 @@ fun OrderEditorScreen(orderId: Long, onDone: () -> Unit, onOpenInvoice: (Long) -
             }
 
             Spacer(Modifier.height(8.dp))
+            if (!fixed) de.chc.rechnung.ui.components.KeptSave(customerId != null && !saving.running, ::saveAndLeave)
             if (!fixed) Button(
                 onClick = ::saveAndLeave,
                 enabled = customerId != null && !saving.running,

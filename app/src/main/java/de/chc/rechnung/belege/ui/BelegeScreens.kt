@@ -86,6 +86,7 @@ fun BelegeScreen(onBack: () -> Unit, onOpenExpense: (Long) -> Unit, onOpenStatem
     val readOnlyNotice = de.chc.rechnung.belege.BelegeEntry.LocalReadOnlyNotice.current
     val overviewFooter = de.chc.rechnung.belege.BelegeEntry.LocalOverviewFooter.current
 
+    val startGroup = de.chc.rechnung.ui.components.LocalStartGroup.current // 773 (A3): only set in the Belege app
     Scaffold(
         topBar = {
             TopAppBar(
@@ -108,6 +109,7 @@ fun BelegeScreen(onBack: () -> Unit, onOpenExpense: (Long) -> Unit, onOpenStatem
             }
             LazyColumn(contentPadding = PaddingValues(16.dp, 12.dp, 16.dp, 96.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 readOnlyNotice?.let { notice -> item { notice() } }
+                startGroup?.let { group -> item { group() } }
                 if (tab == 0) {
                     item {
                         InfoNote("Kassenbons, Tankquittungen, Rechnungen für Material: fotografieren, Betrag eintragen – fertig. " +
@@ -445,8 +447,8 @@ fun ExpenseEditorScreen(id: Long, onDone: () -> Unit) {
             OutlinedTextField(value = receiptNumber, onValueChange = { receiptNumber = it }, label = { Text("Belegnummer (optional)") }, modifier = Modifier.fillMaxWidth())
             OutlinedTextField(value = note, onValueChange = { note = it }, label = { Text("Notiz (optional)") }, modifier = Modifier.fillMaxWidth(), minLines = 2)
             if (de.chc.rechnung.belege.BelegeEntry.LocalReadOnlyNotice.current != null) InfoNote("Nur ansehen – hier lässt sich nichts ändern (siehe Hinweis auf der Übersicht).")
-            else Button(
-                onClick = {
+            else {
+                val saveReceipt: () -> Unit = {
                     saving = true
                     scope.launch {
                         val base = existing ?: Expense(date = date, supplier = "", gross = 0.0, inputTaxDeductible = !kleinunternehmer)
@@ -457,9 +459,10 @@ fun ExpenseEditorScreen(id: Long, onDone: () -> Unit) {
                                 saving = false
                             }
                     }
-                },
-                enabled = canSave, modifier = Modifier.fillMaxWidth()
-            ) { Text("Beleg speichern") }
+                }
+                de.chc.rechnung.ui.components.KeptSave(canSave, saveReceipt)
+                Button(onClick = saveReceipt, enabled = canSave, modifier = Modifier.fillMaxWidth()) { Text("Beleg speichern") }
+            }
             if (preview == null) Text("Tipp: Mit Foto sieht der Steuerberater den Beleg direkt – sonst fragt er nach.", style = MaterialTheme.typography.bodySmall)
         }
     }

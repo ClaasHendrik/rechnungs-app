@@ -350,7 +350,20 @@ internal fun RechnungAppRoot() {
                     onOpenBelege = { if (!MA.openIfWanted(navController.context, MA.BELEGE)) inTab(G, Screen.Belege.route) },
                     onNewTimeEntry = { if (!MA.openIfWanted(navController.context, MA.ZEITEN, startNew = true)) inTab(V, Screen.Zeiten.route, Screen.ZeitenEntry.withId(0L)) },
                     onOpenZeiten = { if (!MA.openIfWanted(navController.context, MA.ZEITEN)) inTab(V, Screen.Zeiten.route) },
-                    onOpenZeitenOpen = { inTab(V, Screen.Zeiten.route, Screen.ZeitenOpen.route) }
+                    onOpenZeitenOpen = { inTab(V, Screen.Zeiten.route, Screen.ZeitenOpen.route) },
+                    // 773 (A3): a line of „Eingaben noch nicht gespeichert“ opens its form.
+                    onOpenWaiting = { type, id ->
+                        when (type) {
+                            "invoice" -> inTab(V, Screen.Invoices.route, Screen.InvoiceEditor.withId(id))
+                            "offer" -> inTab(V, Screen.Offers.route, Screen.OfferEditor.withId(id))
+                            "order" -> inTab(V, Screen.Orders.route, Screen.OrderEditor.withId(id))
+                            "customer" -> inTab(Screen.Customers, Screen.CustomerEditor.withId(id))
+                            "product" -> inTab(B, Screen.Products.route, Screen.ProductEditor.withId(id))
+                            "expense" -> inTab(G, Screen.Belege.route, Screen.Expense.withId(id))
+                            "project" -> inTab(V, Screen.Zeiten.route, Screen.ZeitenProjectEdit.withId(id))
+                            "timeentry" -> inTab(V, Screen.Zeiten.route, Screen.ZeitenEntry.withId(id))
+                        }
+                    }
                 )
             }
             // 743 (menu B, Claas 17.12.2026): area pages Verkauf, Geld, Betrieb (Kunden opens the customer list directly).
@@ -984,8 +997,8 @@ private fun ProductsTwoPane(navController: NavHostController, onBack: (() -> Uni
 }
 
 /**
- * 744 (interface rule 3): an editor whose unfinished input is kept on disk – one per form type – and offered again
- * („Weiter bearbeiten / Neu beginnen“). Saved changes of an existing record are only offered while it can still be
+ * 744 (interface rule 3): an editor whose unfinished input is kept on disk – one per form type – and in the form again when it
+ * is opened (773: the line under the title bar says so). Saved changes of an existing record are only offered while it can still be
  * edited (an invoice without a number, an offer draft, an unconfirmed order …).
  */
 @Composable
@@ -1002,21 +1015,8 @@ private fun PersistentEditor(type: String, id: Long, onBack: () -> Unit, storeKe
     }
     de.chc.rechnung.ui.components.DraftScope(
         persistAs = type, recordId = id, onBack = onBack, storeKey = storeKey,
-        stillEditable = { rid -> editableNow(app, type, rid) }, content = content
+        stillEditable = { rid -> de.chc.rechnung.ui.screens.editableNow(app, type, rid) }, content = content
     )
-}
-
-private suspend fun editableNow(app: RechnungApp, type: String, id: Long): Boolean = when (type) {
-    "invoice" -> app.database.invoiceDao().getById(id)?.status == de.chc.rechnung.data.InvoiceStatus.DRAFT
-    "offer" -> app.database.offerDao().getById(id)?.isDraft == true
-    "order" -> app.database.orderDao().getById(id)?.isFixed == false
-    "customer" -> app.database.customerDao().getById(id) != null
-    "product" -> app.database.productDao().getById(kotlin.math.abs(id)) != null // < 0: copy of that product
-    "expense" -> de.chc.rechnung.belege.BelegeEntry.receiptExists(app, id)
-    // Module „Zeiten & Projekte“: a billed time entry is locked, so its unfinished changes are dropped.
-    "project" -> app.database.projectDao().getById(id) != null
-    "timeentry" -> app.database.timeEntryDao().getById(id)?.let { !it.isBilled } == true
-    else -> true
 }
 
 // --- Small route wrappers that pull the Long id argument out of the back stack entry. ---

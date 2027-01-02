@@ -226,12 +226,21 @@ private fun BelegeScreens(onExit: () -> Unit, startNew: Boolean = false) {
     val draftKey = when (page) { Page.EXPENSE -> "expense:$id"; Page.STATEMENT -> "statement:$id"; else -> null }
     de.chc.rechnung.ui.components.ForgetClosedDrafts(listOfNotNull(draftKey))
     when (page) {
-        Page.OVERVIEW -> BelegeEntry.Overview(
-            onBack = onExit,
-            onOpenExpense = { id = it; statementsTab = false; fromKontor = false; page = Page.EXPENSE },
-            onOpenStatement = { id = it; statementsTab = true; page = Page.STATEMENT },
-            statementsTab = statementsTab
-        )
+        // 773 (A3): input that still waits to be saved is listed on the start page.
+        Page.OVERVIEW -> androidx.compose.runtime.CompositionLocalProvider(de.chc.rechnung.ui.components.LocalStartGroup provides {
+            val waiting = de.chc.rechnung.ui.components.rememberWaiting(setOf("expense")) { slot ->
+                if (slot.recordId != 0L && !BelegeEntry.receiptExists(app, slot.recordId)) null
+                else de.chc.rechnung.ui.components.Unfinished.value(slot, "supplier") as? String ?: ""
+            }
+            de.chc.rechnung.ui.components.WaitingGroup(waiting.orEmpty()) { id = it.recordId; statementsTab = false; fromKontor = false; page = Page.EXPENSE }
+        }) {
+            BelegeEntry.Overview(
+                onBack = onExit,
+                onOpenExpense = { id = it; statementsTab = false; fromKontor = false; page = Page.EXPENSE },
+                onOpenStatement = { id = it; statementsTab = true; page = Page.STATEMENT },
+                statementsTab = statementsTab
+            )
+        }
         Page.EXPENSE -> androidx.compose.runtime.key(draftKey) {
             BackHandler(onBack = back)
             de.chc.rechnung.ui.components.DraftScope(persistAs = "expense", recordId = id, onBack = back, storeKey = draftKey,

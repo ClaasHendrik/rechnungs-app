@@ -1,26 +1,6 @@
 package de.chc.rechnung.ui.components
 
 import android.content.Context
-import androidx.activity.compose.BackHandler
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.widthIn
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.Scaffold
-import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
@@ -28,20 +8,16 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.currentCompositeKeyHash
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateListOf
-import androidx.compose.runtime.mutableStateMapOf
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshots.SnapshotStateList
 import androidx.compose.runtime.snapshots.SnapshotStateMap
 import androidx.compose.runtime.staticCompositionLocalOf
-import androidx.compose.ui.Alignment
-import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.unit.dp
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.ViewModel
@@ -74,8 +50,8 @@ import java.time.format.DateTimeFormatter
  * `id`) to one file per record ([Unfinished]); every new record has its own. It is written only once something differs
  * from what the editor loaded ([DraftBaseline]), every 2 s while open, when the app goes to the background and when
  * the editor closes. Saving/finishing/deleting calls [rememberDraftDiscard] and the file goes away. When the same form
- * (same type, same record; 0 = a new one) is opened again, [UnfinishedPrompt] offers „Weiter bearbeiten“ or
- * „Neu beginnen“ / „Änderungen verwerfen“ (loud red, rule 7). Not part of the backup: it is a scratch pad.
+ * (same type, same record; 0 = a new one) is opened again, the input is in it at once and [KeptLine] under the title bar
+ * says so (773; up to 772 a question page came first).
  *
  * Outside a [DraftScope] (e.g. an editor inside the tablet two-pane layout without a scope) [retain] is a plain `remember`.
  */
@@ -95,6 +71,20 @@ class DraftStore : ViewModel() {
     internal var recordId: Long = 0L
     /** The file this editor writes to; null until something was written or continued. */
     internal var file: String? = null
+
+    // 773 (A2), what the line under the title bar shows.
+    /** The kept input that is in the form now; null = none, or it has been saved. */
+    internal var kept by mutableStateOf<Unfinished.Slot?>(null)
+    /** Other kept inputs for the same record (or other new ones). */
+    internal var more by mutableStateOf(0)
+    /** When the input was last written to disk by this form, and whether the last try failed. */
+    internal var writtenAt by mutableStateOf<Long?>(null)
+    internal var writeFailed by mutableStateOf(false)
+    /** The form's own save button ([KeptSave]): null = the form has none (here). */
+    internal var saveEnabled by mutableStateOf<Boolean?>(null)
+    internal var saveAction: (() -> Unit)? = null
+    internal var onDrop: () -> Unit = {}
+    internal var onNext: () -> Unit = {}
 
     /**
      * Snapshot of all named values as bytes (stable order). Every value is written on its own, so one that can't be stored
@@ -120,8 +110,12 @@ class DraftStore : ViewModel() {
         // What another visit has kept for this record is never overwritten: it was not offered here, e.g. as Kontor did not answer.
         Unfinished.setAsideOther(context, t, recordId, file, lastWritten, now)
         // No space left: the input is still on the screen, the next round tries again.
-        file = runCatching { Unfinished.write(context, Unfinished.Slot(t, recordId, System.currentTimeMillis(), now, file)) }.getOrNull() ?: return
+        val at = System.currentTimeMillis()
+        val written = runCatching { Unfinished.write(context, Unfinished.Slot(t, recordId, at, now, file)) }.getOrNull()
+        writeFailed = written == null
+        file = written ?: return
         lastWritten = now
+        writtenAt = at
     }
 
     /** Removes the file if it still holds what this editor wrote; anything else is not this editor's to remove. */
@@ -129,6 +123,22 @@ class DraftStore : ViewModel() {
         val name = file; val mine = lastWritten
         if (name != null && mine != null) Unfinished.clearFile(context, name, mine)
         file = null; lastWritten = null
+        writtenAt = null; writeFailed = false
+    }
+
+    /** The form goes on with [slot]: its values are taken by [retain], its file is written from now on. */
+    internal fun takeUp(context: Context, slot: Unfinished.Slot, others: Int) {
+        restored = Unfinished.unpackAll(slot.payload).orEmpty(); fromSlot = true
+        file = Unfinished.resume(context, slot); lastWritten = slot.payload
+        kept = slot; more = others
+    }
+
+    /** „Verwerfen“ / „Neu beginnen“: the shown input goes, the form starts from what is stored. */
+    internal fun dropKept(context: Context) {
+        val slot = kept ?: return
+        Unfinished.remove(context, Unfinished.Slot(slot.type, slot.recordId, slot.savedAt, slot.payload, file ?: slot.file))
+        resetMemory()
+        decided = true
     }
 
     /** Ids of form state that can't be written to disk (should be empty; checked by tests). */
@@ -139,6 +149,7 @@ class DraftStore : ViewModel() {
     /** After saving/deleting: the slot goes, what is on screen now is the new "unchanged" state. */
     fun discard(context: Context) {
         clearOwn(context)
+        kept = null; more = 0
         fromSlot = false
         baseline = snapshot()
         savedSinceOpen = true
@@ -147,6 +158,7 @@ class DraftStore : ViewModel() {
     fun resetMemory() {
         values.clear(); named.clear(); restored = emptyMap()
         decided = false; fromSlot = false; baseline = null; lastWritten = null; file = null; savedSinceOpen = false
+        kept = null; more = 0; writtenAt = null; writeFailed = false; saveEnabled = null; saveAction = null
     }
 }
 
@@ -193,31 +205,35 @@ fun DraftScope(
 ) {
     val store: DraftStore = viewModel(key = storeKey)
     val context = LocalContext.current.applicationContext
+    // Counts up when the form has to be built anew: kept input dropped, or the next one taken up.
+    var generation by remember { mutableStateOf(0) }
     if (persistAs != null) {
         var decided by remember { mutableStateOf(store.decided) }
-        var slots by remember { mutableStateOf(emptyList<Unfinished.Slot>()) }
-        var at by remember { mutableStateOf(0) }
+        val scope = rememberCoroutineScope()
+        suspend fun offered() = Unfinished.offered(context, persistAs, recordId)
+            .filter { recordId == 0L || sameRecord == null || sameRecord(recordId, Unfinished.loadedRecord(it)) }
         if (!decided) {
             LaunchedEffect(Unit) {
-                val kept = Unfinished.offered(context, persistAs, recordId)
-                    .filter { recordId == 0L || sameRecord == null || sameRecord(recordId, Unfinished.loadedRecord(it)) }
-                if (kept.isNotEmpty() && (recordId == 0L || stillEditable(recordId))) slots = kept
-                else { store.decided = true; decided = true }
+                val kept = offered()
+                // 773 (A2): kept input is in the form at once; the line above it says so. The one tapped in „To Do“ comes first.
+                val wanted = Unfinished.takeWanted(persistAs, recordId)
+                val slot = kept.firstOrNull { it.file == wanted } ?: kept.firstOrNull()
+                if (slot != null && (recordId == 0L || stillEditable(recordId))) store.takeUp(context, slot, kept.size - 1)
+                store.decided = true; decided = true
             }
-            val s = slots.getOrNull(at) ?: return
-            UnfinishedPrompt(
-                slot = s,
-                onBack = onBack,
-                onContinue = {
-                    store.restored = Unfinished.unpackAll(s.payload).orEmpty(); store.fromSlot = true
-                    store.file = Unfinished.resume(context, s); store.lastWritten = s.payload
-                    store.decided = true; decided = true
-                },
-                onDiscard = { Unfinished.remove(context, s); store.decided = true; decided = true },
-                more = slots.size - 1,
-                onNext = { at = (at + 1) % slots.size }
-            )
             return
+        }
+        store.onDrop = { store.dropKept(context); generation++ }
+        store.onNext = {
+            scope.launch {
+                store.persistIfChanged(context)
+                val all = offered()
+                if (all.size > 1) {
+                    val next = all[(all.indexOfFirst { it.file == store.file } + 1) % all.size]
+                    store.resetMemory(); store.takeUp(context, next, all.size - 1); store.decided = true
+                    generation++
+                }
+            }
         }
         store.type = persistAs
         store.recordId = recordId
@@ -234,7 +250,7 @@ fun DraftScope(
             }
         }
     }
-    CompositionLocalProvider(LocalDraftStore provides store) { content() }
+    CompositionLocalProvider(LocalDraftStore provides store) { key(generation) { content() } }
 }
 
 /**
@@ -321,6 +337,7 @@ object Unfinished {
             out.writeInt(slot.payload.size); out.write(slot.payload)
         }
         if (!tmp.renameTo(target)) { target.delete(); tmp.renameTo(target) }
+        changes++
     }
 
     /** Everything kept for [type], the newest first; with [recordId] only that record's (0 = all new ones). */
@@ -360,12 +377,12 @@ object Unfinished {
         }
     }.getOrNull()
 
-    fun remove(context: Context, slot: Slot) { slot.file?.let { File(dir(context), it).delete() } }
+    fun remove(context: Context, slot: Slot) { slot.file?.let { File(dir(context), it).delete(); changes++ } }
 
     /** Removes the file if it holds exactly [payload]. */
     internal fun clearFile(context: Context, name: String, payload: ByteArray) {
         val f = File(dir(context), name)
-        if (read(f)?.payload?.contentEquals(payload) == true) f.delete()
+        if (read(f)?.payload?.contentEquals(payload) == true) { f.delete(); changes++ }
     }
 
     /** Removes what holds exactly this input of this record, because it has just been saved. */
@@ -396,7 +413,27 @@ object Unfinished {
         return if (File(dir, name).renameTo(File(dir, target))) target else name
     }
 
-    fun clearAll(context: Context) { dir(context).listFiles()?.forEach { it.delete() } }
+    /** 773 (A3): everything that waits to be saved, the newest first, for the group in „To Do“. */
+    fun waiting(context: Context): List<Slot> = TYPES.keys.flatMap { type ->
+        list(context, type).filter { usable(it) && !nothingEntered(it) }
+    }.sortedByDescending { it.savedAt }
+
+    /** One value of what [slot] holds, by the name of its variable; null if it is not there. */
+    fun value(slot: Slot, name: String): Any? = values(slot.payload)?.value(name)
+
+    /** Counts up whenever something is kept or goes, so that the lists of waiting input are read again. */
+    var changes by mutableIntStateOf(0)
+        private set
+
+    private var wanted: Slot? = null
+
+    /** The next time the form of [slot] opens, it takes up exactly this one. */
+    fun want(slot: Slot) { wanted = slot }
+
+    internal fun takeWanted(type: String, recordId: Long): String? =
+        wanted?.takeIf { it.type == type && it.recordId == recordId }?.also { wanted = null }?.file
+
+    fun clearAll(context: Context) { dir(context).listFiles()?.forEach { it.delete() }; changes++ }
 
     /** Dialog flags and similar are never brought back (a restored editor must not pop up a dialog). */
     fun isTransient(id: String): Boolean = id.substringAfterLast('.').let { n -> TRANSIENT_PREFIXES.any { n.startsWith(it) } }
@@ -556,54 +593,4 @@ object Unfinished {
 
     fun savedAtText(at: Long): String =
         DateTimeFormatter.ofPattern("dd.MM.yyyy 'um' HH:mm 'Uhr'").format(Instant.ofEpochMilli(at).atZone(ZoneId.systemDefault()))
-}
-
-/** Rule 3: offered when a form with unfinished input is opened again. One short decision → a page with two buttons. */
-@OptIn(ExperimentalMaterial3Api::class)
-@Composable
-fun UnfinishedPrompt(slot: Unfinished.Slot, onBack: () -> Unit, onContinue: () -> Unit, onDiscard: () -> Unit, more: Int = 0, onNext: () -> Unit = {}) {
-    val noun = Unfinished.TYPES[slot.type] ?: "Eingabe"
-    val isNew = slot.recordId == 0L
-    var confirm by remember { mutableStateOf(false) }
-    BackHandler(onBack = onBack)
-    Scaffold(topBar = {
-        TopAppBar(
-            title = { Text(if (isNew) "Angefangen: $noun" else "Nicht gespeicherte Änderungen") },
-            navigationIcon = { IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Zurück") } }
-        )
-    }) { padding ->
-        Column(
-            Modifier.fillMaxSize().padding(padding).verticalScroll(rememberScrollState()).padding(16.dp),
-            horizontalAlignment = Alignment.CenterHorizontally
-        ) {
-            Card(Modifier.widthIn(max = 640.dp).fillMaxWidth()) {
-                Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                    Text(
-                        if (isNew) "Sie haben hier zuletzt am ${Unfinished.savedAtText(slot.savedAt)} etwas eingegeben und noch nicht gespeichert."
-                        else "Ihre Änderungen vom ${Unfinished.savedAtText(slot.savedAt)} sind noch nicht gespeichert.",
-                        style = MaterialTheme.typography.bodyLarge
-                    )
-                    remember(slot) { Unfinished.missingText(slot) }?.let { Text(it, style = MaterialTheme.typography.bodyLarge) }
-                    Button(onClick = onContinue, modifier = Modifier.fillMaxWidth()) { FitText("Weiter bearbeiten", fontWeight = FontWeight.Bold) }
-                    OutlinedButton(
-                        onClick = { confirm = true }, modifier = Modifier.fillMaxWidth(),
-                        colors = ButtonDefaults.outlinedButtonColors(contentColor = MaterialTheme.colorScheme.error)
-                    ) { FitText(if (isNew) "Neu beginnen" else "Änderungen verwerfen") }
-                    if (more > 0) {
-                        Text("Weitere nicht gespeicherte Eingaben: $more", style = MaterialTheme.typography.bodyLarge)
-                        OutlinedButton(onClick = onNext, modifier = Modifier.fillMaxWidth()) { FitText("Die nächste ansehen") }
-                    }
-                }
-            }
-        }
-    }
-    if (confirm) LoudConfirmDialog(
-        title = if (isNew) "Eingaben verwerfen?" else "Änderungen verwerfen?",
-        confirmLabel = if (isNew) "Verwerfen und neu beginnen" else "Änderungen verwerfen",
-        onConfirm = { confirm = false; onDiscard() },
-        onDismiss = { confirm = false }
-    ) {
-        CannotBeUndone()
-        Text(if (isNew) "Was Sie hier angefangen haben, wird gelöscht." else "Es gilt wieder der zuletzt gespeicherte Stand.")
-    }
 }

@@ -45,6 +45,8 @@ fun TopAppBar(
     // 745 (Galaxy A13 report): a fixed width threshold alone let labelled actions overflow on phones slightly wider
     // than it – Material then lays the actions over the back arrow and squeezes the title to nothing. So the bar
     // measures its actions with words first and switches to icons whenever they don't leave room for arrow + title.
+    // 773 (A2): a form with kept input says so under its title bar; for every other screen the line is empty.
+    androidx.compose.foundation.layout.Column {
     SubcomposeLayout(modifier.fillMaxWidth()) { constraints ->
         val maxW = constraints.maxWidth
         val byWidth = maxW < (480.dp * density.fontScale).roundToPx()
@@ -68,6 +70,8 @@ fun TopAppBar(
         }.map { it.measure(constraints.copy(minWidth = maxW)) }
         val h = bar.maxOfOrNull { it.height } ?: 0
         layout(maxW, h) { bar.forEach { it.placeRelative(0, 0) } }
+    }
+    KeptLine()
     }
 }
 

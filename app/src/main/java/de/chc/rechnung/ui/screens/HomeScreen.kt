@@ -68,7 +68,9 @@ fun HomeScreen(
     onNewTimeEntry: () -> Unit = {},
     onOpenZeiten: () -> Unit = {},
     /** 737: the "noch nicht abgerechnet" line opens the list of open hours. */
-    onOpenZeitenOpen: () -> Unit = onOpenZeiten
+    onOpenZeitenOpen: () -> Unit = onOpenZeiten,
+    /** 773 (A3): open the form in which this input waits. */
+    onOpenWaiting: (type: String, recordId: Long) -> Unit = { _, _ -> }
 ) {
     val app = rechnungApp()
     val scope = rememberCoroutineScope()
@@ -78,6 +80,7 @@ fun HomeScreen(
     var refresh by remember { mutableIntStateOf(0) }
     LaunchedEffect(invoices, refresh) { summary = HomeSummary.compute(app) }
     var showPaymentPicker by remember { mutableStateOf(false) }
+    val waiting = de.chc.rechnung.ui.components.rememberWaiting(de.chc.rechnung.ui.components.Unfinished.TYPES.keys, again = refresh) { aboutWaiting(app, it) }
     // 758 (module entry points): once receipts live in the installed Belege app, „Beleg erfassen“ opens it – also when
     // Kontor's own Belege area is switched off.
     val context = androidx.compose.ui.platform.LocalContext.current
@@ -150,7 +153,9 @@ fun HomeScreen(
             if (s != null) {
                 Text("To Do", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
                 BackupWarningLine(onOpenBackup, onSetUpBackup)
-                if (s.todoCount == 0) {
+                // 773 (A3): first in „To Do“.
+                de.chc.rechnung.ui.components.WaitingGroup(waiting.orEmpty()) { onOpenWaiting(it.type, it.recordId) }
+                if (s.todoCount == 0 && waiting?.isEmpty() == true) {
                     Text("Alles erledigt – nichts überfällig, nichts zu prüfen.", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
                 TodoGroup("Überfällig", s.overdue, highlight = true, total = s.overdueAmount.takeIf { s.overdue.isNotEmpty() }, onOpen = onOpenInvoice)
@@ -307,4 +312,32 @@ private fun GettingStarted(onDone: () -> Unit) {
             }
         }
     }
+}
+
+/** Can changes to this record still be saved? Input for a locked or deleted one is not offered (rule 3). */
+internal suspend fun editableNow(app: de.chc.rechnung.RechnungApp, type: String, id: Long): Boolean = when (type) {
+    "invoice" -> app.database.invoiceDao().getById(id)?.status == de.chc.rechnung.data.InvoiceStatus.DRAFT
+    "offer" -> app.database.offerDao().getById(id)?.isDraft == true
+    "order" -> app.database.orderDao().getById(id)?.isFixed == false
+    "customer" -> app.database.customerDao().getById(id) != null
+    "product" -> app.database.productDao().getById(kotlin.math.abs(id)) != null // < 0: copy of that product
+    "expense" -> de.chc.rechnung.belege.BelegeEntry.receiptExists(app, id)
+    // Module „Zeiten & Projekte“: a billed time entry is locked, so its unfinished changes are dropped.
+    "project" -> app.database.projectDao().getById(id) != null
+    "timeentry" -> app.database.timeEntryDao().getById(id)?.let { !it.isBilled } == true
+    else -> true
+}
+
+/** 773 (A3): who or what a waiting input is about; null if its record can no longer be saved. */
+private suspend fun aboutWaiting(app: de.chc.rechnung.RechnungApp, slot: de.chc.rechnung.ui.components.Unfinished.Slot): String? {
+    if (slot.recordId != 0L && !editableNow(app, slot.type, slot.recordId)) return null
+    fun value(name: String) = de.chc.rechnung.ui.components.Unfinished.value(slot, name)
+    return when (slot.type) {
+        "invoice", "offer", "order" -> (value("customerId") as? Long)?.let { app.database.customerDao().getById(it)?.name }
+        "customer" -> (value("form") as? CustomerForm)?.name
+        "product", "project" -> value("name") as? String
+        "expense" -> value("supplier") as? String
+        "timeentry" -> (value("project") as? Long)?.let { app.database.projectDao().getById(it)?.name }
+        else -> null
+    }.orEmpty()
 }

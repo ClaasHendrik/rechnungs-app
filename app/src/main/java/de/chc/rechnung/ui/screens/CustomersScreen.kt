@@ -335,6 +335,7 @@ fun CustomerEditorScreen(customerId: Long, onDone: () -> Unit, onOpenHistory: (L
                 Text("Dieser Kunde ist unvollständig: Er kann erst für Rechnungen, Angebote und Aufträge gewählt werden, wenn er vollständig gespeichert ist.",
                     style = MaterialTheme.typography.bodySmall)
             }
+            de.chc.rechnung.ui.components.KeptSave(true) { save() }
             de.chc.rechnung.ui.checks.SaveButton(checkState, checks, "Speichern", onClick = { save() })
             de.chc.rechnung.ui.checks.MissingCounter(checkState, checks)
             // 0.9.5 (Claas): keep what is there without making the customer usable yet. Only for new customers or drafts –

@@ -662,19 +662,16 @@ fun InvoiceEditorScreen(invoiceId: Long, onDone: () -> Unit, onPreview: (Long) -
                 Spacer(Modifier.height(8.dp))
                 // 744 (rule 3): a new invoice is kept automatically until it is finished – no draft button. An invoice
                 // the app prepared („Zum Prüfen“, stored without a number) can save changes for later.
-                if (savedId == 0L) {
-                    Text(
-                        "Ihre Eingaben werden automatisch gemerkt – auch wenn Sie die Seite verlassen. Eine Nummer bekommt die Rechnung erst beim Abschließen.",
-                        style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                } else {
+                if (savedId != 0L) {
+                    val saveStored: () -> Unit = {
+                        scope.launch {
+                            if (saveChanges() != null) toastOnMain(context, "Änderungen gespeichert")
+                            else if (customerId == null || templateId == null) toastOnMain(context, "Bitte zuerst Kunde und Layout wählen")
+                        }
+                    }
+                    de.chc.rechnung.ui.components.KeptSave(customerId != null && templateId != null, saveStored)
                     OutlinedButton(
-                        onClick = {
-                            scope.launch {
-                                if (saveChanges() != null) toastOnMain(context, "Änderungen gespeichert")
-                                else if (customerId == null || templateId == null) toastOnMain(context, "Bitte zuerst Kunde und Layout wählen")
-                            }
-                        },
+                        onClick = saveStored,
                         enabled = customerId != null && templateId != null,
                         modifier = Modifier.actionButton()
                     ) { de.chc.rechnung.ui.components.FitText("Änderungen speichern (noch keine Nummer)") }
