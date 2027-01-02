@@ -86,7 +86,7 @@ class SaveHoursOnceTest {
 
     /** The next save waits in Kontor until [release]. */
     private fun hold() { holding = true }
-    private fun awaitSave() = assertTrue(reached.await(30, TimeUnit.SECONDS))
+    private fun awaitSave() = compose.waitUntil(30_000) { compose.waitForIdle(); reached.count == 0L } // the save asks Kontor for the project first
     private fun release() = answer.countDown()
     private fun record(minutes: Int) = runBlocking { kontor.db.timeEntryDao().upsert(TimeEntry(projectId = project, date = day, minutes = minutes, productId = 9, hourlyRateNet = 45.0)) }
     private fun entries() = runBlocking { kontor.db.timeEntryDao().forProject(project) }

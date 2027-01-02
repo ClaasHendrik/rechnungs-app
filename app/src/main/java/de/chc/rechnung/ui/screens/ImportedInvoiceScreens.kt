@@ -224,6 +224,7 @@ fun ImportInvoiceScreen(presetCustomerId: Long, onDone: () -> Unit) {
             // 745 (Umstieg auf Kontor): "Speichern und nächste" keeps the screen open for a pile of old invoices.
             // Date and payment term stay (usually the same for a batch); everything specific to one invoice is cleared.
             fun save(andNext: Boolean) {
+                if (saving) return // two quick taps
                 val cid = customerId ?: return
                 val gross = amount ?: return
                 saving = true

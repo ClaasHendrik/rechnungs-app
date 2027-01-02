@@ -34,6 +34,8 @@ object ZeitenDaoCalls {
     private suspend fun outdated(t: TimeEntryDao, row: JSONObject): Boolean {
         val seen = row.optJSONObject(C.SEEN) ?: return false
         val now = t.getById(row.getLong("id")) ?: return true
+        // 773: the whole entry; an app before that sends only the two below.
+        seen.optJSONObject("row")?.let { return now != J.entry(it) }
         return now.minutes != seen.getInt("minutes") || now.invoiceId != (if (seen.isNull("invoiceId")) null else seen.getLong("invoiceId"))
     }
     /** Changed by an app, but deleted meanwhile: stored now it would be there again. A new entry has no id yet. */
@@ -53,7 +55,9 @@ object ZeitenDaoCalls {
         C.PROJECTS_FOR_CUSTOMER -> ok(J.array(p.forCustomer(r.getLong("customerId")), J::project))
         C.PROJECTS_COUNT_FOR_CUSTOMER -> ok(p.countForCustomer(r.getLong("customerId")))
         // Changed by an app of any version, but deleted meanwhile: see [gone].
-        C.PROJECT_UPSERT -> r.getJSONObject("row").let { row -> if (row.getLong("id").let { it != 0L && p.getById(it) == null }) error(Zeiten.PROJECT_DELETED) else ok(upserted(p.upsert(J.project(row)), row)) }
+        C.PROJECT_UPSERT -> r.getJSONObject("row").let { row -> if (row.getLong("id").let { it != 0L && p.getById(it) == null }) error(Zeiten.PROJECT_DELETED)
+            else if (row.optJSONObject(C.SEEN)?.optJSONObject("row")?.let { J.project(it) != p.getById(row.getLong("id")) } == true) changed()
+            else ok(upserted(p.upsert(J.project(row)), row)) }
         C.PROJECT_DELETE -> if (t.forProject(r.getLong("id")).any { fixed(it) }) error(ISSUED) else { p.delete(r.getLong("id")); ok(true) }
         C.ENTRIES_ALL -> ok(J.array(t.getAll(), J::entry))
         C.ENTRIES_FOR_PROJECT -> ok(J.array(t.forProject(r.getLong("projectId")), J::entry))

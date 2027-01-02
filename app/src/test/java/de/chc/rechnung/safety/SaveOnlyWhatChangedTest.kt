@@ -93,7 +93,7 @@ class SaveOnlyWhatChangedTest {
 
     @Test fun formKeepsThePriceRaisedMeanwhile() {
         val id = article(); open(id, 1); type("Bezeichnung", "TEST Eiche"); raise(id, 95.0); tap("Speichern")
-        compose.waitUntil(30_000) { visit == null }
+        compose.waitUntil(30_000) { compose.waitForIdle(); visit == null }
         assertEquals("TEST Eiche" to 95.0, now(id).let { it.name to it.defaultUnitPriceNet })
     }
     /** Left, price raised, opened again: the question comes, going back writes nothing, the answer is stored. */
@@ -106,7 +106,7 @@ class SaveOnlyWhatChangedTest {
         tap("Speichern"); wait("Inzwischen geändert")
         compose.onNode(hasText("Ihre Eingabe: 80,00", true)).performClick(); compose.waitForIdle()
         compose.onAllNodes(hasText("Speichern")).let { it[it.fetchSemanticsNodes().size - 1].performClick() }
-        compose.waitUntil(30_000) { visit == null }
+        compose.waitUntil(30_000) { compose.waitForIdle(); visit == null }
         assertEquals(80.0, now(id).defaultUnitPriceNet, 0.0); assertTrue(Unfinished.list(app, "product").isEmpty())
     }
 

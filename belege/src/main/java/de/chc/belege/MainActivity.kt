@@ -146,10 +146,13 @@ private fun PracticeFooter() {
     var count by remember { mutableStateOf(0) }
     var ask by remember { mutableStateOf(false) }
     var done by remember { mutableStateOf<Int?>(null) }
+    var problem by remember { mutableStateOf<String?>(null) }
+    var tries by remember { mutableStateOf(0) }
     var licenses by remember { mutableStateOf(false) }
-    LaunchedEffect(done) { count = de.chc.rechnung.belege.BelegeExportSource.countPracticeReceipts(app) }
+    LaunchedEffect(done, tries) { count = de.chc.rechnung.belege.BelegeExportSource.countPracticeReceipts(app) }
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         done?.let { n -> de.chc.rechnung.ui.components.InfoNote(if (n == 1) "1 Übungsbeleg gelöscht." else "$n Übungsbelege gelöscht.") }
+        problem?.let { de.chc.rechnung.ui.components.InfoNote(it) }
         if (count > 0) androidx.compose.material3.OutlinedButton(onClick = { ask = true }) {
             Text(if (count == 1) "1 Übungsbeleg löschen" else "$count Übungsbelege löschen")
         }
@@ -159,7 +162,12 @@ private fun PracticeFooter() {
     if (ask) de.chc.rechnung.ui.components.LoudConfirmDialog(
         title = "Übungsbelege löschen?",
         confirmLabel = "Übungsbelege löschen",
-        onConfirm = { ask = false; scope.launch { done = de.chc.rechnung.belege.BelegeExportSource.deletePracticeReceipts(app) } },
+        onConfirm = { ask = false; scope.launch {
+            problem = null
+            // Kontor may stop answering in between: some may be gone already, so the number on the button is read again.
+            try { done = de.chc.rechnung.belege.BelegeExportSource.deletePracticeReceipts(app) } catch (c: kotlinx.coroutines.CancellationException) { throw c }
+            catch (_: Exception) { done = null; tries++; problem = "Nicht alle Übungsbelege konnten gelöscht werden. Bitte versuchen Sie es noch einmal." }
+        } },
         onDismiss = { ask = false }
     ) {
         Text("Gelöscht werden nur Belege, deren Lieferant mit „TEST“ beginnt, mit ihren Fotos. Alle anderen Belege bleiben. " +

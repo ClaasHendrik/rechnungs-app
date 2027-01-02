@@ -583,7 +583,11 @@ fun ProductEditorScreen(productId: Long, onDone: () -> Unit) {
         purchasePriceNet = if (productUse.isBought) purchasePriceText.trim().takeIf { it.isNotEmpty() }?.let { de.chc.rechnung.domain.Amounts.parseOrZero(it) } else null
     )
 
-    val discardUnfinished = de.chc.rechnung.ui.components.rememberDraftDiscard()
+    // Answers to an earlier question of the same save.
+    var given by remember { mutableStateOf<Map<String, de.chc.rechnung.ui.components.ClashAnswer>>(emptyMap()) }
+    // One save at a time: two quick taps stored a new article twice.
+    val saving = de.chc.rechnung.ui.components.rememberOneSave<Boolean>("ProductsScreen.ProductEditorScreen", onSaved = { onDone() },
+        onError = { toastOnMain(context, de.chc.rechnung.ui.components.ownReason(it) ?: "Der Artikel konnte nicht gespeichert werden. Bitte versuchen Sie es noch einmal.", long = true) })
     fun saveProduct(answers: Map<String, de.chc.rechnung.ui.components.ClashAnswer> = emptyMap()) {
         if (name.isBlank()) return
         // 770: a number that cannot be right is never stored as 0.
@@ -592,15 +596,14 @@ fun ProductEditorScreen(productId: Long, onDone: () -> Unit) {
         val entered = entered()
         val parts = ProductParts.all(settings.isKleinunternehmer) { AttributeFormatter.compactSummary(AttributeJson.decode(it.attributeValuesJson), categories, optionsByCategory) }
         val start = de.chc.rechnung.ui.components.FormStart(startStored, startInForm)
-        scope.launch {
+        saving.start {
             val open = ProductParts.save(app.database, entered, parts, start, answers)
             clashes = open
-            if (open.isNotEmpty()) return@launch
-            discardUnfinished()
-            onDone()
+            given = if (open.isEmpty()) emptyMap() else answers
+            if (open.isEmpty()) true else null
         }
     }
-    if (clashes.isNotEmpty()) de.chc.rechnung.ui.components.ChangedMeanwhileDialog(clashes, onBack = { clashes = emptyList() }) { clashes = emptyList(); saveProduct(it) }
+    if (clashes.isNotEmpty()) de.chc.rechnung.ui.components.ChangedMeanwhileDialog(clashes, onBack = { clashes = emptyList() }) { clashes = emptyList(); saveProduct(given + it) }
     de.chc.rechnung.ui.input.OnShortcut(de.chc.rechnung.ui.input.Shortcut.SAVE, enabled = loaded) { saveProduct() }
 
     val draftLoaded = retain(id = "ProductsScreen.ProductEditorScreen.draftLoaded") { booleanArrayOf(false) }

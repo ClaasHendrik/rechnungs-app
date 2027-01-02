@@ -171,7 +171,7 @@ internal object CustomerAddressesStore {
         val dao = db.customerAddressDao()
         val upserted = db.customerDao().upsert(record.customer)
         val id = if (record.customer.id != 0L) record.customer.id else upserted
-        check(id > 0) { "Customer not stored: the number is taken" } // Room's upsert only returns -1 then
+        check(id > 0) { "Diese Kundennummer ist inzwischen vergeben. Bitte wählen Sie eine andere." } // Room's upsert only returns -1 then
         // Only addresses that were there and are not wanted any more; unchanged ones are not touched.
         val keep = record.extras.map { it.id }.toSet()
         before?.extras.orEmpty().filter { it.id !in keep }.forEach { dao.deleteAddress(it.id) }
