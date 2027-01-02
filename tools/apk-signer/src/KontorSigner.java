@@ -141,6 +141,27 @@ public class KontorSigner {
 
     static void rememberFingerprint(String fp) { PREFS.put("certSha256", fp); }
 
+    /**
+     * What the window says about a bundle for the Play Store. Its key is remembered on its own: this is the upload key, the phones get
+     * the app signing key chosen at Google. So nothing here speaks of updates, and a different key is a calm note (Google refuses a
+     * file with the wrong upload key; nothing reaches a phone).
+     */
+    static String bundleText(Result r) {
+        String known = PREFS.get("bundleCertSha256", null);
+        PREFS.put("bundleCertSha256", r.certSha256());
+        return "Fertig. Diese Datei ist für den Play Store.\n\n" + facts(r)
+            + (known == null || known.equals(r.certSha256()) ? ""
+                : "Hinweis: Die letzte Datei für den Play Store hatte einen anderen Schlüssel. Google nimmt nur Dateien mit dem dort hinterlegten Schlüssel an.");
+    }
+
+    private static String facts(Result r) {
+        return "Signierte Datei: " + r.output().getAbsolutePath() + "\n"
+            + "App: " + r.app() + "\n"
+            + "Build-Nummer: " + r.versionCode() + "\n"
+            + "Zertifikat: " + r.certSubject() + "\n"
+            + "Fingerabdruck: " + r.certSha256().substring(0, 23) + " …\n\n";
+    }
+
     // ------------------------------------------------------------------ window
 
     public static void main(String[] args) throws Exception {
@@ -202,14 +223,10 @@ public class KontorSigner {
                     try {
                         Result r = get();
                         PREFS.put("lastKeyFile", keyFile.getAbsolutePath());
+                        if (isBundle(r.output())) { output.setText(bundleText(r)); return; }
                         String known = knownFingerprint();
                         StringBuilder sb = new StringBuilder();
-                        sb.append("✔ Fertig und geprüft.\n\n")
-                          .append("Signierte Datei: ").append(r.output().getAbsolutePath()).append("\n")
-                          .append("App: ").append(r.app()).append("\n")
-                          .append("Build-Nummer: ").append(r.versionCode()).append("\n")
-                          .append("Zertifikat: ").append(r.certSubject()).append("\n")
-                          .append("Fingerabdruck: ").append(r.certSha256().substring(0, 23)).append(" …\n\n");
+                        sb.append("✔ Fertig und geprüft.\n\n").append(facts(r));
                         if (known == null) {
                             rememberFingerprint(r.certSha256());
                             sb.append("Dieser Schlüssel wurde als „Ihr Schlüssel“ gespeichert. Künftig warnt das Programm, wenn ein anderer gewählt wird.");

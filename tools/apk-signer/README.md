@@ -11,7 +11,10 @@ which stays on Claas's computer only (decision 04.12.2026, "safer option"). See 
 - Verifies the result with `ApkVerifier` and checks the certificate is the one from the key file.
 - Also signs a bundle for the Play Store (`…-unsigniert.aab` → `….aab`; trial, 02.01.2027): same checks, classic JAR signature only, every entry is
   checked afterwards. With Play App Signing this signature is the *upload* signature; see the page in the storage area.
-- Remembers the certificate SHA-256 of the first key used (java.util.prefs) and warns loudly on a different key.
+  A bundle counts as a debug build unless its "debuggable" is missing or "false".
+- APK: remembers the certificate SHA-256 of the first key used (java.util.prefs) and warns loudly on a different key.
+- Bundle: remembers its key on its own (the last one used) and only adds a calm note on a different one; the two never mix, because the phones
+  get the app signing key chosen at Google, not the key used here.
 - Test mode without window: `java -jar Kontor-Signierwerkzeug.jar --cli <apk> <keyfile> <password>`.
 
 **A new app joins the suite:** add its package to `KONTOR_APPS` in `KontorSigner.java`, build the tool, test it with a release build of every app and a

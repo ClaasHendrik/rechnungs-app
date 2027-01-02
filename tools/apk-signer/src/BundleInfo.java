@@ -17,6 +17,7 @@ import java.util.zip.ZipFile;
 final class BundleInfo {
     private static final String MANIFEST = "base/manifest/AndroidManifest.xml";
 
+    /** A release build has no "debuggable" or says "false"; anything else counts as a debug build, also what this reader doesn't know. */
     static KontorSigner.ApkInfo read(File aab) throws Exception {
         byte[] b;
         try (ZipFile z = new ZipFile(aab)) {
@@ -28,7 +29,7 @@ final class BundleInfo {
         node(b, 0, b.length, "", found);
         if (!found.containsKey("manifest/package")) throw new IllegalArgumentException("no package name");
         return new KontorSigner.ApkInfo(found.get("manifest/package"), Long.parseLong(found.getOrDefault("manifest/versionCode", "0")),
-            "true".equals(found.get("manifest/application/debuggable")));
+            !"false".equalsIgnoreCase(found.getOrDefault("manifest/application/debuggable", "false")));
     }
 
     /** True if every file in [jar] is intact and signed with [cert]. */
