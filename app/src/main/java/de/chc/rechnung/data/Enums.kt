@@ -75,15 +75,19 @@ enum class PaymentType(val label: String, val printed: String) {
 
 /**
  * Zahlungsziel (0.7.1, Steven's test round): when the invoice is due. [DAYS] uses the due date
- * (invoice date + n days, or the chosen first due date / installments); the other three are due
- * on the invoice date and print their own sentence. [CASH_ON_DELIVERY] also records the full
- * payment at finalization ("Betrag bar erhalten").
+ * (invoice date + n days, or the chosen first due date / installments); the others are due
+ * on the invoice date and print their own sentence. 773, cash in two choices: [CASH_ON_DELIVERY] (the name is stored
+ * since 0.7.1) means the money is in hand and records the full payment at finalization; [CASH_DUE] is paid in cash at the
+ * delivery, stays open until then and is due on the day of delivery. An older app reads [CASH_DUE] as [DAYS].
  */
 enum class PaymentTerms(val label: String) {
     DAYS("In X Tagen"),
     IMMEDIATE("Sofort ohne Abzug"),
     ON_RECEIPT("Nach Erhalt der Rechnung"),
-    CASH_ON_DELIVERY("Bar bei Lieferung");
+    CASH_DUE("Bar bei Lieferung"),
+    CASH_ON_DELIVERY("Bar erhalten");
+
+    val isCash get() = this == CASH_DUE || this == CASH_ON_DELIVERY
 
     companion object {
         fun parse(name: String?): PaymentTerms = values().firstOrNull { it.name == name } ?: DAYS

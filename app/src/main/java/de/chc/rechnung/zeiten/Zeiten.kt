@@ -250,6 +250,7 @@ object Zeiten {
     private fun sameOne(stored: Long, loaded: Long, what: String, again: String) {
         if (stored != loaded) throw Locked("Hier steht inzwischen ein $what, zum Beispiel nach dem Wiederherstellen einer Sicherung. Es wurde nichts geändert. Bitte $again.")
     }
+    private const val CHOOSE_ANOTHER = "Dieses Projekt wurde inzwischen gelöscht. Bitte wählen Sie ein anderes Projekt. Ihre Eingaben stehen noch hier."
     const val PROJECT_DELETED = "Dieses Projekt wurde inzwischen gelöscht. Ihre Eingaben sind nicht gespeichert, sie stehen noch hier."
 
     /** The entry's time changed while its form was open; [stored] is what counts now. Nothing was saved. */
@@ -320,7 +321,8 @@ object Zeiten {
         require(entry.minutes > 0) { "Bitte eine Zeit eingeben." }
         val dao = app.database.timeEntryDao()
         var project = entry.projectId
-        if (projectMade != null) app.database.projectDao().getById(project)?.let { sameOne(it.createdAt, projectMade, "anderes Projekt", "wählen Sie das Projekt noch einmal aus") }
+        val chosen = if (projectMade != null || entry.id == 0L) app.database.projectDao().getById(project) else null
+        if (projectMade != null) chosen?.let { sameOne(it.createdAt, projectMade, "anderes Projekt", "wählen Sie das Projekt noch einmal aus") }
         if (entry.id != 0L) {
             // Asked here, too: an older Kontor would store it again. Without an answer the read itself fails (StrictReads).
             val stored = dao.getById(entry.id) ?: throw Deleted()
@@ -339,9 +341,12 @@ object Zeiten {
                 else if (entry.minutes == opened.minutes && entry.startMinute == opened.startMinute && entry.endMinute == opened.endMinute)
                     mine.copy(minutes = stored.minutes, startMinute = stored.startMinute, endMinute = stored.endMinute, breakMinutes = stored.breakMinutes)
                 else throw TimeChanged(stored)
+            if (project != stored.projectId && (chosen?.takeIf { it.id == project } ?: app.database.projectDao().getById(project)) == null) throw Locked(CHOOSE_ANOTHER)
             dao.upsert(row.copy(invoiceId = null))
             listOf(entry.id)
         } else {
+            // Its hours went with it; stored without it, Kontor closed here (until 772).
+            if (chosen == null) throw Locked(CHOOSE_ANOTHER)
             val names = workers.map { it.trim() }.filter { it.isNotEmpty() }.distinct().ifEmpty { listOf("") }
             val now = System.currentTimeMillis()
             // One call for the whole crew: saved for everyone or for no one.

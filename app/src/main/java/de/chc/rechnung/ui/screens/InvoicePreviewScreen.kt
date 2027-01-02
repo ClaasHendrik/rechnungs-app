@@ -317,6 +317,13 @@ fun InvoicePreviewScreen(
                             payments = payments,
                             onAddPayment = { showAddPaymentDialog = true },
                             onReversePayment = { p, reason -> scope.launch { runCatching { app.invoiceRepository.reversePayment(p, reason) }.onFailure { e -> snackbarHostState.showSnackbar(de.chc.rechnung.ui.components.ownReason(e) ?: "Storno nicht möglich. Bitte versuchen Sie es noch einmal.") } } },
+                            onCashReceived = if (loadedInvoice?.paymentTerms == de.chc.rechnung.data.PaymentTerms.CASH_DUE && loadedInvoice?.isImported == false) ({
+                                scope.launch {
+                                    runCatching { kotlinx.coroutines.withContext(kotlinx.coroutines.NonCancellable) { app.invoiceRepository.cashReceived(invoiceId) } }
+                                        .onSuccess { got -> if (got != null) snackbarHostState.showSnackbar("Zahlung über ${eurFmt2.format(got)} gespeichert.") }
+                                        .onFailure { snackbarHostState.showSnackbar("Die Zahlung konnte nicht gespeichert werden. Bitte versuchen Sie es noch einmal.") }
+                                }
+                            }) else null,
                             canAdd = loadedInvoice?.status == de.chc.rechnung.data.InvoiceStatus.FINALIZED
                         )
                     }
@@ -526,6 +533,8 @@ internal fun PaymentsCard(
     payments: List<Payment>,
     onAddPayment: () -> Unit,
     onReversePayment: (Payment, String) -> Unit,
+    /** 773: set for an invoice paid in cash at the delivery; stores what is open in one tap. */
+    onCashReceived: (() -> Unit)? = null,
     canAdd: Boolean = true
 ) {
     // 727 (review H2): a payment is never deleted, only reversed with a reason (negative counter-entry).
@@ -565,6 +574,9 @@ internal fun PaymentsCard(
                         "Offen: ${eurFmt2.format(status.amountDue)} — davon überfällig ${eurFmt2.format(status.overdueAmount)}"
                     else "Offen: ${eurFmt2.format(status.amountDue)} (nächste Fälligkeit ${status.dueDate.format(dateFmt2)})"
                     Text(label, color = if (status.isOverdue) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.secondary)
+                    if (canAdd && onCashReceived != null && status.amountDue.signum() > 0) androidx.compose.material3.Button(onClick = onCashReceived, modifier = Modifier.fillMaxWidth()) {
+                        Text("${eurFmt2.format(status.amountDue)} bar erhalten")
+                    }
                 }
                 if (status.installments.size > 1) {
                     HorizontalDivider()
