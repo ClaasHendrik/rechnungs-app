@@ -23,6 +23,8 @@ import de.chc.rechnung.data.Order
 import de.chc.rechnung.data.OrderLineItem
 import de.chc.rechnung.data.TaxRateType
 import de.chc.rechnung.domain.CustomerNumbers
+import de.chc.rechnung.domain.HomeSummary
+import de.chc.rechnung.domain.KleinunternehmerLimit
 import de.chc.rechnung.domain.IssuedArchive
 import de.chc.rechnung.domain.RecurringInvoices
 import de.chc.rechnung.domain.PaymentEvaluator
@@ -97,7 +99,7 @@ abstract class FromOldBuild(private val build: String) {
         IssuedArchive.pdfRenderer = { a, id -> EInvoiceExport.Result(InvoiceRenderDataLoader.load(a, id)!!.second, "%PDF-TEST $id".toByteArray(), false, null) }
         runBlocking { IssuedArchive.archiveMissing(app); assertEquals(0, RecurringInvoices.createDue(app).let { RecurringInvoices.lastCreated.value }) }
         val findings = mutableListOf<String>()
-        runBlocking { compareRows(findings, restored); checkArchive(findings); compareSettings(findings); compareAmounts(findings); compareFiles(findings, restored); comparePrints(findings); compareNext(findings) }
+        runBlocking { compareRows(findings, restored); checkArchive(findings); compareSettings(findings); compareAmounts(findings); compareFiles(findings, restored); comparePrints(findings); compareHome(findings); compareNext(findings) }
         findings.forEach { println("REHEARSAL $build ${if (restored) "restore" else "update"}: $it") }
         assertEquals("differences", "", findings.filterNot { it.startsWith("added: ") }.joinToString("\n"))
     }
@@ -200,6 +202,24 @@ abstract class FromOldBuild(private val build: String) {
         .replace("konnten wir", "fehlen uns")
         .replace("noch keinen vollständigen Zahlungseingang", "weiterhin Zahlungen")
         .replace(Regex("(\\d\\d\\.\\d\\d\\.\\d{4}) feststellen\\."), "$1.")
+
+    /** The figures of the start page and the § 19 turnover. */
+    private suspend fun compareHome(findings: MutableList<String>) {
+        val old = truth.getJSONObject("home")
+        fun money(v: java.math.BigDecimal) = v.setScale(2, RoundingMode.HALF_UP).toPlainString()
+        for (day in listOf(d(12, 31), d(1, 15, 2027))) {
+            val s = HomeSummary.compute(app, day)
+            val k = KleinunternehmerLimit.compute(app.database, day)
+            val now = mapOf("offen" to "${s.openInvoices.size} Rechnungen ${money(s.openAmount)}", "überfällig" to "${s.overdue.size} Rechnungen ${money(s.overdueAmount)}",
+                "Umsatz" to money(s.revenueThisYear), "§ 19" to "${money(k.thisYear)} / Vorjahr ${money(k.lastYear)}")
+            for ((what, isNow) in now) {
+                val was = old.getString("$day $what")
+                // With instalments, only what is due counts as overdue since 772: that figure may only get smaller.
+                if (what == "überfällig") findings += "added: $day $what: $was -> $isNow"
+                else if (was != isNow) findings += "start page $day $what: $was -> $isNow"
+            }
+        }
+    }
 
     /** The same steps in the same order as the old build took after its backup. */
     private suspend fun compareNext(findings: MutableList<String>) {

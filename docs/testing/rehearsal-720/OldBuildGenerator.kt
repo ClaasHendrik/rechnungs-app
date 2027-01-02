@@ -215,6 +215,17 @@ class OldBuildGenerator {
                 }
             }
         })
+        // The figures of the start page and the § 19 turnover, on a day of 2026 and one of 2027.
+        truth.put("home", JSONObject().also { home ->
+            for (day in listOf(java.time.LocalDate.of(2026, 12, 31), java.time.LocalDate.of(2027, 1, 15))) {
+                val s = de.chc.rechnung.domain.HomeSummary.compute(app, day)
+                val k = de.chc.rechnung.domain.KleinunternehmerLimit.compute(db, day)
+                home.put("$day offen", "${s.openInvoices.size} Rechnungen ${s.openAmount.setScale(2, java.math.RoundingMode.HALF_UP).toPlainString()}")
+                home.put("$day überfällig", "${s.overdue.size} Rechnungen ${s.overdueAmount.setScale(2, java.math.RoundingMode.HALF_UP).toPlainString()}")
+                home.put("$day Umsatz", s.revenueThisYear.setScale(2, java.math.RoundingMode.HALF_UP).toPlainString())
+                home.put("$day § 19", "${k.thisYear.setScale(2, java.math.RoundingMode.HALF_UP).toPlainString()} / Vorjahr ${k.lastYear.setScale(2, java.math.RoundingMode.HALF_UP).toPlainString()}")
+            }
+        })
         // What this version would number next. Done after the backup, in a fixed order; the new app repeats it.
         val next = JSONObject()
         next.put("invoice2026", app.invoiceRepository.previewNextNumber(d(12, 31)))

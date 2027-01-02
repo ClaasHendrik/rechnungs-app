@@ -469,7 +469,7 @@
     "lineItemsMaxRows": "5",
     "lineItemColumnsJson": "{\"QUANTITY\":{\"x\":0,\"w\":15,\"align\":\"LEFT\"},\"UNIT_PRICE\":{\"x\":64,\"w\":14,\"align\":\"RIGHT\"},\"LINE_TOTAL\":{\"x\":115,\"w\":14,\"align\":\"RIGHT\"}}",
     "isDefault": "0",
-    "backgroundImagePath": "\/tmp\/robolectric-OldBuildGenerator_write7582577613320388374\/de.chc.rechnung-dataDir\/files\/vordruck\/TEST-vordruck.jpg",
+    "backgroundImagePath": "\/tmp\/robolectric-OldBuildGenerator_write5315833453302077802\/de.chc.rechnung-dataDir\/files\/vordruck\/TEST-vordruck.jpg",
     "overlayOptionsJson": "{\"bareAmounts\":true,\"lineSpacingMm\":6.7,\"fixedRows\":[{\"label\":\"Nadelholz\",\"keywords\":[\"nadel\",\"fichte\",\"kiefer\",\"tanne\",\"lärche\",\"douglas\"],\"showUnitPrice\":true,\"matchAtStart\":false,\"fallback\":false},{\"label\":\"Buchenholz\",\"keywords\":[\"buche\"],\"showUnitPrice\":true,\"matchAtStart\":false,\"fallback\":false},{\"label\":\"Mischholz\",\"keywords\":[\"misch\"],\"showUnitPrice\":true,\"matchAtStart\":false,\"fallback\":false},{\"label\":\"Sonstiges\",\"keywords\":[],\"showUnitPrice\":true,\"matchAtStart\":false,\"fallback\":true},{\"label\":\"Lieferung\",\"keywords\":[\"lieferung\",\"anfahrt\",\"transport\"],\"showUnitPrice\":false,\"matchAtStart\":true,\"fallback\":false}]}"
    },
    {
@@ -957,7 +957,7 @@
     "notes": "",
     "isImported": "1",
     "importedGrossTotal": "240",
-    "attachmentPath": "\/tmp\/robolectric-OldBuildGenerator_write7582577613320388374\/de.chc.rechnung-dataDir\/files\/imported\/TEST-scan.jpg",
+    "attachmentPath": "\/tmp\/robolectric-OldBuildGenerator_write5315833453302077802\/de.chc.rechnung-dataDir\/files\/imported\/TEST-scan.jpg",
     "paymentType": "TRANSFER",
     "installmentCount": "1",
     "installmentInterval": "MONTHLY",
@@ -1725,9 +1725,9 @@
   "received_invoices": [
    {
     "id": "1",
-    "storedName": "1798886539426_TEST-RE-4711.xml",
+    "storedName": "1798886902310_TEST-RE-4711.xml",
     "originalName": "TEST-Eingangsrechnung.xml",
-    "receivedAt": "1798886539426",
+    "receivedAt": "1798886902310",
     "sellerName": "TEST Sägewerk Beispiel GmbH",
     "number": "TEST-RE-4711",
     "issueDate": "20777",
@@ -1753,7 +1753,7 @@
     "note": "TEST Notiz",
     "fileName": "beleg_1_test.jpg",
     "inputTaxDeductible": "0",
-    "createdAt": "1798886539409"
+    "createdAt": "1798886902294"
    },
    {
     "id": "2",
@@ -1767,7 +1767,7 @@
     "note": "",
     "fileName": "beleg_2_test.jpg",
     "inputTaxDeductible": "0",
-    "createdAt": "1798886539409"
+    "createdAt": "1798886902294"
    }
   ],
   "bank_statements": [
@@ -1777,7 +1777,7 @@
     "month": "11",
     "accountLabel": "Geschäftskonto",
     "fileName": "kontoauszug_2026-11_test.pdf",
-    "addedAt": "1798886539423"
+    "addedAt": "1798886902307"
    }
   ]
  },
@@ -1937,7 +1937,7 @@
   },
   "legalConsentAt": {
    "t": "s",
-   "v": "2027-01-02T10:42"
+   "v": "2027-01-02T10:48"
   },
   "legalConsentVersion": {
    "t": "i",
@@ -2134,11 +2134,11 @@
  "files": {
   "vordruck\/TEST-vordruck.jpg": "56b597d030da529c3d87cbf5bbdef96614c2db5b8da216bbbc8b26571c2eb55c",
   "imported\/TEST-scan.jpg": "8fdc95d06e8cce9186f365cb6f8d75610180284c327a50c6c095231e837d3f01",
-  "protokoll\/export-protokoll.txt": "10375239cd9dbafc64c4193536ff96c7c07fa9712df3745644d5d4a76c9d7cac",
+  "protokoll\/export-protokoll.txt": "9a4a2030d0ef6aa6ad126d68b1e4d86afe56a1f0f54697bae3221c43d9d5b021",
   "belege\/beleg_1_test.jpg": "0e12825341a28c618ff1e72bd3f0d49b1d85a93c96daa4939db61e05b650ee61",
   "belege\/kontoauszug_2026-11_test.pdf": "a93484a38241403ff1a2c5fc61059b8ad53689c0985cb456a3cf7e1f1f046cbd",
   "belege\/beleg_2_test.jpg": "c094fddb46a7131fcfb2c0c3c040761e2e3b47779bec9fb4c8bd73522eb5dbe2",
-  "received\/1798886539426_TEST-RE-4711.xml": "2d8bf843c0ff731007b2d0c4492c059496cf6ec6c6caad6145d0e393cb6ade99"
+  "received\/1798886902310_TEST-RE-4711.xml": "2d8bf843c0ff731007b2d0c4492c059496cf6ec6c6caad6145d0e393cb6ade99"
  },
  "prints": {
   "invoice 1": "TEST Brennholz Muster Waldweg 1 29999 Musterdorf E-Mail: info@brennholz-mustermann.example Tel.\/WhatsApp: 0123 4567890 Kunde: TEST Anna Holz ä€ß Testweg 3a 01067 Testdorf Rechnung Datum: 05.10.2026 Rechnungsnr.: 2026-001 Kundennr.: 10101 Für geliefertes Holz berechne ich Ihnen wie folgt: Menge Sorte Einzelpreis Gesamtpreis 3 Ster Buche · ofenfertig (trocken) · Abholung 110,00 € 330,00 € Gesamtsumme: 330,00 € Rechnungsbetrag: 330,00 € Gemäß § 19 Abs. 1 UStG wird keine Umsatzsteuer berechnet. Steuernummer: 12\/345\/67890 Rechnungsdatum entspricht dem Leistungsdatum. Zahlbar per Überweisung bis zum 19.10.2026 ohne Abzug. Danke für Ihren Auftrag. Wir hoffen, Sie auch weiterhin als Kunden begrüßen zu dürfen. Mit freundlichen Grüßen TEST Brennholz Muster Musterbank TEST Max IBAN: DE02 1203 0000 0000 2020 51 BIC: BYLADEM1001 Betrag erhalten. \/ Lieferung erhalten.",
@@ -2154,6 +2154,16 @@
   "invoice 8": "TEST Brennholz Muster Waldweg 1 29999 Musterdorf E-Mail: info@brennholz-mustermann.example Tel.\/WhatsApp: 0123 4567890 Kunde: TEST Firma Ofenbau GmbH Teststraße 9 29999 Musterdorf Rechnung Datum: 16.11.2026 Rechnungsnr.: 2026-008 Kundennr.: 10102 Für geliefertes Holz berechne ich Ihnen wie folgt: Menge Sorte Einzelpreis Gesamtpreis 7 Ster Buche · ofenfertig (trocken) · Abholung 110,00 € 770,00 € Gesamtsumme: 770,00 € Rechnungsbetrag: 770,00 € Gemäß § 19 Abs. 1 UStG wird keine Umsatzsteuer berechnet. Steuernummer: 12\/345\/67890 Rechnungsdatum entspricht dem Leistungsdatum. Zahlbar in 3 monatlichen Raten (Überweisung): 1. Rate: 256,66 € fällig am 14.10.2026 2. Rate: 256,66 € fällig am 14.11.2026 3. Rate: 256,68 € fällig am 14.12.2026 Danke für Ihren Auftrag. Wir hoffen, Sie auch weiterhin als Kunden begrüßen zu dürfen. Mit freundlichen Grüßen TEST Brennholz Muster Musterbank TEST Max IBAN: DE02 1203 0000 0000 2020 51 BIC: BYLADEM1001 Betrag erhalten. \/ Lieferung erhalten.",
   "invoice 9": "TEST Brennholz Muster Waldweg 1 29999 Musterdorf E-Mail: info@brennholz-mustermann.example Tel.\/WhatsApp: 0123 4567890 Kunde: TEST Anna Holz ä€ß Testweg 3a 01067 Testdorf Lieferadresse: TEST Hütte Waldrand 2 29998 Beispielstadt Rechnung Datum: 20.11.2026 Rechnungsnr.: 2026-009 Kundennr.: 10101 Für geliefertes Holz berechne ich Ihnen wie folgt: Menge Sorte Einzelpreis Gesamtpreis 3,3 Ster Buche · ofenfertig (trocken) · Abholung 110,00 € 363,00 € Gesamtsumme: 363,00 € Rabatt (10 %): -36,30 € Rechnungsbetrag: 326,70 € Gemäß § 19 Abs. 1 UStG wird keine Umsatzsteuer berechnet. Steuernummer: 12\/345\/67890 Rechnungsdatum entspricht dem Leistungsdatum. Zahlbar per Überweisung bis zum 04.12.2026 ohne Abzug. Danke für Ihren Auftrag. Wir hoffen, Sie auch weiterhin als Kunden begrüßen zu dürfen. Mit freundlichen Grüßen TEST Brennholz Muster Musterbank TEST Max IBAN: DE02 1203 0000 0000 2020 51 BIC: BYLADEM1001 Betrag erhalten. \/ Lieferung erhalten.",
   "invoice 10": "TEST Brennholz Muster Waldweg 1 29999 Musterdorf E-Mail: info@brennholz-mustermann.example Tel.\/WhatsApp: 0123 4567890 Kunde: TEST Firma Ofenbau GmbH Teststraße 9 29999 Musterdorf Rechnung Datum: 25.11.2026 Rechnungsnr.: 2026-010 Kundennr.: 10102 Für geliefertes Holz berechne ich Ihnen wie folgt: Menge Sorte Einzelpreis Gesamtpreis 4,5 Ster Buche · ofenfertig (trocken) · Abholung 110,00 € 495,00 € Gesamtsumme: 495,00 € zzgl. 7 % USt.: 34,65 € Rechnungsbetrag: 529,65 € Steuernummer: 12\/345\/67890 Rechnungsdatum entspricht dem Leistungsdatum. Zahlbar per Überweisung bis zum 09.12.2026 ohne Abzug. Danke für Ihren Auftrag. Wir hoffen, Sie auch weiterhin als Kunden begrüßen zu dürfen. Mit freundlichen Grüßen TEST Brennholz Muster Musterbank TEST Max IBAN: DE02 1203 0000 0000 2020 51 BIC: BYLADEM1001 Betrag erhalten. \/ Lieferung erhalten."
+ },
+ "home": {
+  "2026-12-31 offen": "7 Rechnungen 2047.97",
+  "2026-12-31 überfällig": "7 Rechnungen 2047.97",
+  "2026-12-31 Umsatz": "2671.35",
+  "2026-12-31 § 19": "2636.70 \/ Vorjahr 339.95",
+  "2027-01-15 offen": "7 Rechnungen 2047.97",
+  "2027-01-15 überfällig": "7 Rechnungen 2047.97",
+  "2027-01-15 Umsatz": "0.00",
+  "2027-01-15 § 19": "0.00 \/ Vorjahr 2636.70"
  },
  "next": {
   "invoice2026": "2026-011",
