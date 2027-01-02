@@ -229,7 +229,7 @@ private fun PlanFields(form: PlanForm, startLabel: String = "Erster Zeitraum", o
             }
         }
         if (choice == "term") {
-            NumberStepper("Tage nach Rechnungsdatum", form.termDays, 0..365, { "$it Tage" }) { onChange(form.copy(termDays = it)) }
+            NumberStepper("Tage nach Rechnungsdatum", form.termDays, 0..365, { de.chc.rechnung.ui.components.counted(it, "Tag", "Tage") }) { onChange(form.copy(termDays = it)) }
         }
         val cal = settings?.let { de.chc.rechnung.domain.Holidays.calendarOf(it) } ?: de.chc.rechnung.domain.Holidays.Calendar("")
         val nextPeriod = RecurringInvoices.upcoming(form.asPlan(), 1).firstOrNull()

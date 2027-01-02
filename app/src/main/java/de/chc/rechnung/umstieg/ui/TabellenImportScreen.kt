@@ -262,7 +262,7 @@ fun TabellenImportScreen(art: Art, onBack: () -> Unit, onOpenList: () -> Unit) {
                         listOfNotNull(
                             "${e.created} ${art.plural} übernommen.",
                             if (e.skipped > 0) "${e.skipped} übersprungen." else null,
-                            if (e.newCustomers > 0) "${e.newCustomers} Kunden neu angelegt – sie stehen als „Unvollständig“ in Ihren Kunden; " +
+                            if (e.newCustomers > 0) "${de.chc.rechnung.ui.components.counted(e.newCustomers, "Kunde neu angelegt – er steht", "Kunden neu angelegt – sie stehen")} als „Unvollständig“ in Ihren Kunden; " +
                                 "bitte die Adresse ergänzen." else null
                         ).joinToString(" ")
                     )

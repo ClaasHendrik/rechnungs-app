@@ -57,7 +57,7 @@ fun ContactsTransferScreen(onBack: () -> Unit) {
 
     val saveLauncher = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("text/x-vcard")) { uri: Uri? ->
         if (uri != null) scope.launch {
-            message = runCatching { val f = writeVcf(); withContext(Dispatchers.IO) { ShareHelper.copyTo(context, f, uri) }; "Gespeichert: ${customers.size} Kontakte." }
+            message = runCatching { val f = writeVcf(); withContext(Dispatchers.IO) { ShareHelper.copyTo(context, f, uri) }; "Gespeichert: ${de.chc.rechnung.ui.components.counted(customers.size, "Kontakt", "Kontakte")}." }
                 .getOrElse { de.chc.rechnung.ui.components.failureText(it, "Speichern fehlgeschlagen", "Nicht gespeichert. Bitte versuchen Sie es noch einmal oder wählen Sie einen anderen Speicherort.") }
         }
     }
@@ -89,7 +89,7 @@ fun ContactsTransferScreen(onBack: () -> Unit) {
                     "Übertragen werden nur Kontaktdaten: Name, Adresse, Telefon, E-Mail. Rechnungen, Beträge, Steuerstatus und Notizen bleiben in der App.",
                     style = MaterialTheme.typography.bodySmall
                 )
-                Text("Exportieren (${customers.size} Kunden)", fontWeight = FontWeight.Bold)
+                Text("Exportieren (${de.chc.rechnung.ui.components.counted(customers.size, "Kunde", "Kunden")})", fontWeight = FontWeight.Bold)
                 Text(
                     "Format vCard (.vcf) – lässt sich in Google Kontakte, Outlook und Apple Kontakte (iPhone/Mac) importieren.",
                     style = MaterialTheme.typography.bodySmall
@@ -123,7 +123,7 @@ fun ContactsTransferScreen(onBack: () -> Unit) {
             Column(Modifier.fillMaxSize().padding(padding)) {
                 val selectedCount = current.count { it.selected }
                 Text(
-                    "${current.size} Kontakte gefunden · ${current.count { it.duplicate }} schon vorhanden · $selectedCount ausgewählt",
+                    "${de.chc.rechnung.ui.components.counted(current.size, "Kontakt", "Kontakte")} gefunden · ${current.count { it.duplicate }} schon vorhanden · $selectedCount ausgewählt",
                     modifier = Modifier.padding(16.dp), style = MaterialTheme.typography.bodyMedium
                 )
                 LazyColumn(Modifier.weight(1f)) {
@@ -160,7 +160,7 @@ fun ContactsTransferScreen(onBack: () -> Unit) {
                                 val free = de.chc.rechnung.domain.Kostenlos.freieKunden(app)
                                 val chosen = all.take(free)
                                 withContext(Dispatchers.IO) { chosen.forEach { app.database.customerDao().upsert(VCard.toCustomer(it.contact)) } }
-                                message = "${chosen.size} Kunden übernommen." + if (all.size > chosen.size)
+                                message = "${de.chc.rechnung.ui.components.counted(chosen.size, "Kunde", "Kunden")} übernommen." + if (all.size > chosen.size)
                                     " Weitere ${all.size - chosen.size} mit dem Kontor-Abo – kostenlos sind ${de.chc.rechnung.domain.Kostenlos.KUNDEN} Kunden." else ""
                                 rows = null
                             }

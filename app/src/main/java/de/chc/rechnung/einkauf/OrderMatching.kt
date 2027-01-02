@@ -34,7 +34,7 @@ object OrderMatching {
                 .thenBy { it.first.orderDate }.thenBy { it.first.id })
         if (best != null) {
             val (order, m) = best
-            val reason = if (m.any { it.strong }) "Artikelnummern des Lieferanten stimmen überein (${m.size} von ${order.lines.size} Positionen)."
+            val reason = if (m.any { it.strong }) "Artikelnummern des Lieferanten stimmen überein (${m.size} von ${de.chc.rechnung.ui.components.counted(order.lines.size, "Position", "Positionen")})."
             else "Gleiche Positionen wie in der Bestellung (${m.size} von ${order.lines.size})."
             return Suggestion(order.id, order.number, reason, notes(m))
         }

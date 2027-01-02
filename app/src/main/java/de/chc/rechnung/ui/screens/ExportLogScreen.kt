@@ -69,7 +69,7 @@ fun ExportLogScreen(onBack: () -> Unit) {
                     e == null -> Text("Wird geladen …")
                     broken == null && tailMissing -> StatusLabel("Achtung: Die letzten Einträge fehlen – das Protokoll wurde am Ende gekürzt oder ersetzt.", StatusKind.DANGER)
                     e.isEmpty() -> Text("Noch keine Einträge.")
-                    broken == null -> StatusLabel("Protokoll vollständig und unverändert (${e.size} Einträge)", StatusKind.SUCCESS)
+                    broken == null -> StatusLabel("Protokoll vollständig und unverändert (${de.chc.rechnung.ui.components.counted(e.size, "Eintrag", "Einträge")})", StatusKind.SUCCESS)
                     else -> StatusLabel("Achtung: Ab Eintrag $broken passt das Protokoll nicht mehr zusammen – es wurde verändert oder ist beschädigt.", StatusKind.DANGER)
                 }
             }

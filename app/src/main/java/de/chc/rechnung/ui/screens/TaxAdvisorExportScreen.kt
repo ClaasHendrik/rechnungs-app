@@ -135,7 +135,7 @@ fun TaxAdvisorExportScreen(
                     Text("${period.from.format(dFmt)} – ${period.to.format(dFmt)}", fontWeight = FontWeight.Bold)
                     if (summary == null) Text("Wird berechnet …")
                     else {
-                        Text("${summary.invoiceCount} Rechnungen · Brutto (ohne Stornos) ${taxEur.format(summary.grossTotal)}")
+                        Text("${de.chc.rechnung.ui.components.counted(summary.invoiceCount, "Rechnung", "Rechnungen")} · Brutto (ohne Stornos) ${taxEur.format(summary.grossTotal)}")
                         Text("${summary.paymentCount} Zahlungseingänge im Zeitraum")
                     }
                 }

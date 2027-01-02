@@ -311,7 +311,7 @@ fun EinrichtungScreen(onBack: () -> Unit, onOpen: (String) -> Unit, onDone: () -
             running = true
             scope.launch {
                 message = when (val r = PracticeData.delete(app)) {
-                    is PracticeData.Result.Deleted -> "Gelöscht: ${r.invoices} Rechnungen und Entwürfe, ${r.testCustomers} Übungskunden. Sicherung vorher: ${r.backupFile}."
+                    is PracticeData.Result.Deleted -> "Gelöscht: ${de.chc.rechnung.ui.components.counted(r.invoices, "Rechnung oder Entwurf", "Rechnungen und Entwürfe")}, ${de.chc.rechnung.ui.components.counted(r.testCustomers, "Übungskunde", "Übungskunden")}. Sicherung vorher: ${r.backupFile}."
                     is PracticeData.Result.BackupFailed -> "Nicht gelöscht – die Sicherung vorher hat nicht geklappt: ${r.message}"
                     is PracticeData.Result.Refused -> r.message
                 }

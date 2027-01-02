@@ -509,13 +509,13 @@ private fun PracticeDataDialog(onDismiss: () -> Unit) {
                     val p = preview
                     Text(
                         if (p == null) "Wird gezählt …"
-                        else "Gelöscht werden: ${p.invoices} Rechnungen/Entwürfe mit ${p.payments} Zahlungen, ${p.offers} Angebote, ${p.testCustomers} TEST-Kunden und ${p.testProducts} TEST-Artikel.\n\nVorher wird eine Datensicherung gemacht. Das Löschen lässt sich danach nur über „Wiederherstellen“ rückgängig machen."
+                        else "Gelöscht werden: ${de.chc.rechnung.ui.components.counted(p.invoices, "Rechnung/Entwurf", "Rechnungen/Entwürfe")} mit ${de.chc.rechnung.ui.components.counted(p.payments, "Zahlung", "Zahlungen")}, ${de.chc.rechnung.ui.components.counted(p.offers, "Angebot", "Angebote")}, ${de.chc.rechnung.ui.components.counted(p.testCustomers, "TEST-Kunde", "TEST-Kunden")} und ${p.testProducts} TEST-Artikel.\n\nVorher wird eine Datensicherung gemacht. Das Löschen lässt sich danach nur über „Wiederherstellen“ rückgängig machen."
                     )
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Checkbox(checked = understood, onCheckedChange = { understood = it }, modifier = Modifier.named("Ich habe verstanden: Es sind nur Übungsdaten."))
                         Text("Ich habe verstanden: Es sind nur Übungsdaten.", Modifier.clickable { understood = !understood })
                     }
-                    de.chc.rechnung.ui.components.MissingLine(de.chc.rechnung.ui.components.openPoints((!understood) to de.chc.rechnung.ui.components.OpenPoint("Häkchen „Ich habe verstanden“")))
+                    de.chc.rechnung.ui.components.MissingLine(de.chc.rechnung.ui.components.openPoints((!understood) to de.chc.rechnung.ui.components.OpenPoint("Häkchen oben")))
                     if (running) LinearProgressIndicator(Modifier.fillMaxWidth())
                 }
             }
@@ -530,7 +530,7 @@ private fun PracticeDataDialog(onDismiss: () -> Unit) {
                     scope.launch {
                         result = when (val r = de.chc.rechnung.domain.PracticeData.delete(app)) {
                             is de.chc.rechnung.domain.PracticeData.Result.Deleted ->
-                                "Erledigt: ${r.invoices} Rechnungen, ${r.testCustomers} TEST-Kunden und ${r.testProducts} TEST-Artikel gelöscht. Sicherung: ${r.backupFile}. Die nächste Rechnung erhält wieder die Nummer …-001."
+                                "Erledigt: ${de.chc.rechnung.ui.components.counted(r.invoices, "Rechnung", "Rechnungen")}, ${de.chc.rechnung.ui.components.counted(r.testCustomers, "TEST-Kunde", "TEST-Kunden")} und ${r.testProducts} TEST-Artikel gelöscht. Sicherung: ${r.backupFile}. Die nächste Rechnung erhält wieder die Nummer …-001."
                             is de.chc.rechnung.domain.PracticeData.Result.BackupFailed ->
                                 "Nichts gelöscht – die Datensicherung hat nicht geklappt: ${r.message}"
                             is de.chc.rechnung.domain.PracticeData.Result.Refused -> r.message

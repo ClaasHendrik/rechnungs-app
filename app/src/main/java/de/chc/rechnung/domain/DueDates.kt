@@ -109,7 +109,7 @@ object DueDates {
 
     /** Plain-language rule, e.g. „am 1. des Folgemonats“, „am 2. Donnerstag des Folgemonats“, „14 Tage nach Rechnungsdatum“. */
     fun describe(rule: DueRule, day: Int, weekday: Int, termDays: Int): String = when (rule) {
-        DueRule.PAYMENT_TERM -> "$termDays Tage nach Rechnungsdatum"
+        DueRule.PAYMENT_TERM -> "${if (termDays == 1) "1 Tag" else "$termDays Tage"} nach Rechnungsdatum"
         DueRule.DAY_OF_MONTH -> if (day >= 31) "am letzten Tag des Folgemonats" else "am $day. des Folgemonats"
         DueRule.NTH_WEEKDAY -> "am ${ordinal(day)} ${weekdayName(weekday)} des Folgemonats"
         DueRule.WEEKDAY_AFTER -> "am nächsten ${weekdayName(weekday)} nach dem Zeitraum"

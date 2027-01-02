@@ -338,6 +338,6 @@ class PracticeDeleteGreyTest : GreyButtonRig() {
         show { de.chc.rechnung.ui.screens.SettingsScreen(initialTab = 1) }
         compose.waitUntil(10_000) { compose.onAllNodesWithText("Übungsdaten löschen …").fetchSemanticsNodes().isNotEmpty() }
         compose.onNodeWithText("Übungsdaten löschen …").performScrollTo().performClick(); compose.waitForIdle()
-        see("Noch offen: Häkchen „Ich habe verstanden“")
+        see("Noch offen: Häkchen oben")
     }
 }

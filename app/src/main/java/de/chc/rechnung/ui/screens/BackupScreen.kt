@@ -557,9 +557,9 @@ private fun RestoreConfirmDialog(
     ) {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Text("Backup vom ${isoText(backup.createdAt)} (App ${backup.appVersion})", fontWeight = FontWeight.Bold)
-                Text("${backup.customers} Kunden · ${backup.invoices} Rechnungen · letzte Nr. ${backup.lastInvoiceNumber ?: "–"}")
+                Text("${de.chc.rechnung.ui.components.counted(backup.customers, "Kunde", "Kunden")} · ${de.chc.rechnung.ui.components.counted(backup.invoices, "Rechnung", "Rechnungen")} · letzte Nr. ${backup.lastInvoiceNumber ?: "–"}")
                 Text("Jetzt auf diesem Gerät", fontWeight = FontWeight.Bold)
-                Text("${current.customers} Kunden · ${current.invoices} Rechnungen · letzte Nr. ${current.lastInvoiceNumber ?: "–"}")
+                Text("${de.chc.rechnung.ui.components.counted(current.customers, "Kunde", "Kunden")} · ${de.chc.rechnung.ui.components.counted(current.invoices, "Rechnung", "Rechnungen")} · letzte Nr. ${current.lastInvoiceNumber ?: "–"}")
                 if (!compatible) {
                     Text("Dieses Backup stammt aus einer neueren App-Version. Bitte zuerst die App aktualisieren.", color = MaterialTheme.colorScheme.error)
                 } else {

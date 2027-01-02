@@ -309,7 +309,7 @@ fun ImportedInvoiceScreen(invoiceId: Long, onBack: () -> Unit) {
                 Column(Modifier.padding(horizontal = de.chc.rechnung.ui.components.Gap.cardBleed, vertical = 12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                     Text("Importierte Rechnung", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary)
                     Text(customerName, fontWeight = FontWeight.Bold)
-                    Text("Rechnungsdatum ${inv.invoiceDate.format(importDate)} · Zahlungsziel ${inv.paymentTermsDays} Tage")
+                    Text("Rechnungsdatum ${inv.invoiceDate.format(importDate)} · Zahlungsziel ${de.chc.rechnung.ui.components.counted(inv.paymentTermsDays, "Tag", "Tage")}")
                     Text("Betrag ${importEur.format(inv.importedGrossTotal ?: 0.0)} (brutto)")
                 }
             }

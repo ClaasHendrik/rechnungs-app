@@ -144,7 +144,7 @@ fun CustomersScreen(onOpenCustomer: (Long) -> Unit, onOpenHistory: (Long) -> Uni
                         if (hasSuppliers) de.chc.rechnung.ui.components.ChoiceRow(listOf("ALLE", "KUNDEN", "LIEFERANTEN"), roleFilter,
                             { when (it) { "KUNDEN" -> "Kunden"; "LIEFERANTEN" -> "Lieferanten"; else -> "Alle" } }, { roleFilter = it }, maxPerRow = 3)
                         Text(
-                            "${customers.size} Kunden · offen gesamt ${custEur.format(totalOutstanding)}" +
+                            "${de.chc.rechnung.ui.components.counted(customers.size, "Kunde", "Kunden")} · offen gesamt ${custEur.format(totalOutstanding)}" +
                                 if (totalOverdue.signum() > 0) " · davon überfällig ${custEur.format(totalOverdue)}" else "",
                             style = MaterialTheme.typography.bodySmall
                         )
