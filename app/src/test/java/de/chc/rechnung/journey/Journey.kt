@@ -31,23 +31,25 @@ class Journey(private val rule: ComposeTestRule) {
         remember()
     }
 
-    fun see(text: String) = await(text, SemanticsMatcher("shows $text") { node ->
-        val shown = node.config.getOrNull(SemanticsProperties.Text).orEmpty() +
-            listOfNotNull(node.config.getOrNull(SemanticsProperties.EditableText))
-        shown.any { text in plain(it.text) }
-    })
-
-    /** Money is written with a no-break space; testers and this test read it as a space. */
-    private fun plain(text: String) = text.replace('\u00a0', ' ').replace('\u202f', ' ')
+    fun see(text: String) = await(text, shows(text, substring = true))
 
     fun tap(text: String, substring: Boolean = false) {
-        val matcher = hasText(text, substring = substring)
+        val matcher = shows(text, substring)
         await(text, matcher)
         val node = rule.onAllNodes(matcher).onLast()
         runCatching { node.performScrollTo() }
         node.performClick()
         rest()
     }
+
+    private fun shows(text: String, substring: Boolean) = SemanticsMatcher("shows $text") { node ->
+        val shown = node.config.getOrNull(SemanticsProperties.Text).orEmpty() +
+            listOfNotNull(node.config.getOrNull(SemanticsProperties.EditableText))
+        shown.any { if (substring) text in plain(it.text) else text == plain(it.text) }
+    }
+
+    /** Money is written with a no-break space; testers and this test read it as a space. */
+    private fun plain(text: String) = text.replace('\u00a0', ' ').replace('\u202f', ' ')
 
     fun icon(description: String) {
         await(description, hasContentDescription(description))

@@ -94,9 +94,12 @@ class ReiseTest {
         // R 2.2
         finishInvoice()
         j.see("-001")
+        j.see("Offen: 295,00 €")
+        // R 2.3
+        j.tap("295,00 € bar erhalten")
         j.see("Bezahlt: 295,00 €")
         j.see("Vollständig bezahlt")
-        // R 2.3
+        // R 2.4
         j.tap("Kunden")
         j.see("2 Kunden · offen gesamt 0,00 €")
         j.proveChapter(2)

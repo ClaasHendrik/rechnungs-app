@@ -1,6 +1,6 @@
 {
  "title": "Testreise Kontor",
- "build": 772,
+ "build": 773,
  "app": "0.9.56",
  "cases": [
   {
@@ -65,12 +65,20 @@
    "nr": "R 2.2",
    "chapter": 2,
    "section": "Kapitel 2 – Mirko zahlt sofort",
-   "title": "Rechnung abschließen – bar bezahlt",
-   "html": "<p><b>App:</b> Kontor</p><p>Nur TEST-Daten.</p><p><b>1.</b> Tippen Sie auf „Rechnung abschließen (Nummer vergeben)“.</p><p><b>2.</b> Lesen Sie die Frage „Rechnung abschließen?“ und tippen Sie auf „Abschließen“.</p><p><em>Erwartet:</em> Die Nummer der Rechnung endet auf -001. Sie sehen „Bezahlt: 295,00 €“ und „Vollständig bezahlt“. Die Zahlung hat Kontor selbst eingetragen.</p>"
+   "title": "Rechnung abschließen",
+   "html": "<p><b>App:</b> Kontor</p><p>Nur TEST-Daten.</p><p><b>1.</b> Tippen Sie auf „Rechnung abschließen (Nummer vergeben)“.</p><p><b>2.</b> Lesen Sie die Frage „Rechnung abschließen?“ und tippen Sie auf „Abschließen“.</p><p><em>Erwartet:</em> Die Nummer der Rechnung endet auf -001. Sie sehen „Offen: 295,00 €“. Noch ist nichts bezahlt: Das Geld kommt erst bei der Lieferung.</p>"
   },
   {
    "id": "reise-2-3",
    "nr": "R 2.3",
+   "chapter": 2,
+   "section": "Kapitel 2 – Mirko zahlt sofort",
+   "title": "Mirko zahlt bar an der Tür",
+   "html": "<p><b>App:</b> Kontor</p><p>Nur TEST-Daten.</p><p><b>1.</b> Auf der Rechnung: Tippen Sie auf „295,00 € bar erhalten“.</p><p><em>Erwartet:</em> „Bezahlt: 295,00 €“ und „Vollständig bezahlt“.</p>"
+  },
+  {
+   "id": "reise-2-4",
+   "nr": "R 2.4",
    "chapter": 2,
    "section": "Kapitel 2 – Mirko zahlt sofort",
    "title": "Stand am Ende von Kapitel 2",
