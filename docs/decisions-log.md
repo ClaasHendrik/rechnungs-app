@@ -3656,3 +3656,13 @@ Not covered: installing over the old app on a real device, restoring an old back
 - **A5, built:** the preview of „Alle Preise ändern“ says for how many articles a price was typed and not saved („Bei 2 Artikeln haben Sie
   einen Preis eingegeben und noch nicht gespeichert.“). It counts only articles the change is about, and only if the typed price differs
   from the one the form was opened with. It stops nothing; on return the form asks as before.
+
+### 02.01.2027 · 773: cash in two choices, built (Claas, 26.12.: „Split cash payment“)
+- „Bar bei Lieferung“ (`CASH_DUE`, new) prints „Zahlbar bar bei Lieferung.“, stays open, and a button on the invoice („295,00 € bar erhalten“)
+  stores what is open in one tap. „Bar erhalten“ is the stored `CASH_ON_DELIVERY` with its old behaviour and a new label. No schema change;
+  an older Kontor reads the new value as „In X Tagen“. Issued invoices print and export as before.
+- M's additions: due on the day of delivery if that is later than the invoice date, otherwise the invoice would be overdue before the delivery.
+  New firewood set-ups with the answer „Bar bei Lieferung oder Abholung“ get the new choice; a setting that exists stays.
+- **Found on the way:** drafts made from an order, offer or project ignored „Standard-Zahlungsziel neuer Rechnungen“ and always said 14 days.
+  They now follow the setting. With „Bar erhalten“ as the setting they get „Bar bei Lieferung“: the app never says by itself that money
+  was received. Recurring invoices keep the terms of their plan, copies those of the original.

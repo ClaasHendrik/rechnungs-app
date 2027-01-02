@@ -32,6 +32,6 @@ class InvoiceFromProjectCreator(private val invoiceRepository: InvoiceRepository
             deliveryPostalCode = if (project.siteAddressEnabled) project.sitePostalCode else "",
             deliveryCity = if (project.siteAddressEnabled) project.siteCity else "",
         )
-        return invoiceRepository.saveDraft(invoice, lines)
+        return invoiceRepository.saveNewDraft(invoice, lines)
     }
 }

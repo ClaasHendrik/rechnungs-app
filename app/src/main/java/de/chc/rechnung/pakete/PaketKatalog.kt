@@ -326,7 +326,7 @@ object PaketKatalog {
         ),
         customersBy = { a ->
             if (a[ZAHLUNG] == "ueberweisung") Kundenvorgaben(paymentTermsDays = 14, paymentTerms = PaymentTerms.DAYS)
-            else Kundenvorgaben(paymentTerms = PaymentTerms.CASH_ON_DELIVERY)
+            else Kundenvorgaben(paymentTerms = PaymentTerms.CASH_DUE)
         },
         practice = Uebungsdaten(listOf(
             UebungsKunde("TEST Maria Beispiel", street = "Hauptstraße", houseNumber = "1", postalCode = "67471", city = "Elmstein"),
