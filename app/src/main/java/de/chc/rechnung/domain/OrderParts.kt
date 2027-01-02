@@ -53,13 +53,13 @@ internal object OrderParts {
     }
 
     fun all(kleinunternehmer: Boolean, customerNames: Map<Long, String> = emptyMap(), details: (InvoiceLineItem) -> String = { "" }): List<FormPart<OrderRecord>> = listOf(
-        FormPart("customer", "Kunde", { "${it.order.customerId}" }, { customerNames[it.order.customerId].orEmpty() }) { a, b -> a.copy(order = a.order.copy(customerId = b.order.customerId)) },
+        FormPart("customer", "Kunde", { "${it.order.customerId}" }, { customerNames[it.order.customerId].orEmpty() }, "where") { a, b -> a.copy(order = a.order.copy(customerId = b.order.customerId)) },
         FormPart("orderDate", "Auftragsdatum", { "${it.order.orderDate}" }, { it.order.orderDate.format(DateTimeFormatter.ofPattern("dd.MM.yyyy")) }) { a, b ->
             a.copy(order = a.order.copy(orderDate = b.order.orderDate))
         },
         FormPart("notes", "Notizen", { it.order.notes }, { it.order.notes }) { a, b -> a.copy(order = a.order.copy(notes = b.order.notes)) },
         FormPart("delivery", "Lieferadresse", { it.order.run { listOf(deliveryAddressEnabled, deliveryName, deliveryStreet, deliveryHouseNumber, deliveryPostalCode, deliveryCity, deliveryPostalConfirmed).toString() } },
-            { it.order.run { deliveryText(deliveryAddressEnabled, deliveryName, deliveryStreet, deliveryHouseNumber, deliveryPostalCode, deliveryCity) } }) { a, b ->
+            { it.order.run { deliveryText(deliveryAddressEnabled, deliveryName, deliveryStreet, deliveryHouseNumber, deliveryPostalCode, deliveryCity) } }, "where") { a, b ->
             a.copy(order = a.order.copy(deliveryAddressEnabled = b.order.deliveryAddressEnabled, deliveryName = b.order.deliveryName, deliveryStreet = b.order.deliveryStreet,
                 deliveryHouseNumber = b.order.deliveryHouseNumber, deliveryPostalCode = b.order.deliveryPostalCode, deliveryCity = b.order.deliveryCity,
                 deliveryPostalConfirmed = b.order.deliveryPostalConfirmed))

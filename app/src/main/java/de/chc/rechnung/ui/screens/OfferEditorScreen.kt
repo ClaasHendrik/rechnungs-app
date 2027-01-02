@@ -155,7 +155,7 @@ fun OfferEditorScreen(offerId: Long, onDone: () -> Unit, onOpenInvoice: (Long) -
         deliveryPostalConfirmed = de.chc.rechnung.ui.components.PostalCheck.toStore("Deutschland", deliveryPostalCode, deliveryCity, deliveryPostalConfirmed)
     )
     fun enteredLines() = lines.mapIndexed { i, l -> l.toOfferLineItem(i) }
-    fun show(offer: Offer, items: List<OfferLineItem>) { apply(offer, items); changes.begin(values(offer, items), values(entered(offer.customerId), enteredLines())) }
+    fun show(offer: Offer, items: List<OfferLineItem>) { apply(offer, items); changes.begin(values(offer, items), values(entered(offer.customerId), enteredLines()), asRead = "lines") }
 
     suspend fun reload(id: Long) {
         savedId = id
@@ -238,7 +238,7 @@ fun OfferEditorScreen(offerId: Long, onDone: () -> Unit, onOpenInvoice: (Long) -
         persist()?.also { id -> if (app.offerRepository.getOfferWithLineItems(id)?.offer?.isDraft == false) reload(id) }
     } catch (e: de.chc.rechnung.domain.OfferRepository.NotChanged) { messageNotSaved = e.message; null }
     catch (e: de.chc.rechnung.ui.components.NeedsAnswer) {
-        changes.ask(e, again ?: { scope.launch { if (persistOrSay() != null) toastOnMain(context, "Änderungen gespeichert") }; Unit })
+        changes.ask(e, again ?: { scope.launch { if (persistOrSay() != null) toastOnMain(context, de.chc.rechnung.ui.components.FormChanges.savedText("Änderungen gespeichert", unseen), long = unseen) }; Unit })
         null
     }
 
@@ -305,7 +305,7 @@ fun OfferEditorScreen(offerId: Long, onDone: () -> Unit, onOpenInvoice: (Long) -
 
     de.chc.rechnung.ui.input.OnShortcut(de.chc.rechnung.ui.input.Shortcut.SAVE, enabled = loaded && !locked && savedId != 0L) {
         scope.launch {
-            if (persistOrSay() != null) { if (current?.isDraft != false) toast("Änderungen gespeichert") }
+            if (persistOrSay() != null) { if (current?.isDraft != false) toastOnMain(context, de.chc.rechnung.ui.components.FormChanges.savedText("Änderungen gespeichert", unseen), long = unseen) }
             else if (customerId == null) toast("Bitte zuerst einen Kunden wählen")
         }
     }

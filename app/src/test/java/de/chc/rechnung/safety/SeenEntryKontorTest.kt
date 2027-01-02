@@ -50,4 +50,23 @@ class SeenEntryKontorTest {
         val e = stored(480); runBlocking { dao.delete(e.id) }
         assertTrue(one(e, seen = 480).getBoolean(C.CHANGED)); assertEquals("not brought back", emptyList<Int>(), minutes())
     }
+
+    /** 773: the app sends the whole entry it has read; another note is another entry. */
+    @Test fun theWholeEntryCounts() {
+        val e = stored(480)
+        fun withRow(new: TimeEntry, seen: TimeEntry) = send(JSONObject().put("op", C.ENTRY_UPSERT).put("row", ZeitenJson.entry(new)
+            .put(C.SEEN, JSONObject().put("minutes", seen.minutes).put("invoiceId", JSONObject.NULL).put("row", ZeitenJson.entry(seen)))))
+        runBlocking { dao.upsert(e.copy(description = "TEST dort")) }
+        assertTrue(withRow(e.copy(minutes = 500), e).getBoolean(C.CHANGED)); assertEquals(listOf(480), minutes())
+        assertFalse(withRow(e.copy(minutes = 500, description = "TEST dort"), e.copy(description = "TEST dort")).has(C.CHANGED)); assertEquals(listOf(500), minutes())
+    }
+    @Test fun projectsToo() = runBlocking {
+        val p = app.database.projectDao().getById(project)!!
+        fun sent(new: Project, seen: Project?) = send(JSONObject().put("op", C.PROJECT_UPSERT).put("row", ZeitenJson.project(new).apply { seen?.let { put(C.SEEN, JSONObject().put("row", ZeitenJson.project(it))) } }))
+        app.database.projectDao().upsert(p.copy(notes = "TEST dort"))
+        assertTrue(sent(p.copy(name = "TEST neu"), p).getBoolean(C.CHANGED)); assertEquals("TEST Dach", app.database.projectDao().getById(project)!!.name)
+        assertFalse(sent(p.copy(name = "TEST neu", notes = "TEST dort"), p.copy(notes = "TEST dort")).has(C.CHANGED))
+        assertEquals("TEST neu", app.database.projectDao().getById(project)!!.name)
+        sent(p.copy(name = "TEST alt"), null); assertEquals("an older app sends nothing", "TEST alt", app.database.projectDao().getById(project)!!.name)
+    }
 }

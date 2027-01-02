@@ -3616,3 +3616,43 @@ Not covered: installing over the old app on a real device, restoring an old back
 - `FormChanges.saved`: a value merely shown differently from how it is stored no longer counts as something new (it could have blocked finishing for good). Applies to orders and offers too.
 - The question about positions now also names Merkmale, tax rate and discount (gap noted on 31.12. closed).
 - Tests: `InvoiceSavesOnlyChangesTest`, `OfferSavesOnlyChangesTest.moreDecimalsThanShownDoNotStop`.
+
+## 02.01.2027 – 773: receipts, projects and hours save only what the user has changed; repairs after the second check
+
+- **Receipts, projects, time entries** now work like orders, offers and invoices: three values per part (loaded, entered,
+  stored now); only a part changed here **and** elsewhere is asked. Parts: `ExpenseParts`, `ProjectParts`, `EntryParts`.
+- **Receipts:** amount, tax rate, category and split are one part. An exported receipt still needs a reason, and the
+  reason counts only for the changes that were shown. Photo saved, answer lost: not asked, no second file.
+- **Hours:** a time shortened elsewhere is never overwritten, not even by an answer (`TimeChanged` stays).
+  „Projekt abschließen“ writes only the closing date.
+- **Separate apps:** they send what they have read (`SEEN`); Kontor refuses an outdated save with `CHANGED`, the app
+  compares again (up to three tries, then an error message). Older apps send nothing and work as before.
+- **Repairs (second check):** a saved record is no longer offered as unfinished; a value the form shows differently than
+  stored is no change; answers to several questions in a row are kept and count only for both values seen; customer and
+  delivery address (and offer date and valid until) are asked together; one save at a time for customers and articles.
+- **Open:** the question window shows only the first two lines of each version; the repair is being prepared.
+- **Tests:** `ThreeFormsSaveOnlyChangesTest`, `FormChangesAfterSaveTest`, `ReceiptChangedMeanwhileTest`, more cases in
+  `SeenEntryKontorTest` and `BetweenLookAndSaveTest`. Three look tests of Belege no longer depend on the year 2026.
+
+## 02.01.2027 – 773: repairs after the second check of the invoice form
+
+- **Date of supply:** a draft without a stored one keeps the day the user read, also when only the invoice date is changed.
+- **„{Tage}“:** finishing works out the days from invoice date and due date (recurring drafts with a fixed due day printed the
+  plan's days). The draft preview and a copy use the real distance, too. Issued invoices print unchanged (`Invoice.termDays`).
+- **Save first, then finish:** if a save brings something from elsewhere, its message says so, in invoices, offers and orders.
+- **Positions in offers and orders** are stored as the user reads them, as in invoices.
+- **Question window:** two labels now match the form (Steuerstatus des Kunden; Dieser Artikel ist für).
+- **Left for later:** the last look and the number are two database steps; a change exactly in between is not noticed.
+- **Another record under the same number:** if Kontor restores a backup while a form in the Belege or Zeiten app stays open, the number
+  can belong to another record afterwards. Saving and deleting now compare when the record was made (also the project chosen for new
+  hours, and bank statements) and refuse with a plain sentence; before, a note could land on the other record without a word.
+- **Two quick taps** stored a new receipt twice, set up a recurring plan twice, and could hand on a new customer without a number. The
+  save now ends the second tap itself; a grey button alone comes too late. Also for bank statements and old invoices taken over.
+- **Closing a project** in the Zeiten app writes from one reading, so a change made in Kontor in between is not lost.
+- **Saving a project** reads the names of customer, offer and order only for a question; a deleted order no longer stops a note.
+- **No answer from Kontor** while ignoring a payment or deleting practice receipts in the Belege app: a sentence instead of a closed app.
+- **Tests:** three test classes depended on the date or on the way they waited (numbers with 2026, no projection before 14 January).
+  Tests of saving hours now keep the screen running while they wait, as the save asks Kontor for the project first.
+- **A5, built:** the preview of „Alle Preise ändern“ says for how many articles a price was typed and not saved („Bei 2 Artikeln haben Sie
+  einen Preis eingegeben und noch nicht gespeichert.“). It counts only articles the change is about, and only if the typed price differs
+  from the one the form was opened with. It stops nothing; on return the form asks as before.

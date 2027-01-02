@@ -1,5 +1,8 @@
 package de.chc.rechnung.zeiten.ui
 
+import de.chc.rechnung.ui.components.valuesOf
+import de.chc.rechnung.zeiten.EntryParts
+import de.chc.rechnung.zeiten.ProjectParts
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.clickable
@@ -392,7 +395,7 @@ fun ProjectScreen(
                 onClick = {
                     scope.launch {
                         // The Zeiten app without an answer from Kontor: say so instead of closing the app.
-                        try { Zeiten.saveProject(app, p.copy(closedAt = if (p.isClosed) null else LocalDate.now())); message = null }
+                        try { Zeiten.setClosed(app, p.id, if (p.isClosed) null else LocalDate.now()); message = null }
                         catch (e: Zeiten.Locked) { message = e.message }
                         catch (e: IllegalArgumentException) { message = e.message }
                     }
@@ -506,9 +509,15 @@ fun ProjectEditorScreen(id: Long, onDone: (Long?) -> Unit, onNewCustomer: () -> 
     var messageDeleted by retain(id = "ZeitenScreens.ProjectEditorScreen.messageDeleted") { mutableStateOf<String?>(null) }
     val done = retain(id = "ZeitenScreens.ProjectEditorScreen.done") { booleanArrayOf(false) }
     // Rule 3 (744): unfinished input is kept; after saving it is no longer needed.
+    // 773: only what differs from what the form started with is saved (see FormChanges.kt).
+    val changes = de.chc.rechnung.ui.components.rememberFormChanges("ZeitenScreens.ProjectEditorScreen")
+    fun entered() = (existing ?: Project(name = "")).copy(
+        name = name, customerId = customerId, offerId = offerId, orderId = orderId, siteAddressEnabled = siteEnabled,
+        siteStreet = street.trim(), siteHouseNumber = houseNumber.trim(), sitePostalCode = postalCode.trim(), siteCity = city.trim(), notes = notes.trim())
+    lateinit var saveAgain: () -> Unit
     val formSave = de.chc.rechnung.ui.components.rememberOneSave<Long>("ZeitenScreens.ProjectEditorScreen", onSaved = { if (id == 0L) projectJustMade = it; onDone(it) },
         // Kontor's own refusal reaches the Zeiten app as a plain text.
-        onError = { e -> refusal(e).let { if (e is Zeiten.Deleted || it == Zeiten.PROJECT_DELETED) { messageDeleted = it; message = null } else message = it } }, onBack = { onDone(null) })
+        onError = { e -> if (e is de.chc.rechnung.ui.components.NeedsAnswer) changes.ask(e) { saveAgain() } else refusal(e).let { if (e is Zeiten.Deleted || it == Zeiten.PROJECT_DELETED) { messageDeleted = it; message = null } else message = it } }, onBack = { onDone(null) })
     // 770: an existing record that can't be read must not open as an empty form – saving would create a second one.
     var missing by remember { mutableStateOf(false) }
     val retries by de.chc.verbund.KontorConnection.retries.collectAsState()
@@ -520,6 +529,7 @@ fun ProjectEditorScreen(id: Long, onDone: (Long?) -> Unit, onNewCustomer: () -> 
         stored?.let { p ->
             existing = p; name = p.name; customerId = p.customerId; offerId = p.offerId; orderId = p.orderId; siteEnabled = p.siteAddressEnabled
             street = p.siteStreet; houseNumber = p.siteHouseNumber; postalCode = p.sitePostalCode; city = p.siteCity; notes = p.notes
+            changes.begin(ProjectParts.all().valuesOf(p), ProjectParts.all().valuesOf(entered()))
         }
         loaded = true; done[0] = true
     }
@@ -528,6 +538,9 @@ fun ProjectEditorScreen(id: Long, onDone: (Long?) -> Unit, onNewCustomer: () -> 
     val customerOrders = orders.filter { it.customerId == customerId && (!it.isCancelled || it.id == orderId) }
     val customerOffers = offers.filter { it.customerId == customerId && !it.isDraft && (it.isLive(today) || it.id == offerId) }
 
+    LaunchedEffect(loaded) { if (loaded) existing?.let { changes.beginIfUnknown(ProjectParts.all().valuesOf(it)) } }
+    saveAgain = { formSave.start { Zeiten.saveProject(app, entered(), opened = existing, edit = de.chc.rechnung.ui.components.FormEntry(changes.start, changes.answers)) } }
+    changes.Question()
     messageDeleted?.let { de.chc.rechnung.ui.components.NotSavedDialog(it) { messageDeleted = null } }
     Scaffold(topBar = {
         TopAppBar(
@@ -615,18 +628,9 @@ fun ProjectEditorScreen(id: Long, onDone: (Long?) -> Unit, onNewCustomer: () -> 
             OutlinedTextField(value = notes, onValueChange = { notes = it }, label = { Text("Notiz (intern)") }, modifier = Modifier.fillMaxWidth(), minLines = 2, maxLines = 5)
             message?.let { Text(it, color = MaterialTheme.colorScheme.error) }
             SaveHint()
-            val saveProject: () -> Unit = {
-                    formSave.start {
-                        val base = existing ?: Project(name = "")
-                        Zeiten.saveProject(app, base.copy(
-                            name = name, customerId = customerId, offerId = offerId, orderId = orderId, siteAddressEnabled = siteEnabled,
-                            siteStreet = street.trim(), siteHouseNumber = houseNumber.trim(), sitePostalCode = postalCode.trim(), siteCity = city.trim(), notes = notes.trim()
-                        ), opened = existing)
-                    }
-            }
-            de.chc.rechnung.ui.components.KeptSave(name.isNotBlank() && !formSave.running, saveProject)
+            de.chc.rechnung.ui.components.KeptSave(name.isNotBlank() && !formSave.running, saveAgain)
             Button(
-                onClick = saveProject,
+                onClick = saveAgain,
                 enabled = name.isNotBlank() && !formSave.running,
                 modifier = Modifier.actionButton()
             ) { Text("Speichern") }
@@ -759,7 +763,25 @@ fun TimeEntryEditorScreen(id: Long, projectId: Long, onDone: () -> Unit, onNewPr
     var kleinunternehmer by retain(id = "ZeitenScreens.TimeEntryEditorScreen.kleinunternehmer") { mutableStateOf(false) }
     val done = retain(id = "ZeitenScreens.TimeEntryEditorScreen.done") { booleanArrayOf(false) }
     val discardUnfinished = de.chc.rechnung.ui.components.rememberDraftDiscard()
-    val formSave = de.chc.rechnung.ui.components.rememberOneSave<Long>("ZeitenScreens.TimeEntryEditorScreen", onSaved = { onDone() }, onError = { message = refusal(it) }, onBack = onDone)
+    val changes = de.chc.rechnung.ui.components.rememberFormChanges("ZeitenScreens.TimeEntryEditorScreen")
+    lateinit var saveAgain: () -> Unit
+    val formSave = de.chc.rechnung.ui.components.rememberOneSave<Long>("ZeitenScreens.TimeEntryEditorScreen", onSaved = { onDone() },
+        onError = { if (it is de.chc.rechnung.ui.components.NeedsAnswer) changes.ask(it) { saveAgain() } else message = refusal(it) }, onBack = onDone)
+    fun typedMinutes(): Int? {
+        if (byDuration) return Zeiten.parseDuration(durationText)
+        return Zeiten.workedMinutes(Zeiten.parseClock(fromText) ?: return null, Zeiten.parseClock(toText) ?: return null, breakText.trim().ifEmpty { "0" }.toIntOrNull() ?: return null)
+    }
+    /** What the form holds, as it is stored; null without project or time. */
+    fun entered(): TimeEntry? {
+        val p = project ?: return null
+        val worked = typedMinutes() ?: return null
+        return (existing ?: TimeEntry(projectId = p, date = date, minutes = 0)).copy(
+            projectId = p, date = date,
+            startMinute = if (byDuration) null else Zeiten.parseClock(fromText), endMinute = if (byDuration) null else Zeiten.parseClock(toText),
+            breakMinutes = if (byDuration) 0 else (breakText.trim().ifEmpty { "0" }.toIntOrNull() ?: 0), minutes = worked,
+            productId = productId, activity = activity.trim(), hourlyRateNet = if (billable) Amounts.parse(rateText) ?: 0.0 else 0.0,
+            taxRateType = taxRate, billable = billable, description = description.trim())
+    }
 
     fun showTime(e: TimeEntry) {
         byDuration = e.startMinute == null
@@ -802,6 +824,8 @@ fun TimeEntryEditorScreen(id: Long, projectId: Long, onDone: () -> Unit, onNewPr
             taxRate = t.taxRateType; billable = e?.billable ?: true
         }
         projectCreated = project?.let { app.database.projectDao().getById(it)?.createdAt }
+        // 773: only what differs from what the form started with is saved (see FormChanges.kt).
+        if (e != null) changes.begin(EntryParts.all().valuesOf(e), entered()?.let { EntryParts.all().valuesOf(it) }.orEmpty())
         loaded = true; done[0] = true
     }
     de.chc.rechnung.ui.components.DraftBaseline(loaded)
@@ -821,11 +845,24 @@ fun TimeEntryEditorScreen(id: Long, projectId: Long, onDone: () -> Unit, onNewPr
     val locked = existing?.isBilled == true && !editableCovered
     val start = Zeiten.parseClock(fromText)
     val end = Zeiten.parseClock(toText)
-    val breakMin = breakText.trim().ifEmpty { "0" }.toIntOrNull()
-    val minutes = if (byDuration) Zeiten.parseDuration(durationText)
-        else if (start != null && end != null && breakMin != null) Zeiten.workedMinutes(start, end, breakMin) else null
+    val minutes = typedMinutes()
     val rate = Amounts.parse(rateText) ?: 0.0
     val canSave = loaded && !locked && project != null && minutes != null && (!billable || rate > 0)
+    LaunchedEffect(loaded) { if (loaded) existing?.let { changes.beginIfUnknown(EntryParts.all().valuesOf(it)) } }
+    saveAgain = {
+        formSave.start {
+            try {
+                entered()?.let { e ->
+                    Zeiten.saveEntries(app, e, workers + listOfNotNull(newWorker.trim().takeIf { it.isNotEmpty() && workers.isEmpty() }), opened = existing,
+                        edit = de.chc.rechnung.ui.components.FormEntry(changes.start, changes.answers), projectMade = projectCreated).first()
+                }
+            } catch (e: Zeiten.TimeChanged) {
+                onMain { existing = e.stored; showTime(e.stored); changes.seen(EntryParts.TIME, EntryParts.all().first { it.key == EntryParts.TIME }.value(e.stored)) }
+                throw e
+            }
+        }
+    }
+    changes.Question()
 
     Scaffold(topBar = {
         TopAppBar(
@@ -943,23 +980,9 @@ fun TimeEntryEditorScreen(id: Long, projectId: Long, onDone: () -> Unit, onNewPr
                 modifier = Modifier.fillMaxWidth(), minLines = 2, maxLines = 4)
             message?.let { Text(it, color = MaterialTheme.colorScheme.error) }
             if (!locked) SaveHint()
-            val saveTime: () -> Unit = {
-                    formSave.start {
-                        try {
-                            val base = existing ?: TimeEntry(projectId = project!!, date = date, minutes = 0)
-                            Zeiten.saveEntries(app, base.copy(
-                                projectId = project!!, date = date,
-                                startMinute = if (byDuration) null else start, endMinute = if (byDuration) null else end,
-                                breakMinutes = if (byDuration) 0 else (breakMin ?: 0), minutes = minutes!!,
-                                productId = productId, activity = activity.trim(), hourlyRateNet = if (billable) rate else 0.0,
-                                taxRateType = taxRate, billable = billable, description = description.trim()
-                            ), workers + listOfNotNull(newWorker.trim().takeIf { it.isNotEmpty() && workers.isEmpty() }), opened = existing).first()
-                        } catch (e: Zeiten.TimeChanged) { onMain { existing = e.stored; showTime(e.stored) }; throw e }
-                    }
-            }
-            if (!locked) de.chc.rechnung.ui.components.KeptSave(canSave && !formSave.running, saveTime)
+            if (!locked) de.chc.rechnung.ui.components.KeptSave(canSave && !formSave.running, saveAgain)
             if (!locked) Button(
-                onClick = saveTime,
+                onClick = saveAgain,
                 enabled = canSave && !formSave.running,
                 modifier = Modifier.actionButton()
             ) { Text(if (existing == null && workers.size > 1) "${workers.size} Einträge speichern" else "Speichern") }
@@ -971,7 +994,7 @@ fun TimeEntryEditorScreen(id: Long, projectId: Long, onDone: () -> Unit, onNewPr
         confirmLabel = "Zeiteintrag löschen",
         onConfirm = {
             confirmDelete = false
-            scope.launch { try { Zeiten.deleteEntry(app, id); onMain { discardUnfinished(); onDone() } } catch (e: Zeiten.Locked) { message = e.message } }
+            scope.launch { try { Zeiten.deleteEntry(app, id, made = existing?.createdAt); onMain { discardUnfinished(); onDone() } } catch (e: Zeiten.Locked) { message = e.message } }
         },
         onDismiss = { confirmDelete = false }
     ) { de.chc.rechnung.ui.components.CannotBeUndone() }

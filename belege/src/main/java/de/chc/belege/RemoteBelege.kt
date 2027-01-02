@@ -59,6 +59,7 @@ class RemoteBelegeData(private val context: Context) {
     private fun answer(b: Bundle?): Any? {
         val json = b?.getString(C.KEY_JSON) ?: throw KontorRefused(C.NO_KONTOR)
         val o = JSONObject(json)
+        if (o.optBoolean(C.CHANGED)) throw Belege.ChangedMeanwhile()
         if (o.has("error")) throw KontorRefused(o.getString("error"))
         return if (o.isNull("ok")) null else o.get("ok")
     }
@@ -211,6 +212,7 @@ class RemoteBelegeData(private val context: Context) {
         val build: JSONObject.() -> Unit = {
             put("row", J.expense(save.row)); put("lines", save.lines?.let { J.array(it, J::line) } ?: JSONObject.NULL)
             put("corrections", J.array(save.corrections, J::correction)); put("photo", newFile?.let(::fingerprint) ?: "")
+            save.seen?.let { s -> put(C.SEEN, JSONObject().put("row", J.expense(s.row)).put("lines", J.array(s.lines, J::line))) }
         }
         return try { long(if (save.row.id == 0L) create(C.EXPENSE_SAVE, build) else dao(C.EXPENSE_SAVE, build)) } catch (e: KontorRefused) {
             if (e.message != C.UNKNOWN_CALL) throw e

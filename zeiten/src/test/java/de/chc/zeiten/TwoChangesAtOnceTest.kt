@@ -180,7 +180,7 @@ class TwoChangesAtOnceTest {
         compose.onNode(hasText("Dauer") and hasSetTextAction()).performScrollTo().performTextInput("2")
         compose.onNode(hasText("Stundensatz netto *") and hasSetTextAction()).performScrollTo().performTextInput("45")
         click("Speichern")
-        assertTrue(reached.await(30, TimeUnit.SECONDS))
+        compose.waitUntil(30_000) { compose.waitForIdle(); reached.count == 0L }
         compose.onNodeWithText("Speichern").performClick()
         answer.countDown()
         compose.waitUntil(30_000) { compose.waitForIdle(); done > 0 }

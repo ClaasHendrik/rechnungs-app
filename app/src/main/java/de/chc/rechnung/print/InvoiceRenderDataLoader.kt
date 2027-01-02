@@ -1,5 +1,6 @@
 package de.chc.rechnung.print
 
+import de.chc.rechnung.domain.termDays
 import de.chc.rechnung.RechnungApp
 import de.chc.rechnung.data.InvoiceStatus
 import de.chc.rechnung.data.InvoiceTemplate
@@ -38,7 +39,8 @@ object InvoiceRenderDataLoader {
             performanceEndDate = invoice.performanceEndDate,
             introText = invoice.introText,
             kind = invoice.invoiceKind, partialNo = invoice.partialNo, advanceLabel = invoice.advanceLabel, deductionsCombined = invoice.deductionsCombined,
-            paymentTermsDays = invoice.paymentTermsDays,
+            // A draft shows what it will carry; an issued invoice prints as it was issued.
+            paymentTermsDays = if (invoice.status == InvoiceStatus.DRAFT) invoice.termDays() else invoice.paymentTermsDays,
             customer = customer,
             lineItems = withItems.lineItems,
             business = business,

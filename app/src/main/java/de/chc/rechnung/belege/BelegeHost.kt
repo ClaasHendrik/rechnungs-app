@@ -43,6 +43,7 @@ internal object BelegeHost {
     @Suppress("UNUSED_PARAMETER")
     suspend fun saveReceipt(app: de.chc.rechnung.RechnungApp, save: ReceiptSave, newFile: String?): Long = app.database.withTransaction {
         val answer = BelegeDaoCalls.saveReceipt(app.database.expenseDao(), app.database.expenseLineDao(), save)
+        if (answer.optBoolean(de.chc.verbund.KontorBelegeContract.CHANGED)) throw Belege.ChangedMeanwhile()
         if (answer.has("error")) throw Belege.Locked(answer.getString("error"))
         answer.getLong("ok")
     }

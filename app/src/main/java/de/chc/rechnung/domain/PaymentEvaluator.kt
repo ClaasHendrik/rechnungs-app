@@ -52,6 +52,10 @@ data class PaymentStatus(
 /** Due date of the single payment or first installment; older invoices without the field fall back to date + payment term. */
 fun Invoice.firstDue(): LocalDate = firstDueDate ?: invoiceDate.plusDays(paymentTermsDays.toLong())
 
+/** Days from the invoice date to the due date. The stored number can be another one in a draft with a due date of its own. */
+fun Invoice.termDays(): Int = if (paymentTerms != de.chc.rechnung.data.PaymentTerms.DAYS) paymentTermsDays
+    else java.time.temporal.ChronoUnit.DAYS.between(invoiceDate, firstDue()).toInt().coerceAtLeast(0)
+
 object InstallmentPlan {
     private fun money(v: BigDecimal) = v.setScale(2, RoundingMode.HALF_UP)
 

@@ -88,6 +88,22 @@ class InvoiceSavesOnlyChangesTest {
         assertTrue(save(opened, opened.invoice.copy(performanceDate = day), opened.lines).isEmpty())
         assertEquals(day, now(id).invoice.performanceDate)
     }
+    /** Second check: only the invoice date is changed; the day of supply the user read must not move with it. */
+    @Test fun supplyDateStaysWhenTheInvoiceDateMoves() {
+        val id = new({ it.copy(performanceDate = null) }); val opened = now(id)
+        assertTrue(save(opened, opened.invoice.copy(invoiceDate = day.plusDays(4), firstDueDate = day.plusDays(18), performanceDate = day), opened.lines).isEmpty())
+        now(id).invoice.let { assertEquals(day.plusDays(4) to day, it.invoiceDate to it.performanceDate) }
+    }
+    /** A recurring draft with a fixed due day: due in 30 days, the plan says 14. „{Tage}“ and a copy use the real distance. */
+    @Test fun daysFitTheDueDate() = runBlocking {
+        val id = new({ it.copy(firstDueDate = day.plusDays(30), fixedDueDate = true, paymentTermsDays = 14, introText = "TEST zahlbar in {Tage} Tagen") })
+        assertEquals("the draft shows it, too", 30, de.chc.rechnung.print.InvoiceRenderDataLoader.load(app, id)!!.second.paymentTermsDays)
+        val i = app.invoiceRepository.finalize(id, day.plusDays(2))
+        assertEquals(listOf(day.plusDays(30), 28), listOf(i.firstDueDate, i.paymentTermsDays))
+        val copy = now(app.invoiceRepository.duplicateAsDraft(id, day.plusDays(10))!!).invoice
+        assertEquals(listOf(day.plusDays(38), 28), listOf(copy.firstDueDate, copy.paymentTermsDays))
+        val usual = app.invoiceRepository.finalize(new(), day.plusDays(2)); assertEquals(listOf(day.plusDays(16), 14), listOf(usual.firstDueDate, usual.paymentTermsDays))
+    }
     /** Columns no form writes have their own ways; every other one is in a part. */
     @Test fun everyColumnIsInAPart() {
         fun sample(c: Class<*>, n: Int): Any = when {
@@ -139,6 +155,14 @@ class InvoiceSavesOnlyChangesTest {
         assertEquals("no number yet", null, now(id).invoice.invoiceNumber)
         finish(); issued()
         now(id).let { assertTrue(it.invoice.invoiceNumber != null); assertEquals(7.0, it.lines.single().quantity, 0.0) }
+    }
+    /** Saved first, then finished: the message after the save says that something came from elsewhere. */
+    @Test fun saveSaysWhatCameFromElsewhere() {
+        val id = new(); show(id); elsewhere(id) { it.copy(lines = listOf(line.copy(quantity = 7.0))) }
+        compose.onNode(hasText("Notizen (intern", true) and hasSetTextAction()).performScrollTo()
+        val changes = FormChanges.savedText("Änderungen gespeichert", true)
+        tapSave(); compose.waitUntil(30_000) { compose.waitForIdle(); org.robolectric.shadows.ShadowToast.getTextOfLatestToast() == changes }
+        assertEquals("Änderungen gespeichert", FormChanges.savedText("Änderungen gespeichert", false))
     }
     /** A price with more decimals than the form shows, and nobody changed anything: it finishes at the first tap, with the price the user read. */
     @Test fun priceIsStoredAsShown() {

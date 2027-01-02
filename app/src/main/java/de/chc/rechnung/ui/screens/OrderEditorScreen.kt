@@ -197,7 +197,7 @@ fun OrderEditorScreen(orderId: Long, onDone: () -> Unit, onOpenInvoice: (Long) -
     )
     fun enteredLines() = lines.mapIndexed { i, l -> l.toOrderLineItem(0, i) }
     /** To call right after [show]. */
-    fun startFrom(order: Order, items: List<OrderLineItem>) = changes.begin(values(order, items), values(entered(order.customerId), enteredLines()))
+    fun startFrom(order: Order, items: List<OrderLineItem>) = changes.begin(values(order, items), values(entered(order.customerId), enteredLines()), asRead = "lines")
 
     LaunchedEffect(orderId) {
         if (draftLoaded[0]) return@LaunchedEffect // 721: kept draft – do not reload over it
@@ -257,7 +257,7 @@ fun OrderEditorScreen(orderId: Long, onDone: () -> Unit, onOpenInvoice: (Long) -
     suspend fun persistOrSay(again: (() -> Unit)? = null): Long? = try { persist() }
         catch (e: de.chc.rechnung.domain.OrderRepository.NotChanged) { messageFixed = e.message; null }
         catch (e: de.chc.rechnung.ui.components.NeedsAnswer) {
-            changes.ask(e, again ?: { scope.launch { if (persistOrSay() != null) toastOnMain(context, "Auftrag gespeichert") }; Unit })
+            changes.ask(e, again ?: { scope.launch { if (persistOrSay() != null) toastOnMain(context, de.chc.rechnung.ui.components.FormChanges.savedText("Auftrag gespeichert", unseen), long = unseen) }; Unit })
             null
         }
     fun saveAndLeave() {
@@ -302,7 +302,7 @@ fun OrderEditorScreen(orderId: Long, onDone: () -> Unit, onOpenInvoice: (Long) -
 
     de.chc.rechnung.ui.input.OnShortcut(de.chc.rechnung.ui.input.Shortcut.SAVE, enabled = loaded) {
         scope.launch {
-            if (persistOrSay() != null) toastOnMain(context, "Auftrag gespeichert")
+            if (persistOrSay() != null) toastOnMain(context, de.chc.rechnung.ui.components.FormChanges.savedText("Auftrag gespeichert", unseen), long = unseen)
             else if (customerId == null) toastOnMain(context, "Bitte zuerst einen Kunden wählen")
         }
     }

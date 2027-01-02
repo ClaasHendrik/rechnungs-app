@@ -322,8 +322,7 @@ fun InvoiceEditorScreen(invoiceId: Long, onDone: () -> Unit, onPreview: (Long) -
         apply(invoice, items, st)
         val stored = values(invoice, items)
         val shown = asDraft(st.isKleinunternehmer)?.let { (i, l) -> values(i, l) }.orEmpty()
-        // Amounts are stored as the user reads them: positions the form shows differently (rounded, other tax setting) count as entered.
-        changes.begin(stored, shown.filter { (key, value) -> key != InvoiceParts.LINES || stored[key] == value })
+        changes.begin(stored, shown, asRead = InvoiceParts.LINES)
     }
 
     val draftLoaded = retain(id = "InvoiceEditorScreen.InvoiceEditorScreen.draftLoaded") { booleanArrayOf(false) }
@@ -420,12 +419,12 @@ fun InvoiceEditorScreen(invoiceId: Long, onDone: () -> Unit, onPreview: (Long) -
         return id.takeIf { !openedAsIssued(it) }
     }
     // Only this save, also after „Abschließen“: the user sees the result before anything final.
-    saveAfterAnswer = { scope.launch { if (saveChanges() != null) toastOnMain(context, "Änderungen gespeichert") } }
+    saveAfterAnswer = { scope.launch { if (saveChanges() != null) toastOnMain(context, de.chc.rechnung.ui.components.FormChanges.savedText("Änderungen gespeichert", unseen), long = unseen) } }
 
     // 744: a new invoice needs no save – its input is kept automatically; a stored one („Zum Prüfen“) saves changes.
     de.chc.rechnung.ui.input.OnShortcut(de.chc.rechnung.ui.input.Shortcut.SAVE, enabled = loaded && isEditable && savedId != 0L) {
         scope.launch {
-            if (saveChanges() != null) toastOnMain(context, "Änderungen gespeichert")
+            if (saveChanges() != null) toastOnMain(context, de.chc.rechnung.ui.components.FormChanges.savedText("Änderungen gespeichert", unseen), long = unseen)
             else if (customerId == null || templateId == null) toastOnMain(context, "Bitte zuerst Kunde und Layout wählen")
         }
     }
@@ -665,7 +664,7 @@ fun InvoiceEditorScreen(invoiceId: Long, onDone: () -> Unit, onPreview: (Long) -
                 if (savedId != 0L) {
                     val saveStored: () -> Unit = {
                         scope.launch {
-                            if (saveChanges() != null) toastOnMain(context, "Änderungen gespeichert")
+                            if (saveChanges() != null) toastOnMain(context, de.chc.rechnung.ui.components.FormChanges.savedText("Änderungen gespeichert", unseen), long = unseen)
                             else if (customerId == null || templateId == null) toastOnMain(context, "Bitte zuerst Kunde und Layout wählen")
                         }
                     }

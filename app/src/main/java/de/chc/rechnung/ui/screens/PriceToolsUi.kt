@@ -115,6 +115,9 @@ internal fun BulkPriceDialog(
         impacts = BulkPriceChange.recurringImpact(app, changes)
         impacts.forEach { if (it.plan.id !in ticked) ticked[it.plan.id] = !it.ownPrice }
     }
+    // 773 (A5): only said, nothing is stopped.
+    var typed by remember { mutableStateOf(0) }
+    LaunchedEffect(changes) { typed = BulkPriceChange.typedButNotSaved(app, changes.map { it.product }) }
     val basis = if (kleinunternehmer) "den Nettopreis" else "den Endpreis inkl. USt."
 
     AlertDialog(
@@ -151,6 +154,7 @@ internal fun BulkPriceDialog(
                             }
                         }
                     }
+                    if (typed > 0) Text("Bei ${counted(typed, "Artikel", "Artikeln")} haben Sie einen Preis eingegeben und noch nicht gespeichert.", style = MaterialTheme.typography.bodySmall)
                     if (changes.any { it.skipped }) Text(
                         "Preise von 0,00 € (z. B. freie Lieferung) und Preise, die auf 0,00 € oder darunter fallen würden, bleiben unverändert.",
                         style = MaterialTheme.typography.bodySmall
