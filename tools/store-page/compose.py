@@ -8,7 +8,7 @@ FONTS = os.path.join(os.path.dirname(__file__), "../../ui-kit/src/main/res/font"
 font = lambda w, s: ImageFont.truetype(f"{FONTS}/dm_sans_{w}.ttf", s)
 
 LINES = {  # order: what a craftsman asks first
-    "01": "Rechnung schreiben – mit wenigen Klicks",
+    "01": "Rechnung schreiben – mit wenigen Fingertipps",
     "02": "Sauber als PDF oder E-Rechnung",
     "03": "Wer hat noch nicht bezahlt?",
     "04": "Aus dem Angebot wird die Rechnung",
