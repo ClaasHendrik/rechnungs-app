@@ -79,7 +79,7 @@ abstract class Guide744Base : GuideHarness() {
         // (pop after saving) rejects; on a device it is always the main thread. Saving is covered by the tablet variant.
         if (phone) return
         tap(text("Unvollständig speichern"))
-        compose.waitUntil(UI_TIMEOUT_MS) { Unfinished.read(app, "customer") == null }
+        compose.waitUntil(UI_TIMEOUT_MS) { compose.waitForIdle(); Unfinished.read(app, "customer") == null }
         waitForText("Unvollständig")
         tap(text("TEST Unvollständig GmbH"))
         waitForText("Kunde löschen"); scrollTo(text("Kunde löschen")); tap(text("Kunde löschen"))

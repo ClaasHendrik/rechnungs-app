@@ -46,7 +46,7 @@ internal object CustomerParts {
         part("customerNumber", "Kundennummer", { it.customerNumber.orEmpty() }) { a, b -> a.copy(customerNumber = b.customerNumber) },
         part("email", "E-Mail", { it.email }) { a, b -> a.copy(email = b.email) },
         part("phone", "Telefon", { it.phone }) { a, b -> a.copy(phone = b.phone) },
-        part("tax", "Kundentyp und USt-IdNr.", { c -> listOf(c.taxStatus.label, c.vatId).filter { it.isNotBlank() }.joinToString(", ") },
+        part("tax", "Steuerstatus des Kunden und USt-IdNr.", { c -> listOf(c.taxStatus.label, c.vatId).filter { it.isNotBlank() }.joinToString(", ") },
             { "${it.taxStatus.name} ${it.vatId}" }) { a, b -> a.copy(taxStatus = b.taxStatus, vatId = b.vatId) },
         part("taxRelevant", "Steuerlich relevant", { if (it.taxRelevant) "ja" else "nein" }) { a, b -> a.copy(taxRelevant = b.taxRelevant) },
         part("notes", "Notizen", { it.notes }) { a, b -> a.copy(notes = b.notes) },

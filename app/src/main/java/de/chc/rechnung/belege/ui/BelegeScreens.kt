@@ -312,6 +312,8 @@ fun ExpenseEditorScreen(id: Long, onDone: () -> Unit) {
     val amount = total()
     val canSave = loaded && !saving && amount != null && amount > 0 && supplier.isNotBlank()
     fun save(reason: String? = null, reasonIsFor: List<Belege.Change>? = null) {
+        // The second of two quick taps comes before the button is grey: a new receipt would be stored twice.
+        if (saving) return
         saving = true
         scope.launch {
             runCatching { Belege.saveExpense(app, built(existing), attachment, reason, lines = builtLines(), edit = de.chc.rechnung.ui.components.FormEntry(changes.start, changes.answers), reasonIsFor = reasonIsFor) }
@@ -503,7 +505,7 @@ fun ExpenseEditorScreen(id: Long, onDone: () -> Unit) {
     if (confirmDelete) de.chc.rechnung.ui.components.LoudConfirmDialog(
         title = "Beleg löschen?",
         confirmLabel = "Beleg löschen",
-        onConfirm = { confirmDelete = false; scope.launch { runCatching { Belege.deleteExpense(app, id) }.onSuccess { discardUnfinished(); onDone() }.onFailure { message = de.chc.rechnung.ui.components.ownReason(it) ?: "Nicht gelöscht. Bitte versuchen Sie es noch einmal." } } },
+        onConfirm = { confirmDelete = false; scope.launch { runCatching { Belege.deleteExpense(app, id, made = existing?.createdAt) }.onSuccess { discardUnfinished(); onDone() }.onFailure { message = de.chc.rechnung.ui.components.ownReason(it) ?: "Nicht gelöscht. Bitte versuchen Sie es noch einmal." } } },
         onDismiss = { confirmDelete = false },
     ) {
         de.chc.rechnung.ui.components.CannotBeUndone()
@@ -578,7 +580,8 @@ fun StatementEditorScreen(id: Long, onDone: () -> Unit) {
                 supportingText = { Text("Nur nötig, wenn Sie mehrere Konten haben, z. B. „Sparkasse“") })
             if (de.chc.rechnung.belege.BelegeEntry.LocalReadOnlyNotice.current != null) InfoNote("Nur ansehen – hier lässt sich nichts ändern (siehe Hinweis auf der Übersicht).")
             else Button(
-                onClick = {
+                onClick = onClick@{
+                    if (saving) return@onClick // two quick taps
                     saving = true
                     scope.launch {
                         val s = (existing ?: BankStatement(year = year!!, month = month, fileName = "")).copy(year = year!!, month = month, accountLabel = account.trim())
@@ -594,7 +597,7 @@ fun StatementEditorScreen(id: Long, onDone: () -> Unit) {
     if (confirmDelete) de.chc.rechnung.ui.components.LoudConfirmDialog(
         title = "Kontoauszug löschen?",
         confirmLabel = "Kontoauszug löschen",
-        onConfirm = { confirmDelete = false; scope.launch { runCatching { Belege.deleteStatement(app, id) }.onSuccess { onDone() }.onFailure { message = de.chc.rechnung.ui.components.ownReason(it) ?: "Nicht gelöscht. Bitte versuchen Sie es noch einmal." } } },
+        onConfirm = { confirmDelete = false; scope.launch { runCatching { Belege.deleteStatement(app, id, made = existing?.addedAt) }.onSuccess { onDone() }.onFailure { message = de.chc.rechnung.ui.components.ownReason(it) ?: "Nicht gelöscht. Bitte versuchen Sie es noch einmal." } } },
         onDismiss = { confirmDelete = false },
     ) {
         de.chc.rechnung.ui.components.CannotBeUndone()

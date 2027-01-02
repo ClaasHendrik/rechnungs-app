@@ -131,9 +131,10 @@ class InvoiceRepository(
         val merged = parts.merge(edit.start, entered, now, edit.answers)
         if (merged.clashes.isNotEmpty()) throw NeedsAnswer(merged.clashes)
         val invoice = TaxCalculator.asShown(merged.record.invoice, smallBusiness)
-        // No date of supply was stored, and the form shows the same day anyway: what the user saw is stored now, or „Abschließen“ would set the day of finishing.
+        // No date of supply was stored, and the form shows the same day anyway: what the user saw is stored now, or „Abschließen“ would set the day of
+        // finishing. Compared with the draft as stored: the merged one can already have another invoice date, and the day shown hangs on that.
         val supply = parts.first { it.key == "supply" }
-        val seen = invoice.performanceDate == null && supply.value(merged.record) == supply.value(entered)
+        val seen = invoice.performanceDate == null && supply.value(now) == supply.value(entered)
         return merged.record.copy(invoice = if (seen) invoice.copy(performanceDate = entered.invoice.performanceDate, performanceEndDate = entered.invoice.performanceEndDate) else invoice)
     }
 
@@ -179,6 +180,13 @@ class InvoiceRepository(
                 NumberFormats.next(fmt, db.invoiceDao().maxSeqForYear(year, series), db.invoiceDao().maxSeqAll(series), floor), series) { db.invoiceDao().countWithNumber(it) > 0 }
             // A due date chosen in the draft keeps its distance to the invoice date.
             val shift = java.time.temporal.ChronoUnit.DAYS.between(current.invoiceDate, today)
+            // Sofort / nach Erhalt / bar: due on the invoice date itself.
+            val due = when {
+                current.paymentTerms != de.chc.rechnung.data.PaymentTerms.DAYS -> today
+                // 734 (C13): a due date from a recurring plan's due-day rule is a calendar date, not a distance.
+                current.fixedDueDate -> current.firstDueDate
+                else -> current.firstDueDate?.plusDays(shift)
+            }
             val result = current.copy(
                 invoiceNumber = number,
                 invoiceYear = year,
@@ -189,13 +197,9 @@ class InvoiceRepository(
                 // 727 (review M9): the date of supply is always stored explicitly on an issued invoice, never left to a
                 // print-time fallback. The editor always sends one (shown again in the finalize dialog).
                 performanceDate = current.performanceDate ?: today,
-                // Sofort / nach Erhalt / bar: due on the invoice date itself.
-                firstDueDate = when {
-                    current.paymentTerms != de.chc.rechnung.data.PaymentTerms.DAYS -> today
-                    // 734 (C13): a due date from a recurring plan's due-day rule is a calendar date, not a distance.
-                    current.fixedDueDate -> current.firstDueDate
-                    else -> current.firstDueDate?.plusDays(shift)
-                },
+                firstDueDate = due,
+                // „{Tage}“ is printed from this: always the real distance to the due date (a recurring plan may have a fixed due day).
+                paymentTermsDays = current.copy(invoiceDate = today, firstDueDate = due).termDays(),
                 status = InvoiceStatus.FINALIZED,
                 kleinunternehmerAtIssue = settings.isKleinunternehmer,
                 // 732: a partial invoice gets its number within the job; the first one starts the job.
@@ -386,7 +390,8 @@ class InvoiceRepository(
             invoiceDate = newDate,
             performanceDate = newDate,
             // Same payment term as the original, counted from the new date.
-            firstDueDate = newDate.plusDays(source.invoice.paymentTermsDays.toLong()),
+            firstDueDate = newDate.plusDays(source.invoice.termDays().toLong()),
+            paymentTermsDays = source.invoice.termDays(),
             isImported = false, importedGrossTotal = null, attachmentPath = null,
             numberSeries = "", customerNumber = null, cancelsInvoiceId = null,
             customerSnapshotJson = null, issuerSnapshotJson = null, attributeSnapshotJson = null,

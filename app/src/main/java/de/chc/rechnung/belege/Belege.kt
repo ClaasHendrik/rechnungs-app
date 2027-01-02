@@ -71,6 +71,14 @@ object Belege {
     /** Thrown when an exported receipt may not be changed or deleted. */
     class Locked(message: String) : Exception(message)
 
+    /**
+     * The number now belongs to another record than the one the form had loaded: Kontor restored a backup while the Belege app stayed open.
+     * When it was made tells them apart. Nothing is written or deleted.
+     */
+    private fun sameOne(stored: Long, loaded: Long, what: String) {
+        if (stored != loaded) throw Locked("Hier steht inzwischen ein anderer $what, zum Beispiel nach dem Wiederherstellen einer Sicherung. Es wurde nichts geändert. Bitte gehen Sie zurück und öffnen Sie den $what neu.")
+    }
+
     private val dmy = DateTimeFormatter.ofPattern("dd.MM.yyyy")
 
     fun fieldLabel(field: String) = when (field) {
@@ -153,6 +161,7 @@ object Belege {
     private suspend fun plan(app: RechnungApp, e: Expense, attachment: Attachment?, reason: String?, lines: List<ExpenseLine>?, edit: FormEntry?): Plan {
         // Asked here, too: an older Kontor would store it again. Without an answer the read itself fails (StrictReads).
         val before = if (e.id != 0L) app.database.expenseDao().getById(e.id) ?: throw Locked(BelegeDaoCalls.DELETED) else null
+        if (before != null && edit != null) sameOne(before.createdAt, e.createdAt, "Beleg")
         val oldLines = if (before != null) app.database.expenseLineDao().forExpense(before.id) else emptyList()
         // Saved, but the answer got lost: the second try finds its own photo there. Nothing to ask, nothing to store again.
         val photo = attachment != null && !(edit != null && before?.fileName != null && before.fileName != edit.start.stored?.get("photo") && isStored(app, attachment, before.fileName))
@@ -174,10 +183,11 @@ object Belege {
         return Plan(before, oldLines, wanted.expense, if (lines != null && (!locked || linesChanged)) newLines.orEmpty() else null, wanted.newPhoto, changes, edit != null)
     }
 
-    /** Deletes a receipt and its file. An exported receipt can't be deleted ([Locked]) – except practice data ([force]). */
-    suspend fun deleteExpense(app: RechnungApp, id: Long, force: Boolean = false) = withContext(Dispatchers.IO + StrictReads) {
+    /** Deletes a receipt and its file. [made]: when the receipt the user saw was made. An exported receipt can't be deleted ([Locked]) – except practice data ([force]). */
+    suspend fun deleteExpense(app: RechnungApp, id: Long, force: Boolean = false, made: Long? = null) = withContext(Dispatchers.IO + StrictReads) {
         val dao = app.database.expenseDao()
         val e = dao.getById(id) ?: return@withContext
+        if (made != null) sameOne(e.createdAt, made, "Beleg")
         if (e.exportedAt != null && !force) throw Locked("Dieser Beleg wurde schon an den Steuerberater gegeben und kann nicht gelöscht werden. Ändern Sie ihn stattdessen – die Änderung wird mit Begründung festgehalten.")
         e.fileName?.let { file(app, it).delete() }
         if (force) dao.corrections(id).mapNotNull { c -> c.oldValue.takeIf { c.field == "fileName" } }.forEach { file(app, it).delete() }
@@ -188,6 +198,7 @@ object Belege {
 
     suspend fun saveStatement(app: RechnungApp, s: BankStatement, attachment: Attachment?): Long = withContext(Dispatchers.IO + StrictReads) {
         val dao = app.database.bankStatementDao()
+        if (s.id != 0L) dao.getById(s.id)?.let { sameOne(it.addedAt, s.addedAt, "Kontoauszug") }
         var row = s
         if (attachment != null) {
             val name = store(app, "kontoauszug_%04d-%02d_${System.currentTimeMillis()}".format(s.year, s.month), attachment)
@@ -198,9 +209,11 @@ object Belege {
         dao.upsert(row).let { if (row.id != 0L) row.id else it }
     }
 
-    suspend fun deleteStatement(app: RechnungApp, id: Long) = withContext(Dispatchers.IO + StrictReads) {
+    suspend fun deleteStatement(app: RechnungApp, id: Long, made: Long? = null) = withContext(Dispatchers.IO + StrictReads) {
         val dao = app.database.bankStatementDao()
-        dao.getById(id)?.fileName?.let { file(app, it).delete() }
+        val s = dao.getById(id)
+        if (s != null && made != null) sameOne(s.addedAt, made, "Kontoauszug")
+        s?.fileName?.let { file(app, it).delete() }
         dao.delete(id)
     }
 
