@@ -1,5 +1,6 @@
 package de.chc.einkauf
 
+import androidx.compose.ui.test.assertIsFocused
 import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.hasSetTextAction
@@ -42,6 +43,17 @@ class EinkaufAppTest {
     private fun t(s: String) = rule.onNodeWithText(s.replace(" €", "\u00A0€"))
     private fun field(label: String) = rule.onNode(hasSetTextAction() and hasText(label, substring = true))
 
+    @Test fun newArticleSaysWhatIsMissing() {
+        start()
+        rule.onNodeWithText("Artikel").performClick(); rule.waitForIdle()
+        rule.onNodeWithText("Neuer Artikel", useUnmergedTree = true).performClick(); rule.waitForIdle()
+        val before = fake.articles.size
+        rule.onNodeWithText("Speichern").performScrollTo().assertIsEnabled().performClick(); rule.waitForIdle()
+        rule.onNodeWithText("Noch offen: Bezeichnung").assertExists()
+        field("Bezeichnung").assertIsFocused()
+        assertEquals(before, fake.articles.size)
+    }
+
     @Test fun suppliersListShowsWhatMattersForOrdering() {
         start()
         rule.onNodeWithText("TEST Sägewerk").assertExists()
@@ -52,7 +64,11 @@ class EinkaufAppTest {
     @Test fun newSupplierIsSavedInKontor() {
         start()
         rule.onNodeWithText("Neuer Lieferant", useUnmergedTree = true).performClick(); rule.waitForIdle()
-        rule.onNodeWithText("Speichern").performScrollTo().assertIsNotEnabled() // a name is all it needs
+        // A name is all it needs: the grey button says so, and a tap goes to the field.
+        rule.onNodeWithText("Speichern").performScrollTo().assertIsEnabled().performClick(); rule.waitForIdle()
+        rule.onNodeWithText("Noch offen: Name").assertExists()
+        field("Name").assertIsFocused()
+        assertTrue(fake.suppliers.none { it.name.isBlank() })
         field("Name").performTextInput("TEST Kaffeerösterei")
         field("Lieferzeit").performScrollTo().performTextInput("2")
         field("Ansprechpartner").performScrollTo().performTextInput("TEST Frau Muster")
@@ -99,7 +115,9 @@ class EinkaufAppTest {
         rule.onNodeWithText("Artikel").performClick(); rule.waitForIdle()
         rule.onNodeWithText("TEST Rundholz Buche").performClick(); rule.waitForIdle()
         rule.onNodeWithText("Bezugsquelle hinzufügen").performScrollTo().performClick(); rule.waitForIdle()
-        rule.onNodeWithText("Lieferant *").performClick(); rule.waitForIdle()
+        rule.onNodeWithText("Speichern").performScrollTo().assertIsEnabled().performClick(); rule.waitForIdle()
+        rule.onNodeWithText("Noch offen: Lieferant, Einkaufspreis").assertExists()
+        rule.onNodeWithText("Lieferant *").performScrollTo().performClick(); rule.waitForIdle()
         rule.onAllNodesWithText("TEST Ölhandel").onLast().performClick(); rule.waitForIdle()
         field("Einkaufspreis").performTextInput("58,40")
         rule.onNodeWithText("Bevorzugte Bezugsquelle").performScrollTo().performClick() // the whole row toggles

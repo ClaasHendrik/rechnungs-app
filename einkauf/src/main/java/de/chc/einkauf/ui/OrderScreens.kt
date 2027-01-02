@@ -1,5 +1,7 @@
 package de.chc.einkauf.ui
 
+import de.chc.rechnung.ui.components.OpenPoint
+import de.chc.rechnung.ui.components.openPoints
 import de.chc.rechnung.ui.components.halfWidth
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -238,7 +240,11 @@ fun OrderEditorScreen(id: Long, onBack: () -> Unit, onSaved: (Long) -> Unit, reo
         error = if (back.isNotEmpty()) putBackMessage(back) else a.error
         saving = false
     }
-    val ready = supplierId != null && lines.any { it.description.isNotBlank() && (Money.parse(it.quantity)?.signum() ?: 0) > 0 } && !saving && (id == 0L || base != null)
+    val ready = !saving && (id == 0L || base != null)
+    val open = openPoints(
+        (supplierId == null) to OpenPoint("Lieferant"),
+        lines.none { it.description.isNotBlank() && (Money.parse(it.quantity)?.signum() ?: 0) > 0 } to OpenPoint("eine Position mit Bezeichnung und Menge"),
+    )
     val title = if (id == 0L) "Neue Bestellung" else "Bestellung ${base?.number.orEmpty()}"
     // Changing an order or reordering: no form before its content is there.
     if (!filled && (id != 0L || reorderFor != null)) {
@@ -250,7 +256,7 @@ fun OrderEditorScreen(id: Long, onBack: () -> Unit, onSaved: (Long) -> Unit, reo
         })
         return
     }
-    FormScreen(title, onBack, saveEnabled = ready, onSave = { error = null; saving = true }, error = error) {
+    FormScreen(title, onBack, saveEnabled = ready, onSave = { error = null; saving = true }, error = error, open = open) {
         if (id == 0L && nextNumber != null) Text("Erhält die Nummer $nextNumber", style = MaterialTheme.typography.bodyMedium)
         SelectField("Lieferant *", suppliers.orEmpty(), supplier, { it.name }, { s ->
             supplierId = s.id

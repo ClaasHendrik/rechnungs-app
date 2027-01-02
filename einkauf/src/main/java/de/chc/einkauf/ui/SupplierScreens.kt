@@ -1,5 +1,9 @@
 package de.chc.einkauf.ui
 
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
+import de.chc.rechnung.ui.components.OpenPoint
+import de.chc.rechnung.ui.components.openPoints
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -156,9 +160,11 @@ fun SupplierEditorScreen(id: Long, fromCustomer: Boolean, onBack: () -> Unit, on
         })
         return
     }
-    FormScreen(title, onBack, saveEnabled = loaded && !saving && f.name.isNotBlank() && (id == 0L || base.id != 0L), onSave = { error = null; saving = true }, error = error) {
+    val nameFocus = remember { FocusRequester() }
+    FormScreen(title, onBack, saveEnabled = loaded && !saving && (id == 0L || base.id != 0L), onSave = { error = null; saving = true }, error = error,
+        open = openPoints(f.name.isBlank() to OpenPoint("Name", nameFocus))) {
         Section("Kontakt")
-        Field("Name *", f.name) { f = f.copy(name = it) }
+        Field("Name *", f.name, Modifier.fillMaxWidth().focusRequester(nameFocus)) { f = f.copy(name = it) }
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             Field("Straße", f.street, Modifier.weight(3f)) { f = f.copy(street = it) }
             Field("Nr.", f.houseNumber, Modifier.weight(1f)) { f = f.copy(houseNumber = it) }

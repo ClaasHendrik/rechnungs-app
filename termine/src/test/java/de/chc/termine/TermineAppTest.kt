@@ -1,5 +1,6 @@
 package de.chc.termine
 
+import androidx.compose.ui.test.assertIsFocused
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.onNodeWithText
@@ -88,7 +89,11 @@ class TermineAppTest {
     @Test fun newAppointmentNeedsOnlyTitleAndDate() {
         start()
         rule.onNodeWithText("Neuer Termin", useUnmergedTree = true).performClick(); rule.waitForIdle()
-        rule.onNodeWithText("Speichern").performScrollTo().assertIsNotEnabled()
+        val before = fake.termine.size
+        rule.onNodeWithText("Speichern").performScrollTo().assertIsEnabled().performClick(); rule.waitForIdle()
+        rule.onNodeWithText("Noch offen: Titel").assertExists()
+        field("Titel").assertIsFocused()
+        assertEquals(before, fake.termine.size)
         field("Titel").performTextInput("TEST Ofen abnehmen")
         field("Beginn").performScrollTo().performTextInput("9")
         field("Ende").performScrollTo().performTextInput("8")

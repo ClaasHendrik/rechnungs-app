@@ -1,5 +1,9 @@
 package de.chc.einkauf.ui
 
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
+import de.chc.rechnung.ui.components.OpenPoint
+import de.chc.rechnung.ui.components.openPoints
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.ui.semantics.Role
@@ -193,10 +197,11 @@ fun NewArticleScreen(onBack: () -> Unit, onSaved: (Long) -> Unit) {
         saving = false
         if (a.ok) onSaved(a.value!!.id) else error = a.error
     }
-    FormScreen("Neuer Artikel", onBack, saveEnabled = !saving && name.isNotBlank(), onSave = { error = null; saving = true }, error = error) {
+    val nameFocus = remember { FocusRequester() }
+    FormScreen("Neuer Artikel", onBack, saveEnabled = !saving, open = openPoints(name.isBlank() to OpenPoint("Bezeichnung", nameFocus)), onSave = { error = null; saving = true }, error = error) {
         Text("Für Artikel, die Sie nur einkaufen. Was Sie auch verkaufen, legen Sie in Kontor an – es erscheint dann hier, sobald Sie eine Bezugsquelle eintragen.",
             style = MaterialTheme.typography.bodyMedium)
-        Field("Bezeichnung *", name) { name = it }
+        Field("Bezeichnung *", name, Modifier.fillMaxWidth().focusRequester(nameFocus)) { name = it }
         Field("Einheit", unit, supporting = "z. B. Stück, Liter, Festmeter, Packung") { unit = it }
         Section("Steuersatz")
         ChoiceRow(TAX_RATES.map { it.first }, tax, ::taxLabel, { tax = it })
@@ -266,7 +271,8 @@ fun SourceEditorScreen(id: Long, articleId: Long, onBack: () -> Unit, onSaved: (
         deleting = false
         if (a.ok) onSaved() else error = a.error
     }
-    val ready = supplierId != null && Money.parse(price) != null && !saving && !deleting && (if (id == 0L) article != null else base != null)
+    val ready = !saving && !deleting && (if (id == 0L) article != null else base != null)
+    val priceFocus = remember { FocusRequester() }
     if (id != 0L && !filled) {
         WaitingScreen("Bezugsquelle", onBack, when {
             !loaded -> null
@@ -276,6 +282,7 @@ fun SourceEditorScreen(id: Long, articleId: Long, onBack: () -> Unit, onSaved: (
         return
     }
     FormScreen(if (id == 0L) "Neue Bezugsquelle" else "Bezugsquelle", onBack, saveEnabled = ready, onSave = { error = null; saving = true }, error = error,
+        open = openPoints((supplierId == null) to OpenPoint("Lieferant"), (Money.parse(price) == null) to OpenPoint("Einkaufspreis", priceFocus)),
         extra = { if (id != 0L) TextButton(onClick = { askDelete = true }, modifier = Modifier.fillMaxWidth()) { Text("Bezugsquelle entfernen") } }) {
         article?.let { Text(it.name, style = MaterialTheme.typography.titleMedium) }
         if (article == null && loaded) Text("Speichern können Sie, sobald Kontor antwortet.", style = MaterialTheme.typography.bodyMedium)
@@ -284,7 +291,7 @@ fun SourceEditorScreen(id: Long, articleId: Long, onBack: () -> Unit, onSaved: (
         SelectField("Lieferant *", suppliers.orEmpty(), suppliers?.firstOrNull { it.id == supplierId }, { it.name }, { supplierId = it.id },
             placeholder = if (suppliers == null && supplierId != null) "Gewählt – der Name folgt" else "Bitte wählen",
             emptyText = if (suppliers == null) "Kontor hat noch nicht geantwortet" else null)
-        Field("Einkaufspreis netto (€) *", price, number = true) { price = it }
+        Field("Einkaufspreis netto (€) *", price, Modifier.fillMaxWidth().focusRequester(priceFocus), number = true) { price = it }
         SideBySide(fieldSide("Packeinheit", "z. B. Kanister"), fieldSide("Menge je Pack", article?.unit)) {
             Field("Packeinheit", packUnit, supporting = "z. B. Kanister") { packUnit = it }
             Field("Menge je Pack", packQty, number = true, supporting = article?.unit) { packQty = it }

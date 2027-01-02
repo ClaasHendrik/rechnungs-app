@@ -64,7 +64,10 @@ class EinkaufOrdersTest {
         startOnOrders()
         rule.onNodeWithText("Neue Bestellung", useUnmergedTree = true).performClick(); rule.waitForIdle()
         rule.onNodeWithText("Erhält die Nummer B-2026-003").assertExists()
-        rule.onNodeWithText("Speichern").performScrollTo().assertIsNotEnabled()
+        val before = fake.orders.size
+        rule.onNodeWithText("Speichern").performScrollTo().assertIsEnabled().performClick(); rule.waitForIdle()
+        rule.onNodeWithText("Noch offen: Lieferant, eine Position mit Bezeichnung und Menge").assertExists()
+        assertEquals(before, fake.orders.size)
         rule.onNodeWithText("Lieferant *").performClick(); rule.waitForIdle()
         rule.onAllNodesWithText("TEST Sägewerk").onLast().performClick(); rule.waitForIdle()
         // Delivery days 3 → wished-for date filled in.

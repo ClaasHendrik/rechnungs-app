@@ -106,6 +106,7 @@ private fun Chosen(c: K.Candidate, q: K.Query, matching: Matching, done: String?
         }
         error?.let { Text(it, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall) }
         val anything = ticked.value.isNotEmpty() || addressMode != "NONE"
+        de.chc.rechnung.ui.components.MissingLine(de.chc.rechnung.ui.components.openPoints(!anything to de.chc.rechnung.ui.components.OpenPoint("Wählen Sie oben, was übernommen werden soll")))
         Button(enabled = anything, onClick = {
             fun v(f: String) = diffs.firstOrNull { it.field == f && f in ticked.value }?.scanned
             scope.launch {

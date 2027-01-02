@@ -78,4 +78,20 @@ class MatchingTest {
         val q = fake.queries.last()
         assertEquals("CUSTOMER", q.role); assertEquals("", q.vatId); assertEquals("54321", q.postalCode)
     }
+
+    /** Rule 22: nothing ticked any more, so „In Kontor ergänzen“ is grey, and the card says why. */
+    @Test fun greyAddButtonSaysWhy() {
+        rule.setContent { RechnungTheme { de.chc.scanner.ui.FieldsScreen(receipt, 1, false, null, ScannerHandover.Art.BELEG, null, true, {}, {}, matching = FakeMatching()) } }
+        rule.waitUntil(3000) { rule.onAllNodesWithText("Das ist es").fetchSemanticsNodes().isNotEmpty() }
+        rule.onNodeWithText("Das ist es").performScrollTo().performClick(); rule.waitForIdle()
+        val why = "Noch offen: Wählen Sie oben, was übernommen werden soll"
+        rule.onNodeWithText(why).assertDoesNotExist() // the missing phone is ticked already
+        rule.onNodeWithText("Telefon: 0123 / 456 789", substring = true).performScrollTo().performClick(); rule.waitForIdle()
+        rule.onNodeWithText(why).assertExists()
+    }
+
+    @Test fun noPagesSaysWhy() {
+        rule.setContent { RechnungTheme { de.chc.scanner.ui.PagesScreen(emptyList(), de.chc.scanner.ui.Kind.DOKUMENT, {}, {}, {}, {}, {}, {}, {}, {}) } }
+        rule.onNodeWithText("Noch offen: mindestens eine Seite").assertExists()
+    }
 }

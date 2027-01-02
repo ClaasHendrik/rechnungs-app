@@ -62,7 +62,10 @@ class EinkaufLagerTest {
         field("Tatsächlich vorhanden").performTextInput("9")
         rule.onNodeWithText("Gezählt").assertExists() // the usual reason is filled in (Kontor needs one)
         field("Grund").performTextClearance()
-        rule.onNodeWithText("Speichern").performScrollTo().assertIsNotEnabled()
+        val booked = fake.movements.size
+        rule.onNodeWithText("Speichern").performScrollTo().assertIsEnabled().performClick(); rule.waitForIdle()
+        rule.onNodeWithText("Noch offen: Grund").assertExists()
+        assertEquals(booked, fake.movements.size)
         field("Grund").performTextInput("gezählt")
         rule.onNodeWithText("Kontor bucht +2 Festmeter als Korrektur.").assertExists()
         rule.onNodeWithText("Speichern").performScrollTo().assertIsEnabled().performClick(); rule.waitForIdle()

@@ -1,5 +1,9 @@
 package de.chc.einkauf.ui
 
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
+import de.chc.rechnung.ui.components.OpenPoint
+import de.chc.rechnung.ui.components.openPoints
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -250,14 +254,17 @@ fun CorrectStockScreen(productId: Long, onBack: () -> Unit, onSaved: () -> Unit)
         if (a.ok) onSaved() else error = a.error
     }
     val s = stock
-    FormScreen("Bestand korrigieren", onBack, saveEnabled = s != null && Money.parse(counted) != null && note.isNotBlank() && !saving,
-        onSave = { error = null; saving = true }, error = error) {
+    val countedFocus = remember { FocusRequester() }
+    val noteFocus = remember { FocusRequester() }
+    FormScreen("Bestand korrigieren", onBack, saveEnabled = s != null && !saving,
+        onSave = { error = null; saving = true }, error = error,
+        open = openPoints((Money.parse(counted) == null) to OpenPoint("Tatsächlich vorhanden", countedFocus), note.isBlank() to OpenPoint("Grund", noteFocus))) {
         if (s == null && loaded) Hint("Der Bestand erscheint hier, sobald Kontor antwortet.")
         if (s != null) {
             Text(s.name, style = MaterialTheme.typography.titleMedium)
             Text("Laut Kontor: " + qty(s.quantity, s.unit), style = MaterialTheme.typography.bodyMedium)
-            Field("Tatsächlich vorhanden (${s.unit})", counted, number = true) { counted = it }
-            Field("Grund * (z. B. gezählt, Bruch, Schwund)", note) { note = it }
+            Field("Tatsächlich vorhanden (${s.unit})", counted, Modifier.fillMaxWidth().focusRequester(countedFocus), number = true) { counted = it }
+            Field("Grund * (z. B. gezählt, Bruch, Schwund)", note, Modifier.fillMaxWidth().focusRequester(noteFocus)) { note = it }
             Money.parse(counted)?.let { c ->
                 val diff = c - (Money.parse(s.quantity) ?: BigDecimal.ZERO)
                 if (diff.signum() != 0) Text("Kontor bucht " + signedQty(diff.toPlainString(), s.unit) + " als Korrektur.", style = MaterialTheme.typography.bodySmall)

@@ -58,6 +58,7 @@ internal fun WaitingScreen(title: String, onBack: () -> Unit, text: String?) {
 @Composable
 internal fun FormScreen(
     title: String, onBack: () -> Unit, saveEnabled: Boolean, onSave: () -> Unit, error: String?,
+    open: List<de.chc.rechnung.ui.components.OpenPoint> = emptyList(),
     extra: @Composable ColumnScope.() -> Unit = {}, content: @Composable ColumnScope.() -> Unit,
 ) {
     Scaffold(topBar = {
@@ -69,7 +70,7 @@ internal fun FormScreen(
         ) {
             content()
             if (error != null) Text(error, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodyMedium)
-            Button(onClick = onSave, enabled = saveEnabled, modifier = Modifier.actionButton()) { Text("Speichern") }
+            de.chc.rechnung.ui.components.GreyButton("Speichern", open, onSave, Modifier.actionButton(), enabled = saveEnabled)
             extra()
         }
     }

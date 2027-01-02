@@ -1,5 +1,9 @@
 package de.chc.termine.ui
 
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
+import de.chc.rechnung.ui.components.OpenPoint
+import de.chc.rechnung.ui.components.openPoints
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.selection.selectable
@@ -139,12 +143,14 @@ fun TerminEditScreen(id: Long, day: LocalDate, onBack: () -> Unit, onSaved: (Lon
         return
     }
 
+    val titleFocus = remember { FocusRequester() }
     FormScreen(
         title = if (id == 0L) "Neuer Termin" else "Termin ändern", onBack = onBack,
-        saveEnabled = title.isNotBlank() && timeError == null && !saving && (id == 0L || base != null), error = timeError ?: error,
+        saveEnabled = timeError == null && !saving && (id == 0L || base != null), error = timeError ?: error,
+        open = openPoints(title.isBlank() to OpenPoint("Titel", titleFocus)),
         onSave = { error = null; saving = true },
     ) {
-        Field("Titel *", title) { title = it }
+        Field("Titel *", title, Modifier.fillMaxWidth().focusRequester(titleFocus)) { title = it }
         Section("Art")
         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             C.KINDS.forEach { k -> FilterChip(selected = kind == k, onClick = { kind = k }, label = { Text(C.kindLabel(k)) }) }

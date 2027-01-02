@@ -43,6 +43,8 @@ fun LoudConfirmDialog(
     onConfirm: () -> Unit,
     onDismiss: () -> Unit,
     confirmEnabled: Boolean = true,
+    /** Rule 22: what is still missing before the action may be taken (null = nothing). The button then looks grey. */
+    missing: String? = null,
     dismissLabel: String = "Abbrechen",
     /** The consequence, e.g. „Dieser Vorgang lässt sich nicht rückgängig machen.“ plus what happens. */
     content: @Composable () -> Unit
@@ -80,9 +82,13 @@ fun LoudConfirmDialog(
                     content()
                 }
                 Column(Modifier.fillMaxWidth().padding(start = 20.dp, end = 20.dp, bottom = 20.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    MissingLine(listOfNotNull(missing?.let { OpenPoint(it) }))
                     Button(
-                        onClick = onConfirm, enabled = confirmEnabled,
-                        colors = ButtonDefaults.buttonColors(containerColor = red, contentColor = MaterialTheme.colorScheme.onError),
+                        onClick = { if (missing == null) onConfirm() }, enabled = confirmEnabled,
+                        colors = if (missing != null) ButtonDefaults.buttonColors(
+                            containerColor = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.12f),
+                            contentColor = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f)
+                        ) else ButtonDefaults.buttonColors(containerColor = red, contentColor = MaterialTheme.colorScheme.onError),
                         modifier = Modifier.fillMaxWidth()
                     ) { Text(confirmLabel, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center) }
                     OutlinedButton(onClick = onDismiss, modifier = Modifier.fillMaxWidth()) { Text(dismissLabel) }
