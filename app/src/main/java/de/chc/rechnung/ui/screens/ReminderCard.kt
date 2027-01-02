@@ -124,6 +124,7 @@ private fun CreateReminderDialog(
     var fee by remember { mutableStateOf("") }
     val daysValue = days.trim().toLongOrNull()
     val feeValue = fee.trim().replace(".", "").replace(',', '.').ifBlank { "0" }.toDoubleOrNull()
+    val open = de.chc.rechnung.ui.components.openPoints((daysValue == null || daysValue < 1) to de.chc.rechnung.ui.components.OpenPoint("Neue Frist in Tagen"), (feeValue == null || feeValue < 0) to de.chc.rechnung.ui.components.OpenPoint("Mahngebühr als Betrag"))
     AlertDialog(
         onDismissRequest = { if (!saving.running) onDismiss() },
         title = { Text("${shown[0]} erstellen") },
@@ -144,11 +145,11 @@ private fun CreateReminderDialog(
                     isError = feeValue == null || feeValue < 0,
                     supportingText = { Text("Nur tatsächliche Kosten (z. B. Porto); bei der ersten Erinnerung üblicherweise keine.") }
                 )
+                de.chc.rechnung.ui.components.MissingLine(open)
             }
         },
         confirmButton = {
-            TextButton(enabled = !saving.running && daysValue != null && daysValue >= 1 && feeValue != null && feeValue >= 0,
-                onClick = { val d = daysValue; val f = feeValue; if (d != null && f != null) saving.start { onCreate(d, f, saving.key) } }) { Text("Erstellen") }
+            de.chc.rechnung.ui.components.GreyTextButton("Erstellen", open, { val d = daysValue; val f = feeValue; if (d != null && f != null) saving.start { onCreate(d, f, saving.key) } }, enabled = !saving.running)
         },
         dismissButton = { TextButton(onClick = onDismiss, enabled = !saving.running) { Text("Abbrechen") } }
     )

@@ -515,6 +515,7 @@ private fun PracticeDataDialog(onDismiss: () -> Unit) {
                         Checkbox(checked = understood, onCheckedChange = { understood = it }, modifier = Modifier.named("Ich habe verstanden: Es sind nur Übungsdaten."))
                         Text("Ich habe verstanden: Es sind nur Übungsdaten.", Modifier.clickable { understood = !understood })
                     }
+                    de.chc.rechnung.ui.components.MissingLine(de.chc.rechnung.ui.components.openPoints((!understood) to de.chc.rechnung.ui.components.OpenPoint("Häkchen „Ich habe verstanden“")))
                     if (running) LinearProgressIndicator(Modifier.fillMaxWidth())
                 }
             }

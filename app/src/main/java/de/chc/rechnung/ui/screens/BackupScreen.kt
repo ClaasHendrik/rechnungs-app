@@ -448,9 +448,10 @@ fun BackupScreen(onBack: () -> Unit, onOpenLog: () -> Unit = {}, onSetUp: () -> 
                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password)
                     )
                     passwordError?.let { Text(it, color = MaterialTheme.colorScheme.error) }
+                    de.chc.rechnung.ui.components.MissingLine(de.chc.rechnung.ui.components.openPoints((pw.isEmpty()) to de.chc.rechnung.ui.components.OpenPoint("Passwort")))
                 }
             },
-            confirmButton = { TextButton(onClick = { pendingFile?.let { inspectAndConfirm(it, pw) } }, enabled = pw.isNotEmpty() && !busy) { Text("Öffnen") } },
+            confirmButton = { de.chc.rechnung.ui.components.GreyTextButton("Öffnen", de.chc.rechnung.ui.components.openPoints((pw.isEmpty()) to de.chc.rechnung.ui.components.OpenPoint("Passwort")), { pendingFile?.let { inspectAndConfirm(it, pw) } }, enabled = !busy) },
             dismissButton = { TextButton(onClick = { askPassword = false; pendingFile?.let { BackupService.discard(app, it) }; pendingFile = null }) { Text("Abbrechen") } }
         )
     }
@@ -515,6 +516,7 @@ internal fun PasswordSetupDialog(onDismiss: () -> Unit, onSet: (String) -> Unit)
         b.isNotEmpty() && a != b -> "Die Eingaben stimmen nicht überein."
         else -> null
     }
+    val open = de.chc.rechnung.ui.components.openPoints((a.length < MIN_PASSWORD_LENGTH) to de.chc.rechnung.ui.components.OpenPoint("Passwort (mindestens $MIN_PASSWORD_LENGTH Zeichen)"), (b.isEmpty() || a != b) to de.chc.rechnung.ui.components.OpenPoint("gleiche Wiederholung"))
     AlertDialog(
         onDismissRequest = onDismiss,
         title = { Text("Backup-Passwort festlegen") },
@@ -525,11 +527,12 @@ internal fun PasswordSetupDialog(onDismiss: () -> Unit, onSet: (String) -> Unit)
                 OutlinedTextField(value = b, onValueChange = { b = it }, label = { Text("Wiederholen") }, singleLine = true,
                     visualTransformation = PasswordVisualTransformation(), keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password))
                 error?.let { Text(it, color = MaterialTheme.colorScheme.error) }
+                de.chc.rechnung.ui.components.MissingLine(open)
                 Text("Ohne dieses Passwort lässt sich eine verschlüsselte Sicherung nicht wiederherstellen. Bitte z. B. aufschreiben und sicher aufbewahren.",
                     style = MaterialTheme.typography.bodySmall)
             }
         },
-        confirmButton = { TextButton(onClick = { onSet(a) }, enabled = a.length >= MIN_PASSWORD_LENGTH && a == b) { Text("Festlegen") } },
+        confirmButton = { de.chc.rechnung.ui.components.GreyTextButton("Festlegen", open, { onSet(a) }) },
         dismissButton = { TextButton(onClick = onDismiss) { Text("Abbrechen") } }
     )
 }

@@ -104,7 +104,7 @@ fun ContactMatchCard(
                             Modifier.padding(start = 8.dp), style = MaterialTheme.typography.bodySmall)
                     }
                 }
-                de.chc.rechnung.ui.components.Button(enabled = ticked.isNotEmpty() || addressMode != "NONE", onClick = {
+                de.chc.rechnung.ui.components.GreyButton("Im Kontakt ergänzen", de.chc.rechnung.ui.components.openPoints((ticked.isEmpty() && addressMode == "NONE") to de.chc.rechnung.ui.components.OpenPoint("Wählen Sie oben, was übernommen werden soll")), {
                     fun v(f: String) = diffs.firstOrNull { it.field == f && f in ticked }?.scanned
                     scope.launch {
                         val r = withContext(Dispatchers.IO) {
@@ -113,7 +113,7 @@ fun ContactMatchCard(
                         }
                         message = if (r.ok) "Im Kontakt ergänzt." else r.error
                     }
-                }, modifier = Modifier.fillMaxWidth()) { Text("Im Kontakt ergänzen") }
+                }, Modifier.fillMaxWidth())
             }
             TextButton(onClick = { chosen = null; onConfirm?.invoke(null) }) { Text("Doch nicht zuordnen") }
         }

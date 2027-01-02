@@ -251,6 +251,7 @@ fun TrainingScreen(onBack: () -> Unit, onOpen: (String) -> Unit, onNext: () -> U
                 busy = true
                 scope.launch { ErsterStart.createPracticeData(app); state = ErsterStart.training(app); busy = false }
             }, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)) { Text(T.TRAINING_ANLEGEN) }
+            if (!s.hasPracticeData) de.chc.rechnung.ui.components.MissingLine(de.chc.rechnung.ui.components.openPoints((true) to de.chc.rechnung.ui.components.OpenPoint("Übungsdaten (Knopf oben)")))
             T.AUFGABEN.forEachIndexed { n, a ->
                 Step("${n + 1}. ${a.title}", a.text, status = { Status(a.id in s.done) }) {
                     OutlinedButton(enabled = s.hasPracticeData, onClick = { onOpen(a.route) }, modifier = Modifier.heightIn(min = 48.dp)) { Text(a.button) }

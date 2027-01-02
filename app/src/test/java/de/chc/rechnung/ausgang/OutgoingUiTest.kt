@@ -92,6 +92,7 @@ abstract class OutgoingUiWalk(private val prefix: String) : GuideHarness() {
         see("Beleg wählen")
         val choose = button("Beleg wählen"); scrollTo(choose); tap(choose)
         see("Ausgewählt: 0,00", substring = true)
+        see("Noch offen: mindestens ein Beleg (antippen)") // rule 22: „Zuordnen“ is grey and says why
         tap(text("TEST Birkenweg", substring = true)); tap(text("TEST Lindenhof", substring = true))
         see("Ausgewählt: 90,00", substring = true)
         top("${prefix}M2_04_mehrere")

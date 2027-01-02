@@ -137,6 +137,7 @@ internal fun BulkPriceDialog(
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Text),
                     singleLine = true, modifier = Modifier.fillMaxWidth()
                 )
+                de.chc.rechnung.ui.components.MissingLine(de.chc.rechnung.ui.components.openPoints((done == null && effective == 0) to de.chc.rechnung.ui.components.OpenPoint("eine Änderung, die mindestens einen Preis trifft")))
                 if (changes.isNotEmpty()) {
                     Text("Vorschau: $effective von ${changes.size} Preisen ändern sich", style = MaterialTheme.typography.labelLarge)
                     LazyColumn(Modifier.heightIn(max = 260.dp)) {

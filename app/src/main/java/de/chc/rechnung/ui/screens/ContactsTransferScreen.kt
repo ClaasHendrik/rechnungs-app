@@ -94,6 +94,7 @@ fun ContactsTransferScreen(onBack: () -> Unit) {
                     "Format vCard (.vcf) – lässt sich in Google Kontakte, Outlook und Apple Kontakte (iPhone/Mac) importieren.",
                     style = MaterialTheme.typography.bodySmall
                 )
+                de.chc.rechnung.ui.components.MissingLine(de.chc.rechnung.ui.components.openPoints((customers.isEmpty()) to de.chc.rechnung.ui.components.OpenPoint("mindestens ein Kunde")))
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     Button(onClick = { saveLauncher.launch(fileName) }, enabled = customers.isNotEmpty(), modifier = Modifier.weight(1f)) { Text("Als Datei speichern") }
                     OutlinedButton(
@@ -148,6 +149,7 @@ fun ContactsTransferScreen(onBack: () -> Unit) {
                         HorizontalDivider()
                     }
                 }
+                de.chc.rechnung.ui.components.MissingLine(de.chc.rechnung.ui.components.openPoints((selectedCount == 0) to de.chc.rechnung.ui.components.OpenPoint("mindestens ein ausgewählter Kontakt")), modifier = Modifier.padding(horizontal = 16.dp))
                 Row(Modifier.fillMaxWidth().padding(16.dp), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
                     OutlinedButton(onClick = { rows = null }, modifier = Modifier.weight(1f)) { Text("Abbrechen") }
                     Button(

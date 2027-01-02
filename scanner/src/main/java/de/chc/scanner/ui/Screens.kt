@@ -233,8 +233,7 @@ fun PagesScreen(
             Column(Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.surface).padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Text("Was ist das?", style = MaterialTheme.typography.labelLarge)
                 KindChoice(kind, onKind)
-                de.chc.rechnung.ui.components.MissingLine(de.chc.rechnung.ui.components.openPoints(pages.isEmpty() to de.chc.rechnung.ui.components.OpenPoint("mindestens eine Seite")))
-                Button(onClick = onRead, enabled = pages.isNotEmpty(), modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp)) { Text("Text lesen und PDF erstellen") }
+                de.chc.rechnung.ui.components.GreyButton("Text lesen und PDF erstellen", de.chc.rechnung.ui.components.openPoints(pages.isEmpty() to de.chc.rechnung.ui.components.OpenPoint("mindestens eine Seite")), onRead, Modifier.fillMaxWidth().heightIn(min = 52.dp))
             }
         }
     }

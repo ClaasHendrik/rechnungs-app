@@ -291,6 +291,7 @@ private fun CategoryEditDialog(
         text = {
             Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 OutlinedTextField(value = name, onValueChange = { name = it }, label = { Text("Name (z. B. Holzart)") }, modifier = Modifier.fillMaxWidth())
+                de.chc.rechnung.ui.components.MissingLine(de.chc.rechnung.ui.components.openPoints((name.isBlank()) to de.chc.rechnung.ui.components.OpenPoint("Name")))
                 de.chc.rechnung.ui.components.SmallLabel("Werttyp")
                 de.chc.rechnung.ui.components.ChoiceRow(CategoryValueType.values().toList(), type, { it.label }, { type = it })
                 if (type == CategoryValueType.NUMBER) {
@@ -309,7 +310,7 @@ private fun CategoryEditDialog(
             }
         },
         confirmButton = {
-            TextButton(onClick = { onSave(name.trim(), type, unit.trim()) }, enabled = name.isNotBlank()) { Text("Speichern") }
+            de.chc.rechnung.ui.components.GreyTextButton("Speichern", de.chc.rechnung.ui.components.openPoints((name.isBlank()) to de.chc.rechnung.ui.components.OpenPoint("Name")), { onSave(name.trim(), type, unit.trim()) })
         },
         dismissButton = { TextButton(onClick = onDismiss) { Text("Abbrechen") } }
     )

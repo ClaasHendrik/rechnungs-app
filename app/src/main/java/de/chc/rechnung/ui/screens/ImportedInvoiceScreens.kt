@@ -95,8 +95,7 @@ fun ImportInvoiceScreen(presetCustomerId: Long, onDone: () -> Unit) {
 
     val amount = parseAmount(amountText)
     val partial = parseAmount(partialText)
-    val canSave = customerId != null && amount != null && amount > 0 && !saving &&
-        (paidState != ImportedInvoices.PaidState.PARTIAL || (partial != null && partial > 0 && partial < amount))
+    val open = de.chc.rechnung.ui.components.openPoints((customerId == null) to de.chc.rechnung.ui.components.OpenPoint("Kunde"), (amount == null || amount <= 0) to de.chc.rechnung.ui.components.OpenPoint("Gesamtbetrag"), (paidState == ImportedInvoices.PaidState.PARTIAL && (partial == null || partial <= 0 || (amount != null && partial >= amount))) to de.chc.rechnung.ui.components.OpenPoint("Bisher bezahlt (weniger als der Gesamtbetrag)"))
 
     val takePicture = rememberLauncherForActivityResult(ActivityResultContracts.TakePicture()) { ok ->
         val uri = pendingCameraUri
@@ -248,13 +247,10 @@ fun ImportInvoiceScreen(presetCustomerId: Long, onDone: () -> Unit) {
                     }.onFailure { e -> message = de.chc.rechnung.ui.components.failureText(e, "Speichern fehlgeschlagen", "Nicht gespeichert. Falls die Datei verschoben oder gelöscht wurde, wählen Sie sie bitte neu aus. Ihre Eingaben stehen noch da."); saving = false }
                 }
             }
-            Button(onClick = { save(andNext = false) }, enabled = canSave, modifier = Modifier.fillMaxWidth()) {
-                Text(if (savedInSeries > 0) "Speichern und fertig" else "Importierte Rechnung speichern")
-            }
-            OutlinedButton(onClick = { save(andNext = true) }, enabled = canSave, modifier = Modifier.fillMaxWidth()) {
+            de.chc.rechnung.ui.components.GreyButton(if (savedInSeries > 0) "Speichern und fertig" else "Importierte Rechnung speichern", open, { save(andNext = false) }, Modifier.fillMaxWidth(), enabled = !saving)
+            OutlinedButton(onClick = { save(andNext = true) }, enabled = open.isEmpty() && !saving, modifier = Modifier.fillMaxWidth()) {
                 Text("Speichern und nächste")
             }
-            if (customerId == null) Text("Bitte einen Kunden wählen oder neu anlegen.", style = MaterialTheme.typography.bodySmall)
         }
     }
 
@@ -360,7 +356,7 @@ fun ImportedInvoiceScreen(invoiceId: Long, onBack: () -> Unit) {
         de.chc.rechnung.ui.components.LoudConfirmDialog(
             title = "Import löschen?",
             confirmLabel = "Import löschen",
-            confirmEnabled = !withinRetention || acknowledged,
+            missing = "Häkchen zur Aufbewahrungsfrist".takeIf { withinRetention && !acknowledged },
             onConfirm = {
                 showDelete = false
                 scope.launch { ImportedInvoices.delete(app, inv); onBack() }

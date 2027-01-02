@@ -1,5 +1,6 @@
 package de.chc.rechnung.ui.screens
 
+import androidx.compose.ui.focus.focusRequester
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.layout.*
@@ -158,6 +159,9 @@ fun UmstiegScreen(
     val eur = remember { NumberFormat.getCurrencyInstance(Locale.GERMANY) }
 
     var lastNumberText by remember { mutableStateOf("") }
+    val lastFocus = remember { androidx.compose.ui.focus.FocusRequester() }
+    val thisFocus = remember { androidx.compose.ui.focus.FocusRequester() }
+    val lastYearFocus = remember { androidx.compose.ui.focus.FocusRequester() }
     var numberNote by remember { mutableStateOf<String?>(null) }
     var thisYearText by remember { mutableStateOf("") }
     var lastYearText by remember { mutableStateOf("") }
@@ -201,25 +205,23 @@ fun UmstiegScreen(
                             supportingText = { Text("Nur die Zahl, die hochgezählt wird – bei „$year-042“ also 42.") },
                             singleLine = true,
                             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
-                            modifier = Modifier.fillMaxWidth()
+                            modifier = Modifier.fillMaxWidth().then(Modifier.focusRequester(lastFocus))
                         )
                         val last = lastNumberText.toIntOrNull()
                         if (last != null && last >= 1) {
                             val after = s.copy(nextInvoiceSequence = last + 1, numberSequenceYear = year)
                             Text("Dann bekommt Ihre nächste Rechnung die Nummer ${after.previewNextInvoiceNumber(year)}.", style = MaterialTheme.typography.bodySmall)
                         }
-                        Button(
-                            onClick = {
-                                val n = lastNumberText.toIntOrNull() ?: return@Button
+                        de.chc.rechnung.ui.components.GreyButton("Nummer übernehmen",
+                            de.chc.rechnung.ui.components.openPoints(((lastNumberText.toIntOrNull() ?: 0) < 1) to de.chc.rechnung.ui.components.OpenPoint("Laufende Nummer", lastFocus)),
+                            {
+                                val n = lastNumberText.toIntOrNull() ?: return@GreyButton
                                 scope.launch {
                                     app.settingsRepository.save(s.copy(nextInvoiceSequence = n + 1, numberSequenceYear = year))
                                     numberNote = "Übernommen. Kontor zählt ab ${n + 1} weiter."
                                     lastNumberText = ""
                                 }
-                            },
-                            enabled = (lastNumberText.toIntOrNull() ?: 0) >= 1,
-                            modifier = Modifier.fillMaxWidth()
-                        ) { Text("Nummer übernehmen") }
+                            }, Modifier.fillMaxWidth())
                         numberNote?.let { Text(it, color = MaterialTheme.colorScheme.primary, style = MaterialTheme.typography.bodySmall) }
                         Text(
                             "Kontor vergibt nie eine Nummer, die es schon gibt. Sah Ihre Nummer bisher anders aus (z. B. „RE-0815“), " +
@@ -244,18 +246,19 @@ fun UmstiegScreen(
                         value = thisYearText, onValueChange = { thisYearText = it; turnoverNote = null },
                         label = { Text("Umsatz $year vor Kontor (€)") }, singleLine = true,
                         isError = thisYearText.isNotBlank() && KleinunternehmerLimit.parseAmount(thisYearText) == null,
-                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal), modifier = Modifier.fillMaxWidth()
+                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal), modifier = Modifier.fillMaxWidth().then(Modifier.focusRequester(thisFocus))
                     )
                     OutlinedTextField(
                         value = lastYearText, onValueChange = { lastYearText = it; turnoverNote = null },
                         label = { Text("Umsatz ${year - 1} vor Kontor (€)") }, singleLine = true,
                         isError = lastYearText.isNotBlank() && KleinunternehmerLimit.parseAmount(lastYearText) == null,
-                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal), modifier = Modifier.fillMaxWidth()
+                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal), modifier = Modifier.fillMaxWidth().then(Modifier.focusRequester(lastYearFocus))
                     )
                     val okThis = thisYearText.isBlank() || KleinunternehmerLimit.parseAmount(thisYearText) != null
                     val okLast = lastYearText.isBlank() || KleinunternehmerLimit.parseAmount(lastYearText) != null
-                    Button(
-                        onClick = {
+                    de.chc.rechnung.ui.components.GreyButton("Umsatz übernehmen",
+                        de.chc.rechnung.ui.components.openPoints((!okThis) to de.chc.rechnung.ui.components.OpenPoint("Umsatz $year als Betrag, z. B. 12500", thisFocus), (!okLast) to de.chc.rechnung.ui.components.OpenPoint("Umsatz ${year - 1} als Betrag, z. B. 12500", lastYearFocus)),
+                        {
                             scope.launch {
                                 fun clean(t: String) = KleinunternehmerLimit.parseAmount(t)?.toPlainString() ?: ""
                                 app.settingsRepository.setUiChoice(KleinunternehmerLimit.beforeKontorKey(year), clean(thisYearText))
@@ -263,10 +266,7 @@ fun UmstiegScreen(
                                 val st = KleinunternehmerLimit.compute(app)
                                 turnoverNote = "Übernommen. Umsatz $year jetzt zusammen: ${eur.format(st.thisYear)}."
                             }
-                        },
-                        enabled = okThis && okLast,
-                        modifier = Modifier.fillMaxWidth()
-                    ) { Text("Umsatz übernehmen") }
+                        }, Modifier.fillMaxWidth())
                     turnoverNote?.let { Text(it, color = MaterialTheme.colorScheme.primary, style = MaterialTheme.typography.bodySmall) }
                     Text(
                         "Haben Sie für ein Jahr hier einen Betrag eingetragen, zählen alte Rechnungen aus Schritt 3 für dieses Jahr " +

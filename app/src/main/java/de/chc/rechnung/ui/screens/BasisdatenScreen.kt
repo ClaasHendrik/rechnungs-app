@@ -114,6 +114,7 @@ fun BasisdatenScreen(
                 OutlinedButton(materialDefaults = true, onClick = { newTable = true }) { Text("Neue Preistabelle") }
                 Button(onClick = onOpenProducts, enabled = groups.isNotEmpty(), materialDefaults = true) { Text("Preise unter Artikel & Leistungen eintragen") }
             }
+            if (groups.isEmpty()) de.chc.rechnung.ui.components.MissingLine(de.chc.rechnung.ui.components.openPoints((true) to de.chc.rechnung.ui.components.OpenPoint("eine Preistabelle mit Einträgen")))
             Text(
                 "Die Preisliste unter „Artikel & Leistungen“ passt sich automatisch an: neue Einträge erscheinen dort sofort, umbenannte werden umbenannt, gelöschte verschwinden. Bereits eingetragene Preise bleiben erhalten.",
                 style = MaterialTheme.typography.bodySmall
@@ -213,6 +214,9 @@ fun CatalogOptionsScreen(catalogName: String, onBack: () -> Unit) {
                         options.none { it.label.equals(newLabel.trim(), ignoreCase = true) }
                 ) { Text("Hinzufügen") }
             }
+            if (newLabel.isNotBlank() && options.any { it.label.equals(newLabel.trim(), ignoreCase = true) }) {
+                Text("Diesen Eintrag gibt es schon.", Modifier.padding(horizontal = 16.dp), style = MaterialTheme.typography.bodyMedium)
+            }
             HorizontalDivider()
             if (options.isEmpty()) {
                 Text("Noch keine Einträge.", Modifier.padding(16.dp), style = MaterialTheme.typography.bodyMedium)
@@ -243,6 +247,7 @@ fun CatalogOptionsScreen(catalogName: String, onBack: () -> Unit) {
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     OutlinedTextField(value = text, onValueChange = { text = it }, label = { Text("Neuer Name") }, singleLine = true, modifier = Modifier.fillMaxWidth())
+                    de.chc.rechnung.ui.components.MissingLine(de.chc.rechnung.ui.components.openPoints((text.isBlank()) to de.chc.rechnung.ui.components.OpenPoint("Neuer Name")))
                     Text(
                         "Die passenden Einträge unter Artikel & Leistungen werden automatisch mit umbenannt; ihre Preise bleiben erhalten.",
                         style = MaterialTheme.typography.bodySmall
@@ -250,16 +255,13 @@ fun CatalogOptionsScreen(catalogName: String, onBack: () -> Unit) {
                 }
             },
             confirmButton = {
-                TextButton(
-                    onClick = {
+                de.chc.rechnung.ui.components.GreyTextButton("Speichern", de.chc.rechnung.ui.components.openPoints((text.isBlank()) to de.chc.rechnung.ui.components.OpenPoint("Neuer Name")), onClick = {
                         scope.launch {
                             app.database.attributeOptionDao().upsert(option.copy(label = text.trim()))
                             PriceMatrix.syncAll(app.database)
                             renaming = null
                         }
-                    },
-                    enabled = text.isNotBlank()
-                ) { Text("Speichern") }
+                    })
             },
             dismissButton = { TextButton(onClick = { renaming = null }) { Text("Abbrechen") } }
         )

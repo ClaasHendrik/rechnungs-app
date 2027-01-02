@@ -118,6 +118,7 @@ private fun FormatCard(kind: NumberFormats.Kind, current: NumberFormat, series: 
                 draft.problem()?.let { Text(it, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall) }
                 message?.let { Text(it, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall) }
                 if (saved) Text("Gespeichert.", style = MaterialTheme.typography.bodySmall)
+                else if (draft == current) Text("Noch nichts geändert.", style = MaterialTheme.typography.bodySmall)
                 de.chc.rechnung.ui.components.ButtonRow {
                     Button(enabled = draft != current && draft.problem() == null, onClick = {
                         scope.launch {

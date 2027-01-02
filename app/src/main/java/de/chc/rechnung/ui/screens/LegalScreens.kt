@@ -70,16 +70,14 @@ fun ConsentScreen(onAccepted: () -> Unit) {
                     OutlinedButton(onClick = { showDoc = LegalTexts.PRIVACY }, modifier = Modifier.actionButton()) { Text("Datenschutzhinweis") }
                 }
                 ConsentCheck(responsibility, { responsibility = it }, LegalTexts.CONFIRM_RESPONSIBILITY)
-                Button(
-                    onClick = {
+                de.chc.rechnung.ui.components.GreyButton("Weiter",
+                    de.chc.rechnung.ui.components.openPoints((!(business && terms && responsibility)) to de.chc.rechnung.ui.components.OpenPoint("alle drei Häkchen")),
+                    {
                         scope.launch {
                             app.settingsRepository.saveConsent(LegalTexts.VERSION)
                             onAccepted()
                         }
-                    },
-                    enabled = business && terms && responsibility,
-                    modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp)
-                ) { Text("Weiter") }
+                    }, Modifier.fillMaxWidth().heightIn(min = 52.dp))
                 Text(
                     "Ihre Bestätigung wird mit Datum und Textfassung nur auf diesem Gerät gespeichert (und in Ihren Datensicherungen).",
                     style = MaterialTheme.typography.bodySmall

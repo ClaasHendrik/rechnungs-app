@@ -226,6 +226,7 @@ fun TabellenImportScreen(art: Art, onBack: () -> Unit, onOpenList: () -> Unit) {
                             }
                         }
                     }
+                    if (take == 0) de.chc.rechnung.ui.components.MissingLine(de.chc.rechnung.ui.components.openPoints((true) to de.chc.rechnung.ui.components.OpenPoint("mindestens eine Zeile, die übernommen werden kann")))
                     Button(onClick = {
                         if (saving) return@Button
                         saving = true; messageText = null

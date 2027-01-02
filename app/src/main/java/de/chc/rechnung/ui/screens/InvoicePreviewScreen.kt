@@ -493,10 +493,11 @@ private fun EmailInvoiceDialog(
                     "Öffnet Ihre E-Mail-App mit der Rechnung als PDF-Anhang, fertig ausgefüllt zum Absenden.",
                     style = MaterialTheme.typography.bodySmall
                 )
+                de.chc.rechnung.ui.components.MissingLine(de.chc.rechnung.ui.components.openPoints((recipients.isEmpty()) to de.chc.rechnung.ui.components.OpenPoint("Empfänger")))
             }
         },
         confirmButton = {
-            TextButton(onClick = { onSend(recipients, subject, body) }, enabled = recipients.isNotEmpty()) { Text("Senden") }
+            de.chc.rechnung.ui.components.GreyTextButton("Senden", de.chc.rechnung.ui.components.openPoints((recipients.isEmpty()) to de.chc.rechnung.ui.components.OpenPoint("Empfänger")), { onSend(recipients, subject, body) })
         },
         dismissButton = { TextButton(onClick = onDismiss) { Text("Abbrechen") } }
     )
@@ -535,7 +536,7 @@ internal fun PaymentsCard(
         de.chc.rechnung.ui.components.LoudConfirmDialog(
             title = "Zahlung stornieren?",
             confirmLabel = "Zahlung stornieren",
-            confirmEnabled = reason.isNotBlank(),
+            missing = "Grund".takeIf { reason.isBlank() },
             onDismiss = { reverseCandidate = null },
             onConfirm = { onReversePayment(p, reason); reverseCandidate = null }
         ) {

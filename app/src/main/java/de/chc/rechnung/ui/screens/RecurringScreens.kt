@@ -60,7 +60,10 @@ private data class PlanForm(
 ) {
     /** Last billed day: end of [endMonth]. */
     val endDate: LocalDate? get() = endMonth?.let { it.withDayOfMonth(it.lengthOfMonth()) }
-    val valid: Boolean get() = name.isNotBlank() && mask != 0 && (endMonth == null || !endMonth.isBefore(start.withDayOfMonth(1)))
+    val valid: Boolean get() = open.isEmpty()
+
+    /** Rule 22: what keeps „Einrichten“ / „Speichern“ grey. */
+    val open: List<de.chc.rechnung.ui.components.OpenPoint> get() = de.chc.rechnung.ui.components.openPoints((name.isBlank()) to de.chc.rechnung.ui.components.OpenPoint("Bezeichnung"), (mask == 0) to de.chc.rechnung.ui.components.OpenPoint("mindestens ein Monat"), (endMonth != null && endMonth.isBefore(start.withDayOfMonth(1))) to de.chc.rechnung.ui.components.OpenPoint("letzter Monat nach dem ersten Zeitraum"))
 
     fun asPlan(base: RecurringInvoice? = null): RecurringInvoice = (base ?: RecurringInvoice(name = name, customerId = 0, templateId = 0, nextPeriodStart = start)).copy(
         name = name.trim(), interval = interval, nextPeriodStart = start, monthsMask = mask, endDate = endDate,
@@ -321,11 +324,9 @@ fun RecurringSetupPage(invoiceId: Long, onDismiss: () -> Unit, onCreated: (Strin
                 style = MaterialTheme.typography.bodySmall
             )
             PlanFields(f) { form = it }
-            de.chc.rechnung.ui.components.Button(
-                enabled = f.valid && !saving,
-                onClick = { scope.launch { pastDue = pastDueText(app, f.asPlan(), customerId); if (pastDue == null) create(f) } },
-                modifier = Modifier.fillMaxWidth()
-            ) { Text("Einrichten") }
+            de.chc.rechnung.ui.components.GreyButton("Einrichten", f.open,
+                { scope.launch { pastDue = pastDueText(app, f.asPlan(), customerId); if (pastDue == null) create(f) } },
+                Modifier.fillMaxWidth(), enabled = !saving)
         }
     }
     pastDue?.let { text ->
@@ -561,16 +562,14 @@ fun RecurringEditScreen(planId: Long, onBack: () -> Unit) {
                 }
             }
             pastDue?.let { text -> PastDueDialog(text, onChange = { pastDue = null }, onConfirm = { pastDue = null; doSave() }) }
-            de.chc.rechnung.ui.components.Button(
-                enabled = f.valid && linesValid,
-                onClick = {
+            de.chc.rechnung.ui.components.GreyButton("Speichern",
+                f.open + de.chc.rechnung.ui.components.openPoints((!linesValid) to de.chc.rechnung.ui.components.OpenPoint("je Position Beschreibung, Menge und Preis")),
+                {
                     scope.launch {
                         pastDue = if (active) pastDueText(app, f.asPlan(p), p.customerId) else null
                         if (pastDue == null) doSave()
                     }
-                },
-                modifier = Modifier.actionButton()
-            ) { Text("Speichern") }
+                }, Modifier.actionButton())
         }
     }
 

@@ -106,8 +106,7 @@ private fun Chosen(c: K.Candidate, q: K.Query, matching: Matching, done: String?
         }
         error?.let { Text(it, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall) }
         val anything = ticked.value.isNotEmpty() || addressMode != "NONE"
-        de.chc.rechnung.ui.components.MissingLine(de.chc.rechnung.ui.components.openPoints(!anything to de.chc.rechnung.ui.components.OpenPoint("Wählen Sie oben, was übernommen werden soll")))
-        Button(enabled = anything, onClick = {
+        de.chc.rechnung.ui.components.GreyButton("In Kontor ergänzen", de.chc.rechnung.ui.components.openPoints(!anything to de.chc.rechnung.ui.components.OpenPoint("Wählen Sie oben, was übernommen werden soll")), {
             fun v(f: String) = diffs.firstOrNull { it.field == f && f in ticked.value }?.scanned
             scope.launch {
                 // The address goes as the form has it; Kontor splits street and house number itself.
@@ -116,7 +115,7 @@ private fun Chosen(c: K.Candidate, q: K.Query, matching: Matching, done: String?
                 val r = withContext(Dispatchers.IO) { matching.supplement(s) }
                 if (r.ok) onDone("In Kontor ergänzt.") else error = r.error
             }
-        }, modifier = Modifier.fillMaxWidth()) { Text("In Kontor ergänzen") }
+        }, Modifier.fillMaxWidth())
     }
     TextButton(onClick = onUndo) { Text("Doch nicht zuordnen") }
 }

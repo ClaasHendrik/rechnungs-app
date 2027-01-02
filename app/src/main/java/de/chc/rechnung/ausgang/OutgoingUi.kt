@@ -303,13 +303,14 @@ private fun DocChooser(e: Entry, state: State, onClose: () -> Unit, onOk: (List<
         }, bottomBar = {
             Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                 Text("Ausgewählt: ${eur(used)} von ${eur(e.restCents)}", fontWeight = FontWeight.Bold)
-                Button(onClick = { onOk(picked) }, enabled = picked.isNotEmpty(), modifier = Modifier.fillMaxWidth()) { Text("Zuordnen") }
+                de.chc.rechnung.ui.components.GreyButton("Zuordnen", de.chc.rechnung.ui.components.openPoints((picked.isEmpty()) to de.chc.rechnung.ui.components.OpenPoint("mindestens ein Beleg (antippen)")), { onOk(picked) }, Modifier.fillMaxWidth())
             }
         }) { padding ->
             LazyColumn(Modifier.fillMaxSize().padding(padding), contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                 item { Text("${e.line.date.format(dmy)} · ${e.line.payee}\nSie können mehrere wählen, zum Beispiel bei einer Kreditkartenabrechnung.", style = MaterialTheme.typography.bodySmall) }
                 item { OutlinedTextField(value = search, onValueChange = { search = it }, label = { Text("Suchen (Name, Nummer, Betrag)") }, singleLine = true, modifier = Modifier.fillMaxWidth()) }
                 if (shown.isEmpty()) item { Text(if (open.isEmpty()) "Es gibt keinen offenen Beleg. Erfassen Sie ihn zuerst unter „Belege“." else "Nichts gefunden.") }
+                if (picked.isNotEmpty() && used >= e.restCents) item { Text("Der Betrag ist voll zugeordnet. Für einen anderen Beleg zuerst einen abwählen.", style = MaterialTheme.typography.bodySmall) }
                 items(shown, key = { it.key }) { d ->
                     val on = d in picked
                     val enabled = on || used < e.restCents

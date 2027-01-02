@@ -532,7 +532,7 @@ fun StatementEditorScreen(id: Long, onDone: () -> Unit) {
         draftLoaded[0] = true
     }
     val year = yearText.toIntOrNull()?.takeIf { it in 2000..2100 }
-    val canSave = !saving && year != null && account.isNotBlank() && (attachment != null || existing != null)
+    val open = de.chc.rechnung.ui.components.openPoints((attachment == null && existing == null) to de.chc.rechnung.ui.components.OpenPoint("PDF oder Foto"), (year == null) to de.chc.rechnung.ui.components.OpenPoint("Jahr"), (account.isBlank()) to de.chc.rechnung.ui.components.OpenPoint("Konto"))
     val months = (1..12).toList()
 
     Scaffold(topBar = {
@@ -565,8 +565,8 @@ fun StatementEditorScreen(id: Long, onDone: () -> Unit) {
             OutlinedTextField(value = account, onValueChange = { account = it }, label = { Text("Konto") }, modifier = Modifier.fillMaxWidth(),
                 supportingText = { Text("Nur nötig, wenn Sie mehrere Konten haben, z. B. „Sparkasse“") })
             if (de.chc.rechnung.belege.BelegeEntry.LocalReadOnlyNotice.current != null) InfoNote("Nur ansehen – hier lässt sich nichts ändern (siehe Hinweis auf der Übersicht).")
-            else Button(
-                onClick = {
+            else de.chc.rechnung.ui.components.GreyButton("Kontoauszug speichern", open,
+                {
                     saving = true
                     scope.launch {
                         val s = (existing ?: BankStatement(year = year!!, month = month, fileName = "")).copy(year = year!!, month = month, accountLabel = account.trim())
@@ -574,9 +574,7 @@ fun StatementEditorScreen(id: Long, onDone: () -> Unit) {
                             .onSuccess { onDone() }
                             .onFailure { message = de.chc.rechnung.ui.components.failureText(it, "Speichern fehlgeschlagen", "Nicht gespeichert. Falls die Datei verschoben oder gelöscht wurde, wählen Sie sie bitte neu aus. Ihre Eingaben stehen noch da."); saving = false }
                     }
-                },
-                enabled = canSave, modifier = Modifier.fillMaxWidth()
-            ) { Text("Kontoauszug speichern") }
+                }, Modifier.fillMaxWidth(), enabled = !saving)
         }
     }
     if (confirmDelete) de.chc.rechnung.ui.components.LoudConfirmDialog(
