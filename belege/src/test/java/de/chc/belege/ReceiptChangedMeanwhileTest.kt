@@ -68,4 +68,13 @@ class ReceiptChangedMeanwhileTest {
         try { save(opened.copy(note = "TEST hier")); fail("refused") } catch (e: Belege.Locked) { assertEquals(C.NOT_SAVED, e.message) }
         assertEquals(3, saves); assertEquals("", now().note)
     }
+    /** Kontor restored a backup while the form stayed open: the same number, another receipt. Nothing lands on it, and it is not deleted. */
+    @Test fun theNumberBelongsToAnotherOneNow() {
+        val other = opened.copy(supplier = "TEST Tankstelle", createdAt = opened.createdAt - 500)
+        runBlocking { kontor.db.expenseDao().upsert(other) }
+        listOf({ save(opened.copy(note = "TEST hier")); Unit }, { runBlocking { Belege.deleteExpense(app, opened.id, made = opened.createdAt) } }).forEach {
+            try { it(); fail("refused") } catch (e: Belege.Locked) { assertTrue(e.message!!.startsWith("Hier steht inzwischen ein anderer Beleg")) }
+        }
+        assertEquals(other, now()); assertEquals("nothing was sent", 0, kontor.files.list().orEmpty().size)
+    }
 }

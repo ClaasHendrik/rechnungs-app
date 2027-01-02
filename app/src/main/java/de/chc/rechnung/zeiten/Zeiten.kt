@@ -243,6 +243,13 @@ object Zeiten {
     /** The entry or project was deleted in another place meanwhile. Stored now it would be there again. */
     class Deleted(message: String = DELETED) : Locked(message), de.chc.rechnung.ui.components.NotOfferedAgain
     const val DELETED = "Dieser Zeiteintrag wurde inzwischen gelöscht. Ihre Eingaben sind nicht gespeichert, sie stehen noch hier."
+    /**
+     * The number now belongs to another record than the one the form had loaded: Kontor restored a backup while the Zeiten app stayed open.
+     * When it was made tells them apart. Nothing is written or deleted.
+     */
+    private fun sameOne(stored: Long, loaded: Long, what: String, again: String) {
+        if (stored != loaded) throw Locked("Hier steht inzwischen ein $what, zum Beispiel nach dem Wiederherstellen einer Sicherung. Es wurde nichts geändert. Bitte $again.")
+    }
     const val PROJECT_DELETED = "Dieses Projekt wurde inzwischen gelöscht. Ihre Eingaben sind nicht gespeichert, sie stehen noch hier."
 
     /** The entry's time changed while its form was open; [stored] is what counts now. Nothing was saved. */
@@ -260,9 +267,13 @@ object Zeiten {
         val db = app.database
         // Asked here, too: an older Kontor would store it again. Without an answer the read itself fails (StrictReads).
         val stored = if (p.id != 0L) db.projectDao().getById(p.id) ?: throw Deleted(PROJECT_DELETED) else null
+        if (stored != null && edit != null) sameOne(stored.createdAt, entered.createdAt, "anderes Projekt", "gehen Sie zurück und öffnen Sie das Projekt neu")
         if (stored != null && edit != null) {
-            val merged = ProjectParts.all(projectNames(db, listOf(entered, stored))).merge(edit.start, entered, stored, edit.answers)
-            if (merged.clashes.isNotEmpty()) throw NeedsAnswer(merged.clashes)
+            val merged = ProjectParts.all().merge(edit.start, entered, stored, edit.answers)
+            // Only a question needs the names; without them (a deleted order, no answer) it is asked all the same.
+            if (merged.clashes.isNotEmpty()) throw NeedsAnswer(
+                try { ProjectParts.all(projectNames(db, listOf(entered, stored))).merge(edit.start, entered, stored, edit.answers).clashes }
+                catch (c: kotlinx.coroutines.CancellationException) { throw c } catch (_: Exception) { merged.clashes })
             p = merged.record
         }
         // With [edit] the parts have decided already, an answer of the user included.
@@ -283,8 +294,10 @@ object Zeiten {
 
     /** Closes a project, or opens it again with null. Nothing else of it is written. */
     suspend fun setClosed(app: RechnungApp, id: Long, day: LocalDate?): Long = app.database.withTransaction {
+        // Written from this one reading: with a second one a change made in Kontor in between would be lost.
         val stored = app.database.projectDao().getById(id) ?: throw Deleted(PROJECT_DELETED)
-        saveProject(app, stored.copy(closedAt = day), opened = stored)
+        app.database.projectDao().upsert(withOfferOrder(app.database, stored.copy(closedAt = day)))
+        id
     }
 
     /** Deletes a project with its time entries. Not possible once an entry was billed – close the project instead. */
@@ -300,15 +313,18 @@ object Zeiten {
      * [opened] is the entry as the form loaded it. If a matching shortened it since, the rest is an entry of its own: writing the
      * form's old length back would count that rest twice. An untouched time follows the stored one, a typed one is asked again.
      * [edit] (773) replaces [opened]: only what the user has changed is written. Anything else than the time that was changed here and
-     * elsewhere: [NeedsAnswer], nothing is written.
+     * elsewhere: [NeedsAnswer], nothing is written. [projectMade]: when the project the user chose was made.
      */
-    suspend fun saveEntries(app: RechnungApp, entry: TimeEntry, workers: List<String>, opened: TimeEntry? = null, edit: FormEntry? = null): List<Long> = app.database.withTransaction {
+    suspend fun saveEntries(app: RechnungApp, entry: TimeEntry, workers: List<String>, opened: TimeEntry? = null, edit: FormEntry? = null,
+                            projectMade: Long? = null): List<Long> = app.database.withTransaction {
         require(entry.minutes > 0) { "Bitte eine Zeit eingeben." }
         val dao = app.database.timeEntryDao()
         var project = entry.projectId
+        if (projectMade != null) app.database.projectDao().getById(project)?.let { sameOne(it.createdAt, projectMade, "anderes Projekt", "wählen Sie das Projekt noch einmal aus") }
         if (entry.id != 0L) {
             // Asked here, too: an older Kontor would store it again. Without an answer the read itself fails (StrictReads).
             val stored = dao.getById(entry.id) ?: throw Deleted()
+            if (edit != null) sameOne(stored.createdAt, entry.createdAt, "anderer Zeiteintrag", "gehen Sie zurück und öffnen Sie den Eintrag neu")
             if (stored.isBilled && !coveredByOrderDraft(app, stored))
                 throw Locked("Dieser Eintrag ist schon abgerechnet und kann nicht mehr geändert werden.")
             val mine = entry.copy(worker = workers.firstOrNull()?.trim() ?: entry.worker)
@@ -333,9 +349,11 @@ object Zeiten {
         }.also { coverIfPossible(app, project) }
     }
 
-    suspend fun deleteEntry(app: RechnungApp, id: Long): Unit = app.database.withTransaction {
+    /** [made]: when the entry the user saw was made. */
+    suspend fun deleteEntry(app: RechnungApp, id: Long, made: Long? = null): Unit = app.database.withTransaction {
         val dao = app.database.timeEntryDao()
         val e = dao.getById(id) ?: return@withTransaction
+        if (made != null) sameOne(e.createdAt, made, "anderer Zeiteintrag", "gehen Sie zurück und öffnen Sie den Eintrag neu")
         if (e.isBilled && !coveredByOrderDraft(app, e)) throw Locked("Dieser Eintrag ist schon abgerechnet und kann nicht gelöscht werden.")
         dao.delete(id)
         // Another entry may now fall under the order's hours.

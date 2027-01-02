@@ -26,7 +26,7 @@ object ProductParts {
         FormPart("price", "Preis", { "${it.defaultUnitPriceNet} ${it.defaultTaxRate.name}" },
             { if (kleinunternehmer) euro(it.defaultUnitPriceNet) else "${euro(it.defaultUnitPriceNet)} netto, ${it.defaultTaxRate.label}" }
         ) { a, b -> a.copy(defaultUnitPriceNet = b.defaultUnitPriceNet, defaultTaxRate = b.defaultTaxRate) },
-        FormPart("purchase", "Verwendung und Einkaufspreis", { "${it.productUse.name} ${it.purchasePriceNet}" },
+        FormPart("purchase", "Dieser Artikel ist für / Einkaufspreis netto", { "${it.productUse.name} ${it.purchasePriceNet}" },
             { p -> listOfNotNull(p.productUse.label, p.purchasePriceNet?.let(::euro)).joinToString(", ") }
         ) { a, b -> a.copy(productUse = b.productUse, purchasePriceNet = b.purchasePriceNet) },
         FormPart("attributes", "Merkmale", { AttributeJson.decode(it.attributeValuesJson).toSortedMap().toString() }, attributes) { a, b ->

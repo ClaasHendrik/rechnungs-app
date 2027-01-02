@@ -106,7 +106,8 @@ class OfferSavesOnlyChangesTest {
     /** More decimals than the form shows are nothing new from elsewhere: it finishes at the first tap. */
     @Test fun moreDecimalsThanShownDoNotStop() {
         val id = new(); elsewhere(id) { it.copy(lines = listOf(line.copy(unitPriceNet = 90.123456))) }; show(id)
-        confirm(); compose.waitUntil(30_000) { now(id).offer.offerNumber != null }
+        confirm(); compose.waitUntil(30_000) { compose.waitForIdle(); now(id).offer.offerNumber != null }
+        assertEquals("stored as read", 90.1235, now(id).lines.single().unitPriceNet, 0.0)
     }
     private fun confirm() {
         compose.onNode(hasText("Angebot abschließen")).performScrollTo().performClick(); wait("Abschließen")
