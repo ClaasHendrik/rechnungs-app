@@ -851,7 +851,7 @@ fun TimeEntryEditorScreen(id: Long, projectId: Long, onDone: () -> Unit, onNewPr
             try {
                 entered()?.let { e ->
                     Zeiten.saveEntries(app, e, workers + listOfNotNull(newWorker.trim().takeIf { it.isNotEmpty() && workers.isEmpty() }), opened = existing,
-                        edit = de.chc.rechnung.ui.components.FormEntry(changes.start, changes.answers)).first()
+                        edit = de.chc.rechnung.ui.components.FormEntry(changes.start, changes.answers), projectMade = projectCreated).first()
                 }
             } catch (e: Zeiten.TimeChanged) {
                 onMain { existing = e.stored; showTime(e.stored); changes.seen(EntryParts.TIME, EntryParts.all().first { it.key == EntryParts.TIME }.value(e.stored)) }
@@ -990,7 +990,7 @@ fun TimeEntryEditorScreen(id: Long, projectId: Long, onDone: () -> Unit, onNewPr
         confirmLabel = "Zeiteintrag löschen",
         onConfirm = {
             confirmDelete = false
-            scope.launch { try { Zeiten.deleteEntry(app, id); onMain { discardUnfinished(); onDone() } } catch (e: Zeiten.Locked) { message = e.message } }
+            scope.launch { try { Zeiten.deleteEntry(app, id, made = existing?.createdAt); onMain { discardUnfinished(); onDone() } } catch (e: Zeiten.Locked) { message = e.message } }
         },
         onDismiss = { confirmDelete = false }
     ) { de.chc.rechnung.ui.components.CannotBeUndone() }

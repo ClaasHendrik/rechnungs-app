@@ -87,7 +87,7 @@ class LongNamesTest : GuideHarness() {
     private fun buttonProblems(beside: List<String>): List<String> {
         val all = texts()
         fun starting(s: String) = all.filter { it.second.layoutInput.text.text.startsWith(s) }.map { it.first }
-        val rows = (all.filter { (_, r) -> r.layoutInput.text.text.let { it.startsWith("Angebot AN-2026-") || it.startsWith("Auftrag vom 02.12.2026") } })
+        val rows = (all.filter { (_, r) -> r.layoutInput.text.text.let { it.startsWith("Angebot AN-${LocalDate.now().year}-") || it.startsWith("Auftrag vom 02.12.2026") } })
         val buttons = starting("Projekt anlegen")
         assertEquals("offers and orders", 8, rows.size)
         assertEquals("a button each", rows.size, buttons.size)

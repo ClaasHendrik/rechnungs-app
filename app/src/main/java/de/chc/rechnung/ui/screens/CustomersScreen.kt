@@ -719,6 +719,7 @@ fun QuickCustomerDialog(onDismiss: () -> Unit, onCreated: (id: Long, taxRelevant
             numberProblem = de.chc.rechnung.domain.CustomerNumbers.problem(app.database, form.customerNumber, 0L)
             val toSave = form
             checkState.attemptSave(scope, toSave.checks(numberProblem), force) {
+                if (saving) return@attemptSave // two quick taps: the second would hand on a customer that does not exist
                 saving = true
                 toSave.logExplicitChoices(checkState)
                 val customer = toSave.toCustomer(0L)

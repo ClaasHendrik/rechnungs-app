@@ -286,11 +286,12 @@ fun RecurringSetupPage(invoiceId: Long, onDismiss: () -> Unit, onCreated: (Strin
             termDays = inv.paymentTermsDays.coerceAtLeast(0))
     }
     fun create(f: PlanForm) {
+        // Two quick taps would set up two plans, and both would make an invoice every time. It stays „saving“ after success: the page closes.
+        if (saving) return
         saving = true
         scope.launch {
             RecurringInvoices.createFromInvoice(app, invoiceId, f.name, f.interval, f.start, f.mask, f.endDate, f.dueRule, f.dueDay, f.dueWeekday, f.termDays)
             val first = RecurringInvoices.nextBilledPeriod(f.asPlan())
-            saving = false
             onCreated(
                 "Eingerichtet: ${f.name.trim()}." + (first?.let { (s, e) -> " Erste Rechnung zum Prüfen am ${maxOf(e, LocalDate.now()).format(dayFmt)} (${RecurringInvoices.periodLabel(s, e)})." } ?: "")
             )
