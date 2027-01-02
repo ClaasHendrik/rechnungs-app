@@ -531,6 +531,13 @@ fun ProjectEditorScreen(id: Long, onDone: (Long?) -> Unit, onNewCustomer: () -> 
         }
         loaded = true; done[0] = true
     }
+    // Input kept from before a restore of Kontor comes without its record numbers: a stored project keeps Kontor's.
+    val kept = de.chc.rechnung.ui.components.LocalDraftStore.current
+    LaunchedEffect(kept, retries) {
+        if (id != 0L && kept?.linksDropped == true) app.database.projectDao().getById(id)?.let { p ->
+            customerId = p.customerId; offerId = p.offerId; orderId = p.orderId; kept.linksTaken()
+        }
+    }
     de.chc.rechnung.ui.components.DraftBaseline(loaded)
     val today = LocalDate.now()
     val customerOrders = orders.filter { it.customerId == customerId && (!it.isCancelled || it.id == orderId) }
@@ -824,6 +831,15 @@ fun TimeEntryEditorScreen(id: Long, projectId: Long, onDone: () -> Unit, onNewPr
         // 773: only what differs from what the form started with is saved (see FormChanges.kt).
         if (e != null) changes.begin(EntryParts.all().valuesOf(e), entered()?.let { EntryParts.all().valuesOf(it) }.orEmpty())
         loaded = true; done[0] = true
+    }
+    // Input kept from before a restore of Kontor comes without its record numbers: a stored entry keeps Kontor's.
+    val kept = de.chc.rechnung.ui.components.LocalDraftStore.current
+    LaunchedEffect(kept, retries) {
+        if (id != 0L && kept?.linksDropped == true) app.database.timeEntryDao().getById(id)?.let { e ->
+            project = e.projectId; productId = e.productId
+            projectCreated = app.database.projectDao().getById(e.projectId)?.createdAt
+            kept.linksTaken()
+        }
     }
     de.chc.rechnung.ui.components.DraftBaseline(loaded)
 

@@ -88,7 +88,11 @@ class MainActivity : ComponentActivity() {
 private fun page(kind: String, vararg ids: Long) = (listOf(kind) + ids.map { it.toString() }).joinToString(":")
 
 @Composable
-fun ZeitenAppRoot(onExit: () -> Unit, start: Pair<String, Long>? = null) = DarkBackground { ZeitenAppPages(onExit, start) }
+fun ZeitenAppRoot(onExit: () -> Unit, start: Pair<String, Long>? = null) = DarkBackground {
+    de.chc.rechnung.ui.components.KontorRestoreGuard(
+        "Angefangene Projekte und Zeiteinträge bieten wir Ihnen beim Öffnen wieder an, soweit sie noch passen."
+    ) { restarted -> ZeitenAppPages(onExit, start.takeUnless { restarted }) }
+}
 
 /**
  * The window behind the app is always light, whatever the look chosen in Kontor. In dark mode this paints everything

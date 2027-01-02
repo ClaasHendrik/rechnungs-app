@@ -70,6 +70,30 @@ class MatchingTest {
         assertEquals(7L, taken?.party?.contactId)
     }
 
+    /** Kontor restores a backup after a contact was chosen: its number may now be another's, so it is chosen again. */
+    @Test fun afterARestoreTheContactIsChosenAgain() {
+        de.chc.verbund.KontorMark.reset()
+        fun answer(mark: String) {
+            rule.runOnIdle { de.chc.verbund.KontorMark.receive(android.os.Bundle().apply { putString(de.chc.verbund.KontorMark.KEY_MARK, mark) }) }
+            rule.waitForIdle()
+        }
+        val fake = FakeMatching()
+        var taken: ScannerHandover? = null
+        rule.setContent { RechnungTheme { de.chc.scanner.ui.FieldsScreen(receipt, 1, false, null, ScannerHandover.Art.BELEG, null, true, { taken = it }, {}, matching = fake) } }
+        rule.waitUntil(3000) { fake.queries.isNotEmpty() }; rule.waitForIdle()
+        answer("A")
+        rule.onNodeWithText("Das ist es").performScrollTo().performClick(); rule.waitForIdle()
+        val asked = fake.queries.size
+        answer("B")
+        rule.onNodeWithText("In Kontor wurde eine Sicherung wiederhergestellt. Bitte wählen Sie den Kontakt neu aus.").assertExists()
+        rule.onNodeWithText("Zugeordnet: TEST Holzhandel Müller GmbH").assertDoesNotExist()
+        rule.waitUntil(3000) { fake.queries.size > asked && rule.onAllNodesWithText("Das ist es").fetchSemanticsNodes().isNotEmpty() }
+        rule.onNodeWithText("Übernehmen").performClick()
+        assertEquals(null, taken?.party?.contactId)
+        assertTrue(fake.supplements.isEmpty())
+        de.chc.verbund.KontorMark.reset()
+    }
+
     @Test fun ownOldInvoiceSendsNoTaxIdOrIban() {
         val fake = FakeMatching()
         val text = "TEST Kunde Meier\nLindenstraße 12\n54321 TEST-Stadt\nUSt-IdNr.: DE 999 888 777\nRechnungsnummer: R-TEST-1\nGesamtbetrag 10,00 €"

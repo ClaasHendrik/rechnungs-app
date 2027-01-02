@@ -15,9 +15,10 @@ import de.chc.rechnung.ui.components.Unfinished
 import de.chc.rechnung.zeiten.Project
 import de.chc.rechnung.zeiten.TimeEntry
 import de.chc.verbund.KontorConnection
+import de.chc.verbund.KontorMark
 import de.chc.verbund.KontorZeitenContract as C
-import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.flow.flowOf
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Before
@@ -28,9 +29,9 @@ import org.robolectric.annotation.Config
 import java.time.LocalDate
 
 /**
- * Finding of 03.01.2027 (C7): a form stays open in the Zeiten app while Kontor restores a backup in which the same number belongs
- * to another project or entry. The kept file on disk is guarded by the record's creation time, the open form is not: saving writes
- * what was typed into the other record. These tests say what happens today; when it is mended, turn them round. TEST data only.
+ * Found 03.01.2027 (C7): a form stayed open while Kontor restored a backup in which the same number belongs to another project
+ * or entry, and saving wrote the typed input into that one. With the restore mark nothing is written: the pages are dropped,
+ * the app says so, and the input stays kept where it cannot reach the other record. TEST data only.
  */
 @RunWith(AndroidJUnit4::class)
 @Config(sdk = [34], qualifiers = "w411dp-h2400dp-xhdpi")
@@ -43,12 +44,16 @@ class OpenFormAfterKontorRestoreTest {
     private val entry = TimeEntry(id = 8, projectId = 7, date = day, minutes = 60, billable = false, description = "TEST Latten", createdAt = 1000)
 
     @Before fun setUp() {
+        KontorMark.reset()
         Unfinished.clearAll(app)
         KontorStatus.probe = { KontorConnection.State.CONNECTED }
         kontor = FakeKontor(app) { m, _ -> if (m in listOf(C.CUSTOMERS, C.PRODUCTS_HOURLY, C.ORDERS, C.INVOICES, C.OFFERS)) C.bundle("[]") else null }.install()
+        kontor.mark = "A"
+        // The real Kontor sends a notice only after a write, and none after a restore.
+        app.database.changes = { flowOf(Unit) }
         store(project, entry); compose.activityRule.scenario.recreate()
     }
-    @After fun reset() { KontorStatus.probe = KontorStatus::check; kontor.uninstall(); Unfinished.clearAll(app) }
+    @After fun reset() { KontorStatus.probe = KontorStatus::check; kontor.uninstall(); Unfinished.clearAll(app); KontorMark.reset() }
 
     private fun store(p: Project, e: TimeEntry?) = runBlocking { kontor.db.projectDao().upsert(p); e?.let { kontor.db.timeEntryDao().upsert(it) } }
     private fun idle() { repeat(8) { Thread.sleep(50); compose.waitForIdle() } }
@@ -59,32 +64,49 @@ class OpenFormAfterKontorRestoreTest {
     private fun save() { compose.onAllNodes(hasText("Speichern")).let { it[it.fetchSemanticsNodes().size - 1].performScrollTo().performClick() }; idle() }
     private fun entries() = runBlocking { listOf(7L, 9L).flatMap { kontor.db.timeEntryDao().forProject(it) } }
 
-    @Test fun aNoteTypedForOneProjectLandsOnTheOther() {
+    private fun restore(p: Project, e: TimeEntry?) { kontor.mark = "B"; store(p, e) }
+    private fun noticeThenOk() {
+        compose.waitUntil(30_000) { there("Sicherung wiederhergestellt") }
+        idle(); tap("OK"); idle()
+    }
+
+    @Test fun aNoteTypedForOneProjectDoesNotLandOnTheOther() {
         tap("TEST Dach"); compose.waitUntil(30_000) { compose.onAllNodes(hasContentDescription("Projekt bearbeiten")).fetchSemanticsNodes().isNotEmpty() }
         compose.onNode(hasContentDescription("Projekt bearbeiten")).performClick(); wait("Name des Projekts *")
         type("Notiz (intern)", "TEST Schlüssel beim Nachbarn")
-        store(project.copy(name = "TEST Keller", createdAt = 500), null)
+        restore(project.copy(name = "TEST Keller", createdAt = 500), null)
         save()
-        assertEquals(false, there("Inzwischen geändert"))
-        runBlocking { kontor.db.projectDao().getById(7)!! }.let { assertEquals("TEST Keller" to "TEST Schlüssel beim Nachbarn", it.name to it.notes) }
+        noticeThenOk()
+        runBlocking { kontor.db.projectDao().getById(7)!! }.let { assertEquals("TEST Keller" to "", it.name to it.notes) }
+        assertEquals("the input is kept", 1, Unfinished.list(app, "project", 7).size)
+        // … and not offered for the other project.
+        tap("TEST Keller"); compose.waitUntil(30_000) { compose.onAllNodes(hasContentDescription("Projekt bearbeiten")).fetchSemanticsNodes().isNotEmpty() }
+        compose.onNode(hasContentDescription("Projekt bearbeiten")).performClick(); wait("Name des Projekts *")
+        assertEquals(false, there("Weiter bearbeiten"))
     }
 
-    @Test fun hoursTypedForOneEntryLandOnTheOther() {
+    @Test fun hoursTypedForOneEntryDoNotLandOnTheOther() {
         tap("TEST Dach"); tap("TEST Latten"); wait("Was wurde gemacht?")
         type("Dauer", "3")
-        store(project, entry.copy(description = "TEST Putz", createdAt = 500))
+        restore(project, entry.copy(description = "TEST Putz", createdAt = 500))
         save()
-        assertEquals(false, there("Inzwischen geändert"))
-        runBlocking { kontor.db.timeEntryDao().getById(8)!! }.let { assertEquals("TEST Putz" to 180, it.description to it.minutes) }
+        noticeThenOk()
+        runBlocking { kontor.db.timeEntryDao().getById(8)!! }.let { assertEquals("TEST Putz" to 60, it.description to it.minutes) }
+        assertEquals("the input is kept", 1, Unfinished.list(app, "timeentry", 8).size)
     }
 
-    @Test fun aNewEntryLandsOnTheProjectThatNowHasTheNumber() {
+    @Test fun aNewEntryIsNotBookedOnTheProjectThatNowHasTheNumber() {
         tap("TEST Dach"); tap("Zeit erfassen"); wait("Was wurde gemacht?")
         tap("Nur Dauer"); type("Dauer", "3"); type("Was wurde gemacht? (optional)", "TEST Dachrinne"); type("Stundensatz netto *", "48,00")
-        store(project.copy(name = "TEST Keller", createdAt = 500), entry.copy(description = "TEST Putz", createdAt = 500))
+        restore(project.copy(name = "TEST Keller", createdAt = 500), entry.copy(description = "TEST Putz", createdAt = 500))
         save()
-        val added = entries().single { it.description == "TEST Dachrinne" }
-        assertEquals(7L, added.projectId)
-        assertEquals("TEST Keller", runBlocking { kontor.db.projectDao().getById(added.projectId)!! }.name)
+        noticeThenOk()
+        assertEquals(listOf("TEST Putz"), entries().map { it.description })
+        // Offered again without its project, and it says so: nothing is saved until one is chosen.
+        compose.onNode(hasContentDescription("Zeit erfassen")).performClick(); wait("Weiter bearbeiten")
+        assertEquals(true, there("In Kontor wurde inzwischen eine Sicherung wiederhergestellt"))
+        tap("Weiter bearbeiten"); wait("TEST Dachrinne")
+        save()
+        assertEquals(listOf("TEST Putz"), entries().map { it.description })
     }
 }

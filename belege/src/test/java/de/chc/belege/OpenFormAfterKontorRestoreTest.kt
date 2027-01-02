@@ -13,6 +13,7 @@ import de.chc.rechnung.belege.Expense
 import de.chc.rechnung.createMainThreadAndroidComposeRule
 import de.chc.rechnung.ui.components.Unfinished
 import de.chc.verbund.KontorConnection
+import de.chc.verbund.KontorMark
 import kotlinx.coroutines.runBlocking
 import org.junit.After
 import org.junit.Assert.assertEquals
@@ -24,10 +25,9 @@ import org.robolectric.annotation.Config
 import java.time.LocalDate
 
 /**
- * Finding of 03.01.2027 (C7): the form of a receipt stays open in the Belege app while Kontor restores a backup in which the
- * same number belongs to another receipt. The kept file on disk is guarded by the record's creation time, the open form is not:
- * saving writes what was typed into the other receipt. These tests say what happens today; when it is mended, turn them round.
- * TEST data only.
+ * Found 03.01.2027 (C7): the form of a receipt stayed open while Kontor restored a backup in which the same number belongs to
+ * another receipt, and saving wrote the typed input into that one. With the restore mark nothing is written: the pages are
+ * dropped, the app says so, and the input stays kept where it cannot reach the other receipt. TEST data only.
  */
 @RunWith(AndroidJUnit4::class)
 @Config(sdk = [34], qualifiers = "w411dp-h891dp-xxhdpi")
@@ -39,8 +39,9 @@ class OpenFormAfterKontorRestoreTest {
     private val other = Expense(id = 7, date = LocalDate.of(2026, 12, 1), supplier = "TEST Tankstelle", gross = 55.0, createdAt = 500)
 
     @Before fun setUp() {
+        KontorMark.reset()
         Unfinished.clearAll(app)
-        kontor = FakeKontor(app).install(); KontorStatus.probe = { KontorConnection.State.CONNECTED }
+        kontor = FakeKontor(app).install(); kontor.mark = "A"; KontorStatus.probe = { KontorConnection.State.CONNECTED }
         store(first)
         KontorConnection.retry(); compose.activityRule.scenario.recreate()
         compose.waitUntil(30_000) { there("TEST Baumarkt") }
@@ -48,7 +49,7 @@ class OpenFormAfterKontorRestoreTest {
         compose.waitUntil(30_000) { there("Lieferant / Geschäft") }
         idle()
     }
-    @After fun reset() { KontorStatus.probe = KontorStatus::check; KontorConnection.retry(); Unfinished.clearAll(app) }
+    @After fun reset() { KontorStatus.probe = KontorStatus::check; KontorConnection.retry(); Unfinished.clearAll(app); KontorMark.reset() }
 
     private fun store(e: Expense) = runBlocking { kontor.db.expenseDao().upsert(e) }
     private fun now() = runBlocking { kontor.db.expenseDao().getById(7)!! }
@@ -57,23 +58,32 @@ class OpenFormAfterKontorRestoreTest {
     private fun type(label: String, t: String) { compose.onNode(hasSetTextAction() and hasText(label)).performScrollTo().performTextReplacement(t); compose.waitForIdle() }
     private fun save() { compose.onAllNodesWithText("Beleg speichern")[0].performScrollTo().performClick(); idle() }
 
-    /** Nothing asks: the other receipt gets the note of the first one. */
-    @Test fun aNoteTypedForOneReceiptLandsOnTheOther() {
-        type("Notiz (optional)", "TEST Schrauben für Kunde Nord")
-        store(other)
+    private fun restore() { kontor.mark = "B"; store(other) }
+    private fun saveRefused() {
         save()
-        assertEquals(false, there("Inzwischen geändert"))
-        assertEquals("TEST Tankstelle", now().supplier)
-        assertEquals("TEST Schrauben für Kunde Nord", now().note)
+        compose.waitUntil(30_000) { there("Sicherung wiederhergestellt") }
+        idle()
+        assertEquals(other.supplier to other.note, now().supplier to now().note)
+        assertEquals(55.0, now().gross, 0.001)
+        compose.onAllNodesWithText("OK")[0].performClick(); idle()
+        compose.waitUntil(30_000) { there("TEST Tankstelle") }
+        assertEquals("the input is kept", 1, Unfinished.list(app, "expense", 7).size)
+        // … and not offered for the other receipt.
+        compose.onAllNodesWithText("TEST Tankstelle", substring = true)[0].performClick()
+        compose.waitUntil(30_000) { there("Lieferant / Geschäft") }
+        idle()
+        assertEquals(false, there("Weiter bearbeiten"))
     }
 
-    /** With the amount changed the app asks, but shows only amounts, not whose receipt it is. */
-    @Test fun anAmountIsAskedWithoutSayingForWhichReceipt() {
+    @Test fun aNoteTypedForOneReceiptDoesNotLandOnTheOther() {
+        type("Notiz (optional)", "TEST Schrauben für Kunde Nord")
+        restore()
+        saveRefused()
+    }
+
+    @Test fun anAmountTypedForOneReceiptDoesNotLandOnTheOther() {
         type("Betrag brutto (€)", "11,90")
-        store(other)
-        save()
-        assertEquals(true, there("Inzwischen geändert"))
-        assertEquals("the question does not name the other supplier", false, there("TEST Tankstelle"))
-        assertEquals(55.0, now().gross, 0.001)
+        restore()
+        saveRefused()
     }
 }

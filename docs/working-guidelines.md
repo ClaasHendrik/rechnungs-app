@@ -60,6 +60,10 @@ others (Claas 17.12.); M tells the other session when it overrules.
   them individually; a permission request is that confirmation.
 - Shared colours between areas/apps are fine; new app colours follow the icon-family rule (decisions log 19.12.).
 
+- **Kept input (M, 02.01.2027):** a class that unfinished input keeps (the record a form holds, its lines and row classes)
+  gets new fields only with a default value and a test that reads input kept before the change (reading does not run the
+  constructor, so the default alone fills nothing – the test is what counts).
+
 **Situations check (Claas, 23.12.2026):** for every new feature answer the rows of `docs/testing/situations-checklist.md`
 it touches (uninstall, updates, new phone, missing or silent sibling app, sent twice, storage full …); before a state of
 the target plan counts as reached and before launch, all rows for all apps.

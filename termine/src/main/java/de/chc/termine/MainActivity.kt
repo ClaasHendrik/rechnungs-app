@@ -108,7 +108,11 @@ class MainActivity : ComponentActivity() {
 /** Pages on a small back stack: "home", "termin:<id>:<epochDay>", "edit:<id>:<epochDay>" (id 0 = new), "licenses". */
 @Composable
 fun TermineRoot(onExit: () -> Unit, today: LocalDate = LocalDate.now(), opened: String? = null, onKontor: () -> Unit = {}) =
-    DarkBackground { TerminePages(onExit, today, opened, onKontor) }
+    DarkBackground {
+        de.chc.rechnung.ui.components.KontorRestoreGuard("Was noch nicht gespeichert war, geben Sie bitte noch einmal ein.") { restarted ->
+            TerminePages(onExit, today, opened.takeUnless { restarted }, onKontor)
+        }
+    }
 
 /**
  * The window behind the app is always light, whatever the look chosen in Kontor. In dark mode this paints everything

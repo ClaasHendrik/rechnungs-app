@@ -5,6 +5,7 @@ import android.database.sqlite.SQLiteDatabase
 import android.net.Uri
 import android.provider.OpenableColumns
 import androidx.documentfile.provider.DocumentFile
+import de.chc.rechnung.verbund.RestoreMark
 import de.chc.rechnung.BuildConfig
 import de.chc.rechnung.RechnungApp
 import de.chc.rechnung.data.InvoiceStatus
@@ -494,7 +495,7 @@ object BackupService {
      * the caller must restart the app process (see ui RestartHelper).
      * Returns the name of the safety copy made beforehand.
      */
-    suspend fun restore(app: RechnungApp, contents: BackupContents): String = mutex.withLock {
+    suspend fun restore(app: RechnungApp, contents: BackupContents): String = RestoreMark.restoring { mutex.withLock {
         withContext(Dispatchers.IO) {
             // 0. 729 (review M1): check the backup's database in a side file before anything is changed.
             val dbFile = app.getDatabasePath(DB_NAME)
@@ -520,6 +521,9 @@ object BackupService {
                 collect(app).use { writeChecked(it, File(localDir(app), safetyName), null) }
             } catch (e: Exception) { staged.delete(); throw e }
             tidyLocal(app, File(localDir(app), safetyName), SAFETY_PREFIX, SAFETY_KEEP, days = 0)
+
+            // From here on the data changes: pages the extra apps made before are refused (see [RestoreMark]).
+            RestoreMark.renew(app)
 
             // 2. App files, before settings and database: this is the step that could still fail, and it can be undone.
             val work = try { replaceFiles(app, contents) } catch (e: Exception) { deleteDatabaseFiles(staged); throw e }
@@ -562,7 +566,7 @@ object BackupService {
             contents.close()
             safetyName
         }
-    }
+    } }
 
     /**
      * Puts the backup's files in place of ours: everything is laid out ready first, then folders are only renamed. Ours wait

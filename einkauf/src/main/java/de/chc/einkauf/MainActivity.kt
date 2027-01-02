@@ -89,7 +89,9 @@ class MainActivity : ComponentActivity() {
 private fun page(kind: String, vararg ids: Long) = (listOf(kind) + ids.map { it.toString() }).joinToString(":")
 
 @Composable
-fun EinkaufRoot(onExit: () -> Unit) = DarkBackground { EinkaufPages(onExit) }
+fun EinkaufRoot(onExit: () -> Unit) = DarkBackground {
+    de.chc.rechnung.ui.components.KontorRestoreGuard("Was noch nicht gespeichert war, geben Sie bitte noch einmal ein.") { EinkaufPages(onExit) }
+}
 
 /**
  * The window behind the app is always light, whatever the look chosen in Kontor. In dark mode this paints everything

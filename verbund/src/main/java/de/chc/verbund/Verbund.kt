@@ -80,9 +80,16 @@ object Verbund {
     /** First installed, trusted package of [candidates] (normal app preferred), or null. */
     fun findSibling(context: Context, candidates: List<String>): String? = candidates.firstOrNull { isTrustedSibling(context, it) }
 
-    /** Calls [method] on the provider of [packageName]; null if it is missing, refuses or fails (never throws). */
-    fun call(context: Context, packageName: String, method: String, arg: String? = null, extras: Bundle? = null): Bundle? =
-        runCatching { context.contentResolver.call(providerUri(packageName), method, arg, extras) }.getOrNull()
+    /**
+     * Calls [method] on the provider of [packageName]; null if it is missing, refuses or fails (never throws).
+     * Calls to Kontor carry the restore mark of the app's pages ([KontorMark]).
+     */
+    fun call(context: Context, packageName: String, method: String, arg: String? = null, extras: Bundle? = null): Bundle? {
+        val kontor = packageName in KONTOR_PACKAGES
+        val sent = if (kontor) KontorMark.carry(extras) else extras
+        val answer = runCatching { context.contentResolver.call(providerUri(packageName), method, arg, sent) }.getOrNull() ?: return null
+        return if (kontor) KontorMark.receive(answer) else answer
+    }
 
     /** Opens Kontor in its own task (the „Kontor“ button of an extra app that was not started from Kontor); false if missing. */
     fun openKontor(context: Context): Boolean {

@@ -1,11 +1,13 @@
 package de.chc.rechnung.verbund
 
+import android.content.Context
 import android.content.ContentProvider
 import android.content.ContentValues
 import android.database.Cursor
 import android.net.Uri
 import android.os.Bundle
 import de.chc.rechnung.data.BusinessSettingsRepository
+import de.chc.verbund.KontorMark
 import de.chc.verbund.Entitlements
 import de.chc.verbund.Verbund
 import kotlinx.coroutines.flow.first
@@ -19,8 +21,23 @@ import kotlinx.coroutines.runBlocking
 class KontorVerbundProvider : ContentProvider() {
     override fun onCreate() = true
 
+    /**
+     * Every answer is stamped with the restore mark. A write from an app whose pages are older than the last restore is
+     * refused and nothing is written ([RestoreMark]); an older app sends no mark and is served as before.
+     */
     override fun call(method: String, arg: String?, extras: Bundle?): Bundle? {
         val ctx = context ?: return null
+        if (RestoreMark.isRead(method, arg)) return stamped(ctx, answer(ctx, method, arg, extras))
+        return RestoreMark.writing {
+            val theirs = extras?.getString(KontorMark.KEY_MARK)
+            if (theirs != null && theirs != RestoreMark.current(ctx)) stamped(ctx, Bundle().apply { putBoolean(KontorMark.KEY_REFUSED, true) })
+            else stamped(ctx, answer(ctx, method, arg, extras))
+        }
+    }
+
+    private fun stamped(ctx: Context, b: Bundle?) = b?.apply { putString(KontorMark.KEY_MARK, RestoreMark.current(ctx)) }
+
+    private fun answer(ctx: Context, method: String, arg: String?, extras: Bundle?): Bundle? {
         return when (method) {
             Verbund.METHOD_CONTRACT -> Bundle().apply {
                 putInt(Verbund.KEY_CONTRACT, Verbund.CONTRACT_VERSION)

@@ -14,6 +14,7 @@ import de.chc.rechnung.zeiten.Project
 import de.chc.rechnung.zeiten.TimeEntry
 import de.chc.verbund.KontorConnection
 import de.chc.verbund.KontorZeitenContract as C
+import de.chc.verbund.KontorMark
 import kotlinx.coroutines.runBlocking
 import org.json.JSONObject
 import org.junit.After
@@ -23,6 +24,9 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.annotation.Config
+import java.io.ByteArrayOutputStream
+import java.io.ObjectInputStream
+import java.io.ObjectOutputStream
 import java.io.File
 import java.time.LocalDate
 
@@ -41,6 +45,7 @@ class KeptFrom772Test {
     private val slots = listOf("project.7.bin", "project.new-1798899790108.bin", "timeentry.8.bin", "timeentry.new-1798899792011.bin")
 
     @Before fun setUp() {
+        KontorMark.reset()
         Unfinished.clearAll(app)
         KontorStatus.probe = { KontorConnection.State.CONNECTED }
         kontor = FakeKontor(app) { m, _ -> when (m) {
@@ -54,7 +59,7 @@ class KeptFrom772Test {
         val dir = File(app.filesDir, "unfinished").apply { mkdirs() }
         slots.forEach { n -> File(dir, n).writeBytes(javaClass.classLoader!!.getResourceAsStream("kept772/$n")!!.readBytes()) }
     }
-    @After fun reset() { KontorStatus.probe = KontorStatus::check; kontor.uninstall(); Unfinished.clearAll(app) }
+    @After fun reset() { KontorStatus.probe = KontorStatus::check; kontor.uninstall(); Unfinished.clearAll(app); KontorMark.reset() }
 
     private fun idle() { repeat(8) { Thread.sleep(40); compose.waitForIdle() } }
     private fun there(t: String) = compose.onAllNodesWithText(t, substring = true, useUnmergedTree = true).fetchSemanticsNodes().isNotEmpty()
@@ -122,7 +127,10 @@ class KeptFrom772Test {
         assertProjectAs772(runBlocking { listOf(8L, 9L).first { kontor.db.projectDao().getById(it) != null } }, 8)
     }
 
-    /** Kontor restored: customer number 5 is someone else. The kept new project takes them; the form shows the name before saving. */
+    /**
+     * Input kept by 772 carries no restore mark, so nobody can know it is older than a restore (as before 773): customer
+     * number 5 is someone else by then. The kept new project takes them; the form shows the name before saving.
+     */
     @Test fun aKeptNewProjectTakesWhoeverHasTheCustomerNumberNow() {
         customerName = "TEST Berta"
         start(); tap("Neues Projekt"); compose.waitUntil(30_000) { there("Weiter bearbeiten") }; tap("Weiter bearbeiten")
@@ -130,6 +138,57 @@ class KeptFrom772Test {
         assertEquals(false, there("TEST Anna"))
         tap("Speichern", last = true); saved("project", 0)
         assertEquals(5L, project(8).customerId)
+    }
+
+    /** The same kept input as if this version had written it under Kontor's mark [mark]. */
+    private fun keptUnder(mark: String, type: String, record: Long) {
+        val slot = Unfinished.list(app, type, record).single()
+        @Suppress("UNCHECKED_CAST")
+        val values = ObjectInputStream(slot.payload.inputStream()).use { it.readObject() } as java.util.TreeMap<String, ByteArray>
+        values["\u0000mark"] = serialized(mark)
+        Unfinished.remove(app, slot)
+        Unfinished.write(app, Unfinished.Slot(type, record, slot.savedAt, serialized(values)))
+    }
+    private fun serialized(v: Any) = ByteArrayOutputStream().also { o -> ObjectOutputStream(o).use { it.writeObject(v) } }.toByteArray()
+
+    private fun newProjects() = runBlocking { listOf(8L, 9L).mapNotNull { kontor.db.projectDao().getById(it) } }
+
+    @Test fun keptUnderTheSameMarkKeepsItsCustomer() {
+        keptUnder("A", "project", 0); kontor.mark = "A"
+        start(); tap("Neues Projekt"); compose.waitUntil(30_000) { there("Weiter bearbeiten") }
+        assertEquals(false, there("In Kontor wurde inzwischen"))
+        goOnAndSave(); saved("project", 0)
+        assertEquals(listOf<Long?>(5L), newProjects().map { it.customerId })
+    }
+
+    @Test fun aKeptNewProjectFromBeforeARestoreComesWithoutItsCustomer() {
+        keptUnder("A", "project", 0); kontor.mark = "B"; customerName = "TEST Berta"
+        start(); tap("Neues Projekt"); compose.waitUntil(30_000) { there("Weiter bearbeiten") }
+        assertEquals(true, there("In Kontor wurde inzwischen eine Sicherung wiederhergestellt"))
+        tap("Weiter bearbeiten"); compose.waitUntil(30_000) { there("Speichern") }
+        assertEquals(false, there("TEST Berta"))
+        tap("Speichern", last = true); saved("project", 0)
+        assertEquals(listOf<Long?>(null), newProjects().map { it.customerId })
+    }
+
+    @Test fun aKeptChangeFromBeforeARestoreTakesTheCustomerKontorHas() {
+        runBlocking { kontor.db.projectDao().upsert(project(7).copy(customerId = 5)) }
+        keptUnder("A", "project", 7); kontor.mark = "B"
+        start(); editProject("TEST Dach"); compose.waitUntil(30_000) { there("Weiter bearbeiten") }; goOnAndSave(); saved("project", 7)
+        assertEquals(false, asked())
+        assertEquals(5L, project(7).customerId)
+    }
+
+    @Test fun aKeptNewEntryFromBeforeARestoreComesWithoutItsProject() {
+        keptUnder("A", "timeentry", 0); kontor.mark = "B"
+        // From the start screen, so no page hands the form a project.
+        start(); compose.waitUntil(30_000) { there("TEST Dach") }
+        compose.onNode(hasContentDescription("Zeit erfassen")).performClick(); compose.waitUntil(30_000) { there("Weiter bearbeiten") }
+        assertEquals(true, there("In Kontor wurde inzwischen eine Sicherung wiederhergestellt"))
+        tap("Weiter bearbeiten"); compose.waitUntil(30_000) { there("TEST Dachrinne") }
+        tap("Speichern", last = true); idle()
+        assertEquals("not saved: the project has to be chosen again", 1, runBlocking { kontor.db.timeEntryDao().forProject(7) }.size)
+        assertEquals(1, Unfinished.list(app, "timeentry", 0).size)
     }
 
     /** Kontor restored: the numbers 7 and 8 are other records now (Zeiten keeps its unfinished input through that). */

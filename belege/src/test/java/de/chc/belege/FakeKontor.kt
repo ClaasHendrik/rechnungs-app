@@ -2,6 +2,7 @@ package de.chc.belege
 
 import android.os.Bundle
 import android.os.ParcelFileDescriptor
+import de.chc.verbund.KontorMark
 import androidx.room.Room
 import androidx.room.withTransaction
 import de.chc.rechnung.RechnungApp
@@ -29,6 +30,18 @@ class FakeKontor(private val app: RechnungApp) {
     @Volatile var storedAs: (String) -> String = { it }
     /** False = a Kontor from before the receipt was saved in one step. */
     @Volatile var knowsSave = true
+    /** As Kontor since 773: every answer carries it, a write from pages of another one is refused. Null = an older Kontor. */
+    @Volatile var mark: String? = null
+
+    private fun marked(method: String, arg: String?, extras: Bundle?, answer: () -> Bundle?): Bundle? {
+        val now = mark ?: return answer()
+        val sent = KontorMark.carry(extras)?.getString(KontorMark.KEY_MARK)
+        val op = if (method == C.DAO) JSONObject(arg!!).getString("op") else method
+        val writes = listOf("upsert", "save", "delete", "mark", "insert", "setStatus", "put", "addFile", "handback").any { it in op }
+        val b = if (writes && sent != null && sent != now) Bundle().apply { putBoolean(KontorMark.KEY_REFUSED, true) } else answer() ?: return null
+        b.putString(KontorMark.KEY_MARK, now)
+        return KontorMark.receive(b)
+    }
 
     private fun json(o: JSONObject) = Bundle().apply { putString(C.KEY_JSON, o.toString()) }
 
@@ -38,7 +51,7 @@ class FakeKontor(private val app: RechnungApp) {
         r.changes = { flow { emit(Unit); bus.collect { emit(Unit) } } }
         r.call = { method, arg, extras ->
             synchronized(requests) { requests += method }
-            when (method) {
+            marked(method, arg, extras) { when (method) {
                 C.DAO -> runBlocking {
                     val request = JSONObject(arg!!)
                     VerbundPaging.request(extras)?.let { BelegeDaoCalls.page(db.belegePageDao(), request, it) }
@@ -54,7 +67,7 @@ class FakeKontor(private val app: RechnungApp) {
                     ?: json(JSONObject().put("error", "fehlt"))
                 C.HANDBACK -> handback(JSONObject(arg!!))?.let { json(if (it.has("error")) it else JSONObject().put("ok", it)) }
                 else -> null
-            }
+            } }
         }
         return this
     }

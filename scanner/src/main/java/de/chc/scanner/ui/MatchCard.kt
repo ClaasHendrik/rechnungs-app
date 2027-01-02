@@ -16,6 +16,7 @@ import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -29,6 +30,7 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
+import de.chc.verbund.KontorMark
 import de.chc.scanner.core.Matching
 import de.chc.verbund.KontorKontakteContract as K
 import kotlinx.coroutines.Dispatchers
@@ -47,7 +49,21 @@ fun MatchCard(query: K.Query, matching: Matching, chosenId: Long?, onChoose: (Lo
     var candidates by remember { mutableStateOf<List<K.Candidate>?>(null) }
     var dismissed by remember { mutableStateOf(false) }
     var done by remember { mutableStateOf<String?>(null) }
-    LaunchedEffect(query) {
+    // Kontor restored a backup: the chosen contact's number may now be another's. Nothing was written; choose again.
+    var chooseAgain by remember { mutableStateOf(false) }
+    val stale by KontorMark.stale.collectAsState()
+    LaunchedEffect(stale) {
+        if (!stale) return@LaunchedEffect
+        // One call per action here, nothing reads and then writes: served again at once.
+        KontorMark.startAnew(); KontorMark.confirm()
+        if (chosenId != null) chooseAgain = true
+        candidates = null; dismissed = false; done = null
+        onChoose(null)
+    }
+    val restarts by KontorMark.restarts.collectAsState()
+    if (chooseAgain && chosenId == null) Text("In Kontor wurde eine Sicherung wiederhergestellt. Bitte wählen Sie den Kontakt neu aus.",
+        style = MaterialTheme.typography.bodyMedium)
+    LaunchedEffect(query, restarts) {
         delay(400) // typing: ask once the user pauses
         candidates = withContext(Dispatchers.IO) { runCatching { matching.match(query) }.getOrNull() }
     }

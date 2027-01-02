@@ -49,6 +49,7 @@ import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.viewmodel.compose.viewModel
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import de.chc.verbund.KontorMark
 import java.io.ByteArrayInputStream
 import java.io.ByteArrayOutputStream
 import java.io.DataInputStream
@@ -95,6 +96,16 @@ class DraftStore : ViewModel() {
     internal var recordId: Long = 0L
     /** The file this editor writes to; null until something was written or continued. */
     internal var file: String? = null
+    /** Which pages of the extra app this input belongs to ([KontorMark.restarts]), -1 until the editor is shown. */
+    internal var restart = -1
+    /**
+     * The kept input was made before a restore of Kontor and was continued without its record numbers. A form of a stored
+     * record takes them from the record and then says [linksTaken].
+     */
+    var linksDropped = false
+        private set
+    internal fun dropLinks() { linksDropped = true }
+    fun linksTaken() { linksDropped = false }
 
     /**
      * Snapshot of all named values as bytes (stable order). Every value is written on its own, so one that can't be stored
@@ -107,6 +118,8 @@ class DraftStore : ViewModel() {
             val v = values[key]
             map[key] = Unfinished.pack(v)?.let { Unfinished.bytes(it) } ?: if (Unfinished.isFormState(v)) Unfinished.NOT_KEPT else continue
         }
+        // The extra apps note which state of Kontor's data the record numbers in this input belong to.
+        if (restart >= 0) KontorMark.of(restart)?.let { m -> Unfinished.bytes(m)?.let { map[Unfinished.MARK] = it } }
         return Unfinished.bytes(map)
     }
 
@@ -116,7 +129,7 @@ class DraftStore : ViewModel() {
         if (baseline == null && !fromSlot) return // editor not loaded yet
         val now = snapshot() ?: return
         if (!fromSlot && Unfinished.sameInput(now, baseline)) { clearOwn(context); return }
-        if (Unfinished.sameInput(now, lastWritten)) return
+        if (Unfinished.sameInput(now, lastWritten) && Unfinished.markOf(now) == lastWritten?.let { Unfinished.markOf(it) }) return
         // What another visit has kept for this record is never overwritten: it was not offered here, e.g. as Kontor did not answer.
         Unfinished.setAsideOther(context, t, recordId, file, lastWritten, now)
         // No space left: the input is still on the screen, the next round tries again.
@@ -147,6 +160,7 @@ class DraftStore : ViewModel() {
     fun resetMemory() {
         values.clear(); named.clear(); restored = emptyMap()
         decided = false; fromSlot = false; baseline = null; lastWritten = null; file = null; savedSinceOpen = false
+        restart = -1; linksDropped = false
     }
 }
 
@@ -194,6 +208,7 @@ fun DraftScope(
     val store: DraftStore = viewModel(key = storeKey)
     val context = LocalContext.current.applicationContext
     if (persistAs != null) {
+        if (store.restart < 0) store.restart = KontorMark.restarts.value
         var decided by remember { mutableStateOf(store.decided) }
         var slots by remember { mutableStateOf(emptyList<Unfinished.Slot>()) }
         var at by remember { mutableStateOf(0) }
@@ -209,7 +224,13 @@ fun DraftScope(
                 slot = s,
                 onBack = onBack,
                 onContinue = {
-                    store.restored = Unfinished.unpackAll(s.payload).orEmpty(); store.fromSlot = true
+                    var kept = Unfinished.unpackAll(s.payload).orEmpty(); store.fromSlot = true
+                    val made = Unfinished.markOf(s.payload)
+                    val now = KontorMark.current()
+                    // Kontor has not answered yet: judged when it does.
+                    if (made != null && now == null) KontorMark.resume(made)
+                    if (made != null && now != null && made != now) { kept = kept.filterKeys { !Unfinished.isLink(s.type, it) }; store.dropLinks() }
+                    store.restored = kept
                     store.file = Unfinished.resume(context, s); store.lastWritten = s.payload
                     store.decided = true; decided = true
                 },
@@ -439,6 +460,30 @@ object Unfinished {
         }
     }
 
+    /** The key of the restore mark in a payload ([KontorMark]); not a value of the form. */
+    internal const val MARK = "\u0000mark"
+
+    /** The restore mark kept with the input, null if none was (Kontor's own forms, and input kept before 773). */
+    @Suppress("UNCHECKED_CAST")
+    fun markOf(payload: ByteArray): String? = runCatching {
+        ((readObject(payload) as Map<String, Any?>)[MARK] as? ByteArray)?.let { readObject(it) as? String }
+    }.getOrNull()
+
+    /** The values that hold the number of a record in Kontor, per form. */
+    private val LINKS = mapOf(
+        "project" to setOf("customerId", "offerId", "orderId"),
+        "timeentry" to setOf("project", "projectCreated", "productId"),
+    )
+
+    fun isLink(type: String, key: String): Boolean = nameOf(key) in LINKS[type].orEmpty()
+
+    /** True if continuing [slot] now leaves out record numbers that were chosen in it. */
+    fun losesLinks(slot: Slot): Boolean {
+        val made = markOf(slot.payload) ?: return false
+        val now = KontorMark.current() ?: return false
+        return made != now && unpackAll(slot.payload).orEmpty().any { (k, v) -> isLink(slot.type, k) && (v as? Array<*>)?.getOrNull(1) != null }
+    }
+
     /** Stands for a value that could not be written. */
     internal val NOT_KEPT = ByteArray(0)
 
@@ -459,6 +504,7 @@ object Unfinished {
     private fun values(payload: ByteArray): Values? = runCatching {
         val out = HashMap<String, Any?>(); val missing = HashSet<String>()
         for ((key, v) in readObject(payload) as Map<String, Any?>) {
+            if (key == MARK) continue
             if (v !is ByteArray) out[key] = v
             else runCatching { readObject(v) }.onSuccess { out[key] = it }.onFailure { missing += nameOf(key) }
         }
@@ -584,6 +630,11 @@ fun UnfinishedPrompt(slot: Unfinished.Slot, onBack: () -> Unit, onContinue: () -
                         style = MaterialTheme.typography.bodyLarge
                     )
                     remember(slot) { Unfinished.missingText(slot) }?.let { Text(it, style = MaterialTheme.typography.bodyLarge) }
+                    if (remember(slot) { Unfinished.losesLinks(slot) }) Text(
+                        "In Kontor wurde inzwischen eine Sicherung wiederhergestellt. Kunde, Projekt oder Artikel übernehmen wir deshalb " +
+                            "nicht aus Ihrer Eingabe – bitte prüfen Sie diese Felder.",
+                        style = MaterialTheme.typography.bodyLarge
+                    )
                     Button(onClick = onContinue, modifier = Modifier.fillMaxWidth()) { FitText("Weiter bearbeiten", fontWeight = FontWeight.Bold) }
                     OutlinedButton(
                         onClick = { confirm = true }, modifier = Modifier.fillMaxWidth(),
