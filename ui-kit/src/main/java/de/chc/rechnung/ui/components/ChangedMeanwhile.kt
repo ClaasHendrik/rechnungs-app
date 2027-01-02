@@ -1,17 +1,31 @@
 package de.chc.rechnung.ui.components
 
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.selection.selectableGroup
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.RadioButton
+import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.role
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.AnnotatedString
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
 
 /*
@@ -87,16 +101,21 @@ fun ChangedMeanwhileDialog(clashes: List<Clash>, onBack: () -> Unit, onAnswered:
         onDismissRequest = onBack,
         title = { Text("Inzwischen geändert") },
         text = {
-            Column(Modifier.heightIn(max = 460.dp).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(16.dp)) {
+            // No height of its own: the dialog gives the text all the room the screen has above the answers, and it scrolls.
+            Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(16.dp)) {
                 Text("Seit Sie das Formular geöffnet haben, wurde hier etwas geändert. Was soll gelten?", style = MaterialTheme.typography.bodyLarge)
                 clashes.forEach { clash ->
-                    Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                    Column(Modifier.fillMaxWidth().selectableGroup(), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                         Text(clash.label, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
-                        ChoiceRow(
-                            listOf(false, true), chosen[clash.key],
-                            { mine -> if (mine) "Ihre Eingabe: ${clash.entered.ifBlank { "leer" }}" else "Gespeichert: ${clash.stored.ifBlank { "leer" }}" },
-                            { chosen[clash.key] = it }, maxPerRow = 1
-                        )
+                        val stored = clash.stored.ifBlank { "leer" }
+                        val entered = clash.entered.ifBlank { "leer" }
+                        if (stored == entered) Text(SAME_TO_READ, style = MaterialTheme.typography.bodyMedium)
+                        val totals = listOf(stored, entered).map(::total)
+                        // The two totals side by side, before the long lists: what differs in money is seen without scrolling.
+                        if (totals.all { it != null } && totals[0] != totals[1]) Text("Gesamtbetrag: gespeichert ${totals[0]}, Ihre ${totals[1]}", style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Bold)
+                        if (stored != entered && ('\n' in stored || '\n' in entered)) Text("≠ steht so nicht in der anderen Fassung", style = MaterialTheme.typography.bodySmall)
+                        VersionCard(versionText("Gespeichert: ", stored, entered), chosen[clash.key] == false) { chosen[clash.key] = false }
+                        VersionCard(versionText("Ihre Eingabe: ", entered, stored), chosen[clash.key] == true) { chosen[clash.key] = true }
                     }
                 }
             }
@@ -109,4 +128,45 @@ fun ChangedMeanwhileDialog(clashes: List<Clash>, onBack: () -> Unit, onAnswered:
         },
         dismissButton = { TextButton(onClick = onBack) { Text("Zurück zum Formular") } }
     )
+}
+
+private const val SAME_TO_READ = "Beide Fassungen sehen hier gleich aus, unterscheiden sich aber in einer Angabe, die hier nicht gezeigt wird."
+
+private fun total(version: String) = version.lines().lastOrNull { it.startsWith("Gesamt: ") }?.removePrefix("Gesamt: ")
+
+/**
+ * One version as the user reads it, every line of it. Of several lines, those the [other] version does not have are marked with a
+ * sign and in bold; discount and total stand first, so that they are not behind a long list.
+ */
+private fun versionText(start: String, version: String, other: String): AnnotatedString {
+    val lines = version.lines()
+    if (lines.size == 1 && '\n' !in other) return AnnotatedString(start + version)
+    val left = other.lines().groupingBy { it }.eachCount().toMutableMap()
+    val (sums, rest) = lines.partition { it.startsWith("Rabatt: ") || it.startsWith("Gesamt: ") }
+    return buildAnnotatedString {
+        append(start)
+        (sums + rest).forEach { line ->
+            val n = left[line] ?: 0
+            if (n > 0) { left[line] = n - 1; append("\n•  $line") }
+            else withStyle(SpanStyle(fontWeight = FontWeight.Bold)) { append("\n≠  $line") }
+        }
+    }
+}
+
+/** A full-width choice that wraps whatever is in it; to screen readers and tests a radio button like the choice rows. */
+@Composable
+private fun VersionCard(text: AnnotatedString, selected: Boolean, onClick: () -> Unit) {
+    val shape = RoundedCornerShape(8.dp)
+    Surface(
+        selected = selected, onClick = onClick, shape = shape,
+        color = if (selected) MaterialTheme.colorScheme.secondaryContainer else Color.Transparent,
+        contentColor = if (selected) MaterialTheme.colorScheme.onSecondaryContainer else MaterialTheme.colorScheme.onSurface,
+        border = BorderStroke(if (selected) 2.5.dp else 1.5.dp, if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outline),
+        modifier = Modifier.fillMaxWidth().focusFrame(shape).semantics { role = Role.RadioButton }
+    ) {
+        Row(Modifier.padding(12.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            RadioButton(selected = selected, onClick = null)
+            Text(text, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(1f))
+        }
+    }
 }
