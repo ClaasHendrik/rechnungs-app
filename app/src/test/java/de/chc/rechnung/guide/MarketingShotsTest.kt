@@ -61,13 +61,13 @@ object MarketingSeed {
      * Five finalized invoices 2027-001 … 2027-005 (two paid, one partly paid, two open)
      * and one draft. Returns the ids by label.
      */
-    suspend fun base(app: RechnungApp): Map<String, Long> {
+    suspend fun base(app: RechnungApp, prefix: String = "", date: (Int) -> LocalDate = ::d): Map<String, Long> {
         GuideSeed.base(app)
         val db = app.database
-        app.settingsRepository.save(COMPANY)
+        app.settingsRepository.save(COMPANY.copy(businessName = prefix + COMPANY.businessName))
         app.settingsRepository.saveConsent(LegalTexts.VERSION)
         db.customerDao().getAll().forEach { db.customerDao().delete(it) }
-        val ids = CUSTOMERS.associate { it.name to db.customerDao().upsert(it) }
+        val ids = CUSTOMERS.associate { it.name to db.customerDao().upsert(it.copy(name = prefix + it.name)) }
         val products = db.productDao().observeAll().first()
         fun p(wood: String, quality: String, delivery: String) =
             products.first { it.name.startsWith("$wood · $quality") && it.name.endsWith(delivery) }
@@ -75,8 +75,8 @@ object MarketingSeed {
 
         suspend fun invoice(customer: String, day: Int, vararg lines: Pair<de.chc.rechnung.data.Product, Double>, cash: Boolean = false): Long {
             val inv = Invoice(
-                customerId = ids.getValue(customer), templateId = template.id, invoiceDate = d(day), performanceDate = d(day),
-                firstDueDate = d(day).plusDays(14), paymentType = if (cash) de.chc.rechnung.data.PaymentType.CASH else de.chc.rechnung.data.PaymentType.TRANSFER,
+                customerId = ids.getValue(customer), templateId = template.id, invoiceDate = date(day), performanceDate = date(day),
+                firstDueDate = date(day).plusDays(14), paymentType = if (cash) de.chc.rechnung.data.PaymentType.CASH else de.chc.rechnung.data.PaymentType.TRANSFER,
                 kleinunternehmerAtIssue = true
             )
             val items = lines.mapIndexed { i, (prod, qty) ->
@@ -93,18 +93,18 @@ object MarketingSeed {
         out["003"] = invoice("Hofgut Seebach", 12, p("Buche", ofen, "Lieferung") to 6.0, p("Eiche", ofen, "Lieferung") to 2.0, p("Birke", ofen, "Lieferung") to 1.0)
         out["004"] = invoice("Pension Waldblick", 15, p("Buche", ofen, "Lieferung") to 8.0, p("Esche", ofen, "Lieferung") to 2.0)
         out["005"] = invoice("Familie Brenner", 19, p("Eiche", ofen, "Abholung") to 2.0, p("Buche", ofen, "Abholung") to 1.0)
-        listOf("001" to 5, "002" to 8, "003" to 12, "004" to 15, "005" to 19).forEach { (k, day) -> app.invoiceRepository.finalize(out.getValue(k), d(day)) }
+        listOf("001" to 5, "002" to 8, "003" to 12, "004" to 15, "005" to 19).forEach { (k, day) -> app.invoiceRepository.finalize(out.getValue(k), date(day)) }
         // Payments: 001 paid cash, 002 paid by transfer, 005 one payment just recorded (rest open), 003/004 open.
         fun gross(id: Long) = runBlocking {
             val w = app.invoiceRepository.getInvoiceWithLineItems(id)!!
             de.chc.rechnung.domain.TaxCalculator.totalsFor(w.invoice, w.lineItems).grossTotal.toDouble()
         }
-        app.invoiceRepository.addPayment(out.getValue("001"), gross(out.getValue("001")), d(5), "bar")
-        app.invoiceRepository.addPayment(out.getValue("002"), gross(out.getValue("002")), d(14), "Überweisung")
-        app.invoiceRepository.addPayment(out.getValue("005"), 150.0, d(21), "bar, Anzahlung")
+        app.invoiceRepository.addPayment(out.getValue("001"), gross(out.getValue("001")), date(5), "bar")
+        app.invoiceRepository.addPayment(out.getValue("002"), gross(out.getValue("002")), date(14), "Überweisung")
+        app.invoiceRepository.addPayment(out.getValue("005"), 150.0, date(21), "bar, Anzahlung")
         // Draft with three positions from the price list.
         out["draft"] = invoice("Schreinerei Ott", 21, p("Buche", ofen, "Lieferung") to 4.0, p("Eiche", ofen, "Lieferung") to 2.0, p("Fichte/Kiefer", ofen, "Lieferung") to 3.0)
-        app.invoiceRepository.saveDraft(app.invoiceRepository.getInvoiceWithLineItems(out.getValue("draft"))!!.invoice.copy(invoiceDate = d(21), performanceDate = d(21)),
+        app.invoiceRepository.saveDraft(app.invoiceRepository.getInvoiceWithLineItems(out.getValue("draft"))!!.invoice.copy(invoiceDate = date(21), performanceDate = date(21)),
             app.invoiceRepository.getInvoiceWithLineItems(out.getValue("draft"))!!.lineItems.map { it.copy(id = 0) })
         return out
     }
