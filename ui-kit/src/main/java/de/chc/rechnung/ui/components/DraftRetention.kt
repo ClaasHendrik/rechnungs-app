@@ -75,7 +75,7 @@ import java.time.format.DateTimeFormatter
  * from what the editor loaded ([DraftBaseline]), every 2 s while open, when the app goes to the background and when
  * the editor closes. Saving/finishing/deleting calls [rememberDraftDiscard] and the file goes away. When the same form
  * (same type, same record; 0 = a new one) is opened again, [UnfinishedPrompt] offers „Weiter bearbeiten“ or
- * „Neu beginnen“ / „Änderungen verwerfen“ (loud red, rule 7). Not part of the backup: it is a scratch pad.
+ * „Neu beginnen“ / „Änderungen verwerfen“ (loud red, rule 7). Kontor's backup contains these files, and a restore brings them back.
  *
  * Outside a [DraftScope] (e.g. an editor inside the tablet two-pane layout without a scope) [retain] is a plain `remember`.
  */
@@ -467,6 +467,9 @@ object Unfinished {
 
     /** The values of a payload that can be read; null if none can (e.g. written by an older app version with other classes). */
     fun unpackAll(payload: ByteArray): Map<String, Any?>? = values(payload)?.all
+
+    /** What was entered for [name] in [slot] (the last part of the `id` given to [retain]); null if it isn't there or can't be read. */
+    fun entered(slot: Slot, name: String): Any? = values(slot.payload)?.value(name)
 
     /** Names of the values missing in [slot], because they could not be written or read; null if nothing can be read. */
     fun missing(slot: Slot): Set<String>? = values(slot.payload)?.missing

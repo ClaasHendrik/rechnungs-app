@@ -3653,3 +3653,6 @@ Not covered: installing over the old app on a real device, restoring an old back
 - **No answer from Kontor** while ignoring a payment or deleting practice receipts in the Belege app: a sentence instead of a closed app.
 - **Tests:** three test classes depended on the date or on the way they waited (numbers with 2026, no projection before 14 January).
   Tests of saving hours now keep the screen running while they wait, as the save asks Kontor for the project first.
+- **A5, built:** the preview of „Alle Preise ändern“ says for how many articles a price was typed and not saved („Bei 2 Artikeln haben Sie
+  einen Preis eingegeben und noch nicht gespeichert.“). It counts only articles the change is about, and only if the typed price differs
+  from the one the form was opened with. It stops nothing; on return the form asks as before.
