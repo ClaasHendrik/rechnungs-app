@@ -164,6 +164,7 @@ class InvoiceRepository(
             val current = db.invoiceDao().getById(invoiceId) ?: error("Invoice $invoiceId not found")
             // Issued already (a second tap, or from another page): that invoice comes back as it is, never a second number.
             if (current.status != InvoiceStatus.DRAFT) { again = true; return@withTransaction current }
+            settings.requireConfirmed()
             val customer = db.customerDao().getById(current.customerId)
             check(!customer?.customerNumber.isNullOrBlank()) { "Customer number missing" }
             // M3 (pre-launch audit): § 14 Abs. 4 UStG mandatory invoice content - refuse rather
@@ -241,6 +242,22 @@ class InvoiceRepository(
         return finalized
     }
 
+    /**
+     * 773: after lost settings. Numbering goes on above the highest number in the database by itself; only the device's
+     * series lives in the settings, so it is taken from the newest document, before the user confirms the settings.
+     */
+    suspend fun recoverSeries() {
+        val settings = settingsRepo.settingsFlow.first()
+        if (settings.toConfirm && settings.numberSeriesCode.isBlank()) latestSeries()?.takeIf { it.isNotBlank() }?.let { settingsRepo.setNumberSeries(it) }
+    }
+
+    /** The number series of the newest numbered invoice, offer or delivery note; null while there is none. */
+    suspend fun latestSeries(): String? = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { db.openHelper.readableDatabase.query(
+        "SELECT series FROM (SELECT numberSeries AS series, 0 AS rank, invoiceDate AS day, id FROM invoices WHERE invoiceSeq IS NOT NULL " +
+            "UNION ALL SELECT numberSeries, 1, offerDate, id FROM offers WHERE offerSeq IS NOT NULL " +
+            "UNION ALL SELECT deliveryNoteSeries, 2, 0, id FROM orders WHERE deliveryNoteSeq IS NOT NULL) ORDER BY rank, day DESC, id DESC LIMIT 1"
+    ).use { if (it.moveToFirst()) it.getString(0) else null } }
+
     /** The number the next finalize on [today] would assign (same rule as [finalize], nothing reserved). */
     suspend fun previewNextNumber(today: LocalDate = LocalDate.now()): String {
         val settings = settingsRepo.settingsFlow.first()
@@ -262,6 +279,7 @@ class InvoiceRepository(
      */
     suspend fun cancelWithStornoInvoice(invoiceId: Long, today: LocalDate = LocalDate.now()): Long {
         val settings = settingsRepo.settingsFlow.first()
+        settings.requireConfirmed()
         val year = today.year
         val series = settings.numberSeriesCode
         val floor = settings.sequenceFloorFor(year)

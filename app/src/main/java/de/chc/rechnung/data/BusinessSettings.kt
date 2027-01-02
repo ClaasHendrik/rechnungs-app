@@ -5,7 +5,6 @@ import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
-import androidx.datastore.preferences.preferencesDataStore
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.doublePreferencesKey
 import androidx.datastore.preferences.core.floatPreferencesKey
@@ -17,7 +16,8 @@ import kotlinx.coroutines.flow.map
 import org.json.JSONArray
 import org.json.JSONObject
 
-private val Context.dataStore by preferencesDataStore(name = "business_settings")
+private val Context.dataStore by checkedPreferences("business_settings",
+    de.chc.rechnung.ui.components.DamagedFiles.SETTINGS_RESTORED, de.chc.rechnung.ui.components.DamagedFiles.SETTINGS_LOST)
 
 /**
  * The business's own master data: who is issuing the invoice, whether the
@@ -110,12 +110,20 @@ data class BusinessSettings(
     /** Angebote: default "gültig bis" distance in days, and default intro/closing text of a new offer. */
     val offerValidityDays: Int = DEFAULT_OFFER_VALIDITY_DAYS,
     val offerIntroText: String = DEFAULT_OFFER_INTRO_TEXT,
-    val offerClosingText: String = DEFAULT_OFFER_CLOSING_TEXT
+    val offerClosingText: String = DEFAULT_OFFER_CLOSING_TEXT,
+    /** 773: the settings were lost and „Firmendaten & Steuer“ has not been saved since (see CheckedPreferences). */
+    val toConfirm: Boolean = false
 ) {
+    /** 773: nothing is numbered with settings the user has not seen. Every path that gives a document a number asks first. */
+    fun requireConfirmed() {
+        if (toConfirm) throw de.chc.rechnung.ui.components.Refusal(CONFIRM_FIRST)
+    }
+
     /** "Waldweg 1" for printing. */
     val streetLine: String get() = de.chc.rechnung.domain.Address.streetLine(street, houseNumber)
 
     companion object {
+        const val CONFIRM_FIRST = "Ihre Einstellungen waren beschädigt: Bitte prüfen und speichern Sie zuerst „Mehr → Firmendaten & Steuer“."
         const val DEFAULT_INTRO_TEXT = "Für geliefertes Holz berechne ich Ihnen wie folgt:"
         const val DEFAULT_CLOSING_TEXT = "Danke für Ihren Auftrag.\nWir hoffen, Sie auch weiterhin als Kunden begrüßen zu dürfen."
         const val DEFAULT_CONFIRMATION_TEXT = "Betrag erhalten. / Lieferung erhalten."
@@ -249,7 +257,8 @@ class BusinessSettingsRepository(private val context: Context) {
             confirmationText = prefs[Keys.confirmationText] ?: BusinessSettings.DEFAULT_CONFIRMATION_TEXT,
             offerValidityDays = prefs[Keys.offerValidityDays] ?: BusinessSettings.DEFAULT_OFFER_VALIDITY_DAYS,
             offerIntroText = (prefs[Keys.offerIntroText] ?: BusinessSettings.DEFAULT_OFFER_INTRO_TEXT).let { if (it == BusinessSettings.OLD_OFFER_INTRO_TEXT) BusinessSettings.DEFAULT_OFFER_INTRO_TEXT else it },
-            offerClosingText = prefs[Keys.offerClosingText] ?: BusinessSettings.DEFAULT_OFFER_CLOSING_TEXT
+            offerClosingText = prefs[Keys.offerClosingText] ?: BusinessSettings.DEFAULT_OFFER_CLOSING_TEXT,
+            toConfirm = prefs[CheckedPreferences.TO_CONFIRM] == true
         )
     }
 
@@ -450,6 +459,11 @@ class BusinessSettingsRepository(private val context: Context) {
     }
 
     /** 727 (review M2): puts this device's number series back after a restore. */
+    /** „Firmendaten & Steuer“ was saved after the settings were lost (773): documents may be numbered again. */
+    suspend fun confirmBusinessData() {
+        context.dataStore.edit { it.remove(CheckedPreferences.TO_CONFIRM) }
+    }
+
     suspend fun setNumberSeries(code: String) {
         context.dataStore.edit { prefs -> prefs[Keys.numberSeriesCode] = code }
     }

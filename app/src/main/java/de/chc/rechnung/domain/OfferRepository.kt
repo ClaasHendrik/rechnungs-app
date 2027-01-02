@@ -177,6 +177,7 @@ class OfferRepository(
      */
     suspend fun finalize(offerId: Long, today: LocalDate = LocalDate.now()): Offer {
         val settings = settingsRepo.settingsFlow.first()
+        settings.requireConfirmed()
         val series = settings.numberSeriesCode
         return db.withTransaction {
             val current = db.offerDao().getWithLineItems(offerId) ?: error("Offer $offerId not found")

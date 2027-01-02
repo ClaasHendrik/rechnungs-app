@@ -70,7 +70,8 @@ object BackupService {
         else "${((bytes + 1023) / 1024).coerceAtMost(1023)} kB"
 
     /** Top-level entries of filesDir that are never part of a backup. */
-    private val SKIP_TOP_LEVEL = setOf("datastore", LOCAL_DIR, STAGING_DIR, PcExport.CACHE_DIR, "profileInstalled", "profileinstaller_profileWrittenFor_lastUpdateTime.dat")
+    // 773: „damaged“ holds set-aside files: never in a backup, never touched by a restore.
+    private val SKIP_TOP_LEVEL = setOf("datastore", "damaged", LOCAL_DIR, STAGING_DIR, PcExport.CACHE_DIR, "profileInstalled", "profileinstaller_profileWrittenFor_lastUpdateTime.dat")
 
     private val mutex = Mutex()
     private val nameFmt = DateTimeFormatter.ofPattern("yyyy-MM-dd_HHmm")
@@ -531,12 +532,14 @@ object BackupService {
             val wasLive = app.settingsRepository.isMarked(de.chc.rechnung.domain.PracticeData.ECHTSTART_FLAG)
             // 727 (review M2): the number series belongs to this device, like the device id – never taken from a backup.
             // Otherwise a second device restoring the main device's backup would issue the main device's numbers twice.
-            val seriesBefore = app.settingsRepository.settingsFlow.first().numberSeriesCode
+            // 773: after lost settings this device's series is not known from them: the database tells it, else the backup's stays.
+            val before = app.settingsRepository.settingsFlow.first()
+            val seriesBefore = if (!before.toConfirm) before.numberSeriesCode else app.invoiceRepository.latestSeries()
             // Ours are kept until the end, so they can be put back like the files.
             File(work, "$SETTINGS.part").let { it.writeText(app.settingsRepository.exportRaw().toString()); check(it.renameTo(File(work, SETTINGS))) }
             app.settingsRepository.importRaw(JSONObject(contents.settingsJson))
             val seriesInBackup = app.settingsRepository.settingsFlow.first().numberSeriesCode
-            if (seriesInBackup != seriesBefore) {
+            if (seriesBefore != null && seriesInBackup != seriesBefore) {
                 app.settingsRepository.setNumberSeries(seriesBefore)
                 // The backup's counter belongs to the other series: keep this device's own.
                 app.settingsRepository.resetCounter()

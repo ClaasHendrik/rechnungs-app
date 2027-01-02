@@ -395,8 +395,9 @@ fun InvoicePreviewScreen(
             onConfirm = {
                 showStornoDialog = false
                 scope.launch {
-                    val stornoId = runCatching { app.invoiceRepository.cancelWithStornoInvoice(invoiceId) }.getOrNull()
-                    if (stornoId != null) onOpenInvoice(stornoId) else snackbarHostState.showSnackbar("Stornieren fehlgeschlagen.")
+                    val storno = runCatching { app.invoiceRepository.cancelWithStornoInvoice(invoiceId) }
+                    storno.getOrNull()?.let { onOpenInvoice(it) }
+                        ?: snackbarHostState.showSnackbar(de.chc.rechnung.ui.components.ownReason(storno.exceptionOrNull()) ?: "Stornieren fehlgeschlagen.")
                 }
             }
         ) {

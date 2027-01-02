@@ -74,7 +74,7 @@ object Einkauf {
      * has arrived is kept from Kontor's own rows: only [receive] changes it, never a save (the form does not send it, and
      * a form opened earlier could only bring an old value). So a line with goods cannot be dropped either.
      */
-    suspend fun saveOrder(db: AppDatabase, order: PurchaseOrder, lines: List<PurchaseOrderLine>, now: Long = System.currentTimeMillis()): PurchaseOrder =
+    suspend fun saveOrder(db: AppDatabase, order: PurchaseOrder, lines: List<PurchaseOrderLine>, now: Long = System.currentTimeMillis(), toConfirm: Boolean = false): PurchaseOrder =
         db.withTransaction {
             val dao = db.einkaufDao()
             val stored = if (order.id > 0) {
@@ -82,6 +82,8 @@ object Einkauf {
                 // Number, year and sequence never change once given.
                 order.copy(number = old.number, year = old.year, seq = old.seq, status = old.status, createdAt = old.createdAt, updatedAt = now)
             } else {
+                // 773: after lost settings nothing gets a number until they are confirmed.
+                if (toConfirm) throw NotPossible(de.chc.rechnung.data.BusinessSettings.CONFIRM_FIRST)
                 val year = order.orderDate.year
                 val (seq, number) = nextOrderNumber(db, year)
                 order.copy(number = number, year = year, seq = seq, createdAt = now, updatedAt = now)

@@ -83,6 +83,8 @@ fun SettingsScreen(
         }
         base = settings
     }
+    // 773: after lost settings the number series comes back from the documents, so it is on the page before it is saved.
+    LaunchedEffect(settings.toConfirm) { if (settings.toConfirm) app.invoiceRepository.recoverSeries() }
     var tab by rememberSaveable { mutableIntStateOf(initialTab) }
     var savedJustNow by retain(id = "SettingsScreen.SettingsScreen.savedJustNow") { mutableStateOf(false) }
     var showPracticeDialog by retain(id = "SettingsScreen.SettingsScreen.showPracticeDialog") { mutableStateOf(false) }
@@ -134,6 +136,8 @@ fun SettingsScreen(
             app.settingsRepository.save(toSave.copy(phone = V.internationalPhone(toSave.phone, toSave.country),
                 postalConfirmed = de.chc.rechnung.ui.components.PostalCheck.toStore(toSave.country, toSave.postalCode, toSave.city, toSave.postalConfirmed), noHouseNumber = toSave.noHouseNumber && toSave.houseNumber.isBlank(),
                 invoiceNumberFormat = latest.invoiceNumberFormat, offerNumberFormat = latest.offerNumberFormat, deliveryNoteNumberFormat = latest.deliveryNoteNumberFormat))
+            // 773: after lost settings this save is the confirmation that lets documents be numbered again.
+            app.settingsRepository.confirmBusinessData()
             savedJustNow = true
             if (onCompleteReturn != null && settingsChecks().all { it.ok }) onCompleteReturn()
         }

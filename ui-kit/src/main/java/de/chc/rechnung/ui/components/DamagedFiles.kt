@@ -8,6 +8,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -23,12 +24,37 @@ import java.io.File
  * happened to unfinished input. The file is kept in `files/damaged`, and the user is told once. [setAside] runs first in
  * every app's Application.onCreate.
  *
- * Covered: SharedPreferences and the unfinished input. Not covered: the DataStore settings files (they hold values an
- * invoice is calculated with, so their repair is a decision of its own) and the database.
+ * Covered here: SharedPreferences and the unfinished input. The settings files have a second copy of their own
+ * (CheckedPreferences), which reports through [keep] and [tell]. The database is not touched.
  */
 object DamagedFiles {
     private const val FOLDER = "damaged"
     private const val PENDING = "to-tell"
+    const val SETTINGS_RESTORED = "settings.restored"
+    const val SETTINGS_LOST = "settings.lost"
+    const val APP_SETTINGS_RESTORED = "app-settings.restored"
+    const val APP_SETTINGS_LOST = "app-settings.lost"
+
+    /** Counts up with everything to be told, so a notice already on screen looks again. */
+    private var news by mutableIntStateOf(0)
+
+    /** Keeps a copy of [file] in files/damaged; the file itself stays where it is. */
+    fun keep(context: Context, file: File) {
+        runCatching { if (file.exists()) file.copyTo(free(context, file.name)) }
+    }
+
+    /** Notes something the user is to be told, once. */
+    fun tell(context: Context, what: String) {
+        runCatching { File(folder(context).apply { mkdirs() }, PENDING).appendText(what + "\n") }
+        news++
+    }
+
+    /** A name in files/damaged that no kept file has yet. */
+    private fun free(context: Context, name: String): File {
+        val folder = folder(context).apply { mkdirs() }
+        val at = System.currentTimeMillis()
+        return generateSequence(0) { it + 1 }.map { File(folder, if (it == 0) "$at-$name" else "$at-$it-$name") }.first { !it.exists() }
+    }
 
     fun setAside(context: Context) {
         runCatching {
@@ -38,10 +64,7 @@ object DamagedFiles {
                 prefs.filter { it.name.endsWith(".xml") && !readablePrefs(File(it.path + ".bak")) && !readablePrefs(it) } +
                 File(context.filesDir, "unfinished").listFiles().orEmpty().filter { !it.name.endsWith(".tmp") && !Unfinished.isReadable(it) }
             if (bad.isEmpty()) return
-            val folder = folder(context).apply { mkdirs() }
-            for (file in bad) {
-                if (file.renameTo(File(folder, "${System.currentTimeMillis()}-${file.name}"))) File(folder, PENDING).appendText(file.name + "\n")
-            }
+            for (file in bad) if (file.renameTo(free(context, file.name))) tell(context, file.name)
         }
     }
 
@@ -53,6 +76,15 @@ object DamagedFiles {
 
     /** One sentence: what happened and what to check. */
     fun message(names: List<String>): String = when {
+        SETTINGS_LOST in names ->
+            "Ihre Einstellungen waren beschädigt und ließen sich nicht wiederherstellen: Bitte prüfen und speichern Sie " +
+                "„Mehr → Firmendaten & Steuer“ (auch die Rechnungsnummer), bevor Sie das nächste Dokument abschließen."
+        SETTINGS_RESTORED in names ->
+            "Ihre Einstellungen waren beschädigt, deshalb gelten jetzt die zuletzt gesicherten: Bitte prüfen Sie kurz „Mehr → Firmendaten & Steuer“."
+        APP_SETTINGS_LOST in names ->
+            "Die Einstellungen dieser App waren beschädigt, deshalb gilt wieder die Grundeinstellung: Bitte prüfen Sie kurz, ob alles so aussieht wie gewohnt."
+        APP_SETTINGS_RESTORED in names ->
+            "Die Einstellungen dieser App waren beschädigt und wurden wiederhergestellt: Bitte prüfen Sie kurz, ob alles so aussieht wie gewohnt."
         names.any { it.startsWith("backup_config.") } ->
             "Eine Einstellungsdatei war beschädigt: Bitte prüfen Sie, ob Ihre Datensicherung noch eingerichtet ist."
         names.any { it.startsWith("verbund.") } ->
@@ -86,7 +118,7 @@ object DamagedFiles {
     @Composable
     fun Notice() {
         val context = LocalContext.current
-        var names by remember { mutableStateOf(pending(context)) }
+        var names by remember(news) { mutableStateOf(pending(context)) }
         if (names.isEmpty()) return
         val close = { told(context); names = emptyList() }
         AlertDialog(

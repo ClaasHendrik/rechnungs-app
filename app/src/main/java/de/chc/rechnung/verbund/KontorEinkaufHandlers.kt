@@ -1,5 +1,6 @@
 package de.chc.rechnung.verbund
 
+import kotlinx.coroutines.flow.first
 import org.json.JSONObject
 import android.os.Bundle
 import android.os.ParcelFileDescriptor
@@ -278,7 +279,7 @@ object KontorEinkaufHandlers {
             id = o.id, number = "", year = 0, seq = 0, supplierId = o.supplierId, orderDate = date(o.orderDate, "Das Bestelldatum"),
             expectedDate = o.expectedDate?.let { runCatching { LocalDate.parse(it) }.getOrNull() },
             status = old?.status ?: PurchaseOrderStatus.BESTELLT, notes = o.notes,
-        ), lines)
+        ), lines, toConfirm = app.settingsRepository.settingsFlow.first().toConfirm)
         return order(app, stored)
     }
 

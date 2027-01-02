@@ -1,5 +1,6 @@
 package de.chc.rechnung
 
+import kotlinx.coroutines.flow.first
 import android.app.Application
 import de.chc.rechnung.data.AppDatabase
 import de.chc.rechnung.data.BusinessSettingsRepository
@@ -52,7 +53,8 @@ class RechnungApp : Application(), de.chc.rechnung.ui.theme.UiChoiceSource {
         onCancelled = { id -> de.chc.rechnung.zeiten.Zeiten.releaseCancelledInvoice(this, id) }
     )
     val orderRepository: OrderRepository get() = OrderRepository(database, InvoiceFromOrderCreator(invoiceRepository), de.chc.rechnung.domain.InvoiceDraftDiscarder(invoiceRepository, database),
-        de.chc.rechnung.zeiten.OrderProjectMove(database) { de.chc.rechnung.verbund.ZeitenMoved.movedAt(this) > 0L })
+        de.chc.rechnung.zeiten.OrderProjectMove(database) { de.chc.rechnung.verbund.ZeitenMoved.movedAt(this) > 0L },
+        mayNumber = { settingsRepository.settingsFlow.first().requireConfirmed() })
     val offerRepository: OfferRepository get() = OfferRepository(database, settingsRepository, InvoiceFromOfferCreator(invoiceRepository),
         de.chc.rechnung.domain.OrderFromOfferCreator(orderRepository, database),
         de.chc.rechnung.zeiten.OfferProjectToOrderLink(database) { de.chc.rechnung.verbund.ZeitenMoved.movedAt(this) > 0L })

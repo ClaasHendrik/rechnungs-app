@@ -4,11 +4,11 @@ import android.content.Context
 import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.stringPreferencesKey
-import androidx.datastore.preferences.preferencesDataStore
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
 
-private val Context.belegeStore by preferencesDataStore(name = "belege_settings")
+private val Context.belegeStore by de.chc.rechnung.data.checkedPreferences("belege_settings",
+    de.chc.rechnung.ui.components.DamagedFiles.APP_SETTINGS_RESTORED, de.chc.rechnung.ui.components.DamagedFiles.APP_SETTINGS_LOST)
 
 /**
  * The few settings the shared code asks the app for (same member names as Kontor's SettingsRepository):

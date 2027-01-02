@@ -32,6 +32,8 @@ val syncKontorShared by tasks.registering(Sync::class) {
             "de/chc/rechnung/zeiten/**",
             "de/chc/rechnung/ui/AppAccess.kt",
             "de/chc/rechnung/data/Enums.kt",
+            // 773: the settings file with its checked second copy.
+            "de/chc/rechnung/data/CheckedPreferences.kt",
             "de/chc/rechnung/data/InBlocks.kt",
             "de/chc/rechnung/domain/Amounts.kt",
             "de/chc/rechnung/domain/Address.kt",

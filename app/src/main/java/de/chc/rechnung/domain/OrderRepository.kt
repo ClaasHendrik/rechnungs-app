@@ -146,7 +146,9 @@ class OrderRepository(
     private val db: AppDatabase,
     private val draftInvoiceFromOrder: DraftInvoiceFromOrder,
     private val draftInvoiceDiscard: DraftInvoiceDiscard = DraftInvoiceDiscard { false },
-    private val moveOrderProject: MoveOrderProject = MoveOrderProject { _, _ -> }
+    private val moveOrderProject: MoveOrderProject = MoveOrderProject { _, _ -> },
+    /** 773: throws if no number may be given at the moment (the settings were lost and not yet confirmed). */
+    private val mayNumber: suspend () -> Unit = {}
 ) {
     fun observeOrders(): Flow<List<Order>> = db.orderDao().observeAll()
 
@@ -279,6 +281,7 @@ class OrderRepository(
         orderId: Long, series: String, today: java.time.LocalDate = java.time.LocalDate.now(),
         format: NumberFormat = NumberFormat.DELIVERY_NOTE_DEFAULT,
     ): String = db.withTransaction {
+        if (db.orderDao().getById(orderId)?.deliveryNoteNumber == null) mayNumber()
         val order = db.orderDao().getById(orderId) ?: error("Order $orderId not found")
         order.deliveryNoteNumber?.let { return@withTransaction it }
         val (seq, number) = NumberFormats.firstFree(format, today.year,
