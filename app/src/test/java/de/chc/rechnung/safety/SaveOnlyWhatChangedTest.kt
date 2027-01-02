@@ -98,7 +98,7 @@ class SaveOnlyWhatChangedTest {
     }
     /** Left, price raised, opened again: the question comes, going back writes nothing, the answer is stored. */
     @Test fun formAsksAfterComingBack() {
-        val id = article(); open(id, 1); type("Preis netto (€)", "80,00"); visit = null; compose.waitForIdle()
+        val id = article(); open(id, 1); type("Preis je Einheit (€) – ohne USt (§ 19 UStG)", "80,00"); visit = null; compose.waitForIdle()
         raise(id, 95.0); open(id, 2); wait("Weiter bearbeiten"); tap("Weiter bearbeiten"); wait("Speichern"); tap("Speichern")
         wait("Inzwischen geändert")
         compose.onAllNodes(hasText("Speichern")).let { it[it.fetchSemanticsNodes().size - 1].assertIsNotEnabled() }

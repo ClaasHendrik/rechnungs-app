@@ -3671,3 +3671,10 @@ Not covered: installing over the old app on a real device, restoring an old back
 - Older than 773: with the form „Zeit erfassen“ open and its project deleted elsewhere, Kontor closed at „Speichern“; the Zeiten app asked to
   try again, which never helped. Both now say „Dieses Projekt wurde inzwischen gelöscht. Bitte wählen Sie ein anderes Projekt. Ihre Eingaben
   stehen noch hier.“ Found by the second check. Nothing was ever stored wrongly.
+
+### 02.01.2027 · 773: article price of a Kleinunternehmer
+- Until 772 (also in 719/720) the article page offered „Netto/Brutto“ under § 19, too. With „Brutto“ the VAT of the hidden rate was taken out:
+  100,00 € was stored as 84,03 € (19 %) or 93,46 € (7 %). Now one field „Preis je Einheit (€) – ohne USt (§ 19 UStG)“, as in invoices.
+  Invoices, offers, orders, the price table and the bulk price change were right. Prices already stored can't be told apart and stay.
+- The article list names neither „netto“ nor a tax rate for a Kleinunternehmer.
+- Version 773 / 0.9.57. Found while writing the test journey.

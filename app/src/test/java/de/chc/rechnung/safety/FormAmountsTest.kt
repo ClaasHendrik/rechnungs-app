@@ -9,6 +9,7 @@ import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isDialog
 import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.test.performTextReplacement
 import androidx.test.ext.junit.runners.AndroidJUnit4
@@ -219,6 +220,38 @@ class ArticleFormAmountsTest : FormAmounts() {
         press("Speichern")
         until(1) { done }
         assertEquals(20.0 to 6.0, stored())
+    }
+}
+
+/** 773: a Kleinunternehmer could choose "Brutto"; the VAT of the hidden rate was taken out and 100,00 stored as 84,03. TEST data only. */
+@RunWith(AndroidJUnit4::class) @GraphicsMode(GraphicsMode.Mode.NATIVE) @Config(qualifiers = PHONE_GUIDE)
+class ArticlePriceWithoutVatTest : FormAmounts() {
+    private fun there(t: String) = compose.onAllNodes(hasText(t, substring = true)).fetchSemanticsNodes().isNotEmpty()
+    /** The list is long and builds only what is visible; the amount has a space that does not break. */
+    private fun scrolledTo(text: String) {
+        val line = androidx.compose.ui.test.SemanticsMatcher(text) { n -> (if (androidx.compose.ui.semantics.SemanticsProperties.Text in n.config) n.config[androidx.compose.ui.semantics.SemanticsProperties.Text] else emptyList()).any { it.text.replace('\u00a0', ' ') == text } }
+        waitForText("Preistabellen")
+        compose.onAllNodes(androidx.compose.ui.test.hasScrollToNodeAction())[0].performScrollToNode(line)
+    }
+    private fun article() = runBlocking { app.database.productDao().upsert(Product(name = "TEST Artikel", unit = "Stück", defaultUnitPriceNet = 10.0, defaultTaxRate = TaxRateType.STANDARD)) }
+
+    @Test fun onePriceAndNoVatWords() {
+        seedBase(); val id = article(); var done = 0
+        compose.setContent { RechnungTheme { ProductEditorScreen(productId = id, onDone = { done++ }) } }
+        put("Preis je Einheit (€) – ohne USt (§ 19 UStG)", "100")
+        assertEquals(false, there("Brutto") || there("Preis eingeben als") || there("Preis netto"))
+        press("Speichern"); until(1) { done }
+        assertEquals(100.0, runBlocking { app.database.productDao().getById(id)!!.defaultUnitPriceNet }, 0.0)
+    }
+    @Test fun theListToo() {
+        seedBase(); article()
+        compose.setContent { RechnungTheme { de.chc.rechnung.ui.screens.ProductsScreen({}, {}) } }
+        scrolledTo("10,00 € / Stück"); assertEquals(false, there("steuersatz") || there("netto"))
+    }
+    @Test fun withVatBothStay() {
+        seedVat(); article()
+        compose.setContent { RechnungTheme { de.chc.rechnung.ui.screens.ProductsScreen({}, {}) } }
+        scrolledTo("10,00 € netto / Stück · 19% Regelsteuersatz")
     }
 }
 

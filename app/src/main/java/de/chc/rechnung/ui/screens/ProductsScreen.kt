@@ -250,7 +250,7 @@ fun ProductsScreen(
             }
             if (showMatrixAsList) {
                 items(matrixProducts.values.sortedBy { it.name.lowercase() }, key = { "ml-${it.id}" }) { product ->
-                    ProductListRow(product, categories, optionsByCategory, product.id == selectedId, onClick = { onOpenProduct(product.id) }, onDuplicate = { onOpenProduct(-product.id) })
+                    ProductListRow(product, kleinunternehmer, categories, optionsByCategory, product.id == selectedId, onClick = { onOpenProduct(product.id) }, onDuplicate = { onOpenProduct(-product.id) })
                 }
             }
             item {
@@ -277,7 +277,7 @@ fun ProductsScreen(
                         )
                     }
                     items(list, key = { "o-${it.id}" }) { product ->
-                        ProductListRow(product, categories, optionsByCategory, product.id == selectedId, onClick = { onOpenProduct(product.id) }, onDuplicate = { onOpenProduct(-product.id) })
+                        ProductListRow(product, kleinunternehmer, categories, optionsByCategory, product.id == selectedId, onClick = { onOpenProduct(product.id) }, onDuplicate = { onOpenProduct(-product.id) })
                     }
                 }
             }
@@ -307,6 +307,7 @@ fun ProductsScreen(
 @Composable
 private fun ProductListRow(
     product: Product,
+    kleinunternehmer: Boolean,
     categories: List<de.chc.rechnung.data.AttributeCategory>,
     optionsByCategory: Map<Long, List<de.chc.rechnung.data.AttributeOption>>,
     selected: Boolean = false,
@@ -322,7 +323,8 @@ private fun ProductListRow(
         supportingContent = {
             Column {
                 Text(
-                    listOf("${eurFmt.format(product.defaultUnitPriceNet)} netto / ${product.unit}", product.defaultTaxRate.label, summary)
+                    (if (kleinunternehmer) listOf("${eurFmt.format(product.defaultUnitPriceNet)} / ${product.unit}", summary)
+                    else listOf("${eurFmt.format(product.defaultUnitPriceNet)} netto / ${product.unit}", product.defaultTaxRate.label, summary))
                         .filter { it.isNotBlank() }.joinToString(" · ")
                 )
                 if (de.chc.rechnung.domain.PriceHints.missingPrice(product)) {
@@ -714,16 +716,19 @@ fun ProductEditorScreen(productId: Long, onDone: () -> Unit) {
                 modifier = Modifier.fillMaxWidth()
             )
 
-            de.chc.rechnung.ui.components.SmallLabel("Preis eingeben als")
-            de.chc.rechnung.ui.components.ChoiceRow(listOf(ProductPriceEntryMode.NET, ProductPriceEntryMode.GROSS), priceEntryMode, { if (it == ProductPriceEntryMode.NET) "Netto" else "Brutto" }, { m ->
-                if (m == ProductPriceEntryMode.GROSS) grossPriceText = grossTextFromNet(priceText, taxRate, false)
-                priceEntryMode = m
-            })
-            if (priceEntryMode == ProductPriceEntryMode.NET) {
+            // Under § 19 net and gross are the same, as in invoices (D35). Until 772 "Brutto" took the VAT of the hidden rate out of the price.
+            if (!settings.isKleinunternehmer) {
+                de.chc.rechnung.ui.components.SmallLabel("Preis eingeben als")
+                de.chc.rechnung.ui.components.ChoiceRow(listOf(ProductPriceEntryMode.NET, ProductPriceEntryMode.GROSS), priceEntryMode, { if (it == ProductPriceEntryMode.NET) "Netto" else "Brutto" }, { m ->
+                    if (m == ProductPriceEntryMode.GROSS) grossPriceText = grossTextFromNet(priceText, taxRate, false)
+                    priceEntryMode = m
+                })
+            }
+            if (settings.isKleinunternehmer || priceEntryMode == ProductPriceEntryMode.NET) {
                 OutlinedTextField(
                     value = priceText,
                     onValueChange = { priceText = it },
-                    label = { Text("Preis netto (€)") },
+                    label = { Text(if (settings.isKleinunternehmer) "Preis je Einheit (€) – ohne USt (§ 19 UStG)" else "Preis netto (€)") },
                     isError = de.chc.rechnung.domain.Amounts.isAbsurdInput(priceText),
                     supportingText = absurdHint(priceText, "Der Preis")?.let { { Text(it) } },
                     keyboardOptions = androidx.compose.foundation.text.KeyboardOptions(keyboardType = KeyboardType.Decimal),
