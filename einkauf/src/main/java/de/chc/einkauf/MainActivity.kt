@@ -75,7 +75,7 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         installKontorSplash(savedInstanceState) // start screen like Kontor (M #40)
         super.onCreate(savedInstanceState)
-        setContent { RechnungTheme { EinkaufRoot(onExit = { finish() }) } }
+        setContent { RechnungTheme { EinkaufRoot(onExit = { finish() }); de.chc.rechnung.ui.components.DamagedFiles.Notice() } }
     }
 
     override fun onResume() {

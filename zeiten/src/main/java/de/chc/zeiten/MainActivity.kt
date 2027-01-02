@@ -64,7 +64,7 @@ class MainActivity : ComponentActivity() {
         installKontorSplash(savedInstanceState) // start screen like Kontor (M #40)
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
-        setContent { RechnungTheme { ZeitenAppRoot(onExit = { finish() }, start = startFrom(intent)) } }
+        setContent { RechnungTheme { ZeitenAppRoot(onExit = { finish() }, start = startFrom(intent)); de.chc.rechnung.ui.components.DamagedFiles.Notice() } }
     }
 
     /** Kontor's offer/order screen sent us here (after the move): the project for it is made or opened here. */

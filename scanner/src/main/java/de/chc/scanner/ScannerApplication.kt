@@ -23,6 +23,12 @@ class ScannerApplication : Application(), UiChoiceSource {
 
     override fun uiChoice(key: String, default: String): Flow<String> = choices.map { it[key] ?: default }
 
+    override fun onCreate() {
+        super.onCreate()
+        // A small file that can't be read is set aside before anything opens it (773).
+        de.chc.rechnung.ui.components.DamagedFiles.setAside(this)
+    }
+
     /** Reads Kontor's look; call off the main thread. Kontor missing → defaults; Kontor not answering → keep the last. */
     fun refreshLook() {
         val pkg = KontorClient.kontorPackage(this)

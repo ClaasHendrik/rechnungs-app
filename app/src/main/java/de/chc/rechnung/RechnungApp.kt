@@ -25,6 +25,8 @@ class RechnungApp : Application(), de.chc.rechnung.ui.theme.UiChoiceSource {
         super.onCreate()
         // Before anything reads the app's files: an interrupted restore gets its old files back.
         de.chc.rechnung.domain.backup.BackupService.clearStaging(this)
+        // A small file that can't be read is set aside before anything opens it (773).
+        de.chc.rechnung.ui.components.DamagedFiles.setAside(this)
         // Zeiten as its own app (S, Z #39): after the move Kontor reads projects and hours live from it.
         de.chc.rechnung.zeiten.ZeitenSource.live = de.chc.rechnung.verbund.ZeitenLiveReads::forApp
         // 724: keep the stack trace of an uncaught crash for the share dialog on the next start.

@@ -10,6 +10,12 @@ import de.chc.belege.BelegeSettings
  * the module's own database and settings.
  */
 class RechnungApp : Application(), de.chc.rechnung.ui.theme.UiChoiceSource {
+    override fun onCreate() {
+        super.onCreate()
+        // A small file that can't be read is set aside before anything opens it (773).
+        de.chc.rechnung.ui.components.DamagedFiles.setAside(this)
+    }
+
     /** 761: the look settings for the shared theme in :ui-kit. */
     override fun uiChoice(key: String, default: String) = settingsRepository.uiChoice(key, default)
 

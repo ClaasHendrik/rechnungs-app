@@ -360,6 +360,9 @@ object Unfinished {
         }
     }.getOrNull()
 
+    /** False for a file that is not a whole slot (see [DamagedFiles]). */
+    internal fun isReadable(file: File) = read(file) != null
+
     fun remove(context: Context, slot: Slot) { slot.file?.let { File(dir(context), it).delete() } }
 
     /** Removes the file if it holds exactly [payload]. */

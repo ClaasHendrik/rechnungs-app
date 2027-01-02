@@ -78,6 +78,7 @@ class MainActivity : ComponentActivity() {
         val fromKontor = intent?.getBooleanExtra(Verbund.EXTRA_FROM_KONTOR, false) == true
         setContent {
             RechnungTheme {
+                de.chc.rechnung.ui.components.DamagedFiles.Notice()
                 // „Kontor“ (Claas 20.12.2026, option „D“): started from Kontor we run in its task, so going back is enough.
                 TermineRoot(onExit = { finish() }, opened = opened,
                     onKontor = { if (fromKontor) finish() else Verbund.openKontor(this) })

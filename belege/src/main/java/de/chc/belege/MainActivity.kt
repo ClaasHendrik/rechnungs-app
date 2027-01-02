@@ -55,7 +55,7 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         val startNew = intent?.getStringExtra(de.chc.verbund.Verbund.EXTRA_START) == de.chc.verbund.Verbund.START_NEW
-        setContent { RechnungTheme { BelegeAppRoot(onExit = { finish() }, startNew = startNew) } }
+        setContent { RechnungTheme { BelegeAppRoot(onExit = { finish() }, startNew = startNew); de.chc.rechnung.ui.components.DamagedFiles.Notice() } }
     }
 }
 
