@@ -19,7 +19,7 @@ internal object OfferParts {
     private fun part(key: String, label: String, show: (Offer) -> String, value: (Offer) -> String = show, take: (Offer, Offer) -> Offer) =
         FormPart<OfferRecord>(key, label, { value(it.offer) }, { show(it.offer) }) { a, b -> a.copy(offer = take(a.offer, b.offer)) }
 
-    fun all(kleinunternehmer: Boolean, customerNames: Map<Long, String> = emptyMap()): List<FormPart<OfferRecord>> = listOf(
+    fun all(kleinunternehmer: Boolean, customerNames: Map<Long, String> = emptyMap(), details: (InvoiceLineItem) -> String = { "" }): List<FormPart<OfferRecord>> = listOf(
         part("customer", "Kunde", { customerNames[it.customerId].orEmpty() }, { "${it.customerId}" }) { a, b -> a.copy(customerId = b.customerId) },
         part("offerDate", "Angebotsdatum", { day(it.offerDate) }) { a, b -> a.copy(offerDate = b.offerDate) },
         part("validUntil", "Gültig bis", { day(it.validUntil) }) { a, b -> a.copy(validUntil = b.validUntil) },
@@ -31,6 +31,6 @@ internal object OfferParts {
             a.copy(deliveryAddressEnabled = b.deliveryAddressEnabled, deliveryName = b.deliveryName, deliveryStreet = b.deliveryStreet, deliveryHouseNumber = b.deliveryHouseNumber,
                 deliveryPostalCode = b.deliveryPostalCode, deliveryCity = b.deliveryCity, deliveryPostalConfirmed = b.deliveryPostalConfirmed)
         },
-        FormPart("lines", "Positionen", { LineTexts.value(lines(it)) }, { LineTexts.show(lines(it), kleinunternehmer) }) { a, b -> a.copy(lines = b.lines) },
+        FormPart("lines", "Positionen", { LineTexts.value(lines(it)) }, { LineTexts.show(lines(it), kleinunternehmer, details = details) }) { a, b -> a.copy(lines = b.lines) },
     )
 }

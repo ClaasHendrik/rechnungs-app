@@ -1,6 +1,8 @@
 package de.chc.rechnung.domain
 
 import androidx.room.withTransaction
+import de.chc.rechnung.ui.components.NeedsAnswer
+import de.chc.rechnung.ui.components.merge
 import de.chc.rechnung.data.AppDatabase
 import de.chc.rechnung.data.BusinessSettingsRepository
 import de.chc.rechnung.data.Invoice
@@ -91,11 +93,13 @@ class InvoiceRepository(
     /**
      * [formKey] belongs to the opened form ([de.chc.rechnung.ui.components.OneSave]): what is saved from the same form again is the same
      * invoice, never a second one. If that invoice is issued already, nothing is written and its id comes back.
+     * [edit] (773): from a form; only what the user has changed is written. Changed here and elsewhere: [NeedsAnswer], nothing is written.
      */
-    suspend fun saveDraft(input: Invoice, lineItems: List<InvoiceLineItem>, formKey: String?): Long {
+    suspend fun saveDraft(input: Invoice, lineItems: List<InvoiceLineItem>, formKey: String?, edit: FormEdit? = null): Long {
         require(input.status == InvoiceStatus.DRAFT) { "saveDraft can only be used while status == DRAFT" }
         // However the draft was made (offer, order, project, copy, recurring): it starts with today's tax setting.
-        val asShown = TaxCalculator.asShown(input, settingsRepo.settingsFlow.first().isKleinunternehmer)
+        val smallBusiness = settingsRepo.settingsFlow.first().isKleinunternehmer
+        val asShown = TaxCalculator.asShown(input, smallBusiness)
         return db.withTransaction {
             val same = formKey?.let { fromForm(it) }?.takeIf { input.id == 0L || it.id == input.id }
             if (same != null && same.status != InvoiceStatus.DRAFT) return@withTransaction same.id
@@ -106,15 +110,31 @@ class InvoiceRepository(
             val stored = if (invoice.id == 0L) null else db.invoiceDao().getById(invoice.id) ?: throw DeletedMeanwhile()
             check(stored == null || stored.status == InvoiceStatus.DRAFT) { "Invoice ${invoice.id} is no longer a draft and cannot be overwritten" }
             // Level B: the internal note is changed only through setInternalNote, never by a (possibly stale) editor copy.
-            val returned = db.invoiceDao().upsert(if (stored != null) invoice.copy(internalNote = stored.internalNote) else invoice.copy(internalNote = ""))
+            val record = if (stored == null || edit == null || input.id == 0L) InvoiceRecord(invoice, lineItems) else merged(stored, InvoiceRecord(invoice, lineItems), edit, smallBusiness)
+            val returned = db.invoiceDao().upsert(record.invoice.copy(internalNote = stored?.internalNote ?: ""))
             // Room's @Upsert returns -1 when it *updated* an existing row (only an insert
             // returns the new row id). For an existing draft the id is the one we already have.
             val id = if (invoice.id != 0L) invoice.id else returned
             db.invoiceLineItemDao().deleteForInvoice(id)
-            db.invoiceLineItemDao().upsertAll(lineItems.mapIndexed { index, item -> item.copy(invoiceId = id, position = index) })
+            db.invoiceLineItemDao().upsertAll(record.lines.mapIndexed { index, item -> item.copy(invoiceId = id, position = index) })
             FormKeys.remember(db, formKey, "invoice", id)
             id
         }
+    }
+
+    /** 773: the stored draft with what the user has changed in the form. */
+    private suspend fun merged(stored: Invoice, entered: InvoiceRecord, edit: FormEdit, smallBusiness: Boolean): InvoiceRecord {
+        val now = InvoiceRecord(stored, db.invoiceLineItemDao().getForInvoice(stored.id).sortedBy { it.position })
+        val customers = listOf(entered.invoice.customerId, stored.customerId).distinct().mapNotNull { db.customerDao().getById(it) }.associate { it.id to it.name }
+        val templates = listOf(entered.invoice.templateId, stored.templateId).distinct().mapNotNull { db.invoiceTemplateDao().getById(it) }.associate { it.id to it.name }
+        val parts = InvoiceParts.all(edit.kleinunternehmer, customers, templates, lineDetails(db))
+        val merged = parts.merge(edit.start, entered, now, edit.answers)
+        if (merged.clashes.isNotEmpty()) throw NeedsAnswer(merged.clashes)
+        val invoice = TaxCalculator.asShown(merged.record.invoice, smallBusiness)
+        // No date of supply was stored, and the form shows the same day anyway: what the user saw is stored now, or „Abschließen“ would set the day of finishing.
+        val supply = parts.first { it.key == "supply" }
+        val seen = invoice.performanceDate == null && supply.value(merged.record) == supply.value(entered)
+        return merged.record.copy(invoice = if (seen) invoice.copy(performanceDate = entered.invoice.performanceDate, performanceEndDate = entered.invoice.performanceEndDate) else invoice)
     }
 
     suspend fun isIssued(id: Long): Boolean = db.invoiceDao().getById(id)?.let { it.status != InvoiceStatus.DRAFT } ?: false

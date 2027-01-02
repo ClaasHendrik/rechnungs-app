@@ -196,7 +196,7 @@ class OrderRepository(
         val record = if (stored == null || edit == null || input.id == 0L) OrderRecord(order, lineItems) else {
             val names = listOf(order.customerId, stored.customerId).distinct().mapNotNull { db.customerDao().getById(it) }.associate { it.id to it.name }
             val now = OrderRecord(stored, db.orderDao().getWithLineItems(stored.id)?.lineItems.orEmpty().sortedBy { it.position })
-            val merged = OrderParts.all(edit.kleinunternehmer, names).merge(edit.start, OrderRecord(order, lineItems), now, edit.answers)
+            val merged = OrderParts.all(edit.kleinunternehmer, names, lineDetails(db)).merge(edit.start, OrderRecord(order, lineItems), now, edit.answers)
             if (merged.clashes.isNotEmpty()) throw NeedsAnswer(merged.clashes)
             merged.record
         }

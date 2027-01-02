@@ -23,13 +23,21 @@ internal object LineTexts {
         it.copy(id = 0, invoiceId = 0, position = 0, attributeValuesJson = AttributeJson.decode(it.attributeValuesJson).toSortedMap().toString())
     }.toString()
 
-    /** Every position and the total: „2 RM Buche zu 90,00 €“. */
-    fun show(lines: List<InvoiceLineItem>, kleinunternehmer: Boolean, discountPercent: Int = 0): String {
+    /** Every position and the total: „2 RM Buche (ofenfertig) zu 90,00 €“. [details] are the Merkmale of a position, see [lineDetails]. */
+    fun show(lines: List<InvoiceLineItem>, kleinunternehmer: Boolean, discountPercent: Int = 0, details: (InvoiceLineItem) -> String = { "" }): String {
         if (lines.isEmpty()) return "keine Positionen"
-        val net = if (kleinunternehmer) "" else " netto"
-        return lines.sortedBy { it.position }.joinToString("\n") { "${number(it.quantity)} ${it.unit} ${it.description} zu ${euro(it.unitPriceNet)}$net" } +
-            "\nGesamt: " + euro(TaxCalculator.calculateInvoiceTotals(lines, kleinunternehmer, discountPercent).grossTotal)
+        fun net(l: InvoiceLineItem) = if (kleinunternehmer) "" else " netto, ${number(l.taxRateType.rate * 100)} % USt"
+        return lines.sortedBy { it.position }.joinToString("\n") {
+            "${number(it.quantity)} ${it.unit} ${AttributeFormatter.describe(it.description, details(it))} zu ${euro(it.unitPriceNet)}${net(it)}"
+        } + (if (discountPercent == 0) "" else "\nRabatt: $discountPercent %") + "\nGesamt: " + euro(TaxCalculator.calculateInvoiceTotals(lines, kleinunternehmer, discountPercent).grossTotal)
     }
+}
+
+/** The Merkmale of a position as the user reads them; two versions of it may differ in nothing else. */
+internal suspend fun lineDetails(db: de.chc.rechnung.data.AppDatabase): (InvoiceLineItem) -> String {
+    val categories = db.attributeCategoryDao().getAll()
+    val options = db.attributeOptionDao().getAll().groupBy { it.categoryId }
+    return { AttributeFormatter.compactSummary(AttributeJson.decode(it.attributeValuesJson), categories, options) }
 }
 
 internal fun deliveryText(on: Boolean, name: String, street: String, no: String, plz: String, city: String) =
@@ -44,7 +52,7 @@ internal object OrderParts {
             taxRateType = it.taxRateType, attributeValuesJson = it.attributeValuesJson, sourceProductId = it.sourceProductId)
     }
 
-    fun all(kleinunternehmer: Boolean, customerNames: Map<Long, String> = emptyMap()): List<FormPart<OrderRecord>> = listOf(
+    fun all(kleinunternehmer: Boolean, customerNames: Map<Long, String> = emptyMap(), details: (InvoiceLineItem) -> String = { "" }): List<FormPart<OrderRecord>> = listOf(
         FormPart("customer", "Kunde", { "${it.order.customerId}" }, { customerNames[it.order.customerId].orEmpty() }) { a, b -> a.copy(order = a.order.copy(customerId = b.order.customerId)) },
         FormPart("orderDate", "Auftragsdatum", { "${it.order.orderDate}" }, { it.order.orderDate.format(DateTimeFormatter.ofPattern("dd.MM.yyyy")) }) { a, b ->
             a.copy(order = a.order.copy(orderDate = b.order.orderDate))
@@ -56,6 +64,6 @@ internal object OrderParts {
                 deliveryHouseNumber = b.order.deliveryHouseNumber, deliveryPostalCode = b.order.deliveryPostalCode, deliveryCity = b.order.deliveryCity,
                 deliveryPostalConfirmed = b.order.deliveryPostalConfirmed))
         },
-        FormPart("lines", "Positionen", { LineTexts.value(lines(it)) }, { LineTexts.show(lines(it), kleinunternehmer) }) { a, b -> a.copy(lines = b.lines) },
+        FormPart("lines", "Positionen", { LineTexts.value(lines(it)) }, { LineTexts.show(lines(it), kleinunternehmer, details = details) }) { a, b -> a.copy(lines = b.lines) },
     )
 }

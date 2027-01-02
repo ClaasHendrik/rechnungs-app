@@ -103,6 +103,11 @@ class OfferSavesOnlyChangesTest {
         confirm(); compose.waitUntil(30_000) { there("Bedingungen / Hinweise", true); now(id).offer.offerNumber != null }
         assertEquals(7.0, now(id).lines.single().quantity, 0.0)
     }
+    /** More decimals than the form shows are nothing new from elsewhere: it finishes at the first tap. */
+    @Test fun moreDecimalsThanShownDoNotStop() {
+        val id = new(); elsewhere(id) { it.copy(lines = listOf(line.copy(unitPriceNet = 90.123456))) }; show(id)
+        confirm(); compose.waitUntil(30_000) { now(id).offer.offerNumber != null }
+    }
     private fun confirm() {
         compose.onNode(hasText("Angebot abschließen")).performScrollTo().performClick(); wait("Abschließen")
         compose.onAllNodes(hasText("Abschließen")).let { it[it.fetchSemanticsNodes().size - 1].performClick() }; compose.waitForIdle()

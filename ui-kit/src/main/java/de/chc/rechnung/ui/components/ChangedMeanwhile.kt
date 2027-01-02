@@ -45,6 +45,9 @@ class FormStart(val stored: Map<String, String>?, val inForm: Map<String, String
         FormStart(storedNow.mapValues { (k, now) -> if (entered[k] == now) now else stored?.get(k) ?: "" }, entered)
 }
 
+/** What a form sends along when it saves, for the apps that share their forms with Kontor. */
+class FormEntry(val start: FormStart, val answers: Map<String, ClashAnswer> = emptyMap())
+
 /** Nothing was saved: the user has to decide [clashes] first. The page shows [ChangedMeanwhileDialog]. */
 class NeedsAnswer(val clashes: List<Clash>) : Exception()
 

@@ -3607,3 +3607,12 @@ Not covered: installing over the old app on a real device, restoring an old back
 - `FormChanges.kt` (ui-kit) holds the start values, the question and the answers for a form; orders use it too. The names in a question are the labels of the form.
 - **Rule for every form:** what goes out or is final (confirm, finish, Lieferschein, offer PDF) stops once if the save before it brought something from elsewhere. The form then shows it, and the user taps again (`persistSeen`, `FormChanges.LOOK_FIRST`). Without this, the merge would have let somebody finish positions they never saw.
 - Tests: `OfferSavesOnlyChangesTest`, `OrderSavesOnlyChangesTest.nothingFinalWithUnseenContent`.
+
+## 02.01.2027 – 773: invoices save only what the user has changed
+
+- `InvoiceParts.kt`, `InvoiceRepository.saveDraft(…, edit)`: as for orders and offers. Positions, discount and kind of invoice (with its deductions) are one part, because only together they make the total; so are invoice date, payment type, terms and instalments.
+- What the form shows is what gets stored: no date of supply stored but one shown → the shown one is stored; a price with more decimals than the form shows → the shown one.
+- „Abschließen“ stops once, before a number is given, if the save brought something from elsewhere; after a question only the draft is saved.
+- `FormChanges.saved`: a value merely shown differently from how it is stored no longer counts as something new (it could have blocked finishing for good). Applies to orders and offers too.
+- The question about positions now also names Merkmale, tax rate and discount (gap noted on 31.12. closed).
+- Tests: `InvoiceSavesOnlyChangesTest`, `OfferSavesOnlyChangesTest.moreDecimalsThanShownDoNotStop`.

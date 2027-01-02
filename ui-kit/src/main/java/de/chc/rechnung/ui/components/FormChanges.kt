@@ -18,6 +18,9 @@ class FormChanges internal constructor(private val stored: MutableState<Map<Stri
     /** The form shows a record as it was just read: its parts as stored, and as the form would save them now. */
     fun begin(storedNow: Map<String, String>, shown: Map<String, String>) { stored.value = storedNow; inForm.value = shown }
 
+    /** The form shows one part anew, as it is stored now ([value]); the user has seen it. */
+    fun seen(key: String, value: String) { stored.value = stored.value?.plus(key to value); inForm.value = inForm.value?.plus(key to value) }
+
     /** [again] saves once more, with the [answers]. */
     fun ask(e: NeedsAnswer, again: () -> Unit) { this.again = again; asked = e.clashes }
 
@@ -27,8 +30,11 @@ class FormChanges internal constructor(private val stored: MutableState<Map<Stri
      */
     fun saved(entered: Map<String, String>, storedNow: Map<String, String>, untouchedSince: Boolean, show: () -> Unit): Boolean {
         answers = emptyMap()
-        if (entered != storedNow && untouchedSince) show() else start.afterSave(entered, storedNow).let { stored.value = it.stored; inForm.value = it.inForm }
-        return entered != storedNow
+        // A field left alone may show a value differently from how it is stored (more decimals than the form has): nothing new then.
+        val before = start
+        val unseen = storedNow.any { (k, now) -> entered[k] != now && !(before.stored?.get(k) == now && before.inForm?.get(k) == entered[k]) }
+        if (unseen && untouchedSince) show() else before.afterSave(entered, storedNow).let { stored.value = it.stored; inForm.value = it.inForm }
+        return unseen
     }
 
     @Composable
