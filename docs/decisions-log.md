@@ -3653,3 +3653,21 @@ Not covered: installing over the old app on a real device, restoring an old back
 - **No answer from Kontor** while ignoring a payment or deleting practice receipts in the Belege app: a sentence instead of a closed app.
 - **Tests:** three test classes depended on the date or on the way they waited (numbers with 2026, no projection before 14 January).
   Tests of saving hours now keep the screen running while they wait, as the save asks Kontor for the project first.
+- **A5, built:** the preview of „Alle Preise ändern“ says for how many articles a price was typed and not saved („Bei 2 Artikeln haben Sie
+  einen Preis eingegeben und noch nicht gespeichert.“). It counts only articles the change is about, and only if the typed price differs
+  from the one the form was opened with. It stops nothing; on return the form asks as before.
+
+### 02.01.2027 · 773: cash in two choices, built (Claas, 26.12.: „Split cash payment“)
+- „Bar bei Lieferung“ (`CASH_DUE`, new) prints „Zahlbar bar bei Lieferung.“, stays open, and a button on the invoice („295,00 € bar erhalten“)
+  stores what is open in one tap. „Bar erhalten“ is the stored `CASH_ON_DELIVERY` with its old behaviour and a new label. No schema change;
+  an older Kontor reads the new value as „In X Tagen“. Issued invoices print and export as before.
+- M's additions: due on the day of delivery if that is later than the invoice date, otherwise the invoice would be overdue before the delivery.
+  New firewood set-ups with the answer „Bar bei Lieferung oder Abholung“ get the new choice; a setting that exists stays.
+- **Found on the way:** drafts made from an order, offer or project ignored „Standard-Zahlungsziel neuer Rechnungen“ and always said 14 days.
+  They now follow the setting. With „Bar erhalten“ as the setting they get „Bar bei Lieferung“: the app never says by itself that money
+  was received. Recurring invoices keep the terms of their plan, copies those of the original.
+
+### 02.01.2027 · 773: hours for a project that was deleted meanwhile
+- Older than 773: with the form „Zeit erfassen“ open and its project deleted elsewhere, Kontor closed at „Speichern“; the Zeiten app asked to
+  try again, which never helped. Both now say „Dieses Projekt wurde inzwischen gelöscht. Bitte wählen Sie ein anderes Projekt. Ihre Eingaben
+  stehen noch hier.“ Found by the second check. Nothing was ever stored wrongly.

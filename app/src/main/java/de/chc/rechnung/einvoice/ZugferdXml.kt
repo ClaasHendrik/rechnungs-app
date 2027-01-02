@@ -193,7 +193,7 @@ object ZugferdXml {
         t("<ram:ApplicableHeaderTradeSettlement>")
         t("<ram:PaymentReference>${esc(data.invoiceNumberOrDraftLabel)}</ram:PaymentReference>")
         t("<ram:InvoiceCurrencyCode>EUR</ram:InvoiceCurrencyCode>")
-        val cash = data.paymentTerms == PaymentTerms.CASH_ON_DELIVERY || data.paymentType == PaymentType.CASH
+        val cash = data.paymentTerms.isCash || data.paymentType == PaymentType.CASH
         if (cash || b.iban.isBlank()) {
             t("<ram:SpecifiedTradeSettlementPaymentMeans><ram:TypeCode>${if (cash) "10" else "1"}</ram:TypeCode></ram:SpecifiedTradeSettlementPaymentMeans>")
         } else {
@@ -243,12 +243,13 @@ object ZugferdXml {
         val termsText = when (data.paymentTerms) {
             PaymentTerms.IMMEDIATE -> "Zahlbar sofort ohne Abzug."
             PaymentTerms.ON_RECEIPT -> "Zahlbar nach Erhalt der Rechnung."
+            PaymentTerms.CASH_DUE -> "Zahlbar bar bei Lieferung."
             PaymentTerms.CASH_ON_DELIVERY -> "Betrag bar bei Lieferung erhalten."
             // One due date only is allowed here, so the instalments stand in the text, as printed on the PDF.
             PaymentTerms.DAYS -> if (data.installmentCount > 1) installments(data, totals.grossTotal - prepaid) else "Zahlbar bis ${due.format(DateTimeFormatter.ofPattern("dd.MM.yyyy"))} ohne Abzug."
         }
         t("<ram:SpecifiedTradePaymentTerms><ram:Description>${esc(termsText)}</ram:Description>")
-        t("<ram:DueDateDateTime><udt:DateTimeString format=\"102\">${date(if (data.paymentTerms == PaymentTerms.DAYS) due else data.invoiceDate)}</udt:DateTimeString></ram:DueDateDateTime></ram:SpecifiedTradePaymentTerms>")
+        t("<ram:DueDateDateTime><udt:DateTimeString format=\"102\">${date(if (data.paymentTerms == PaymentTerms.DAYS || data.paymentTerms == PaymentTerms.CASH_DUE) due else data.invoiceDate)}</udt:DateTimeString></ram:DueDateDateTime></ram:SpecifiedTradePaymentTerms>")
 
         val lineTotal = buckets.values.fold(BigDecimal.ZERO) { a, bk -> a + bk.lines }
         val allowanceTotal = buckets.values.fold(BigDecimal.ZERO) { a, bk -> a + bk.allowance }

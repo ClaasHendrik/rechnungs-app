@@ -334,7 +334,7 @@ fun InvoiceEditorScreen(invoiceId: Long, onDone: () -> Unit, onPreview: (Long) -
             val settings = app.settingsRepository.settingsFlow.first()
             defaultTermsDays = settings.defaultPaymentTermsDays
             paymentTerms = settings.defaultPaymentTerms
-            if (paymentTerms == de.chc.rechnung.data.PaymentTerms.CASH_ON_DELIVERY) paymentType = PaymentType.CASH
+            if (paymentTerms.isCash) paymentType = PaymentType.CASH
             firstDueDate = if (paymentTerms == de.chc.rechnung.data.PaymentTerms.DAYS) invoiceDate.plusDays(settings.defaultPaymentTermsDays.toLong()) else invoiceDate
             kleinunternehmerAtIssue = settings.isKleinunternehmer
             endPrices = settings.endPrices
@@ -530,7 +530,7 @@ fun InvoiceEditorScreen(invoiceId: Long, onDone: () -> Unit, onPreview: (Long) -
                 paymentTerms = paymentTerms,
                 onPaymentTerms = { t ->
                     paymentTerms = t
-                    if (t == de.chc.rechnung.data.PaymentTerms.CASH_ON_DELIVERY) paymentType = PaymentType.CASH
+                    if (t.isCash) paymentType = PaymentType.CASH
                     if (t == de.chc.rechnung.data.PaymentTerms.DAYS && !firstDueTouched) firstDueDate = invoiceDate.plusDays(defaultTermsDays.toLong())
                 },
                 firstDueDate = firstDueDate,
@@ -979,6 +979,7 @@ private fun PaymentPlanSection(
             when (paymentTerms) {
                 de.chc.rechnung.data.PaymentTerms.IMMEDIATE -> Text("Auf der Rechnung: „Zahlbar sofort ohne Abzug.“", style = MaterialTheme.typography.bodySmall)
                 de.chc.rechnung.data.PaymentTerms.ON_RECEIPT -> Text("Auf der Rechnung: „Zahlbar nach Erhalt der Rechnung ohne Abzug.“", style = MaterialTheme.typography.bodySmall)
+                de.chc.rechnung.data.PaymentTerms.CASH_DUE -> Text("Auf der Rechnung: „Zahlbar bar bei Lieferung.“ Die Rechnung bleibt offen, bis Sie auf ihrer Seite „… bar erhalten“ antippen.", style = MaterialTheme.typography.bodySmall)
                 de.chc.rechnung.data.PaymentTerms.CASH_ON_DELIVERY -> Text("Auf der Rechnung: „Betrag bar erhalten.“ Beim Abschließen wird die Zahlung automatisch eingetragen.", style = MaterialTheme.typography.bodySmall)
                 de.chc.rechnung.data.PaymentTerms.DAYS -> Unit
             }
