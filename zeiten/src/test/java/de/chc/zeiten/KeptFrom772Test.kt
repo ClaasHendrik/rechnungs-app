@@ -37,13 +37,14 @@ class KeptFrom772Test {
     private val app: RechnungApp get() = ApplicationProvider.getApplicationContext()
     private lateinit var kontor: FakeKontor
     private val day = LocalDate.of(2026, 12, 1)
+    private var customerName = "TEST Anna"
     private val slots = listOf("project.7.bin", "project.new-1798899790108.bin", "timeentry.8.bin", "timeentry.new-1798899792011.bin")
 
     @Before fun setUp() {
         Unfinished.clearAll(app)
         KontorStatus.probe = { KontorConnection.State.CONNECTED }
         kontor = FakeKontor(app) { m, _ -> when (m) {
-            C.CUSTOMERS -> C.bundle(C.customersJson(listOf(C.Customer(5, "K-1", "TEST Anna", "TEST-Dorf", "TEST-Weg", "1", "12345"))))
+            C.CUSTOMERS -> C.bundle(C.customersJson(listOf(C.Customer(5, "K-1", customerName, "TEST-Dorf", "TEST-Weg", "1", "12345"))))
             in listOf(C.PRODUCTS_HOURLY, C.ORDERS, C.INVOICES, C.OFFERS) -> C.bundle("[]")
             else -> null } }.install()
         runBlocking {
@@ -119,6 +120,45 @@ class KeptFrom772Test {
         start(); tap("Neues Projekt"); compose.waitUntil(30_000) { there("Weiter bearbeiten") }; goOnAndSave(); saved("project", 0)
         assertEquals(false, asked())
         assertProjectAs772(runBlocking { listOf(8L, 9L).first { kontor.db.projectDao().getById(it) != null } }, 8)
+    }
+
+    /** Kontor restored: customer number 5 is someone else. The kept new project takes them; the form shows the name before saving. */
+    @Test fun aKeptNewProjectTakesWhoeverHasTheCustomerNumberNow() {
+        customerName = "TEST Berta"
+        start(); tap("Neues Projekt"); compose.waitUntil(30_000) { there("Weiter bearbeiten") }; tap("Weiter bearbeiten")
+        compose.waitUntil(30_000) { there("TEST Berta") }
+        assertEquals(false, there("TEST Anna"))
+        tap("Speichern", last = true); saved("project", 0)
+        assertEquals(5L, project(8).customerId)
+    }
+
+    /** Kontor restored: the numbers 7 and 8 are other records now (Zeiten keeps its unfinished input through that). */
+    private fun otherRecords() = runBlocking {
+        kontor.db.projectDao().upsert(project(7).copy(name = "TEST Anderes", createdAt = 2_000))
+        kontor.db.timeEntryDao().upsert(entry(8).copy(description = "TEST Fremd", createdAt = 2_000))
+    }
+
+    @Test fun changedProjectIsNotOfferedForAnotherProjectWithTheNumber() {
+        otherRecords()
+        start(); editProject("TEST Anderes"); compose.waitUntil(30_000) { there("Speichern") }
+        assertEquals(false, there("Weiter bearbeiten"))
+        assertEquals("kept, only not offered", 1, Unfinished.list(app, "project", 7).size)
+    }
+
+    @Test fun changedEntryIsNotOfferedForAnotherEntryWithTheNumber() {
+        otherRecords()
+        start(); tap("TEST Anderes"); tap("TEST Fremd"); compose.waitUntil(30_000) { there("Speichern") }
+        assertEquals(false, there("Weiter bearbeiten"))
+        assertEquals("kept, only not offered", 1, Unfinished.list(app, "timeentry", 8).size)
+    }
+
+    @Test fun aKeptNewEntryDoesNotMoveToAnotherProjectWithTheNumber() {
+        otherRecords()
+        start(); tap("TEST Anderes"); tap("Zeit erfassen"); compose.waitUntil(30_000) { there("Weiter bearbeiten") }; tap("Weiter bearbeiten")
+        compose.waitUntil(30_000) { there("TEST Dachrinne") }
+        tap("Speichern", last = true); idle()
+        assertEquals("not saved: the project has to be chosen again", 1, runBlocking { kontor.db.timeEntryDao().forProject(7) }.size)
+        assertEquals(1, Unfinished.list(app, "timeentry", 0).size)
     }
 
     @Test fun changedEntry() {

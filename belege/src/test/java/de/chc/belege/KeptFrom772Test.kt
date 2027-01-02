@@ -124,6 +124,14 @@ class KeptFrom772Test {
         }
     }
 
+    /** Kontor restored: number 1 is another receipt now. Belege keeps its unfinished input through that, but does not offer it. */
+    @Test fun changedInputIsNotOfferedForAnotherReceiptWithTheNumber() {
+        runBlocking { kontor.db.expenseDao().upsert(receipt(1).copy(supplier = "TEST Anderer", createdAt = 2_000)) }
+        start(); tap("TEST Anderer"); compose.waitUntil(30_000) { there("Beleg speichern") }
+        assertEquals(false, there("Weiter bearbeiten"))
+        assertEquals("kept, only not offered", 1, Unfinished.list(app, "expense", 1).size)
+    }
+
     @Test fun newReceipt() {
         start(); openNew(); goOnAndSave()
         compose.waitUntil(30_000) { idle(); asked() || Unfinished.list(app, "expense", 0).isEmpty() }

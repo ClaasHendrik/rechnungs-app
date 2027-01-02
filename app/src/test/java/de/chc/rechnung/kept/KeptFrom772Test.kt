@@ -24,6 +24,7 @@ import de.chc.rechnung.domain.backup.BackupService
 import de.chc.rechnung.einvoice.EInvoiceExport
 import de.chc.rechnung.guide.GuideSeed
 import de.chc.rechnung.print.InvoiceRenderDataLoader
+import de.chc.rechnung.restore.backupFile
 import de.chc.rechnung.restore.opened
 import de.chc.rechnung.ui.components.DraftScope
 import de.chc.rechnung.ui.components.Unfinished
@@ -41,7 +42,13 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.annotation.Config
+import java.io.ByteArrayInputStream
+import java.io.ByteArrayOutputStream
 import java.io.File
+import java.io.ObjectInputStream
+import java.io.ObjectOutputStream
+import java.io.ObjectStreamClass
+import java.util.TreeMap
 
 /**
  * Rehearsal 772 → today for unfinished input, all eight forms of Kontor, new and changed record (C7, 03.01.2027).
@@ -49,6 +56,8 @@ import java.io.File
  * resources/kept772/sicherung772.zip was written by the code of 772 (f1345bd3) after typing the input into its forms and leaving
  * them; it holds the database and the 16 kept files. stored772.json is what 772 itself stored when each input was saved. The
  * input per case is listed in docs/testing/kept772-generator.kt.txt. TEST data only.
+ *
+ * The last three tests look forward (what a later change of a class costs today's kept input) and at restore.
  */
 @RunWith(AndroidJUnit4::class)
 @Config(sdk = [34], qualifiers = "w411dp-h2400dp-xhdpi")
@@ -302,4 +311,131 @@ class KeptFrom772Test {
         assertEquals(before, dump())
         assertEquals("kept", 1, Unfinished.list(app, "customer", 0).size)
     }
+
+    // ------------------------------------------------------------------------------------------------ after a later update
+
+    private fun short(k: String) = k.substringBeforeLast(':').substringAfterLast('.')
+    @Suppress("UNCHECKED_CAST")
+    private fun values(s: Unfinished.Slot) = TreeMap(ObjectInputStream(ByteArrayInputStream(s.payload)).readObject() as Map<String, ByteArray>)
+    private fun bytes(v: Any) = ByteArrayOutputStream().also { b -> ObjectOutputStream(b).use { it.writeObject(v) } }.toByteArray()
+    /** The app's classes (enums left out: a new constant costs nothing) inside one stored value. */
+    private fun classesIn(value: ByteArray): Set<String> {
+        val seen = HashSet<String>()
+        if (value.isNotEmpty()) object : ObjectInputStream(ByteArrayInputStream(value)) {
+            override fun resolveClass(desc: ObjectStreamClass): Class<*> = super.resolveClass(desc).also {
+                if (desc.name.startsWith("de.chc.") && !it.isEnum) seen += it.name.substringAfterLast('.')
+            }
+        }.use { it.readObject() }
+        return seen
+    }
+    /** The slot as a later app finds it: the values named [lost] hold a class that has another column now. */
+    private fun older(s: Unfinished.Slot, lost: Set<String>): Unfinished.Slot {
+        val map = values(s)
+        map.keys.filter { short(it) in lost }.forEach { k -> map[k] = map.getValue(k).let { it.copyOf(it.size / 2) } }
+        return Unfinished.Slot(s.type, s.recordId, s.savedAt, bytes(map))
+    }
+    /** Today's kept input: 772's, gone on with in today's form and left again. */
+    private fun keptByToday(c: Case): Unfinished.Slot {
+        asLeftBy772(c); open(c)
+        compose.waitUntil(30_000) { there("Weiter bearbeiten") }
+        tap("Weiter bearbeiten"); idle()
+        visit = null; idle()
+        return Unfinished.list(app, c.type, id(c)).single()
+    }
+
+    /**
+     * For every case and every class in its kept values: is the input still offered when that class gains a column?
+     * „hidden“ = not offered and no word about it, the file stays. „offered without …“ = offered with the sentence that something is missing.
+     */
+    @Test fun whatAClassChangeCosts() {
+        val found = mutableListOf<String>()
+        for (c in changed + new) {
+            val s = keptByToday(c)
+            val holds = values(s).entries.flatMap { (k, v) -> classesIn(v).map { it to short(k) } }.groupBy({ it.first }, { it.second })
+            for ((cls, names) in holds.toSortedMap()) {
+                Unfinished.clearAll(app)
+                Unfinished.write(app, older(s, names.toSet()))
+                val offered = Unfinished.offered(app, c.type, id(c))
+                val what = offered.singleOrNull()?.let { "offered without " + Unfinished.missing(it)!!.map(::short).sorted().joinToString("+") } ?: "hidden"
+                if (offered.isEmpty()) assertEquals("the file stays", 1, Unfinished.list(app, c.type, id(c)).size)
+                found += "${c.name} $cls: $what"
+            }
+        }
+        assertEquals(EXPECTED_AFTER_A_CLASS_CHANGE.trimIndent().lines(), found)
+    }
+
+    /** What is behind three of the lines above when the user opens the form. */
+    @Test fun whatTheUserSeesThen() {
+        fun damaged(name: String, lost: String) {
+            val c = new.first { it.name == name }
+            val s = keptByToday(c)
+            asLeftBy772(c); Unfinished.clearAll(app)
+            Unfinished.write(app, older(s, setOf(lost)))
+            open(c); idle()
+        }
+        // The split is gone; the form holds the whole amount at 19 % and can be saved like that.
+        damaged("receipt-new", "splitRows")
+        assertTrue(there("Einzelne Angaben konnten nicht gemerkt werden", part = true))
+        tap("Weiter bearbeiten")
+        assertTrue(there("59,50")); assertTrue(!there("Teil 1")); assertTrue(there("Beleg speichern"))
+        visit = null; idle()
+        // Offered as if single details were missing, but nothing that was typed is there.
+        damaged("customer-new", "form")
+        assertTrue(there("Einzelne Angaben konnten nicht gemerkt werden", part = true))
+        tap("Weiter bearbeiten")
+        assertTrue(!there("TEST Neuer Kunde") && !there("TEST nur vormittags"))
+        visit = null; idle()
+        // Not offered at all: an empty form, no word about what was typed.
+        damaged("offer-new", "current")
+        assertTrue(!there("Weiter bearbeiten")); assertTrue(!there("TEST Eiche geliefert")); assertTrue(there("Kunde auswählen"))
+    }
+
+    // ------------------------------------------------------------------------------------------------ restore
+
+    /** A restore replaces the kept input together with the records; what is newer than the backup is in the safety copy. */
+    @Test fun restoreReplacesKeptInputWithTheRecords() {
+        asLeftBy772(changed.first())
+        val files = { Unfinished.TYPES.keys.sumOf { Unfinished.list(app, it).size } }
+        assertEquals(16, files())
+        runBlocking {
+            val onTheDevice = files()
+            Unfinished.clearAll(app)
+            val without = backupFile(app, null) // a backup made while nothing was unfinished
+            val f = File.createTempFile("fixture", ".zip", app.cacheDir).apply { writeBytes(resource("sicherung772.zip")) }
+            BackupService.restore(app, opened(app, f, null))
+            assertEquals(onTheDevice, files())
+            val safety = BackupService.restore(app, opened(app, without, null))
+            assertEquals("nothing of the device's input is left to meet restored records", 0, files())
+            BackupService.restore(app, opened(app, File(BackupService.localDir(app), safety), null))
+            assertEquals("all of it is in the safety copy", onTheDevice, files())
+        }
+    }
 }
+
+private const val EXPECTED_AFTER_A_CLASS_CHANGE = """
+product-changed AttributeValue: hidden
+product-changed AttributeValue${'$'}Number: hidden
+product-changed AttributeValue${'$'}SelectOption: hidden
+customer-changed AddressDraft: hidden
+customer-changed AddressesState: hidden
+customer-changed CustomerForm: hidden
+offer-changed EditableOrderLine: hidden
+offer-changed Offer: hidden
+order-changed EditableOrderLine: hidden
+invoice-changed AttributeValue: hidden
+invoice-changed AttributeValue${'$'}SelectOption: hidden
+invoice-changed EditableLine: hidden
+receipt-changed Expense: hidden
+receipt-changed SplitRow: hidden
+project-changed Project: hidden
+time-changed TimeEntry: hidden
+product-new AttributeValue: offered without attributeValues
+product-new AttributeValue${'$'}SelectOption: offered without attributeValues
+customer-new AddressesState: offered without addresses
+customer-new CustomerForm: offered without form
+offer-new EditableOrderLine: offered without lines
+offer-new Offer: hidden
+order-new EditableOrderLine: offered without lines
+invoice-new EditableLine: offered without lines
+receipt-new SplitRow: offered without splitRows
+"""
