@@ -15,8 +15,13 @@ class FormChanges internal constructor(private val stored: MutableState<Map<Stri
         private set
     val start get() = FormStart(stored.value, inForm.value)
 
-    /** The form shows a record as it was just read: its parts as stored, and as the form would save them now. */
-    fun begin(storedNow: Map<String, String>, shown: Map<String, String>) { stored.value = storedNow; inForm.value = shown }
+    /**
+     * The form shows a record as it was just read: its parts as stored, and as the form would save them now. [asRead]: positions are stored
+     * as the user reads them; shown differently (rounded, other tax setting) they count as entered, or the total would not fit what was shown.
+     */
+    fun begin(storedNow: Map<String, String>, shown: Map<String, String>, asRead: String? = null) {
+        stored.value = storedNow; inForm.value = if (asRead != null && storedNow[asRead] != shown[asRead]) shown - asRead else shown
+    }
 
     /** Input that 772 or older left on the disk, in a form that kept the record it had read: that is what it started from. */
     fun beginIfUnknown(readThen: Map<String, String>) { if (stored.value == null) begin(readThen, readThen) }
@@ -52,6 +57,8 @@ class FormChanges internal constructor(private val stored: MutableState<Map<Stri
     }
 
     companion object {
+        /** The message after a save that stays on the page; [unseen] as [saved] returned it. Only who was told may go on to something final. */
+        fun savedText(text: String, unseen: Boolean) = if (unseen) "Gespeichert. Hier wurde inzwischen auch an anderer Stelle etwas geändert. Bitte sehen Sie kurz nach." else text
         const val LOOK_FIRST = "Hier wurde inzwischen auch an anderer Stelle etwas geändert. Bitte sehen Sie kurz nach und tippen Sie dann noch einmal."
     }
 }
