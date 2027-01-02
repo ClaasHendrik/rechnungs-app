@@ -1,0 +1,72 @@
+{
+ "projects": [
+  {
+   "id": "7",
+   "name": "TEST Dach Nord",
+   "customerId": "NULL",
+   "offerId": "NULL",
+   "orderId": "NULL",
+   "siteAddressEnabled": "0",
+   "siteStreet": "",
+   "siteHouseNumber": "",
+   "sitePostalCode": "",
+   "siteCity": "",
+   "notes": "TEST Gerüst steht",
+   "closedAt": "NULL",
+   "createdAt": "1000"
+  },
+  {
+   "id": "8",
+   "name": "TEST Carport",
+   "customerId": "5",
+   "offerId": "NULL",
+   "orderId": "NULL",
+   "siteAddressEnabled": "0",
+   "siteStreet": "",
+   "siteHouseNumber": "",
+   "sitePostalCode": "",
+   "siteCity": "",
+   "notes": "TEST ab März",
+   "closedAt": "NULL",
+   "createdAt": "1798899797017"
+  }
+ ],
+ "time_entries": [
+  {
+   "id": "8",
+   "projectId": "7",
+   "date": "20788",
+   "startMinute": "NULL",
+   "endMinute": "NULL",
+   "breakMinutes": "0",
+   "minutes": "150",
+   "worker": "",
+   "productId": "NULL",
+   "activity": "",
+   "hourlyRateNet": "45",
+   "taxRateType": "STANDARD",
+   "billable": "1",
+   "description": "TEST Latten und Folie",
+   "invoiceId": "NULL",
+   "createdAt": "1000"
+  },
+  {
+   "id": "9",
+   "projectId": "7",
+   "date": "20820",
+   "startMinute": "NULL",
+   "endMinute": "NULL",
+   "breakMinutes": "0",
+   "minutes": "180",
+   "worker": "",
+   "productId": "NULL",
+   "activity": "",
+   "hourlyRateNet": "48",
+   "taxRateType": "STANDARD",
+   "billable": "1",
+   "description": "TEST Dachrinne",
+   "invoiceId": "NULL",
+   "createdAt": "1798899798971"
+  }
+ ]
+}

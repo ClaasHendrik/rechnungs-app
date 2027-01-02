@@ -1,0 +1,70 @@
+{
+ "expenses": [
+  {
+   "id": "1",
+   "date": "20788",
+   "supplier": "TEST Baumarkt",
+   "receiptNumber": "",
+   "gross": "119",
+   "taxRate": "STANDARD",
+   "category": "OTHER",
+   "paidWith": "CASH",
+   "note": "TEST Schrauben und Futter",
+   "fileName": "NULL",
+   "inputTaxDeductible": "0",
+   "createdAt": "1000",
+   "rev": "0",
+   "changedAt": "0",
+   "changedBy": "",
+   "exportedAt": "NULL"
+  },
+  {
+   "id": "2",
+   "date": "20820",
+   "supplier": "TEST Werkzeughandel",
+   "receiptNumber": "TEST-4711",
+   "gross": "59.5",
+   "taxRate": "STANDARD",
+   "category": "FUEL",
+   "paidWith": "CARD",
+   "note": "TEST Kette",
+   "fileName": "NULL",
+   "inputTaxDeductible": "1",
+   "createdAt": "1798899873540",
+   "rev": "0",
+   "changedAt": "0",
+   "changedBy": "",
+   "exportedAt": "NULL"
+  }
+ ],
+ "expense_lines": [
+  {
+   "id": "1",
+   "expenseId": "1",
+   "taxRate": "STANDARD",
+   "gross": "100",
+   "category": "OTHER"
+  },
+  {
+   "id": "2",
+   "expenseId": "1",
+   "taxRate": "REDUCED",
+   "gross": "19",
+   "category": "OTHER"
+  },
+  {
+   "id": "3",
+   "expenseId": "2",
+   "taxRate": "STANDARD",
+   "gross": "50",
+   "category": "FUEL"
+  },
+  {
+   "id": "4",
+   "expenseId": "2",
+   "taxRate": "REDUCED",
+   "gross": "9.5",
+   "category": "FUEL"
+  }
+ ]
+}

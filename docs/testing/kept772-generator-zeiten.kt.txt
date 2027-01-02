@@ -1,0 +1,108 @@
+package de.chc.zeiten
+
+import androidx.compose.ui.test.hasContentDescription
+import androidx.compose.ui.test.hasSetTextAction
+import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performTextReplacement
+import androidx.test.core.app.ApplicationProvider
+import androidx.test.ext.junit.runners.AndroidJUnit4
+import de.chc.rechnung.RechnungApp
+import de.chc.rechnung.createMainThreadAndroidComposeRule
+import de.chc.rechnung.ui.components.Unfinished
+import de.chc.rechnung.zeiten.Project
+import de.chc.rechnung.zeiten.TimeEntry
+import de.chc.verbund.KontorConnection
+import de.chc.verbund.KontorZeitenContract as C
+import kotlinx.coroutines.runBlocking
+import org.json.JSONArray
+import org.json.JSONObject
+import org.junit.Rule
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.annotation.Config
+import java.io.File
+import java.time.LocalDate
+
+/** Runs inside the code of 772: kept project and hours input in the Zeiten app, and what 772 stores for it. TEST data only. */
+@RunWith(AndroidJUnit4::class)
+@Config(sdk = [34], qualifiers = "w411dp-h2400dp-xhdpi")
+class Generate772Zeiten {
+    @get:Rule val compose = createMainThreadAndroidComposeRule<MainActivity>()
+    private val app: RechnungApp get() = ApplicationProvider.getApplicationContext()
+    private lateinit var kontor: FakeKontor
+    private val out = File("build/kept772/zeiten")
+
+    private fun idle() { repeat(6) { Thread.sleep(40); compose.waitForIdle() } }
+    private fun nodes(t: String, part: Boolean = false) = compose.onAllNodes(hasText(t, part)).fetchSemanticsNodes().size
+    private fun there(t: String, part: Boolean = false) = nodes(t, part) > 0
+    private fun wait(t: String, part: Boolean = false) = compose.waitUntil(30_000) { there(t, part) }
+    private fun tap(t: String, part: Boolean = false, last: Boolean = false) {
+        wait(t, part)
+        val n = compose.onAllNodes(hasText(t, part))[if (last) nodes(t, part) - 1 else 0]
+        runCatching { n.performScrollTo() }; n.performClick(); idle()
+    }
+    private fun field(label: String, value: String) {
+        val m = hasSetTextAction() and hasText(label)
+        compose.waitUntil(30_000) { compose.onAllNodes(m).fetchSemanticsNodes().isNotEmpty() }
+        val n = compose.onAllNodes(m)[0]
+        runCatching { n.performScrollTo() }; n.performTextReplacement(value); compose.waitForIdle()
+    }
+    private fun back() { compose.onNode(hasContentDescription("Zurück")).performClick(); idle() }
+    private fun editProject() {
+        compose.waitUntil(30_000) { compose.onAllNodes(hasContentDescription("Projekt bearbeiten")).fetchSemanticsNodes().isNotEmpty() }
+        compose.onNode(hasContentDescription("Projekt bearbeiten")).performClick(); idle()
+    }
+    private fun rows(table: String): JSONArray {
+        val a = JSONArray()
+        kontor.db.openHelper.writableDatabase.query("SELECT * FROM `$table` ORDER BY rowid").use { c ->
+            while (c.moveToNext()) {
+                val r = JSONObject()
+                for (i in 0 until c.columnCount) r.put(c.getColumnName(i), if (c.isNull(i)) "NULL" else c.getString(i))
+                a.put(r)
+            }
+        }
+        return a
+    }
+    private fun gone(type: String, id: Long) { compose.waitUntil(30_000) { idle(); Unfinished.list(app, type, id).isEmpty() }; idle() }
+
+    @Test fun generate() {
+        Unfinished.clearAll(app)
+        KontorStatus.probe = { KontorConnection.State.CONNECTED }
+        kontor = FakeKontor(app) { m, _ -> when (m) {
+            C.CUSTOMERS -> C.bundle(C.customersJson(listOf(C.Customer(5, "K-1", "TEST Anna", "TEST-Dorf", "TEST-Weg", "1", "12345"))))
+            in listOf(C.PRODUCTS_HOURLY, C.ORDERS, C.INVOICES, C.OFFERS) -> C.bundle("[]")
+            else -> null } }.install()
+        runBlocking {
+            kontor.db.projectDao().upsert(Project(id = 7, name = "TEST Dach", createdAt = 1_000))
+            kontor.db.timeEntryDao().upsert(TimeEntry(id = 8, projectId = 7, date = LocalDate.of(2026, 12, 1), minutes = 60, description = "TEST Latten", createdAt = 1_000))
+        }
+        compose.activityRule.scenario.recreate(); idle()
+        out.deleteRecursively(); out.mkdirs()
+
+        // changed project
+        tap("TEST Dach", part = true); editProject(); wait("Name des Projekts *")
+        field("Name des Projekts *", "TEST Dach Nord"); field("Notiz (intern)", "TEST Gerüst steht"); idle(); back(); back()
+        // changed entry
+        tap("TEST Dach", part = true); tap("TEST Latten", part = true); wait("Was wurde gemacht?", true); idle()
+        tap("Nur Dauer"); field("Dauer", "2,5"); field("Was wurde gemacht? (optional)", "TEST Latten und Folie"); field("Stundensatz netto *", "45,00"); idle(); back(); back()
+        // new project
+        tap("Neues Projekt"); wait("Name des Projekts *"); idle()
+        tap("Kunde"); tap("TEST Anna", part = true, last = true); field("Name des Projekts *", "TEST Carport"); field("Notiz (intern)", "TEST ab März"); idle(); back()
+        // new entry
+        tap("TEST Dach", part = true); tap("Zeit erfassen"); wait("Was wurde gemacht?", true); idle()
+        tap("Nur Dauer"); field("Dauer", "3"); field("Was wurde gemacht? (optional)", "TEST Dachrinne"); field("Stundensatz netto *", "48,00"); idle(); back(); back()
+
+        val slots = File(app.filesDir, "unfinished")
+        slots.copyRecursively(File(out, "unfinished"), true)
+        File(out, "files.txt").writeText(slots.listFiles().orEmpty().joinToString("\n") { it.name + " " + it.length() })
+
+        tap("TEST Dach", part = true); editProject(); tap("Weiter bearbeiten"); wait("Name des Projekts *"); tap("Speichern", last = true); gone("project", 7); back()
+        tap("TEST Dach Nord", part = true); tap("TEST Latten", part = true); tap("Weiter bearbeiten"); wait("Was wurde gemacht?", true); tap("Speichern", last = true); gone("timeentry", 8); back()
+        tap("Neues Projekt"); tap("Weiter bearbeiten"); wait("Name des Projekts *"); tap("Speichern", last = true); gone("project", 0); back()
+        tap("TEST Dach Nord", part = true); tap("Zeit erfassen"); tap("Weiter bearbeiten"); wait("Was wurde gemacht?", true); tap("Speichern", last = true); gone("timeentry", 0)
+        File(out, "stored.json").writeText(JSONObject().put("projects", rows("projects")).put("time_entries", rows("time_entries")).toString(1))
+        kontor.uninstall(); KontorStatus.probe = KontorStatus::check
+    }
+}

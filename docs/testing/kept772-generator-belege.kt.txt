@@ -1,0 +1,103 @@
+package de.chc.belege
+
+import androidx.compose.ui.test.hasContentDescription
+import androidx.compose.ui.test.hasSetTextAction
+import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performTextReplacement
+import androidx.test.core.app.ApplicationProvider
+import androidx.test.ext.junit.runners.AndroidJUnit4
+import de.chc.rechnung.RechnungApp
+import de.chc.rechnung.belege.Expense
+import de.chc.rechnung.createMainThreadAndroidComposeRule
+import de.chc.rechnung.ui.components.Unfinished
+import de.chc.verbund.KontorConnection
+import kotlinx.coroutines.runBlocking
+import org.json.JSONArray
+import org.json.JSONObject
+import org.junit.Rule
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.annotation.Config
+import java.io.File
+import java.time.LocalDate
+
+/** Runs inside the code of 772: kept receipt input in the Belege app, and what 772 stores for it. TEST data only. */
+@RunWith(AndroidJUnit4::class)
+@Config(sdk = [34], qualifiers = "w411dp-h2400dp-xhdpi")
+class Generate772Belege {
+    @get:Rule val compose = createMainThreadAndroidComposeRule<MainActivity>()
+    private val app: RechnungApp get() = ApplicationProvider.getApplicationContext()
+    private lateinit var kontor: FakeKontor
+    private val out = File("build/kept772/belege")
+
+    private fun idle() { repeat(6) { Thread.sleep(40); compose.waitForIdle() } }
+    private fun nodes(t: String, part: Boolean = false) = compose.onAllNodes(hasText(t, part)).fetchSemanticsNodes().size
+    private fun there(t: String, part: Boolean = false) = nodes(t, part) > 0
+    private fun wait(t: String, part: Boolean = false) = compose.waitUntil(30_000) { there(t, part) }
+    private fun tap(t: String, part: Boolean = false, last: Boolean = false) {
+        try { wait(t, part) } catch (e: Throwable) {
+            fun walk(n: androidx.compose.ui.semantics.SemanticsNode): List<String> = listOfNotNull(
+                n.config.getOrElseNullable(androidx.compose.ui.semantics.SemanticsProperties.Text) { null }?.joinToString(" | ") { it.text },
+                n.config.getOrElseNullable(androidx.compose.ui.semantics.SemanticsProperties.ContentDescription) { null }?.joinToString(),
+                n.config.getOrElseNullable(androidx.compose.ui.semantics.SemanticsProperties.EditableText) { null }?.let { "[${it.text}]" }) + n.children.flatMap { walk(it) }
+            File(out, "screen.txt").writeText("waiting for $t\n" + compose.onAllNodes(androidx.compose.ui.test.isRoot()).fetchSemanticsNodes().flatMap { walk(it) }.joinToString("\n"))
+            throw e
+        }
+        val n = compose.onAllNodes(hasText(t, part))[if (last) nodes(t, part) - 1 else 0]
+        runCatching { n.performScrollTo() }; n.performClick(); idle()
+    }
+    private fun field(label: String, value: String, index: Int = 0) {
+        val m = hasSetTextAction() and hasText(label)
+        compose.waitUntil(30_000) { compose.onAllNodes(m).fetchSemanticsNodes().size > index }
+        val n = compose.onAllNodes(m)[index]
+        runCatching { n.performScrollTo() }; n.performTextReplacement(value); compose.waitForIdle()
+    }
+    private fun newReceipt() {
+        compose.waitUntil(30_000) { compose.onAllNodes(hasContentDescription("Beleg erfassen")).fetchSemanticsNodes().isNotEmpty() }
+        compose.onAllNodes(hasContentDescription("Beleg erfassen"))[0].performClick(); idle()
+    }
+    private fun back() { compose.onNode(hasContentDescription("Zurück")).performClick(); idle() }
+    private fun rows(table: String): JSONArray {
+        val a = JSONArray()
+        kontor.db.openHelper.writableDatabase.query("SELECT * FROM `$table` ORDER BY rowid").use { c ->
+            while (c.moveToNext()) {
+                val r = JSONObject()
+                for (i in 0 until c.columnCount) r.put(c.getColumnName(i), if (c.isNull(i)) "NULL" else c.getString(i))
+                a.put(r)
+            }
+        }
+        return a
+    }
+
+    @Test fun generate() {
+        Unfinished.clearAll(app)
+        kontor = FakeKontor(app).install(); KontorStatus.probe = { KontorConnection.State.CONNECTED }
+        runBlocking { kontor.db.expenseDao().upsert(Expense(id = 1, date = LocalDate.of(2026, 12, 1), supplier = "TEST Tankstelle", gross = 55.0, createdAt = 1_000)) }
+        KontorConnection.retry(); compose.activityRule.scenario.recreate(); idle()
+        out.deleteRecursively(); out.mkdirs()
+
+        tap("TEST Tankstelle", part = true); wait("Lieferant / Geschäft"); idle()
+        field("Lieferant / Geschäft", "TEST Baumarkt"); field("Betrag brutto (€)", "119,00"); tap("Mehrere Steuersätze auf dem Beleg?")
+        field("Betrag brutto (€)", "100,00", 0); field("Betrag brutto (€)", "19,00", 1); field("Notiz (optional)", "TEST Schrauben und Futter")
+        idle(); back()
+
+        newReceipt(); wait("Lieferant / Geschäft"); idle()
+        field("Lieferant / Geschäft", "TEST Werkzeughandel"); field("Betrag brutto (€)", "59,50"); tap("Mehrere Steuersätze auf dem Beleg?")
+        field("Betrag brutto (€)", "50,00", 0); field("Betrag brutto (€)", "9,50", 1)
+        tap("Bezahlt mit"); tap("Karte (EC / Kreditkarte)", last = true); field("Belegnummer (optional)", "TEST-4711"); field("Notiz (optional)", "TEST Kette")
+        idle(); back()
+
+        val slots = File(app.filesDir, "unfinished")
+        slots.copyRecursively(File(out, "unfinished"), true)
+        File(out, "files.txt").writeText(slots.listFiles().orEmpty().joinToString("\n") { it.name + " " + it.length() })
+
+        tap("TEST Tankstelle", part = true); tap("Weiter bearbeiten"); wait("Lieferant / Geschäft"); tap("Beleg speichern")
+        compose.waitUntil(30_000) { idle(); Unfinished.list(app, "expense", 1).isEmpty() }; idle()
+        newReceipt(); tap("Weiter bearbeiten"); wait("Lieferant / Geschäft"); tap("Beleg speichern")
+        compose.waitUntil(30_000) { idle(); Unfinished.list(app, "expense", 0).isEmpty() }; idle()
+        File(out, "stored.json").writeText(JSONObject().put("expenses", rows("expenses")).put("expense_lines", rows("expense_lines")).toString(1))
+        KontorStatus.probe = KontorStatus::check
+    }
+}

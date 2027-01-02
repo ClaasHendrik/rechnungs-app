@@ -1,0 +1,345 @@
+package de.chc.rechnung.kept
+
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.test.hasSetTextAction
+import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performTextReplacement
+import androidx.compose.ui.semantics.getOrNull
+import androidx.test.core.app.ApplicationProvider
+import androidx.test.ext.junit.runners.AndroidJUnit4
+import de.chc.rechnung.RechnungApp
+import de.chc.rechnung.belege.Expense
+import de.chc.rechnung.belege.ui.ExpenseEditorScreen
+import de.chc.rechnung.createMainThreadAndroidComposeRule
+import de.chc.rechnung.data.*
+import de.chc.rechnung.domain.IssuedArchive
+import de.chc.rechnung.print.InvoiceRenderDataLoader
+import de.chc.rechnung.domain.backup.BackupService
+import de.chc.rechnung.einvoice.EInvoiceExport
+import de.chc.rechnung.guide.GuideSeed
+import de.chc.rechnung.ui.components.DraftScope
+import de.chc.rechnung.ui.components.Unfinished
+import de.chc.rechnung.ui.screens.*
+import de.chc.rechnung.ui.theme.RechnungTheme
+import de.chc.rechnung.zeiten.Project
+import de.chc.rechnung.zeiten.TimeEntry
+import de.chc.rechnung.zeiten.ui.ProjectEditorScreen
+import de.chc.rechnung.zeiten.ui.TimeEntryEditorScreen
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.runBlocking
+import org.json.JSONArray
+import org.json.JSONObject
+import org.junit.Before
+import org.junit.Rule
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.annotation.Config
+import java.io.File
+import java.time.LocalDate
+
+/**
+ * Runs inside the code of 772 (f1345bd3): types unfinished input into every form that keeps it, leaves, and writes out the
+ * database, the kept files, a backup and what 772 itself stores for each input. TEST data only.
+ */
+val OUT = File("build/kept772")
+
+class Case(val name: String, val type: String, val kleinunternehmer: Boolean = true)
+
+val CASES = listOf(
+    Case("product-changed", "product"), Case("product-new", "product"),
+    Case("customer-changed", "customer"), Case("customer-new", "customer"),
+    Case("offer-changed", "offer"), Case("offer-new", "offer"),
+    Case("order-changed", "order"), Case("order-new", "order"),
+    Case("invoice-changed", "invoice"), Case("invoice-new", "invoice"),
+    Case("receipt-changed", "expense", false), Case("receipt-new", "expense", false),
+    Case("project-changed", "project"), Case("project-new", "project"),
+    Case("time-changed", "timeentry"), Case("time-new", "timeentry"),
+)
+
+fun dump(app: RechnungApp): JSONObject {
+    val db = app.database.openHelper.writableDatabase
+    val out = JSONObject()
+    val tables = db.query("SELECT name FROM sqlite_master WHERE type='table' AND name NOT LIKE 'sqlite_%' AND name NOT LIKE 'android_%' AND name != 'room_master_table' ORDER BY name").use { c ->
+        buildList { while (c.moveToNext()) add(c.getString(0)) }
+    }
+    for (t in tables) {
+        val rows = JSONArray()
+        db.query("SELECT * FROM `$t` ORDER BY rowid").use { c ->
+            while (c.moveToNext()) {
+                val row = JSONObject()
+                for (i in 0 until c.columnCount) row.put(c.getColumnName(i), if (c.isNull(i)) "NULL" else c.getString(i))
+                rows.put(row)
+            }
+        }
+        out.put(t, rows)
+    }
+    return out
+}
+
+@RunWith(AndroidJUnit4::class)
+@Config(sdk = [34], qualifiers = "w411dp-h2400dp-xhdpi")
+class Generate772 {
+    @get:Rule val compose = createMainThreadAndroidComposeRule<androidx.activity.ComponentActivity>()
+    private val app: RechnungApp get() = ApplicationProvider.getApplicationContext()
+    private val db get() = app.database
+    private var visit by mutableStateOf<Triple<Long, Int, @Composable (Long) -> Unit>?>(null)
+    private var type = ""; private var visits = 0; private var started = false
+    private var saved = false
+    private var step = ""
+
+    private fun open(t: String, id: Long, form: @Composable (Long) -> Unit) {
+        type = t; saved = false
+        visit = Triple(id, ++visits, form)
+        if (!started) {
+            started = true
+            compose.setContent { RechnungTheme { visit?.let { (r, n, f) -> key(n) { DraftScope(persistAs = type, recordId = r, storeKey = "v$n") { f(r) } } } } }
+        }
+        idle()
+    }
+    private fun leave() { visit = null; idle() }
+    private fun idle() { repeat(6) { Thread.sleep(40); compose.waitForIdle() } }
+    private fun nodes(t: String, part: Boolean = false) = compose.onAllNodes(hasText(t, part)).fetchSemanticsNodes().size
+    private fun there(t: String, part: Boolean = false) = nodes(t, part) > 0
+    private fun wait(t: String, part: Boolean = false) { step = "wait $t"; compose.waitUntil(30_000) { there(t, part) } }
+    private fun screen(name: String) {
+        val texts = compose.onAllNodes(androidx.compose.ui.test.isRoot()).fetchSemanticsNodes().flatMap { root ->
+            fun walk(n: androidx.compose.ui.semantics.SemanticsNode): List<String> = listOfNotNull(
+                n.config.getOrNull(androidx.compose.ui.semantics.SemanticsProperties.Text)?.joinToString(" | ") { it.text },
+                n.config.getOrNull(androidx.compose.ui.semantics.SemanticsProperties.EditableText)?.let { "[field: ${it.text}]" }) + n.children.flatMap { walk(it) }
+            walk(root)
+        }
+        File(OUT, "screen-$name.txt").writeText("last step: $step\n" + texts.joinToString("\n"))
+    }
+    private fun field(label: String, value: String, index: Int = 0, part: Boolean = false) {
+        step = "field $label #$index"
+        val m = hasSetTextAction() and hasText(label, part)
+        compose.waitUntil(30_000) { compose.onAllNodes(m).fetchSemanticsNodes().size > index }
+        val n = compose.onAllNodes(m)[index]
+        runCatching { n.performScrollTo() }; n.performTextReplacement(value); compose.waitForIdle()
+    }
+    private fun tap(t: String, part: Boolean = false, last: Boolean = false, index: Int = 0) {
+        wait(t, part)
+        val i = if (last) nodes(t, part) - 1 else index
+        step = "tap $t #$i"
+        val n = compose.onAllNodes(hasText(t, part))[i]
+        runCatching { n.performScrollTo() }; n.performClick(); idle()
+    }
+    /** The switch in the same row as [label]. */
+    private fun toggle(label: String) {
+        wait(label); step = "toggle $label"
+        runCatching { compose.onNode(hasText(label)).performScrollTo() }; idle()
+        val y = compose.onNode(hasText(label)).fetchSemanticsNode().boundsInRoot.center.y
+        val switches = compose.onAllNodes(androidx.compose.ui.test.isToggleable())
+        switches[switches.fetchSemanticsNodes().withIndex().minBy { kotlin.math.abs(it.value.boundsInRoot.center.y - y) }.index].performClick(); idle()
+    }
+    private fun pick(label: String, option: String, index: Int = 0, part: Boolean = true) {
+        tap(label, index = index); wait(option, part); tap(option, part, last = true)
+    }
+
+    // ------------------------------------------------------------------------------------------------ the records
+
+    private val ids = HashMap<String, Long>()
+    private val day = LocalDate.of(2026, 12, 1)
+    private fun seed() = runBlocking {
+        GuideSeed.base(app)
+        ids["product"] = db.productDao().upsert(Product(name = "TEST Anzündholz", description = "TEST Sack", unit = "Stück", defaultUnitPriceNet = 5.5,
+            unitId = db.unitDao().findByLabel("Stück")!!.id))
+        ids["customer"] = db.customerDao().upsert(Customer(customerNumber = "10020", name = "TEST Hof Berger", street = "TEST Weg", houseNumber = "7", postalCode = "10115", city = "Berlin"))
+        val c = db.customerDao().observeAll().first().first { it.name == "Anna Krüger" }.id
+        ids["anna"] = c
+        ids["offer"] = app.offerRepository.saveDraft(app.offerRepository.newDraft(c),
+            listOf(OfferLineItem(offerId = 0, position = 0, description = "TEST Buche Angebot", quantity = 2.0, unit = "RM", unitPriceNet = 90.0, taxRateType = TaxRateType.REDUCED)))
+        ids["order"] = app.orderRepository.save(Order(customerId = c, orderDate = day),
+            listOf(OrderLineItem(orderId = 0, position = 0, description = "TEST Buche Auftrag", quantity = 2.0, unit = "RM", unitPriceNet = 80.0, taxRateType = TaxRateType.REDUCED)))
+        ids["invoice"] = GuideSeed.draft(app, c, 2.0)
+        ids["expense"] = db.expenseDao().upsert(Expense(date = day, supplier = "TEST Tankstelle", gross = 55.0, createdAt = 1_000))
+        ids["project"] = db.projectDao().upsert(Project(name = "TEST Dach", customerId = c, createdAt = 1_000))
+        ids["timeentry"] = db.timeEntryDao().upsert(TimeEntry(projectId = ids["project"]!!, date = day, minutes = 60, description = "TEST Latten", createdAt = 1_000))
+    }
+
+    private fun idOf(case: Case) = if (case.name.endsWith("-new")) 0L else ids.getValue(case.type)
+
+    private fun form(case: Case): @Composable (Long) -> Unit = when (case.type) {
+        "product" -> { r -> ProductEditorScreen(r) {} }
+        "customer" -> { r -> CustomerEditorScreen(r, onDone = { saved = true }) }
+        "offer" -> { r -> OfferEditorScreen(r, { saved = true }, {}, {}) }
+        "order" -> { r -> OrderEditorScreen(r, { saved = true }) }
+        "invoice" -> { r -> InvoiceEditorScreen(r, onDone = { saved = true }, onPreview = { saved = true }) }
+        "expense" -> { r -> ExpenseEditorScreen(r) { saved = true } }
+        "project" -> { r -> ProjectEditorScreen(r, onDone = { saved = true }, onNewCustomer = {}) }
+        else -> { r -> TimeEntryEditorScreen(r, if (r == 0L) ids["project"] ?: 0L else 0L, { saved = true }, {}) }
+    }
+
+    private fun company(case: Case) = runBlocking { app.settingsRepository.save(GuideSeed.COMPANY.copy(isKleinunternehmer = case.kleinunternehmer)) }
+
+    // ------------------------------------------------------------------------------------------------ the input
+
+    private fun enter(case: String) {
+        when (case) {
+            "product-changed" -> {
+                wait("TEST Anzündholz", true)
+                field("Bezeichnung", "TEST Anzündholz groß"); field("Beschreibung (optional)", "TEST Sack 12 kg"); field("Preis netto (€)", "6,90")
+                pick("Holzart", "Eiche"); field("Stücklänge (cm)", "25")
+            }
+            "product-new" -> {
+                field("Bezeichnung", "TEST Kaminholz"); field("Beschreibung (optional)", "TEST Kiste"); field("Warengruppe (optional)", "TEST Gruppe")
+                field("Preis netto (€)", "12,50"); pick("Holzart", "Buche"); pick("Trocknungsgrad", "ofenfertig (trocken)")
+            }
+            "customer-changed" -> {
+                wait("TEST Hof Berger", true)
+                field("Telefon", "+49 111 222"); field("E-Mail", "test@example.org"); field("Notizen", "TEST hinter dem Tor")
+                tap("Weitere Adresse (z. B. Lieferadresse)")
+                field("Bezeichnung (z. B. Lager Nord)", "TEST Lager"); field("Straße", "TEST Lagerweg", 1); field("Nr.", "5", 1); field("PLZ", "24937", 1); field("Ort", "Flensburg", 1)
+            }
+            "customer-new" -> {
+                wait("Kundennummer", true)
+                field("Name", "TEST Neuer Kunde"); field("Straße", "TEST Neuweg"); field("Nr.", "3"); field("PLZ", "67471"); field("Ort", "Elmstein")
+                field("Telefon", "+49 333 444"); field("Notizen", "TEST nur vormittags")
+            }
+            "offer-changed" -> {
+                wait("TEST Buche Angebot", true)
+                field("Menge", "3,5"); field("Preis", "92,50", part = true); field("Bedingungen / Hinweise", "TEST Abholung samstags"); field("Schlusstext", "TEST bis bald")
+                tap("Frei"); field("Beschreibung", "TEST Anzünder", 1); field("Menge", "2", 1); field("Preis", "4,25", 1, part = true)
+            }
+            "offer-new" -> {
+                wait("Frei", false)
+                pick("Kunde", "Peter Wagner"); tap("Frei"); field("Beschreibung", "TEST Eiche geliefert"); field("Menge", "4"); field("Preis", "99,90", part = true)
+                field("Bedingungen / Hinweise", "TEST freibleibend")
+            }
+            "order-changed" -> {
+                wait("TEST Buche Auftrag", true)
+                field("Menge", "5"); field("Notizen", "TEST Anlieferung hinten")
+                tap("Frei"); field("Beschreibung", "TEST Anfahrt", 1); field("Menge", "1", 1); field("Preis", "25,00", 1, part = true)
+                toggle("Abweichende Lieferadresse"); field("Name (Lieferadresse)", "TEST Scheune"); field("Straße", "TEST Feldweg"); field("Hausnr.", "2"); field("PLZ", "24937"); field("Ort", "Flensburg")
+            }
+            "order-new" -> {
+                wait("Frei", false)
+                pick("Kunde", "Familie Schneider"); tap("Frei"); field("Beschreibung", "TEST Birke"); field("Menge", "2,5"); field("Preis", "110,00", part = true)
+                field("Notizen", "TEST ruft vorher an")
+            }
+            "invoice-changed" -> {
+                wait("Änderungen speichern (noch keine Nummer)")
+                field("Menge", "6"); field("Notizen (intern, nicht gedruckt)", "TEST zahlt in Raten")
+                tap("Merkmale"); pick("Trocknungsgrad", "lagernd (anhin)"); tap("Fertig")
+                tap("Frei"); field("Beschreibung", "TEST Stapeln", 1); field("Menge", "2", 1); field("Preis", "15,00", 1, part = true)
+                pick("Rabatt (auf die gesamte Rechnung)", "10 %", part = false)
+                pick("Anzahl Raten", "3 Raten", part = false); tap("14-tägig"); tap("Bar")
+            }
+            "invoice-new" -> {
+                wait("Frei", false)
+                pick("Kunde", "Gasthof Zur Linde"); tap("Frei"); field("Beschreibung", "TEST Esche"); field("Menge", "3"); field("Preis", "108,00", part = true)
+                tap("Frei"); field("Beschreibung", "TEST Lieferung", 1); field("Menge", "1", 1); field("Preis", "30,00", 1, part = true)
+                pick("Rabatt (auf die gesamte Rechnung)", "5 %", part = false)
+                pick("Anzahl Raten", "2 Raten", part = false)
+                field("Notizen (intern, nicht gedruckt)", "TEST Schlüssel beim Nachbarn")
+            }
+            "receipt-changed" -> {
+                wait("TEST Tankstelle", true)
+                field("Lieferant / Geschäft", "TEST Baumarkt"); field("Betrag brutto (€)", "119,00"); tap("Mehrere Steuersätze auf dem Beleg?")
+                field("Betrag brutto (€)", "100,00", 0); field("Betrag brutto (€)", "19,00", 1); field("Notiz (optional)", "TEST Schrauben und Futter")
+            }
+            "receipt-new" -> {
+                wait("Beleg speichern")
+                field("Lieferant / Geschäft", "TEST Werkzeughandel"); field("Betrag brutto (€)", "59,50"); tap("Mehrere Steuersätze auf dem Beleg?")
+                field("Betrag brutto (€)", "50,00", 0); field("Betrag brutto (€)", "9,50", 1)
+                pick("Bezahlt mit", "Karte (EC / Kreditkarte)", part = false); field("Belegnummer (optional)", "TEST-4711"); field("Notiz (optional)", "TEST Kette")
+            }
+            "project-changed" -> {
+                wait("TEST Dach", true)
+                field("Name des Projekts *", "TEST Dach Nord"); field("Notiz (intern)", "TEST Gerüst steht")
+            }
+            "project-new" -> {
+                wait("Name des Projekts *")
+                pick("Kunde", "Peter Wagner"); field("Name des Projekts *", "TEST Carport"); field("Notiz (intern)", "TEST ab März")
+            }
+            "time-changed" -> {
+                wait("TEST Latten", true)
+                tap("Nur Dauer"); field("Dauer", "2,5"); field("Was wurde gemacht? (optional)", "TEST Latten und Folie"); field("Stundensatz netto *", "45,00")
+            }
+            "time-new" -> {
+                wait("Was wurde gemacht? (optional)")
+                tap("Nur Dauer"); field("Dauer", "3"); field("Was wurde gemacht? (optional)", "TEST Dachrinne"); field("Stundensatz netto *", "48,00")
+            }
+        }
+        idle()
+    }
+
+    private fun save(case: String) {
+        when (case) {
+            "offer-changed", "invoice-changed" -> tap("Änderungen speichern (noch keine Nummer)")
+            "offer-new" -> { tap("Angebot abschließen"); wait("Angebot abschließen?"); tap("Abschließen", last = true) }
+            "invoice-new" -> { tap("Rechnung abschließen (Nummer vergeben)"); wait("Rechnung abschließen?"); tap("Abschließen", last = true) }
+            "receipt-changed", "receipt-new" -> tap("Beleg speichern")
+            else -> tap("Speichern", last = true)
+        }
+    }
+
+    private fun stamp() {
+        db.openHelper.writableDatabase.query("PRAGMA wal_checkpoint(TRUNCATE)").use { it.moveToFirst() }
+    }
+
+    @Test fun generate() {
+        Unfinished.clearAll(app)
+        IssuedArchive.pdfRenderer = { a, id -> EInvoiceExport.Result(InvoiceRenderDataLoader.load(a, id)!!.second, "%PDF-TEST $id".toByteArray(), false, null) }
+        seed()
+        OUT.deleteRecursively(); OUT.mkdirs()
+        val problems = ArrayList<String>()
+        val kept = JSONObject()
+        for (case in CASES) {
+            company(case)
+            val id = idOf(case)
+            val before = Unfinished.list(app, case.type).map { it.recordId to it.savedAt }.toSet()
+            try {
+                open(case.type, id, form(case)); enter(case.name)
+            } catch (e: Throwable) {
+                problems += "${case.name}: at $step: ${e.javaClass.simpleName} ${e.message?.take(300)}"; screen("gen-${case.name}")
+            }
+            leave()
+            val now = Unfinished.list(app, case.type, id)
+            if (now.size != 1) problems += "${case.name}: ${now.size} kept files"
+            kept.put(case.name, JSONObject().put("type", case.type).put("record", id).put("kleinunternehmer", case.kleinunternehmer))
+        }
+        runBlocking { app.settingsRepository.save(GuideSeed.COMPANY) }
+        File(OUT, "cases.json").writeText(kept.toString(1))
+        File(OUT, "ids.json").writeText(JSONObject(ids.toMap() as Map<*, *>).toString(1))
+        File(OUT, "before.json").writeText(dump(app).toString())
+        runBlocking { BackupService.collect(app).use { BackupService.writeChecked(it, File(OUT, "sicherung772.zip"), null) } }
+        stamp()
+        app.getDatabasePath(BackupService.DB_NAME).copyTo(File(OUT, "before.db"), true)
+        File(app.filesDir, "unfinished").copyRecursively(File(OUT, "unfinished"), true)
+        File(OUT, "files.txt").writeText(app.filesDir.walkTopDown().filter { it.isFile }.map { it.relativeTo(app.filesDir).path + " " + it.length() }.sorted().joinToString("\n"))
+        File(OUT, "problems-generate.txt").writeText(problems.joinToString("\n"))
+        println("GENERATE problems: $problems")
+
+        // What 772 itself stores for exactly this input, each case from the same starting state.
+        val reference = JSONObject()
+        val refProblems = ArrayList<String>()
+        for (case in CASES) {
+            visit = null; idle()
+            db.close(); AppDatabase.closeAndReset()
+            app.deleteDatabase(BackupService.DB_NAME)
+            File(OUT, "before.db").copyTo(app.getDatabasePath(BackupService.DB_NAME), true)
+            File(app.filesDir, "unfinished").deleteRecursively(); File(OUT, "unfinished").copyRecursively(File(app.filesDir, "unfinished"))
+            company(case)
+            val id = idOf(case)
+            val was = dump(app)
+            try {
+                open(case.type, id, form(case)); tap("Weiter bearbeiten"); idle(); save(case.name)
+                compose.waitUntil(30_000) { idle(); Unfinished.list(app, case.type, id).isEmpty() }
+                idle()
+            } catch (e: Throwable) {
+                refProblems += "${case.name}: at $step: ${e.javaClass.simpleName} ${e.message?.take(300)}"; screen("ref-${case.name}")
+            }
+            reference.put(case.name, JSONObject().put("before", was).put("after", dump(app)))
+        }
+        File(OUT, "reference.json").writeText(reference.toString())
+        File(OUT, "problems-reference.txt").writeText(refProblems.joinToString("\n"))
+        println("REFERENCE problems: $refProblems")
+    }
+}
