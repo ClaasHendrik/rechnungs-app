@@ -30,6 +30,9 @@ import java.util.prefs.Preferences;
  * Signing uses Google's apksig library (the code behind "apksigner", Apache License 2.0), bundled in
  * the JAR. The key never leaves this computer.
  *
+ * Trial (02.01.2027): also signs the bundle for the Play Store (…-unsigniert.aab). A bundle carries only the classic JAR
+ * signature, as Android Studio writes it; Google makes the APKs for the phones out of it.
+ *
  * Also usable without window, for tests: java -jar … --cli <apk> <keyfile> <password>
  */
 public class KontorSigner {
@@ -54,7 +57,10 @@ public class KontorSigner {
         Problem(String message) { super(message); }
     }
 
+    static boolean isBundle(File f) { return f.getName().toLowerCase().endsWith(".aab"); }
+
     static ApkInfo inspect(File apk) throws Exception {
+        if (isBundle(apk)) return BundleInfo.read(apk);
         try (RandomAccessFile f = new RandomAccessFile(apk, "r")) {
             ByteBuffer manifest = ApkUtils.getAndroidManifest(DataSources.asDataSource(f));
             return new ApkInfo(
@@ -65,14 +71,15 @@ public class KontorSigner {
         }
     }
 
-    /** "Kontor-0.9.4-715-unsigniert.apk" → "Kontor-0.9.4-715.apk"; anything else gets "-signiert". */
+    /** "Kontor-0.9.4-715-unsigniert.apk" → "Kontor-0.9.4-715.apk"; anything else gets "-signiert". Same for ".aab". */
     static File outputFor(File input) {
         String name = input.getName();
-        String base = name.toLowerCase().endsWith(".apk") ? name.substring(0, name.length() - 4) : name;
+        String ending = isBundle(input) ? ".aab" : ".apk";
+        String base = name.toLowerCase().endsWith(ending) ? name.substring(0, name.length() - 4) : name;
         String out = base.toLowerCase().endsWith("-unsigniert") ? base.substring(0, base.length() - "-unsigniert".length())
             : base.toLowerCase().endsWith("-unsigned") ? base.substring(0, base.length() - "-unsigned".length())
             : base + "-signiert";
-        return new File(input.getParentFile(), out + ".apk");
+        return new File(input.getParentFile(), out + ending);
     }
 
     static String sha256(byte[] data) throws Exception {
@@ -84,11 +91,11 @@ public class KontorSigner {
         if (!apk.isFile()) throw new Problem("Die App-Datei wurde nicht gefunden.");
         if (!keyFile.isFile()) throw new Problem("Die Schlüsseldatei wurde nicht gefunden.");
         ApkInfo info;
-        try { info = inspect(apk); } catch (Exception e) { throw new Problem("Das ist keine gültige App-Datei (APK)."); }
+        try { info = inspect(apk); } catch (Exception e) { throw new Problem("Das ist keine gültige App-Datei (APK oder AAB)."); }
         if (!KONTOR_APPS.containsKey(info.packageName()))
             throw new Problem("Das ist keine Kontor-App (gefunden: " + info.packageName() + "). Abgebrochen.");
         if (info.debuggable())
-            throw new Problem("Das ist eine Testversion (Debug-Build), keine Release-Version. Bitte die Datei „…-unsigniert.apk“ nehmen.");
+            throw new Problem("Das ist eine Testversion (Debug-Build), keine Release-Version. Bitte die Datei „…-unsigniert“ nehmen.");
 
         KeyStore ks;
         try { ks = KeyStore.getInstance(keyFile, password); }
@@ -105,6 +112,12 @@ public class KontorSigner {
         if (out.getCanonicalPath().equals(apk.getCanonicalPath())) throw new Problem("Ziel und Quelle wären dieselbe Datei. Abgebrochen.");
         File tmp = new File(out.getParentFile(), out.getName() + ".tmp");
         ApkSigner.SignerConfig config = new ApkSigner.SignerConfig.Builder("CERT", key, List.of(cert)).build();
+        if (isBundle(apk)) {
+            new ApkSigner.Builder(List.of(config)).setInputApk(apk).setOutputApk(tmp).setMinSdkVersion(26)
+                .setV1SigningEnabled(true).setV2SigningEnabled(false).setV3SigningEnabled(false).setV4SigningEnabled(false).build().sign();
+            if (!BundleInfo.signedBy(tmp, cert)) { tmp.delete(); throw new Problem("Die Prüfung der fertigen Datei ist fehlgeschlagen."); }
+            return finish(tmp, out, cert, info);
+        }
         new ApkSigner.Builder(List.of(config)).setInputApk(apk).setOutputApk(tmp).setV2SigningEnabled(true).setV3SigningEnabled(true).build().sign();
 
         ApkVerifier.Result check = new ApkVerifier.Builder(tmp).build().verify();
@@ -114,6 +127,10 @@ public class KontorSigner {
         }
         X509Certificate signed = check.getSignerCertificates().get(0);
         if (!signed.equals(cert)) { tmp.delete(); throw new Problem("Die fertige Datei trägt ein anderes Zertifikat als erwartet. Abgebrochen."); }
+        return finish(tmp, out, signed, info);
+    }
+
+    private static Result finish(File tmp, File out, X509Certificate signed, ApkInfo info) throws Exception {
         if (out.exists() && !out.delete()) { tmp.delete(); throw new Problem("Die alte Datei " + out.getName() + " lässt sich nicht ersetzen (geöffnet?)."); }
         if (!tmp.renameTo(out)) throw new Problem("Die fertige Datei konnte nicht gespeichert werden.");
         return new Result(out, signed.getSubjectX500Principal().getName(), sha256(signed.getEncoded()), info.versionCode(), KONTOR_APPS.get(info.packageName()));
@@ -155,7 +172,7 @@ public class KontorSigner {
         JButton apkPick = new JButton("Auswählen …");
         apkPick.addActionListener(e -> {
             JFileChooser fc = new JFileChooser(PREFS.get("lastApkDir", System.getProperty("user.home")));
-            fc.setFileFilter(new FileNameExtensionFilter("App-Datei (*.apk)", "apk"));
+            fc.setFileFilter(new FileNameExtensionFilter("App-Datei (*.apk, *.aab)", "apk", "aab"));
             if (fc.showOpenDialog(frame) == JFileChooser.APPROVE_OPTION) {
                 apkField.setText(fc.getSelectedFile().getAbsolutePath());
                 PREFS.put("lastApkDir", fc.getSelectedFile().getParent());
@@ -220,7 +237,7 @@ public class KontorSigner {
         g.fill = GridBagConstraints.HORIZONTAL;
         int row = 0;
         Object[][] rows = {
-            {"1 · App-Datei (…-unsigniert.apk)", apkField, apkPick},
+            {"1 · App-Datei (…-unsigniert)", apkField, apkPick},
             {"2 · Schlüsseldatei (*.p12)", keyField, keyPick},
             {"3 · Passwort", pwField, null}
         };

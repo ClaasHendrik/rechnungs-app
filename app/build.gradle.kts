@@ -20,6 +20,9 @@ val verbundPermission = when {
     else -> "de.chc.kontor.permission.VERBUND"
 }
 
+// Trial (02.01.2027): `-Pbilling` adds Google's Play Billing Library. Off by default: a normal build contains nothing of it.
+val withBilling = project.hasProperty("billing")
+
 android {
     namespace = "de.chc.rechnung"
     compileSdk = 36
@@ -88,6 +91,12 @@ android {
     // Names and icons of the „Neu“ set (fresh installs, decisions log 27.12.2026), only with -Punterwegs.
     if (project.hasProperty("unterwegs")) sourceSets.getByName("release").res.srcDir("src/unterwegs/res")
 
+    // Takes the INTERNET permission of the library's log upload out again (see the file).
+    if (withBilling) sourceSets.getByName("general").apply {
+        manifest.srcFile("src/billing/AndroidManifest.xml")
+        assets.srcDir("src/billing/assets")
+    }
+
     buildFeatures {
         compose = true
         buildConfig = true
@@ -123,6 +132,7 @@ val syncE2eClients by tasks.registering(Sync::class) {
     from(rootProject.file("termine/src/main/java")) { include("de/chc/termine/TermineSource.kt") }
 }
 android.sourceSets.getByName("test").java.srcDir(e2eClientsDir)
+if (withBilling) android.sourceSets.getByName("test").java.srcDir("src/billingTest/java")
 // Test helpers shared with the extra apps (compose test rule, touch mode). Unit tests only, never in an app.
 android.sourceSets.getByName("test").java.srcDir(rootProject.file("test-shared/java"))
 android.sourceSets.getByName("test").resources.srcDir(rootProject.file("test-shared/resources"))
@@ -173,6 +183,9 @@ dependencies {
     implementation("androidx.documentfile:documentfile:1.0.1")
     // ZUGFeRD / Factur-X (0.9.0): PDF/A-3 with embedded XML. Apache License 2.0.
     implementation("com.tom-roush:pdfbox-android:2.0.27.0")
+
+    // Trial, only with -Pbilling. Google's own licence; the one exception to the licence rule (Claas, 23.12.2026).
+    if (withBilling) implementation("com.android.billingclient:billing:9.2.1")
 
     // Kotlin coroutines
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.8.1")

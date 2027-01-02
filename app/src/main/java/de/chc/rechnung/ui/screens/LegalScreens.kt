@@ -237,6 +237,8 @@ internal fun licensesText(context: android.content.Context): String {
         append("Diese App verwendet folgende Open-Source-Bibliotheken, alle unter der Apache License, Version 2.0:\n\n")
         LIBRARIES.forEach { append("• ").append(it).append('\n') }
         append("• Schrift Yellowtail – Astigmatic (Brian J. Bonislawsky) (Begrüßung im Stil „Drive-In“)\n")
+        // Trial: this file exists only in builds with -Pbilling (app/src/billing).
+        runCatching { context.assets.open("licenses/Google-Play-Billing.txt").bufferedReader().use { it.readText() } }.getOrNull()?.let { append(it) }
         append("\nUnter der MIT-Lizenz (Text unten):\n\n")
         append("• Bouncy Castle (Verschlüsselungsbausteine, über PdfBox-Android) – The Legion of the Bouncy Castle Inc.\n")
         append("\nUnter der BSD-Lizenz, 3 Klauseln (Text unten):\n\n")

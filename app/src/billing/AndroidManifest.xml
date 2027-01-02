@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Merged only with -Pbilling. Google's billing library brings INTERNET along for its own log upload (transport-backend-cct).
+     Kontor keeps its promise: no INTERNET. ACCESS_NETWORK_STATE stays: WorkManager has always brought and needed it. -->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
+    <uses-permission android:name="android.permission.INTERNET" tools:node="remove" />
+</manifest>

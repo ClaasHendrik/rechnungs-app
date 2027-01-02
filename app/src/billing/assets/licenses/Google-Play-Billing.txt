@@ -1,0 +1,6 @@
+• Google Data Transport, Firebase Encoders (über die Google Play Billing Library) – Google LLC
+• javax.inject (über die Google Play Billing Library) – The JSR-330 Expert Group
+
+Unter der Android Software Development Kit License (developer.android.com/studio/terms.html):
+
+• Google Play Billing Library und die dafür nötigen Google-Play-Dienste (Base, Basement, Tasks, Location, Places Placereport) – Google LLC

@@ -5,7 +5,7 @@ set -euo pipefail
 APKSIG="${1:?path to apksigner.jar}"
 cd "$(dirname "$0")"
 rm -rf out && mkdir -p out/classes
-javac --release 17 -cp "$APKSIG" -d out/classes src/KontorSigner.java
+javac --release 17 -cp "$APKSIG" -d out/classes src/*.java
 (cd out/classes && unzip -q -o "$APKSIG" 'com/android/apksig/*' && rm -rf META-INF)
 cp NOTICE out/classes/NOTICE
 printf 'Main-Class: KontorSigner\n' > out/manifest.txt
