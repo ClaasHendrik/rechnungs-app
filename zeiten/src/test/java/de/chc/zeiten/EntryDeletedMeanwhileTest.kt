@@ -59,6 +59,17 @@ class EntryDeletedMeanwhileTest {
         assertEquals(null, save(e)); assertEquals(listOf("TEST neu"), all().map { it.description })
     }
 
+    /** The project chosen for the hours was deleted: said at once, for new hours and for hours moved to it. */
+    @Test fun theChosenProjectIsGone() {
+        val e = opened(); val other = runBlocking { kontor.db.projectDao().upsert(Project(name = "TEST Keller")) }
+        runBlocking { kontor.db.projectDao().delete(other) }
+        val choose = "Dieses Projekt wurde inzwischen gelöscht. Bitte wählen Sie ein anderes Projekt. Ihre Eingaben stehen noch hier."
+        assertEquals(choose, save(e.copy(id = 0, projectId = other))?.message)
+        assertEquals(choose, save(e.copy(projectId = other))?.message)
+        assertEquals(listOf(e), all())
+        assertEquals(null, save(e.copy(id = 0))); assertEquals(2, all().size)
+    }
+
     // ---- the same for a project ----
     private val projectGone = "Dieses Projekt wurde inzwischen gelöscht. Ihre Eingaben sind nicht gespeichert, sie stehen noch hier."
     private fun projects() = runBlocking { kontor.db.projectDao().getAll() }

@@ -3666,3 +3666,8 @@ Not covered: installing over the old app on a real device, restoring an old back
 - **Found on the way:** drafts made from an order, offer or project ignored „Standard-Zahlungsziel neuer Rechnungen“ and always said 14 days.
   They now follow the setting. With „Bar erhalten“ as the setting they get „Bar bei Lieferung“: the app never says by itself that money
   was received. Recurring invoices keep the terms of their plan, copies those of the original.
+
+### 02.01.2027 · 773: hours for a project that was deleted meanwhile
+- Older than 773: with the form „Zeit erfassen“ open and its project deleted elsewhere, Kontor closed at „Speichern“; the Zeiten app asked to
+  try again, which never helped. Both now say „Dieses Projekt wurde inzwischen gelöscht. Bitte wählen Sie ein anderes Projekt. Ihre Eingaben
+  stehen noch hier.“ Found by the second check. Nothing was ever stored wrongly.
