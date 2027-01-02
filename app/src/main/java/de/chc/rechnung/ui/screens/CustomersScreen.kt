@@ -222,15 +222,20 @@ fun CustomerEditorScreen(customerId: Long, onDone: () -> Unit, onOpenHistory: (L
     var asked by remember { mutableStateOf<Pair<de.chc.rechnung.data.Customer, List<de.chc.rechnung.ui.components.Clash>>?>(null) }
 
     val discardUnfinished = de.chc.rechnung.ui.components.rememberDraftDiscard()
-    suspend fun store(customer: de.chc.rechnung.data.Customer, answers: Map<String, de.chc.rechnung.ui.components.ClashAnswer> = emptyMap()) {
+    // Answers to an earlier question of the same save.
+    var given by remember { mutableStateOf<Map<String, de.chc.rechnung.ui.components.ClashAnswer>>(emptyMap()) }
+    val context = androidx.compose.ui.platform.LocalContext.current
+    // One save at a time: two quick taps would be two new customers.
+    val saving = de.chc.rechnung.ui.components.rememberOneSave<Boolean>("CustomersScreen.CustomerEditorScreen", onSaved = { onDone() },
+        onError = { toastOnMain(context, de.chc.rechnung.ui.components.ownReason(it) ?: "Der Kunde konnte nicht gespeichert werden. Bitte versuchen Sie es noch einmal.", long = true) })
+    fun store(customer: de.chc.rechnung.data.Customer, answers: Map<String, de.chc.rechnung.ui.components.ClashAnswer> = emptyMap()) = saving.start {
         val open = CustomerAddressesStore.saveChanges(app.database, customer, addresses, de.chc.rechnung.ui.components.FormStart(startStored, startInForm), answers)
         asked = if (open.isEmpty()) null else customer to open
-        if (open.isNotEmpty()) return
-        discardUnfinished()
-        kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Main) { onDone() } // back to the main thread before navigating
+        given = if (open.isEmpty()) emptyMap() else answers
+        if (open.isEmpty()) true else null
     }
     asked?.let { (customer, open) ->
-        de.chc.rechnung.ui.components.ChangedMeanwhileDialog(open, onBack = { asked = null }) { answers -> asked = null; scope.launch { store(customer, answers) } }
+        de.chc.rechnung.ui.components.ChangedMeanwhileDialog(open, onBack = { asked = null }) { answers -> asked = null; store(customer, given + answers) }
     }
     fun save(force: Boolean = false) {
         scope.launch {

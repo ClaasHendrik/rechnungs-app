@@ -18,8 +18,8 @@ internal object InvoiceParts {
     const val LINES = "lines"
 
     private fun day(d: LocalDate) = d.format(DateTimeFormatter.ofPattern("dd.MM.yyyy"))
-    private fun part(key: String, label: String, show: (Invoice) -> String, value: (Invoice) -> String = show, take: (Invoice, Invoice) -> Invoice) =
-        FormPart<InvoiceRecord>(key, label, { value(it.invoice) }, { show(it.invoice) }) { a, b -> a.copy(invoice = take(a.invoice, b.invoice)) }
+    private fun part(key: String, label: String, show: (Invoice) -> String, value: (Invoice) -> String = show, group: String? = null, take: (Invoice, Invoice) -> Invoice) =
+        FormPart<InvoiceRecord>(key, label, { value(it.invoice) }, { show(it.invoice) }, group) { a, b -> a.copy(invoice = take(a.invoice, b.invoice)) }
 
     /** The form shows the invoice date as long as no date of supply is stored. */
     private fun supply(i: Invoice): Pair<LocalDate, LocalDate?> = (i.performanceDate ?: i.invoiceDate).let { from -> from to i.performanceEndDate?.takeIf { it.isAfter(from) } }
@@ -42,7 +42,7 @@ internal object InvoiceParts {
         kleinunternehmer: Boolean, customerNames: Map<Long, String> = emptyMap(), templateNames: Map<Long, String> = emptyMap(),
         details: (InvoiceLineItem) -> String = { "" }
     ): List<FormPart<InvoiceRecord>> = listOf(
-        part("customer", "Kunde", { customerNames[it.customerId].orEmpty() }, { "${it.customerId}" }) { a, b -> a.copy(customerId = b.customerId) },
+        part("customer", "Kunde", { customerNames[it.customerId].orEmpty() }, { "${it.customerId}" }, "where") { a, b -> a.copy(customerId = b.customerId) },
         part("template", "Vordruck / Layout", { templateNames[it.templateId].orEmpty() }, { "${it.templateId}" }) { a, b -> a.copy(templateId = b.templateId) },
         part("supply", "Leistungsdatum", { i -> supply(i).let { (from, to) -> day(from) + (to?.let { " – ${day(it)}" } ?: "") } }) { a, b ->
             a.copy(performanceDate = b.performanceDate, performanceEndDate = b.performanceEndDate)
@@ -54,7 +54,7 @@ internal object InvoiceParts {
                 fixedDueDate = b.fixedDueDate, installmentCount = b.installmentCount, installmentInterval = b.installmentInterval)
         },
         part("delivery", "Lieferadresse", { it.run { deliveryText(deliveryAddressEnabled, deliveryName, deliveryStreet, deliveryHouseNumber, deliveryPostalCode, deliveryCity) } },
-            { it.run { listOf(deliveryAddressEnabled, deliveryName, deliveryStreet, deliveryHouseNumber, deliveryPostalCode, deliveryCity, deliveryPostalConfirmed).toString() } }) { a, b ->
+            { it.run { listOf(deliveryAddressEnabled, deliveryName, deliveryStreet, deliveryHouseNumber, deliveryPostalCode, deliveryCity, deliveryPostalConfirmed).toString() } }, "where") { a, b ->
             a.copy(deliveryAddressEnabled = b.deliveryAddressEnabled, deliveryName = b.deliveryName, deliveryStreet = b.deliveryStreet, deliveryHouseNumber = b.deliveryHouseNumber,
                 deliveryPostalCode = b.deliveryPostalCode, deliveryCity = b.deliveryCity, deliveryPostalConfirmed = b.deliveryPostalConfirmed)
         },

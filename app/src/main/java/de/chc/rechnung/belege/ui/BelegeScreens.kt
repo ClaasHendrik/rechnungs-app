@@ -1,5 +1,8 @@
 package de.chc.rechnung.belege.ui
 
+import de.chc.rechnung.belege.ExpenseParts
+import de.chc.rechnung.belege.ReceiptRecord
+import de.chc.rechnung.ui.components.valuesOf
 import de.chc.rechnung.data.FileLimits
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
@@ -247,6 +250,17 @@ fun ExpenseEditorScreen(id: Long, onDone: () -> Unit) {
     var suggestion by retain(id = "BelegeScreens.ExpenseEditorScreen.suggestion") { mutableStateOf<de.chc.rechnung.belege.text.DocumentTextSuggestions.Suggestion?>(null) }
     val context = LocalContext.current
 
+    // 773: only what differs from what the form started with is saved (see FormChanges.kt).
+    val changes = de.chc.rechnung.ui.components.rememberFormChanges("BelegeScreens.ExpenseEditorScreen")
+    fun amounts() = splitRows.map { BelegeHost.parseAmount(it.amountText) }
+    fun total(): Double? = if (splitRows.size >= 2) amounts().takeIf { a -> a.all { it != null && it > 0 } }?.sumOf { it!! } else BelegeHost.parseAmount(amountText)
+    // What is saved: the receipt (rate/category of the first part when split) and its parts.
+    fun built(stored: Expense?): Expense = (stored ?: Expense(date = date, supplier = "", gross = 0.0, inputTaxDeductible = !kleinunternehmer)).copy(
+        date = date, supplier = supplier.trim(), receiptNumber = receiptNumber.trim(), gross = total() ?: 0.0,
+        taxRate = if (splitRows.size >= 2) splitRows.first().rate else rate, category = (if (splitRows.size >= 2) splitRows.first().category else category).name,
+        paidWith = paidWith.name, note = note.trim())
+    fun builtLines() = if (splitRows.size < 2) emptyList() else splitRows.zip(amounts()).map { (r, a) -> ExpenseLine(expenseId = 0, taxRate = r.rate, gross = a ?: 0.0, category = r.category.name) }
+
     val draftLoaded = retain(id = "BelegeScreens.ExpenseEditorScreen.draftLoaded") { booleanArrayOf(false) }
     // 770: an existing record that can't be read must not open as an empty form – saving would create a second one.
     var missing by remember { mutableStateOf(false) }
@@ -274,6 +288,7 @@ fun ExpenseEditorScreen(id: Long, onDone: () -> Unit) {
                 paidWith = e.paidWithEnum; note = e.note
                 splitRows = parts.takeIf { it.size >= 2 }.orEmpty()
                     .map { SplitRow("%.2f".format(Locale.GERMANY, it.gross), it.taxRate, it.categoryEnum) }
+                changes.begin(ExpenseParts.all.valuesOf(ReceiptRecord(e, parts)), ExpenseParts.all.valuesOf(ReceiptRecord(built(e), builtLines())))
                 preview = e.fileName?.let { name ->
                     withContext(Dispatchers.IO) { BelegeHost.loadPreview(Belege.file(app, name).path) }
                 }
@@ -282,6 +297,8 @@ fun ExpenseEditorScreen(id: Long, onDone: () -> Unit) {
         draftLoaded[0] = true
         loaded = true
     }
+    // The split as it was read is not known then: it is asked if it differs.
+    LaunchedEffect(loaded) { if (loaded) existing?.let { changes.beginIfUnknown(ExpenseParts.all.valuesOf(ReceiptRecord(it, emptyList())) - "amount") } }
     // 744: after coming back from a stored slot the picture is not part of it – load the stored one again.
     LaunchedEffect(existing?.fileName) {
         val name = existing?.fileName ?: return@LaunchedEffect
@@ -291,14 +308,24 @@ fun ExpenseEditorScreen(id: Long, onDone: () -> Unit) {
     de.chc.rechnung.ui.components.DraftBaseline(loaded)
     val discardUnfinished = de.chc.rechnung.ui.components.rememberDraftDiscard()
     val split = splitRows.size >= 2
-    val splitAmounts = splitRows.map { BelegeHost.parseAmount(it.amountText) }
-    val amount = if (split) splitAmounts.takeIf { a -> a.all { it != null && it > 0 } }?.sumOf { it!! } else BelegeHost.parseAmount(amountText)
+    val splitAmounts = amounts()
+    val amount = total()
     val canSave = loaded && !saving && amount != null && amount > 0 && supplier.isNotBlank()
-    // What is saved: the receipt (rate/category of the first part when split) and its parts.
-    fun built(base: Expense) = base.copy(date = date, supplier = supplier.trim(), receiptNumber = receiptNumber.trim(), gross = amount ?: 0.0,
-        taxRate = if (split) splitRows.first().rate else rate, category = (if (split) splitRows.first().category else category).name,
-        paidWith = paidWith.name, note = note.trim())
-    fun builtLines() = if (!split) emptyList() else splitRows.zip(splitAmounts).map { (r, a) -> ExpenseLine(expenseId = 0, taxRate = r.rate, gross = a ?: 0.0, category = r.category.name) }
+    fun save(reason: String? = null, reasonIsFor: List<Belege.Change>? = null) {
+        saving = true
+        scope.launch {
+            runCatching { Belege.saveExpense(app, built(existing), attachment, reason, lines = builtLines(), edit = de.chc.rechnung.ui.components.FormEntry(changes.start, changes.answers), reasonIsFor = reasonIsFor) }
+                .onSuccess { discardUnfinished(); onDone() }
+                .onFailure {
+                    when (it) {
+                        is Belege.ReasonRequired -> reasonFor = it.changes
+                        is de.chc.rechnung.ui.components.NeedsAnswer -> changes.ask(it) { save() }
+                        else -> notSaved(it)
+                    }
+                    saving = false
+                }
+        }
+    }
 
     Scaffold(topBar = {
         TopAppBar(
@@ -446,43 +473,28 @@ fun ExpenseEditorScreen(id: Long, onDone: () -> Unit) {
             OutlinedTextField(value = note, onValueChange = { note = it }, label = { Text("Notiz (optional)") }, modifier = Modifier.fillMaxWidth(), minLines = 2)
             if (de.chc.rechnung.belege.BelegeEntry.LocalReadOnlyNotice.current != null) InfoNote("Nur ansehen – hier lässt sich nichts ändern (siehe Hinweis auf der Übersicht).")
             else Button(
-                onClick = {
-                    saving = true
-                    scope.launch {
-                        val base = existing ?: Expense(date = date, supplier = "", gross = 0.0, inputTaxDeductible = !kleinunternehmer)
-                        runCatching { Belege.saveExpense(app, built(base), attachment, lines = builtLines()) }
-                            .onSuccess { discardUnfinished(); onDone() }
-                            .onFailure {
-                                if (it is Belege.ReasonRequired) { reason = ""; reasonFor = it.changes } else notSaved(it)
-                                saving = false
-                            }
-                    }
-                },
+                onClick = { reason = ""; save() },
                 enabled = canSave, modifier = Modifier.fillMaxWidth()
             ) { Text("Beleg speichern") }
             if (preview == null) Text("Tipp: Mit Foto sieht der Steuerberater den Beleg direkt – sonst fragt er nach.", style = MaterialTheme.typography.bodySmall)
         }
     }
     messageDeleted?.let { de.chc.rechnung.ui.components.NotSavedDialog(it) { messageDeleted = null } }
-    reasonFor?.let { changes ->
+    changes.Question()
+    reasonFor?.let { changed ->
         AlertDialog(
             onDismissRequest = { reasonFor = null },
             title = { Text("Korrektur begründen") },
             text = {
                 Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     Text("Dieser Beleg ist schon beim Steuerberater. Die Änderung wird mit Begründung festgehalten:", style = MaterialTheme.typography.bodySmall)
-                    changes.forEach { c -> Text("${c.label}: ${c.old} → ${c.new}", style = MaterialTheme.typography.bodySmall) }
+                    changed.forEach { c -> Text("${c.label}: ${c.old} → ${c.new}", style = MaterialTheme.typography.bodySmall) }
                     OutlinedTextField(value = reason, onValueChange = { reason = it }, label = { Text("Grund (z. B. Tippfehler beim Betrag)") }, modifier = Modifier.fillMaxWidth())
                 }
             },
             confirmButton = {
                 TextButton(enabled = reason.isNotBlank(), onClick = {
-                    reasonFor = null; saving = true
-                    scope.launch {
-                        runCatching { Belege.saveExpense(app, built(existing!!), attachment, reason, lines = builtLines()) }
-                            .onSuccess { discardUnfinished(); onDone() }
-                            .onFailure { notSaved(it); saving = false }
-                    }
+                    reasonFor = null; save(reason, changed)
                 }) { Text("Korrektur speichern") }
             },
             dismissButton = { TextButton(onClick = { reasonFor = null }) { Text("Abbrechen") } },

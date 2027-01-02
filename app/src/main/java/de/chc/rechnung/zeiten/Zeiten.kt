@@ -8,7 +8,11 @@ import de.chc.rechnung.data.InvoiceStatus
 import de.chc.rechnung.data.OfferLineItem
 import de.chc.rechnung.data.OrderLineItem
 import de.chc.rechnung.data.TaxRateType
+import de.chc.rechnung.ui.components.FormEntry
+import de.chc.rechnung.ui.components.NeedsAnswer
+import de.chc.rechnung.ui.components.merge
 import de.chc.verbund.KontorZeitenContract
+import kotlinx.coroutines.flow.first
 import java.math.BigDecimal
 import java.math.RoundingMode
 import java.time.LocalDate
@@ -248,16 +252,39 @@ object Zeiten {
     /**
      * Saves a project and returns its id. [opened] is the project as the form loaded it: when the form did not change
      * the order, what happened to the stored one meanwhile (offer became an order, order copied) is kept.
+     * [edit] (773): from a form; only what the user has changed is written. Changed here and elsewhere: [NeedsAnswer], nothing is written.
      */
-    suspend fun saveProject(app: RechnungApp, p: Project, opened: Project? = null): Long = app.database.withTransaction {
-        require(p.name.isNotBlank()) { "Bitte einen Namen für das Projekt eingeben." }
+    suspend fun saveProject(app: RechnungApp, entered: Project, opened: Project? = null, edit: FormEntry? = null): Long = app.database.withTransaction {
+        require(entered.name.isNotBlank()) { "Bitte einen Namen für das Projekt eingeben." }
+        var p = entered
         val db = app.database
         // Asked here, too: an older Kontor would store it again. Without an answer the read itself fails (StrictReads).
         val stored = if (p.id != 0L) db.projectDao().getById(p.id) ?: throw Deleted(PROJECT_DELETED) else null
-        val orderUntouched = stored != null && opened != null && p.orderId == opened.orderId && p.customerId == stored.customerId
+        if (stored != null && edit != null) {
+            val merged = ProjectParts.all(projectNames(db, listOf(entered, stored))).merge(edit.start, entered, stored, edit.answers)
+            if (merged.clashes.isNotEmpty()) throw NeedsAnswer(merged.clashes)
+            p = merged.record
+        }
+        // With [edit] the parts have decided already, an answer of the user included.
+        val orderUntouched = edit == null && stored != null && opened != null && p.orderId == opened.orderId && p.customerId == stored.customerId
         val row = if (orderUntouched) p.copy(orderId = stored.orderId) else p
         val returned = db.projectDao().upsert(withOfferOrder(db, row.copy(name = p.name.trim())))
         if (p.id != 0L) p.id else returned
+    }
+
+    private suspend fun projectNames(db: AppDatabase, projects: List<Project>): ProjectNames {
+        val day = DateTimeFormatter.ofPattern("dd.MM.yyyy")
+        return ProjectNames(
+            projects.mapNotNull { it.customerId }.distinct().mapNotNull { db.customerDao().getById(it) }.associate { it.id to it.name },
+            projects.mapNotNull { it.offerId }.distinct().mapNotNull { db.offerDao().getById(it) }.associate { it.id to "Angebot ${it.offerNumber.orEmpty()}".trim() },
+            projects.mapNotNull { it.orderId }.distinct().mapNotNull { db.orderDao().getById(it) }.associate { it.id to "Auftrag vom ${it.orderDate.format(day)}" },
+        )
+    }
+
+    /** Closes a project, or opens it again with null. Nothing else of it is written. */
+    suspend fun setClosed(app: RechnungApp, id: Long, day: LocalDate?): Long = app.database.withTransaction {
+        val stored = app.database.projectDao().getById(id) ?: throw Deleted(PROJECT_DELETED)
+        saveProject(app, stored.copy(closedAt = day), opened = stored)
     }
 
     /** Deletes a project with its time entries. Not possible once an entry was billed – close the project instead. */
@@ -272,27 +299,38 @@ object Zeiten {
      * with the same times. Returns the ids. A billed entry is locked ([Locked]).
      * [opened] is the entry as the form loaded it. If a matching shortened it since, the rest is an entry of its own: writing the
      * form's old length back would count that rest twice. An untouched time follows the stored one, a typed one is asked again.
+     * [edit] (773) replaces [opened]: only what the user has changed is written. Anything else than the time that was changed here and
+     * elsewhere: [NeedsAnswer], nothing is written.
      */
-    suspend fun saveEntries(app: RechnungApp, entry: TimeEntry, workers: List<String>, opened: TimeEntry? = null): List<Long> = app.database.withTransaction {
+    suspend fun saveEntries(app: RechnungApp, entry: TimeEntry, workers: List<String>, opened: TimeEntry? = null, edit: FormEntry? = null): List<Long> = app.database.withTransaction {
         require(entry.minutes > 0) { "Bitte eine Zeit eingeben." }
         val dao = app.database.timeEntryDao()
+        var project = entry.projectId
         if (entry.id != 0L) {
             // Asked here, too: an older Kontor would store it again. Without an answer the read itself fails (StrictReads).
             val stored = dao.getById(entry.id) ?: throw Deleted()
             if (stored.isBilled && !coveredByOrderDraft(app, stored))
                 throw Locked("Dieser Eintrag ist schon abgerechnet und kann nicht mehr geändert werden.")
-            val row = if (opened == null || stored.minutes == opened.minutes) entry
+            val mine = entry.copy(worker = workers.firstOrNull()?.trim() ?: entry.worker)
+            val row = if (edit != null) {
+                val names = listOf(entry.projectId, stored.projectId).distinct().mapNotNull { app.database.projectDao().getById(it) }.associate { it.id to it.name }
+                val merged = EntryParts.all(names, app.settingsRepository.settingsFlow.first().isKleinunternehmer).merge(edit.start, mine, stored, edit.answers)
+                if (merged.clashes.any { it.key == EntryParts.TIME }) throw TimeChanged(stored)
+                if (merged.clashes.isNotEmpty()) throw NeedsAnswer(merged.clashes)
+                project = merged.record.projectId
+                merged.record
+            } else if (opened == null || stored.minutes == opened.minutes) mine
                 else if (entry.minutes == opened.minutes && entry.startMinute == opened.startMinute && entry.endMinute == opened.endMinute)
-                    entry.copy(minutes = stored.minutes, startMinute = stored.startMinute, endMinute = stored.endMinute, breakMinutes = stored.breakMinutes)
+                    mine.copy(minutes = stored.minutes, startMinute = stored.startMinute, endMinute = stored.endMinute, breakMinutes = stored.breakMinutes)
                 else throw TimeChanged(stored)
-            dao.upsert(row.copy(invoiceId = null, worker = workers.firstOrNull()?.trim() ?: entry.worker))
+            dao.upsert(row.copy(invoiceId = null))
             listOf(entry.id)
         } else {
             val names = workers.map { it.trim() }.filter { it.isNotEmpty() }.distinct().ifEmpty { listOf("") }
             val now = System.currentTimeMillis()
             // One call for the whole crew: saved for everyone or for no one.
             dao.upsertAll(names.map { entry.copy(id = 0, worker = it, invoiceId = null, createdAt = now) })
-        }.also { coverIfPossible(app, entry.projectId) }
+        }.also { coverIfPossible(app, project) }
     }
 
     suspend fun deleteEntry(app: RechnungApp, id: Long): Unit = app.database.withTransaction {

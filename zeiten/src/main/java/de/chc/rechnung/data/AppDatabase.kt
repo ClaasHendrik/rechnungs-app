@@ -84,6 +84,7 @@ class AppDatabase(private val context: Context) {
         companion object : CoroutineContext.Key<OneChange>
         /** The entries as last read or stored in this change. */
         val seen = java.util.concurrent.ConcurrentHashMap<Long, TimeEntry>()
+        val seenProjects = java.util.concurrent.ConcurrentHashMap<Long, Project>()
         /** Calls that stored something, or may have. */
         @Volatile var stored = 0
     }
@@ -102,7 +103,10 @@ class AppDatabase(private val context: Context) {
     private suspend fun remember(list: List<TimeEntry>) = list.also { l -> theChange()?.let { c -> l.forEach { c.seen[it.id] = it } } }
     /** The row as sent, a changed one with what was read of it. */
     private suspend fun sent(e: TimeEntry): JSONObject = J.entry(e).apply {
-        if (e.id != 0L) theChange()?.seen?.get(e.id)?.let { put(C.SEEN, JSONObject().put("minutes", it.minutes).put("invoiceId", it.invoiceId ?: JSONObject.NULL)) }
+        if (e.id != 0L) theChange()?.seen?.get(e.id)?.let { put(C.SEEN, JSONObject().put("minutes", it.minutes).put("invoiceId", it.invoiceId ?: JSONObject.NULL).put("row", J.entry(it))) }
+    }
+    private suspend fun sent(p: Project): JSONObject = J.project(p).apply {
+        if (p.id != 0L) theChange()?.seenProjects?.get(p.id)?.let { put(C.SEEN, JSONObject().put("row", J.project(it))) }
     }
     /** Changed by tests only. */
     @Volatile var changeWaitMs = 10_000L
@@ -176,7 +180,7 @@ class AppDatabase(private val context: Context) {
     private val projects = object : ProjectDao {
         override fun observeAll(): Flow<List<Project>> = live { getAll() }
         override suspend fun getAll(): List<Project> = paged(C.PROJECTS_ALL, J::project, projectOrder)
-        override suspend fun getById(id: Long): Project? = one(C.PROJECT_BY_ID, J::project) { put("id", id) }
+        override suspend fun getById(id: Long): Project? = one(C.PROJECT_BY_ID, J::project) { put("id", id) }.also { p -> theChange()?.seenProjects?.let { if (p == null) it.remove(id) else it[id] = p } }
         override fun observe(id: Long): Flow<Project?> = live { getById(id) }
         override suspend fun forOffer(offerId: Long): Project? = one(C.PROJECT_FOR_OFFER, J::project) { put("offerId", offerId) }
         override suspend fun forOrder(orderId: Long): Project? = one(C.PROJECT_FOR_ORDER, J::project) { put("orderId", orderId) }
@@ -184,7 +188,10 @@ class AppDatabase(private val context: Context) {
             list(C.PROJECTS_FOR_CUSTOMER, J::project) { put("customerId", customerId) }.sortedWith(projectOrder)
         override suspend fun countForCustomer(customerId: Long): Int =
             try { int(dao(C.PROJECTS_COUNT_FOR_CUSTOMER) { put("customerId", customerId) }) } catch (e: KontorRefused) { unanswered(e); 0 }
-        override suspend fun upsert(p: Project): Long = long(if (p.id == 0L) create(C.PROJECT_UPSERT) { put("row", J.project(p)) } else dao(C.PROJECT_UPSERT) { put("row", J.project(p)) })
+        override suspend fun upsert(p: Project): Long {
+            val row = sent(p)
+            return long(if (p.id == 0L) create(C.PROJECT_UPSERT) { put("row", row) } else dao(C.PROJECT_UPSERT) { put("row", row) }).also { if (p.id != 0L) theChange()?.seenProjects?.set(p.id, p) }
+        }
         override suspend fun delete(id: Long) { write(C.PROJECT_DELETE) { put("id", id) } }
     }
 
