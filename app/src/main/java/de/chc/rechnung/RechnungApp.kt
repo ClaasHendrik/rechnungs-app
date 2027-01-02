@@ -17,6 +17,9 @@ import java.io.File
  * ViewModels read what they need from `(application as RechnungApp)`.
  */
 class RechnungApp : Application(), de.chc.rechnung.ui.theme.UiChoiceSource {
+    /** First of all: what Android gets of a crash carries no texts (they can hold what somebody typed). */
+    init { de.chc.verbund.CrashWithoutText.install() }
+
     /** 761: the look settings for the shared theme in :ui-kit. */
     override fun uiChoice(key: String, default: String) = settingsRepository.uiChoice(key, default)
 
@@ -28,6 +31,7 @@ class RechnungApp : Application(), de.chc.rechnung.ui.theme.UiChoiceSource {
         // Zeiten as its own app (S, Z #39): after the move Kontor reads projects and hours live from it.
         de.chc.rechnung.zeiten.ZeitenSource.live = de.chc.rechnung.verbund.ZeitenLiveReads::forApp
         // 724: keep the stack trace of an uncaught crash for the share dialog on the next start.
+        // After CrashWithoutText (constructor), so this report is written first and keeps the full text.
         CrashReport.install(this)
         // Module data in Kontor's DB (Claas 19.12.): tell the module apps when their tables change.
         de.chc.rechnung.verbund.ModuleChanges.install(this, database)

@@ -10,6 +10,9 @@ import de.chc.belege.BelegeSettings
  * the module's own database and settings.
  */
 class RechnungApp : Application(), de.chc.rechnung.ui.theme.UiChoiceSource {
+    /** First of all: what Android gets of a crash carries no texts (they can hold what somebody typed). */
+    init { de.chc.verbund.CrashWithoutText.install() }
+
     /** 761: the look settings for the shared theme in :ui-kit. */
     override fun uiChoice(key: String, default: String) = settingsRepository.uiChoice(key, default)
 

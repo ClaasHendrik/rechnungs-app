@@ -14,6 +14,9 @@ import kotlinx.coroutines.flow.map
 
 /** The Einkauf app: data from Kontor ([source]); the look from Kontor too (style, dark mode, font – as in Scanner/Zeiten). */
 class EinkaufApp : Application(), UiChoiceSource {
+    /** First of all: what Android gets of a crash carries no texts (they can hold what somebody typed). */
+    init { de.chc.verbund.CrashWithoutText.install() }
+
     /** Replaced by a fake in tests. */
     @Volatile var source: EinkaufSource = KontorEinkaufSource(this)
     /** Replaced in tests (Robolectric has no Kontor). */

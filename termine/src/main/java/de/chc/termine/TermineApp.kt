@@ -19,6 +19,9 @@ import kotlinx.coroutines.sync.withLock
 
 /** The Termine app: data from Kontor ([source]); the look from Kontor too (style, dark mode, font – as in Scanner/Zeiten). */
 class TermineApp : Application(), UiChoiceSource {
+    /** First of all: what Android gets of a crash carries no texts (they can hold what somebody typed). */
+    init { de.chc.verbund.CrashWithoutText.install() }
+
     /** Replaced by a fake in tests. */
     @Volatile var source: TermineSource = KontorTermineSource(this)
     /** Replaced in tests (Robolectric has no Kontor). */

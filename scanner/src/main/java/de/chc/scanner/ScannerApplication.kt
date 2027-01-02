@@ -18,6 +18,9 @@ import kotlinx.coroutines.flow.map
  * The last answer is kept, so the look stays when Kontor is briefly unreachable.
  */
 class ScannerApplication : Application(), UiChoiceSource {
+    /** First of all: what Android gets of a crash carries no texts (they can hold what somebody typed). */
+    init { de.chc.verbund.CrashWithoutText.install() }
+
     private val prefs by lazy { getSharedPreferences("scanner_look", Context.MODE_PRIVATE) }
     private val choices by lazy { MutableStateFlow(LOOK_DEFAULTS.mapValues { (k, d) -> prefs.getString(k, d) ?: d }) }
 
