@@ -1,0 +1,56 @@
+{
+ "title": "Testreise Kontor",
+ "build": 772,
+ "app": "0.9.56",
+ "cases": [
+  {
+   "id": "reise-0-1",
+   "nr": "R 0.1",
+   "chapter": 0,
+   "section": "Die Testreise",
+   "title": "So läuft die Testreise",
+   "html": "<p>Sie führen einen erfundenen Brennholzhandel, vom ersten Start an. Alles tippen Sie selbst ein. Am Ende jedes Kapitels stehen feste Zahlen: Stimmen sie, geht es weiter.</p><p>Ihre zwei Kunden heißen TEST Mirko und TEST Janko. Sie wohnen unter derselben Adresse. Achten Sie darum gut auf den Vornamen.</p><ol><li>Der erste Start: Betrieb, zwei Kunden, vier Preise.</li><li>Mirko zahlt sofort: die erste Rechnung, bar bezahlt.</li><li>Janko zahlt in Raten: Fälligkeit, Teilzahlung, offener Rest.</li><li>Janko ist spät dran: Offene Posten und Erinnerung (einige Tage später).</li><li>Vom Angebot zum Geld: Angebot, Auftrag, Lieferung, Rechnung.</li><li>Ein Fehler passiert: stornieren und neu schreiben.</li><li>Große Bestellung: Abschlag und Schlussrechnung.</li><li>Regelmäßig liefern: wiederkehrende Rechnung.</li><li>Belege sammeln: Kassenbon erfassen.</li><li>Arbeitszeit: Stunden beim Kunden erfassen und abrechnen.</li><li>Gut aufgehoben: Datensicherung, Wiederherstellen, Export für die Steuerberatung.</li></ol><p>Bitte beginnen Sie mit einem frisch installierten Kontor, nie mit Ihren echten Daten.</p>",
+   "kind": "info"
+  },
+  {
+   "id": "reise-1-1",
+   "nr": "R 1.1",
+   "chapter": 1,
+   "section": "Kapitel 1 – Der erste Start",
+   "title": "Kontor zum ersten Mal öffnen",
+   "html": "<p><b>App:</b> Kontor</p><p>Nur TEST-Daten.</p><p><b>1.</b> Öffnen Sie Kontor. Haken Sie alle drei Kästchen an und tippen Sie auf „Weiter“.</p><p><b>2.</b> Tippen Sie auf „Einrichtung beginnen“.</p><p><b>3.</b> Ins Feld „Ihr Beruf oder Ihre Branche“ tippen Sie <i>Brennholz</i>. Wählen Sie „Brennholz &amp; Heizmaterial“.</p><p><b>4.</b> Antworten Sie „Ja – ich bin umsatzsteuerbefreit“ und ganz unten „ich arbeite allein“. Den Rest lassen Sie, wie er ist.</p><p><b>5.</b> Tippen Sie auf „Paket übernehmen“, dann auf „Fertig“.</p><p><b>6.</b> Den Rundgang: „Überspringen“. Auf der Seite „Üben“ legen Sie bitte <b>keine</b> Übungsdaten an. Tippen Sie auf „Weiter zum Einrichten“.</p><p><em>Erwartet:</em> Sie sehen „Ihre Firmendaten“.</p>"
+  },
+  {
+   "id": "reise-1-2",
+   "nr": "R 1.2",
+   "chapter": 1,
+   "section": "Kapitel 1 – Der erste Start",
+   "title": "Den Betrieb eintragen",
+   "html": "<p><b>App:</b> Kontor</p><p>Nur TEST-Daten.</p><p><b>1.</b> Tippen Sie auf „Firmendaten eintragen“.</p><p><b>2.</b> „Firmen-/Freiberuflername“: <i>TEST Brennholz Ahrens</i></p><p><b>3.</b> „Straße“: <i>Bahnhofstraße</i>, „Nr.“: <i>4</i>, „PLZ“: <i>38462</i>, „Ort“: <i>Grafhorst</i></p><p><b>4.</b> „Steuernummer“: <i>19/123/45678</i> (erfunden). Tippen Sie auf „Speichern“.</p><p><b>5.</b> Gehen Sie mit dem Pfeil oben zurück und tippen Sie auf „Fertig – Kontor ist eingerichtet“.</p><p><em>Erwartet:</em> Beim Speichern erscheint „Datensatz ist vollständig.“. Danach sehen Sie die Startseite mit „Neue Rechnung“ und Ihrem Betrieb <i>TEST Brennholz Ahrens</i>.</p>"
+  },
+  {
+   "id": "reise-1-3",
+   "nr": "R 1.3",
+   "chapter": 1,
+   "section": "Kapitel 1 – Der erste Start",
+   "title": "Zwei Kunden anlegen: Mirko und Janko",
+   "html": "<p><b>App:</b> Kontor</p><p>Nur TEST-Daten.</p><p><b>1.</b> Unten „Kunden“, dann „Ersten Kunden anlegen“.</p><p><b>2.</b> „Name“: <i>TEST Mirko</i>, „Straße“: <i>Dorfstraße</i>, „Nr.“: <i>12</i>, „PLZ“: <i>38461</i>, „Ort“: <i>Danndorf</i>. Tippen Sie auf „Speichern“.</p><p><b>3.</b> Über das Plus-Zeichen legen Sie den zweiten an: <i>TEST Janko</i>, mit genau derselben Adresse. „Speichern“.</p><p><em>Erwartet:</em> In der Liste steht „2 Kunden · offen gesamt 0,00 €“. TEST Mirko hat die „Nr. 10001“, TEST Janko die „Nr. 10002“.</p>"
+  },
+  {
+   "id": "reise-1-4",
+   "nr": "R 1.4",
+   "chapter": 1,
+   "section": "Kapitel 1 – Der erste Start",
+   "title": "Vier Preise eintragen",
+   "html": "<p><b>App:</b> Kontor</p><p>Nur TEST-Daten.</p><p><b>1.</b> Unten „Mehr“, dann „Artikel &amp; Leistungen“.</p><p><b>2.</b> In der Tabelle „Brennholz“: Spalte „Buche“, Zeile „luftgetrocknet“: <i>90</i>. Spalte „Eiche“, Zeile „kammergetrocknet“: <i>110</i>. Die Preise sind sofort gespeichert.</p><p><b>3.</b> Tippen Sie auf „Anzündholz“. „Preis netto (€)“: <i>6</i>, dann „Speichern“.</p><p><b>4.</b> Ebenso „Lieferung bis 25 km“: <i>25</i>, dann „Speichern“.</p><p><em>Erwartet:</em> In der Liste stehen „6,00 € netto / Sack“ und „25,00 € netto / pauschal“. Bei der Tabelle steht „noch ohne Preis: 16“.</p>"
+  },
+  {
+   "id": "reise-1-5",
+   "nr": "R 1.5",
+   "chapter": 1,
+   "section": "Kapitel 1 – Der erste Start",
+   "title": "Stand am Ende von Kapitel 1",
+   "html": "<p><b>App:</b> Kontor</p><p><b>1.</b> Unten „Rechnungen“, dann oben in der Liste den Eintrag „Rechnungen“.</p><p><em>Erwartet:</em> „Noch keine Rechnung angelegt.“</p><p><b>Ihre Zahlen:</b> 2 Kunden · 0 Rechnungen · offen 0,00 € · Buche luftgetrocknet 90,00 € je Ster · Eiche kammergetrocknet 110,00 € je Ster · Anzündholz 6,00 € je Sack · Lieferung bis 25 km 25,00 €.</p>"
+  }
+ ]
+}
