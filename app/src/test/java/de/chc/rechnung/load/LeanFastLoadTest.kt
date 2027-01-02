@@ -78,7 +78,7 @@ abstract class LeanFast(private val name: String, private val part: Int) {
         )
     }
 
-    private class Run(val ms: Long, val queries: Long, val rows: Long)
+    private class Run(val ms: Long, val complete: Long, val queries: Long, val rows: Long)
 
     /** [block] three times; the median time, and the counts of that run. The statements of the last run are kept. */
     private fun measure(label: String, reset: () -> Unit = {}, block: () -> Unit) {
@@ -88,16 +88,16 @@ abstract class LeanFast(private val name: String, private val part: Int) {
             CountingDatabase.reset()
             val t = System.nanoTime()
             block()
-            val ms = (System.nanoTime() - t) / 1_000_000
-            settle()
-            Run(ms, CountingDatabase.queries.get(), CountingDatabase.rows.get())
+            val shown = System.nanoTime()
+            val done = maxOf(shown, settle())
+            Run((shown - t) / 1_000_000, (done - t) / 1_000_000, CountingDatabase.queries.get(), CountingDatabase.rows.get())
         } } catch (e: Throwable) {
-            out.appendLine("| $label | FAILED: ${e.javaClass.simpleName} ${e.message?.take(120)?.replace('\n', ' ')} | | | |")
+            out.appendLine("| $label | FAILED: ${e.javaClass.simpleName} ${e.message?.take(120)?.replace('\n', ' ')} | | | | |")
             write()
             return
         }
         val m = runs.sortedBy { it.ms }[1]
-        out.appendLine("| $label | ${m.ms} | ${runs.minOf { it.ms }}–${runs.maxOf { it.ms }} | ${m.queries} | ${m.rows} |")
+        out.appendLine("| $label | ${m.ms} | ${runs.minOf { it.ms }}–${runs.maxOf { it.ms }} | ${runs.map { it.complete }.sorted()[1]} | ${m.queries} | ${m.rows} |")
         println(out.lines().dropLast(1).last())
         causes.appendLine("### $label")
         CountingDatabase.statements.entries.sortedByDescending { it.value.second.get() + it.value.first.get() * 10 }.take(8).forEach {
@@ -108,20 +108,25 @@ abstract class LeanFast(private val name: String, private val part: Int) {
 
     private fun write() {
         File("build/load").apply { mkdirs() }
-        File("build/load/lean-$name.md").writeText("| Step | Median ms | Range ms | Queries | Rows |\n|---|---|---|---|---|\n$out\n$causes")
+        File("build/load/lean-$name.md").writeText("| Step | Shown after, median ms | Range ms | All loaded after, median ms | Queries | Rows |\n|---|---|---|---|---|---|\n$out\n$causes")
     }
 
-    /** Lets work that is still running (other threads, then the screen) come to rest. */
-    private fun settle() {
+    /**
+     * Lets work that is still running (other threads, then the screen) come to rest and says when the database was
+     * last asked. No short time limit: in this harness a screen that asks once per row needs one turn of the main
+     * thread for each answer, and a wait that gives up would count only the first of them.
+     */
+    private fun settle(): Long {
         var last = -1L
-        var calm = 0
-        val end = System.currentTimeMillis() + 60_000
-        while (calm < 4 && System.currentTimeMillis() < end) {
-            compose.waitForIdle(); ShadowLooper.idleMainLooper(); Thread.sleep(50)
+        var changed = System.nanoTime()
+        val end = System.nanoTime() + 900_000_000_000L
+        while (System.nanoTime() - changed < 500_000_000L) {
+            check(System.nanoTime() < end) { "still loading after 15 minutes" }
+            compose.waitForIdle(); ShadowLooper.idleMainLooper(); Thread.sleep(1)
             val now = CountingDatabase.rows.get() + CountingDatabase.queries.get()
-            calm = if (now == last) calm + 1 else 0
-            last = now
+            if (now != last) { last = now; changed = System.nanoTime() }
         }
+        return changed
     }
 
     private fun await(what: SemanticsMatcher) = compose.waitUntil(120_000) {
@@ -142,7 +147,7 @@ abstract class LeanFast(private val name: String, private val part: Int) {
         runBlocking { TenYearData.fill(app, scale()) }
         println("generated in ${(System.nanoTime() - t) / 1_000_000_000} s")
         val db = app.database
-        out.appendLine("| database file (with WAL) | ${(app.getDatabasePath("rechnungen.db").length() + File(app.getDatabasePath("rechnungen.db").path + "-wal").length()) / 1024 / 1024} MB | | | |")
+        out.appendLine("| database file (with WAL) | ${(app.getDatabasePath("rechnungen.db").length() + File(app.getDatabasePath("rechnungen.db").path + "-wal").length()) / 1024 / 1024} MB | | | | |")
         val today = LocalDate.now()
         val invoice = runBlocking { db.invoiceDao().observeAll().first().first() }
         val lastCustomer = runBlocking { db.customerDao().getAll().filter { it.name.startsWith("TEST ") }.maxByOrNull { it.id }!! }
@@ -199,7 +204,7 @@ abstract class LeanFast(private val name: String, private val part: Int) {
             backup = BackupService.listLocalBackups(app).first()
         }
         val file = backup!!.copyTo(File(app.cacheDir, "lean-" + backup!!.name), overwrite = true)
-        out.appendLine("| backup file | ${file.length() / 1024} KB | | | |")
+        out.appendLine("| backup file | ${file.length() / 1024} KB | | | | |")
         measure("restore", reset = { CountingDatabase.install(app) }) {
             runBlocking {
                 when (val read = BackupService.inspect(app, file, BackupConfig(app).password)) {
@@ -208,7 +213,7 @@ abstract class LeanFast(private val name: String, private val part: Int) {
                 }
             }
         }
-        // Restore puts its own database instance in place, so its reads are not counted; the time stands.
+        // Counted for the restore: what is read before the database is replaced (the safety copy of what is there).
     }
 }
 
