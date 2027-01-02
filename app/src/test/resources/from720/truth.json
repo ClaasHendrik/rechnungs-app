@@ -1,0 +1,2169 @@
+{
+ "tables": {
+  "customers": [
+   {
+    "id": "1",
+    "name": "TEST Gasthof Zur Linde GmbH",
+    "street": "Dorfstraße",
+    "houseNumber": "12",
+    "postalCode": "29998",
+    "city": "Beispielstadt",
+    "country": "Deutschland",
+    "email": "",
+    "phone": "+49 123 111222",
+    "vatId": "",
+    "taxStatus": "DOMESTIC_PRIVATE",
+    "taxRelevant": "1",
+    "notes": "",
+    "customerNumber": "10001",
+    "buyerReference": "",
+    "noHouseNumber": "0",
+    "isDraft": "0"
+   },
+   {
+    "id": "2",
+    "name": "TEST Familie Schneider",
+    "street": "Am Bach",
+    "houseNumber": "3",
+    "postalCode": "29999",
+    "city": "Musterdorf",
+    "country": "Deutschland",
+    "email": "",
+    "phone": "",
+    "vatId": "",
+    "taxStatus": "DOMESTIC_PRIVATE",
+    "taxRelevant": "1",
+    "notes": "",
+    "customerNumber": "10002",
+    "buyerReference": "",
+    "noHouseNumber": "0",
+    "isDraft": "0"
+   },
+   {
+    "id": "3",
+    "name": "TEST Anna Krüger",
+    "street": "Lindenweg",
+    "houseNumber": "8",
+    "postalCode": "29999",
+    "city": "Musterdorf",
+    "country": "Deutschland",
+    "email": "",
+    "phone": "",
+    "vatId": "",
+    "taxStatus": "DOMESTIC_PRIVATE",
+    "taxRelevant": "1",
+    "notes": "",
+    "customerNumber": "10003",
+    "buyerReference": "",
+    "noHouseNumber": "0",
+    "isDraft": "0"
+   },
+   {
+    "id": "4",
+    "name": "TEST Peter Wagner",
+    "street": "Bergstraße",
+    "houseNumber": "21",
+    "postalCode": "29998",
+    "city": "Beispielstadt",
+    "country": "Deutschland",
+    "email": "",
+    "phone": "",
+    "vatId": "",
+    "taxStatus": "DOMESTIC_PRIVATE",
+    "taxRelevant": "1",
+    "notes": "",
+    "customerNumber": "10004",
+    "buyerReference": "",
+    "noHouseNumber": "0",
+    "isDraft": "0"
+   },
+   {
+    "id": "5",
+    "name": "TEST Hofgut Ellerbrook GbR",
+    "street": "Ellerbrook",
+    "houseNumber": "1",
+    "postalCode": "29997",
+    "city": "Waldhausen",
+    "country": "Deutschland",
+    "email": "",
+    "phone": "",
+    "vatId": "",
+    "taxStatus": "DOMESTIC_PRIVATE",
+    "taxRelevant": "1",
+    "notes": "",
+    "customerNumber": "10005",
+    "buyerReference": "",
+    "noHouseNumber": "0",
+    "isDraft": "0"
+   },
+   {
+    "id": "6",
+    "name": "TEST Sabine Hoffmann",
+    "street": "Kirchgasse",
+    "houseNumber": "5",
+    "postalCode": "29997",
+    "city": "Waldhausen",
+    "country": "Deutschland",
+    "email": "",
+    "phone": "",
+    "vatId": "",
+    "taxStatus": "DOMESTIC_PRIVATE",
+    "taxRelevant": "1",
+    "notes": "",
+    "customerNumber": "10006",
+    "buyerReference": "",
+    "noHouseNumber": "0",
+    "isDraft": "0"
+   },
+   {
+    "id": "7",
+    "name": "TEST Anna Holz ä€ß",
+    "street": "Neuer Testweg",
+    "houseNumber": "7",
+    "postalCode": "01067",
+    "city": "Testdorf",
+    "country": "Deutschland",
+    "email": "test@example.org",
+    "phone": "+49 100 0000001",
+    "vatId": "",
+    "taxStatus": "DOMESTIC_PRIVATE",
+    "taxRelevant": "1",
+    "notes": "",
+    "customerNumber": "10101",
+    "buyerReference": "",
+    "noHouseNumber": "0",
+    "isDraft": "0"
+   },
+   {
+    "id": "8",
+    "name": "TEST Firma Ofenbau GmbH",
+    "street": "Teststraße",
+    "houseNumber": "9",
+    "postalCode": "29999",
+    "city": "Musterdorf",
+    "country": "Deutschland",
+    "email": "",
+    "phone": "",
+    "vatId": "",
+    "taxStatus": "DOMESTIC_BUSINESS",
+    "taxRelevant": "1",
+    "notes": "",
+    "customerNumber": "10102",
+    "buyerReference": "",
+    "noHouseNumber": "0",
+    "isDraft": "0"
+   }
+  ],
+  "products": [
+   {
+    "id": "1",
+    "name": "Buche · ofenfertig (trocken) · Abholung",
+    "description": "",
+    "unit": "Ster",
+    "defaultUnitPriceNet": "110",
+    "defaultTaxRate": "REDUCED",
+    "attributeValuesJson": "{\"1\":{\"type\":\"option\",\"optionId\":1},\"2\":{\"type\":\"option\",\"optionId\":6},\"3\":{\"type\":\"option\",\"optionId\":9}}",
+    "unitId": "10"
+   },
+   {
+    "id": "2",
+    "name": "Buche · ofenfertig (trocken) · Lieferung",
+    "description": "",
+    "unit": "Ster",
+    "defaultUnitPriceNet": "125",
+    "defaultTaxRate": "REDUCED",
+    "attributeValuesJson": "{\"1\":{\"type\":\"option\",\"optionId\":1},\"2\":{\"type\":\"option\",\"optionId\":6},\"3\":{\"type\":\"option\",\"optionId\":10}}",
+    "unitId": "10"
+   },
+   {
+    "id": "3",
+    "name": "Buche · lagernd (anhin) · Abholung",
+    "description": "",
+    "unit": "Ster",
+    "defaultUnitPriceNet": "90",
+    "defaultTaxRate": "REDUCED",
+    "attributeValuesJson": "{\"1\":{\"type\":\"option\",\"optionId\":1},\"2\":{\"type\":\"option\",\"optionId\":7},\"3\":{\"type\":\"option\",\"optionId\":9}}",
+    "unitId": "10"
+   },
+   {
+    "id": "4",
+    "name": "Buche · lagernd (anhin) · Lieferung",
+    "description": "",
+    "unit": "Ster",
+    "defaultUnitPriceNet": "105",
+    "defaultTaxRate": "REDUCED",
+    "attributeValuesJson": "{\"1\":{\"type\":\"option\",\"optionId\":1},\"2\":{\"type\":\"option\",\"optionId\":7},\"3\":{\"type\":\"option\",\"optionId\":10}}",
+    "unitId": "10"
+   },
+   {
+    "id": "5",
+    "name": "Buche · frisch (grün) · Abholung",
+    "description": "",
+    "unit": "Ster",
+    "defaultUnitPriceNet": "75",
+    "defaultTaxRate": "REDUCED",
+    "attributeValuesJson": "{\"1\":{\"type\":\"option\",\"optionId\":1},\"2\":{\"type\":\"option\",\"optionId\":8},\"3\":{\"type\":\"option\",\"optionId\":9}}",
+    "unitId": "10"
+   },
+   {
+    "id": "6",
+    "name": "Buche · frisch (grün) · Lieferung",
+    "description": "",
+    "unit": "Ster",
+    "defaultUnitPriceNet": "90",
+    "defaultTaxRate": "REDUCED",
+    "attributeValuesJson": "{\"1\":{\"type\":\"option\",\"optionId\":1},\"2\":{\"type\":\"option\",\"optionId\":8},\"3\":{\"type\":\"option\",\"optionId\":10}}",
+    "unitId": "10"
+   },
+   {
+    "id": "7",
+    "name": "Eiche · ofenfertig (trocken) · Abholung",
+    "description": "",
+    "unit": "Ster",
+    "defaultUnitPriceNet": "105",
+    "defaultTaxRate": "REDUCED",
+    "attributeValuesJson": "{\"1\":{\"type\":\"option\",\"optionId\":2},\"2\":{\"type\":\"option\",\"optionId\":6},\"3\":{\"type\":\"option\",\"optionId\":9}}",
+    "unitId": "10"
+   },
+   {
+    "id": "8",
+    "name": "Eiche · ofenfertig (trocken) · Lieferung",
+    "description": "",
+    "unit": "Ster",
+    "defaultUnitPriceNet": "120",
+    "defaultTaxRate": "REDUCED",
+    "attributeValuesJson": "{\"1\":{\"type\":\"option\",\"optionId\":2},\"2\":{\"type\":\"option\",\"optionId\":6},\"3\":{\"type\":\"option\",\"optionId\":10}}",
+    "unitId": "10"
+   },
+   {
+    "id": "9",
+    "name": "Eiche · lagernd (anhin) · Abholung",
+    "description": "",
+    "unit": "Ster",
+    "defaultUnitPriceNet": "85",
+    "defaultTaxRate": "REDUCED",
+    "attributeValuesJson": "{\"1\":{\"type\":\"option\",\"optionId\":2},\"2\":{\"type\":\"option\",\"optionId\":7},\"3\":{\"type\":\"option\",\"optionId\":9}}",
+    "unitId": "10"
+   },
+   {
+    "id": "10",
+    "name": "Eiche · lagernd (anhin) · Lieferung",
+    "description": "",
+    "unit": "Ster",
+    "defaultUnitPriceNet": "100",
+    "defaultTaxRate": "REDUCED",
+    "attributeValuesJson": "{\"1\":{\"type\":\"option\",\"optionId\":2},\"2\":{\"type\":\"option\",\"optionId\":7},\"3\":{\"type\":\"option\",\"optionId\":10}}",
+    "unitId": "10"
+   },
+   {
+    "id": "11",
+    "name": "Eiche · frisch (grün) · Abholung",
+    "description": "",
+    "unit": "Ster",
+    "defaultUnitPriceNet": "70",
+    "defaultTaxRate": "REDUCED",
+    "attributeValuesJson": "{\"1\":{\"type\":\"option\",\"optionId\":2},\"2\":{\"type\":\"option\",\"optionId\":8},\"3\":{\"type\":\"option\",\"optionId\":9}}",
+    "unitId": "10"
+   },
+   {
+    "id": "12",
+    "name": "Eiche · frisch (grün) · Lieferung",
+    "description": "",
+    "unit": "Ster",
+    "defaultUnitPriceNet": "85",
+    "defaultTaxRate": "REDUCED",
+    "attributeValuesJson": "{\"1\":{\"type\":\"option\",\"optionId\":2},\"2\":{\"type\":\"option\",\"optionId\":8},\"3\":{\"type\":\"option\",\"optionId\":10}}",
+    "unitId": "10"
+   },
+   {
+    "id": "13",
+    "name": "Birke · ofenfertig (trocken) · Abholung",
+    "description": "",
+    "unit": "Ster",
+    "defaultUnitPriceNet": "115",
+    "defaultTaxRate": "REDUCED",
+    "attributeValuesJson": "{\"1\":{\"type\":\"option\",\"optionId\":3},\"2\":{\"type\":\"option\",\"optionId\":6},\"3\":{\"type\":\"option\",\"optionId\":9}}",
+    "unitId": "10"
+   },
+   {
+    "id": "14",
+    "name": "Birke · ofenfertig (trocken) · Lieferung",
+    "description": "",
+    "unit": "Ster",
+    "defaultUnitPriceNet": "130",
+    "defaultTaxRate": "REDUCED",
+    "attributeValuesJson": "{\"1\":{\"type\":\"option\",\"optionId\":3},\"2\":{\"type\":\"option\",\"optionId\":6},\"3\":{\"type\":\"option\",\"optionId\":10}}",
+    "unitId": "10"
+   },
+   {
+    "id": "15",
+    "name": "Birke · lagernd (anhin) · Abholung",
+    "description": "",
+    "unit": "Ster",
+    "defaultUnitPriceNet": "95",
+    "defaultTaxRate": "REDUCED",
+    "attributeValuesJson": "{\"1\":{\"type\":\"option\",\"optionId\":3},\"2\":{\"type\":\"option\",\"optionId\":7},\"3\":{\"type\":\"option\",\"optionId\":9}}",
+    "unitId": "10"
+   },
+   {
+    "id": "16",
+    "name": "Birke · lagernd (anhin) · Lieferung",
+    "description": "",
+    "unit": "Ster",
+    "defaultUnitPriceNet": "110",
+    "defaultTaxRate": "REDUCED",
+    "attributeValuesJson": "{\"1\":{\"type\":\"option\",\"optionId\":3},\"2\":{\"type\":\"option\",\"optionId\":7},\"3\":{\"type\":\"option\",\"optionId\":10}}",
+    "unitId": "10"
+   },
+   {
+    "id": "17",
+    "name": "Birke · frisch (grün) · Abholung",
+    "description": "",
+    "unit": "Ster",
+    "defaultUnitPriceNet": "80",
+    "defaultTaxRate": "REDUCED",
+    "attributeValuesJson": "{\"1\":{\"type\":\"option\",\"optionId\":3},\"2\":{\"type\":\"option\",\"optionId\":8},\"3\":{\"type\":\"option\",\"optionId\":9}}",
+    "unitId": "10"
+   },
+   {
+    "id": "18",
+    "name": "Birke · frisch (grün) · Lieferung",
+    "description": "",
+    "unit": "Ster",
+    "defaultUnitPriceNet": "95",
+    "defaultTaxRate": "REDUCED",
+    "attributeValuesJson": "{\"1\":{\"type\":\"option\",\"optionId\":3},\"2\":{\"type\":\"option\",\"optionId\":8},\"3\":{\"type\":\"option\",\"optionId\":10}}",
+    "unitId": "10"
+   },
+   {
+    "id": "19",
+    "name": "Esche · ofenfertig (trocken) · Abholung",
+    "description": "",
+    "unit": "Ster",
+    "defaultUnitPriceNet": "108",
+    "defaultTaxRate": "REDUCED",
+    "attributeValuesJson": "{\"1\":{\"type\":\"option\",\"optionId\":4},\"2\":{\"type\":\"option\",\"optionId\":6},\"3\":{\"type\":\"option\",\"optionId\":9}}",
+    "unitId": "10"
+   },
+   {
+    "id": "20",
+    "name": "Esche · ofenfertig (trocken) · Lieferung",
+    "description": "",
+    "unit": "Ster",
+    "defaultUnitPriceNet": "123",
+    "defaultTaxRate": "REDUCED",
+    "attributeValuesJson": "{\"1\":{\"type\":\"option\",\"optionId\":4},\"2\":{\"type\":\"option\",\"optionId\":6},\"3\":{\"type\":\"option\",\"optionId\":10}}",
+    "unitId": "10"
+   },
+   {
+    "id": "21",
+    "name": "Esche · lagernd (anhin) · Abholung",
+    "description": "",
+    "unit": "Ster",
+    "defaultUnitPriceNet": "88",
+    "defaultTaxRate": "REDUCED",
+    "attributeValuesJson": "{\"1\":{\"type\":\"option\",\"optionId\":4},\"2\":{\"type\":\"option\",\"optionId\":7},\"3\":{\"type\":\"option\",\"optionId\":9}}",
+    "unitId": "10"
+   },
+   {
+    "id": "22",
+    "name": "Esche · lagernd (anhin) · Lieferung",
+    "description": "",
+    "unit": "Ster",
+    "defaultUnitPriceNet": "103",
+    "defaultTaxRate": "REDUCED",
+    "attributeValuesJson": "{\"1\":{\"type\":\"option\",\"optionId\":4},\"2\":{\"type\":\"option\",\"optionId\":7},\"3\":{\"type\":\"option\",\"optionId\":10}}",
+    "unitId": "10"
+   },
+   {
+    "id": "23",
+    "name": "Esche · frisch (grün) · Abholung",
+    "description": "",
+    "unit": "Ster",
+    "defaultUnitPriceNet": "73",
+    "defaultTaxRate": "REDUCED",
+    "attributeValuesJson": "{\"1\":{\"type\":\"option\",\"optionId\":4},\"2\":{\"type\":\"option\",\"optionId\":8},\"3\":{\"type\":\"option\",\"optionId\":9}}",
+    "unitId": "10"
+   },
+   {
+    "id": "24",
+    "name": "Esche · frisch (grün) · Lieferung",
+    "description": "",
+    "unit": "Ster",
+    "defaultUnitPriceNet": "88",
+    "defaultTaxRate": "REDUCED",
+    "attributeValuesJson": "{\"1\":{\"type\":\"option\",\"optionId\":4},\"2\":{\"type\":\"option\",\"optionId\":8},\"3\":{\"type\":\"option\",\"optionId\":10}}",
+    "unitId": "10"
+   },
+   {
+    "id": "25",
+    "name": "Fichte\/Kiefer · ofenfertig (trocken) · Abholung",
+    "description": "",
+    "unit": "Ster",
+    "defaultUnitPriceNet": "85",
+    "defaultTaxRate": "REDUCED",
+    "attributeValuesJson": "{\"1\":{\"type\":\"option\",\"optionId\":5},\"2\":{\"type\":\"option\",\"optionId\":6},\"3\":{\"type\":\"option\",\"optionId\":9}}",
+    "unitId": "10"
+   },
+   {
+    "id": "26",
+    "name": "Fichte\/Kiefer · ofenfertig (trocken) · Lieferung",
+    "description": "",
+    "unit": "Ster",
+    "defaultUnitPriceNet": "100",
+    "defaultTaxRate": "REDUCED",
+    "attributeValuesJson": "{\"1\":{\"type\":\"option\",\"optionId\":5},\"2\":{\"type\":\"option\",\"optionId\":6},\"3\":{\"type\":\"option\",\"optionId\":10}}",
+    "unitId": "10"
+   },
+   {
+    "id": "27",
+    "name": "Fichte\/Kiefer · lagernd (anhin) · Abholung",
+    "description": "",
+    "unit": "Ster",
+    "defaultUnitPriceNet": "70",
+    "defaultTaxRate": "REDUCED",
+    "attributeValuesJson": "{\"1\":{\"type\":\"option\",\"optionId\":5},\"2\":{\"type\":\"option\",\"optionId\":7},\"3\":{\"type\":\"option\",\"optionId\":9}}",
+    "unitId": "10"
+   },
+   {
+    "id": "28",
+    "name": "Fichte\/Kiefer · lagernd (anhin) · Lieferung",
+    "description": "",
+    "unit": "Ster",
+    "defaultUnitPriceNet": "85",
+    "defaultTaxRate": "REDUCED",
+    "attributeValuesJson": "{\"1\":{\"type\":\"option\",\"optionId\":5},\"2\":{\"type\":\"option\",\"optionId\":7},\"3\":{\"type\":\"option\",\"optionId\":10}}",
+    "unitId": "10"
+   },
+   {
+    "id": "29",
+    "name": "Fichte\/Kiefer · frisch (grün) · Abholung",
+    "description": "",
+    "unit": "Ster",
+    "defaultUnitPriceNet": "60",
+    "defaultTaxRate": "REDUCED",
+    "attributeValuesJson": "{\"1\":{\"type\":\"option\",\"optionId\":5},\"2\":{\"type\":\"option\",\"optionId\":8},\"3\":{\"type\":\"option\",\"optionId\":9}}",
+    "unitId": "10"
+   },
+   {
+    "id": "30",
+    "name": "Fichte\/Kiefer · frisch (grün) · Lieferung",
+    "description": "",
+    "unit": "Ster",
+    "defaultUnitPriceNet": "75",
+    "defaultTaxRate": "REDUCED",
+    "attributeValuesJson": "{\"1\":{\"type\":\"option\",\"optionId\":5},\"2\":{\"type\":\"option\",\"optionId\":8},\"3\":{\"type\":\"option\",\"optionId\":10}}",
+    "unitId": "10"
+   }
+  ],
+  "invoice_templates": [
+   {
+    "id": "1",
+    "name": "Papier-Vordruck ausfüllen (ab 2027, ohne Jahr)",
+    "mode": "OVERLAY_ON_BLANK",
+    "pageWidthMm": "210",
+    "pageHeightMm": "297",
+    "fieldPositionsJson": "{\"CUSTOMER_NAME\":{\"x\":27,\"y\":43.3,\"size\":11,\"bold\":false,\"align\":\"LEFT\"},\"CUSTOMER_ADDRESS\":{\"x\":27,\"y\":50,\"size\":11,\"bold\":false,\"align\":\"LEFT\"},\"LINE_ITEMS_TABLE\":{\"x\":27.5,\"y\":115,\"size\":10.5,\"bold\":false,\"align\":\"LEFT\"},\"SUBTOTAL\":{\"x\":159,\"y\":155.5,\"size\":11,\"bold\":false,\"align\":\"RIGHT\"},\"TOTAL\":{\"x\":159,\"y\":169,\"size\":11,\"bold\":true,\"align\":\"RIGHT\"},\"INVOICE_DATE\":{\"x\":152,\"y\":70.3,\"size\":11,\"bold\":false,\"align\":\"LEFT\"},\"INVOICE_NUMBER\":{\"x\":74,\"y\":78.5,\"size\":11,\"bold\":false,\"align\":\"LEFT\"}}",
+    "lineItemsStartYMm": "115",
+    "lineItemsRowHeightMm": "6.53",
+    "lineItemsMaxRows": "5",
+    "lineItemColumnsJson": "{\"QUANTITY\":{\"x\":0,\"w\":15,\"align\":\"LEFT\"},\"UNIT_PRICE\":{\"x\":64,\"w\":14,\"align\":\"RIGHT\"},\"LINE_TOTAL\":{\"x\":115,\"w\":14,\"align\":\"RIGHT\"}}",
+    "isDefault": "0",
+    "backgroundImagePath": "\/tmp\/robolectric-OldBuildGenerator_write7582577613320388374\/de.chc.rechnung-dataDir\/files\/vordruck\/TEST-vordruck.jpg",
+    "overlayOptionsJson": "{\"bareAmounts\":true,\"lineSpacingMm\":6.7,\"fixedRows\":[{\"label\":\"Nadelholz\",\"keywords\":[\"nadel\",\"fichte\",\"kiefer\",\"tanne\",\"lärche\",\"douglas\"],\"showUnitPrice\":true,\"matchAtStart\":false,\"fallback\":false},{\"label\":\"Buchenholz\",\"keywords\":[\"buche\"],\"showUnitPrice\":true,\"matchAtStart\":false,\"fallback\":false},{\"label\":\"Mischholz\",\"keywords\":[\"misch\"],\"showUnitPrice\":true,\"matchAtStart\":false,\"fallback\":false},{\"label\":\"Sonstiges\",\"keywords\":[],\"showUnitPrice\":true,\"matchAtStart\":false,\"fallback\":true},{\"label\":\"Lieferung\",\"keywords\":[\"lieferung\",\"anfahrt\",\"transport\"],\"showUnitPrice\":false,\"matchAtStart\":true,\"fallback\":false}]}"
+   },
+   {
+    "id": "2",
+    "name": "Komplette Rechnung auf weißem Papier",
+    "mode": "FORM_LAYOUT",
+    "pageWidthMm": "210",
+    "pageHeightMm": "297",
+    "fieldPositionsJson": "{\"SENDER_LINE\":{\"x\":20,\"y\":45,\"size\":7,\"bold\":false,\"align\":\"LEFT\"},\"CUSTOMER_NAME\":{\"x\":20,\"y\":52,\"size\":11,\"bold\":false,\"align\":\"LEFT\"},\"CUSTOMER_ADDRESS\":{\"x\":20,\"y\":57,\"size\":11,\"bold\":false,\"maxW\":80,\"align\":\"LEFT\"},\"INVOICE_NUMBER\":{\"x\":140,\"y\":50,\"size\":11,\"bold\":false,\"align\":\"LEFT\"},\"INVOICE_DATE\":{\"x\":140,\"y\":56,\"size\":11,\"bold\":false,\"align\":\"LEFT\"},\"PERFORMANCE_DATE\":{\"x\":140,\"y\":62,\"size\":11,\"bold\":false,\"align\":\"LEFT\"},\"LINE_ITEMS_TABLE\":{\"x\":20,\"y\":100,\"size\":10,\"bold\":false,\"align\":\"LEFT\"},\"SUBTOTAL\":{\"x\":150,\"y\":220,\"size\":10,\"bold\":false,\"align\":\"RIGHT\"},\"TAX_AMOUNT\":{\"x\":150,\"y\":227,\"size\":10,\"bold\":false,\"align\":\"RIGHT\"},\"TOTAL\":{\"x\":150,\"y\":236,\"size\":11,\"bold\":true,\"align\":\"RIGHT\"},\"TAX_NOTE\":{\"x\":20,\"y\":250,\"size\":8,\"bold\":false,\"maxW\":150,\"align\":\"LEFT\"},\"PAYMENT_TERMS\":{\"x\":20,\"y\":260,\"size\":9,\"bold\":false,\"align\":\"LEFT\"},\"BANK_DETAILS\":{\"x\":20,\"y\":270,\"size\":8,\"bold\":false,\"maxW\":150,\"align\":\"LEFT\"}}",
+    "lineItemsStartYMm": "120",
+    "lineItemsRowHeightMm": "7",
+    "lineItemsMaxRows": "12",
+    "lineItemColumnsJson": "{\"DESCRIPTION\":{\"x\":0,\"w\":72,\"align\":\"LEFT\"},\"QUANTITY\":{\"x\":74,\"w\":14,\"align\":\"RIGHT\"},\"UNIT\":{\"x\":91,\"w\":12,\"align\":\"LEFT\"},\"UNIT_PRICE\":{\"x\":104,\"w\":24,\"align\":\"RIGHT\"},\"TAX_LABEL\":{\"x\":130,\"w\":10,\"align\":\"RIGHT\"},\"LINE_TOTAL\":{\"x\":142,\"w\":28,\"align\":\"RIGHT\"}}",
+    "isDefault": "1",
+    "backgroundImagePath": null,
+    "overlayOptionsJson": null
+   },
+   {
+    "id": "3",
+    "name": "Papier-Vordruck ausfüllen (2026)",
+    "mode": "OVERLAY_ON_BLANK",
+    "pageWidthMm": "210",
+    "pageHeightMm": "297",
+    "fieldPositionsJson": "{\"CUSTOMER_NAME\":{\"x\":27,\"y\":43.3,\"size\":11,\"bold\":false,\"align\":\"LEFT\"},\"CUSTOMER_ADDRESS\":{\"x\":27,\"y\":50,\"size\":11,\"bold\":false,\"align\":\"LEFT\"},\"INVOICE_DATE_SHORT\":{\"x\":152,\"y\":70.3,\"size\":11,\"bold\":false,\"align\":\"LEFT\"},\"INVOICE_NUMBER_SHORT\":{\"x\":74,\"y\":78.5,\"size\":11,\"bold\":false,\"align\":\"LEFT\"},\"LINE_ITEMS_TABLE\":{\"x\":27.5,\"y\":115,\"size\":10.5,\"bold\":false,\"align\":\"LEFT\"},\"SUBTOTAL\":{\"x\":159,\"y\":155.5,\"size\":11,\"bold\":false,\"align\":\"RIGHT\"},\"TOTAL\":{\"x\":159,\"y\":169,\"size\":11,\"bold\":true,\"align\":\"RIGHT\"}}",
+    "lineItemsStartYMm": "115",
+    "lineItemsRowHeightMm": "6.53",
+    "lineItemsMaxRows": "5",
+    "lineItemColumnsJson": "{\"QUANTITY\":{\"x\":0,\"w\":15,\"align\":\"LEFT\"},\"UNIT_PRICE\":{\"x\":64,\"w\":14,\"align\":\"RIGHT\"},\"LINE_TOTAL\":{\"x\":115,\"w\":14,\"align\":\"RIGHT\"}}",
+    "isDefault": "0",
+    "backgroundImagePath": null,
+    "overlayOptionsJson": "{\"bareAmounts\":true,\"lineSpacingMm\":6.7,\"fixedRows\":[{\"label\":\"Nadelholz\",\"keywords\":[\"nadel\",\"fichte\",\"kiefer\",\"tanne\",\"lärche\",\"douglas\"],\"showUnitPrice\":true,\"matchAtStart\":false,\"fallback\":false},{\"label\":\"Buchenholz\",\"keywords\":[\"buche\"],\"showUnitPrice\":true,\"matchAtStart\":false,\"fallback\":false},{\"label\":\"Mischholz\",\"keywords\":[\"misch\"],\"showUnitPrice\":true,\"matchAtStart\":false,\"fallback\":false},{\"label\":\"Sonstiges\",\"keywords\":[],\"showUnitPrice\":true,\"matchAtStart\":false,\"fallback\":true},{\"label\":\"Lieferung\",\"keywords\":[\"lieferung\",\"anfahrt\",\"transport\"],\"showUnitPrice\":false,\"matchAtStart\":true,\"fallback\":false}]}"
+   }
+  ],
+  "invoices": [
+   {
+    "id": "1",
+    "invoiceNumber": "2026-001",
+    "customerId": "7",
+    "templateId": "2",
+    "invoiceDate": "20731",
+    "performanceDate": null,
+    "paymentTermsDays": "14",
+    "status": "FINALIZED",
+    "kleinunternehmerAtIssue": "1",
+    "discountPercent": "0",
+    "taxRelevant": "1",
+    "deliveryAddressEnabled": "0",
+    "deliveryName": "",
+    "deliveryStreet": "",
+    "deliveryHouseNumber": "",
+    "deliveryPostalCode": "",
+    "deliveryCity": "",
+    "notes": "",
+    "isImported": "0",
+    "importedGrossTotal": null,
+    "attachmentPath": null,
+    "paymentType": "TRANSFER",
+    "installmentCount": "1",
+    "installmentInterval": "MONTHLY",
+    "paymentTerms": "DAYS",
+    "firstDueDate": null,
+    "invoiceYear": "2026",
+    "invoiceSeq": "1",
+    "numberSeries": "",
+    "customerNumber": "10101",
+    "cancelsInvoiceId": null,
+    "customerSnapshotJson": "{\"name\":\"TEST Anna Holz ä€ß\",\"street\":\"Testweg\",\"houseNumber\":\"3a\",\"postalCode\":\"01067\",\"city\":\"Testdorf\",\"country\":\"Deutschland\",\"email\":\"test@example.org\",\"phone\":\"+49 100 0000001\",\"vatId\":\"\",\"taxStatus\":\"DOMESTIC_PRIVATE\",\"buyerReference\":\"\"}",
+    "issuerSnapshotJson": "{\"businessName\":\"TEST Brennholz Muster\",\"ownerName\":\"TEST Max\",\"street\":\"Waldweg\",\"houseNumber\":\"1\",\"postalCode\":\"29999\",\"city\":\"Musterdorf\",\"country\":\"Deutschland\",\"email\":\"info@brennholz-mustermann.example\",\"phone\":\"0123 4567890\",\"phoneLabel\":\"Tel.\\\/WhatsApp\",\"headerExtraLine\":\"\",\"taxNumber\":\"12\\\/345\\\/67890\",\"vatId\":\"\",\"iban\":\"DE02 1203 0000 0000 2020 51\",\"bic\":\"BYLADEM1001\",\"bankName\":\"Musterbank\",\"accountHolder\":\"\",\"introText\":\"Für geliefertes Holz berechne ich Ihnen wie folgt:\",\"closingText\":\"Danke für Ihren Auftrag.\\nWir hoffen, Sie auch weiterhin als Kunden begrüßen zu dürfen.\",\"confirmationText\":\"Betrag erhalten. \\\/ Lieferung erhalten.\"}",
+    "attributeSnapshotJson": "{\"categories\":[{\"id\":1,\"name\":\"Holzart\",\"valueType\":\"SINGLE_SELECT\",\"unit\":\"\",\"sortOrder\":0},{\"id\":2,\"name\":\"Trocknungsgrad\",\"valueType\":\"SINGLE_SELECT\",\"unit\":\"\",\"sortOrder\":1},{\"id\":3,\"name\":\"Lieferart\",\"valueType\":\"SINGLE_SELECT\",\"unit\":\"\",\"sortOrder\":2}],\"options\":[{\"id\":1,\"categoryId\":1,\"label\":\"Buche\",\"sortOrder\":0},{\"id\":2,\"categoryId\":1,\"label\":\"Eiche\",\"sortOrder\":1},{\"id\":3,\"categoryId\":1,\"label\":\"Birke\",\"sortOrder\":2},{\"id\":4,\"categoryId\":1,\"label\":\"Esche\",\"sortOrder\":3},{\"id\":5,\"categoryId\":1,\"label\":\"Fichte\\\/Kiefer\",\"sortOrder\":4},{\"id\":6,\"categoryId\":2,\"label\":\"ofenfertig (trocken)\",\"sortOrder\":0},{\"id\":7,\"categoryId\":2,\"label\":\"lagernd (anhin)\",\"sortOrder\":1},{\"id\":8,\"categoryId\":2,\"label\":\"frisch (grün)\",\"sortOrder\":2},{\"id\":9,\"categoryId\":3,\"label\":\"Abholung\",\"sortOrder\":0},{\"id\":10,\"categoryId\":3,\"label\":\"Lieferung\",\"sortOrder\":1}]}"
+   },
+   {
+    "id": "2",
+    "invoiceNumber": "2026-002",
+    "customerId": "8",
+    "templateId": "2",
+    "invoiceDate": "20746",
+    "performanceDate": null,
+    "paymentTermsDays": "14",
+    "status": "FINALIZED",
+    "kleinunternehmerAtIssue": "1",
+    "discountPercent": "0",
+    "taxRelevant": "1",
+    "deliveryAddressEnabled": "0",
+    "deliveryName": "",
+    "deliveryStreet": "",
+    "deliveryHouseNumber": "",
+    "deliveryPostalCode": "",
+    "deliveryCity": "",
+    "notes": "",
+    "isImported": "0",
+    "importedGrossTotal": null,
+    "attachmentPath": null,
+    "paymentType": "TRANSFER",
+    "installmentCount": "1",
+    "installmentInterval": "MONTHLY",
+    "paymentTerms": "DAYS",
+    "firstDueDate": null,
+    "invoiceYear": "2026",
+    "invoiceSeq": "2",
+    "numberSeries": "",
+    "customerNumber": "10102",
+    "cancelsInvoiceId": null,
+    "customerSnapshotJson": "{\"name\":\"TEST Firma Ofenbau GmbH\",\"street\":\"Teststraße\",\"houseNumber\":\"9\",\"postalCode\":\"29999\",\"city\":\"Musterdorf\",\"country\":\"Deutschland\",\"email\":\"\",\"phone\":\"\",\"vatId\":\"\",\"taxStatus\":\"DOMESTIC_BUSINESS\",\"buyerReference\":\"\"}",
+    "issuerSnapshotJson": "{\"businessName\":\"TEST Brennholz Muster\",\"ownerName\":\"TEST Max\",\"street\":\"Waldweg\",\"houseNumber\":\"1\",\"postalCode\":\"29999\",\"city\":\"Musterdorf\",\"country\":\"Deutschland\",\"email\":\"info@brennholz-mustermann.example\",\"phone\":\"0123 4567890\",\"phoneLabel\":\"Tel.\\\/WhatsApp\",\"headerExtraLine\":\"\",\"taxNumber\":\"12\\\/345\\\/67890\",\"vatId\":\"\",\"iban\":\"DE02 1203 0000 0000 2020 51\",\"bic\":\"BYLADEM1001\",\"bankName\":\"Musterbank\",\"accountHolder\":\"\",\"introText\":\"Für geliefertes Holz berechne ich Ihnen wie folgt:\",\"closingText\":\"Danke für Ihren Auftrag.\\nWir hoffen, Sie auch weiterhin als Kunden begrüßen zu dürfen.\",\"confirmationText\":\"Betrag erhalten. \\\/ Lieferung erhalten.\"}",
+    "attributeSnapshotJson": "{\"categories\":[{\"id\":1,\"name\":\"Holzart\",\"valueType\":\"SINGLE_SELECT\",\"unit\":\"\",\"sortOrder\":0},{\"id\":2,\"name\":\"Trocknungsgrad\",\"valueType\":\"SINGLE_SELECT\",\"unit\":\"\",\"sortOrder\":1},{\"id\":3,\"name\":\"Lieferart\",\"valueType\":\"SINGLE_SELECT\",\"unit\":\"\",\"sortOrder\":2}],\"options\":[{\"id\":1,\"categoryId\":1,\"label\":\"Buche\",\"sortOrder\":0},{\"id\":2,\"categoryId\":1,\"label\":\"Eiche\",\"sortOrder\":1},{\"id\":3,\"categoryId\":1,\"label\":\"Birke\",\"sortOrder\":2},{\"id\":4,\"categoryId\":1,\"label\":\"Esche\",\"sortOrder\":3},{\"id\":5,\"categoryId\":1,\"label\":\"Fichte\\\/Kiefer\",\"sortOrder\":4},{\"id\":6,\"categoryId\":2,\"label\":\"ofenfertig (trocken)\",\"sortOrder\":0},{\"id\":7,\"categoryId\":2,\"label\":\"lagernd (anhin)\",\"sortOrder\":1},{\"id\":8,\"categoryId\":2,\"label\":\"frisch (grün)\",\"sortOrder\":2},{\"id\":9,\"categoryId\":3,\"label\":\"Abholung\",\"sortOrder\":0},{\"id\":10,\"categoryId\":3,\"label\":\"Lieferung\",\"sortOrder\":1}]}"
+   },
+   {
+    "id": "3",
+    "invoiceNumber": "2026-003",
+    "customerId": "7",
+    "templateId": "2",
+    "invoiceDate": "20759",
+    "performanceDate": null,
+    "paymentTermsDays": "14",
+    "status": "FINALIZED",
+    "kleinunternehmerAtIssue": "1",
+    "discountPercent": "0",
+    "taxRelevant": "1",
+    "deliveryAddressEnabled": "0",
+    "deliveryName": "",
+    "deliveryStreet": "",
+    "deliveryHouseNumber": "",
+    "deliveryPostalCode": "",
+    "deliveryCity": "",
+    "notes": "",
+    "isImported": "0",
+    "importedGrossTotal": null,
+    "attachmentPath": null,
+    "paymentType": "TRANSFER",
+    "installmentCount": "1",
+    "installmentInterval": "MONTHLY",
+    "paymentTerms": "DAYS",
+    "firstDueDate": null,
+    "invoiceYear": "2026",
+    "invoiceSeq": "3",
+    "numberSeries": "",
+    "customerNumber": "10101",
+    "cancelsInvoiceId": null,
+    "customerSnapshotJson": "{\"name\":\"TEST Anna Holz ä€ß\",\"street\":\"Testweg\",\"houseNumber\":\"3a\",\"postalCode\":\"01067\",\"city\":\"Testdorf\",\"country\":\"Deutschland\",\"email\":\"test@example.org\",\"phone\":\"+49 100 0000001\",\"vatId\":\"\",\"taxStatus\":\"DOMESTIC_PRIVATE\",\"buyerReference\":\"\"}",
+    "issuerSnapshotJson": "{\"businessName\":\"TEST Brennholz Muster\",\"ownerName\":\"TEST Max\",\"street\":\"Waldweg\",\"houseNumber\":\"1\",\"postalCode\":\"29999\",\"city\":\"Musterdorf\",\"country\":\"Deutschland\",\"email\":\"info@brennholz-mustermann.example\",\"phone\":\"0123 4567890\",\"phoneLabel\":\"Tel.\\\/WhatsApp\",\"headerExtraLine\":\"\",\"taxNumber\":\"12\\\/345\\\/67890\",\"vatId\":\"\",\"iban\":\"DE02 1203 0000 0000 2020 51\",\"bic\":\"BYLADEM1001\",\"bankName\":\"Musterbank\",\"accountHolder\":\"\",\"introText\":\"Für geliefertes Holz berechne ich Ihnen wie folgt:\",\"closingText\":\"Danke für Ihren Auftrag.\\nWir hoffen, Sie auch weiterhin als Kunden begrüßen zu dürfen.\",\"confirmationText\":\"Betrag erhalten. \\\/ Lieferung erhalten.\"}",
+    "attributeSnapshotJson": "{\"categories\":[{\"id\":1,\"name\":\"Holzart\",\"valueType\":\"SINGLE_SELECT\",\"unit\":\"\",\"sortOrder\":0},{\"id\":2,\"name\":\"Trocknungsgrad\",\"valueType\":\"SINGLE_SELECT\",\"unit\":\"\",\"sortOrder\":1},{\"id\":3,\"name\":\"Lieferart\",\"valueType\":\"SINGLE_SELECT\",\"unit\":\"\",\"sortOrder\":2}],\"options\":[{\"id\":1,\"categoryId\":1,\"label\":\"Buche\",\"sortOrder\":0},{\"id\":2,\"categoryId\":1,\"label\":\"Eiche\",\"sortOrder\":1},{\"id\":3,\"categoryId\":1,\"label\":\"Birke\",\"sortOrder\":2},{\"id\":4,\"categoryId\":1,\"label\":\"Esche\",\"sortOrder\":3},{\"id\":5,\"categoryId\":1,\"label\":\"Fichte\\\/Kiefer\",\"sortOrder\":4},{\"id\":6,\"categoryId\":2,\"label\":\"ofenfertig (trocken)\",\"sortOrder\":0},{\"id\":7,\"categoryId\":2,\"label\":\"lagernd (anhin)\",\"sortOrder\":1},{\"id\":8,\"categoryId\":2,\"label\":\"frisch (grün)\",\"sortOrder\":2},{\"id\":9,\"categoryId\":3,\"label\":\"Abholung\",\"sortOrder\":0},{\"id\":10,\"categoryId\":3,\"label\":\"Lieferung\",\"sortOrder\":1}]}"
+   },
+   {
+    "id": "4",
+    "invoiceNumber": "2026-004",
+    "customerId": "8",
+    "templateId": "2",
+    "invoiceDate": "20760",
+    "performanceDate": null,
+    "paymentTermsDays": "14",
+    "status": "FINALIZED",
+    "kleinunternehmerAtIssue": "1",
+    "discountPercent": "0",
+    "taxRelevant": "1",
+    "deliveryAddressEnabled": "0",
+    "deliveryName": "",
+    "deliveryStreet": "",
+    "deliveryHouseNumber": "",
+    "deliveryPostalCode": "",
+    "deliveryCity": "",
+    "notes": "",
+    "isImported": "0",
+    "importedGrossTotal": null,
+    "attachmentPath": null,
+    "paymentType": "TRANSFER",
+    "installmentCount": "1",
+    "installmentInterval": "MONTHLY",
+    "paymentTerms": "DAYS",
+    "firstDueDate": null,
+    "invoiceYear": "2026",
+    "invoiceSeq": "4",
+    "numberSeries": "",
+    "customerNumber": "10102",
+    "cancelsInvoiceId": null,
+    "customerSnapshotJson": "{\"name\":\"TEST Firma Ofenbau GmbH\",\"street\":\"Teststraße\",\"houseNumber\":\"9\",\"postalCode\":\"29999\",\"city\":\"Musterdorf\",\"country\":\"Deutschland\",\"email\":\"\",\"phone\":\"\",\"vatId\":\"\",\"taxStatus\":\"DOMESTIC_BUSINESS\",\"buyerReference\":\"\"}",
+    "issuerSnapshotJson": "{\"businessName\":\"TEST Brennholz Muster\",\"ownerName\":\"TEST Max\",\"street\":\"Waldweg\",\"houseNumber\":\"1\",\"postalCode\":\"29999\",\"city\":\"Musterdorf\",\"country\":\"Deutschland\",\"email\":\"info@brennholz-mustermann.example\",\"phone\":\"0123 4567890\",\"phoneLabel\":\"Tel.\\\/WhatsApp\",\"headerExtraLine\":\"\",\"taxNumber\":\"12\\\/345\\\/67890\",\"vatId\":\"\",\"iban\":\"DE02 1203 0000 0000 2020 51\",\"bic\":\"BYLADEM1001\",\"bankName\":\"Musterbank\",\"accountHolder\":\"\",\"introText\":\"Für geliefertes Holz berechne ich Ihnen wie folgt:\",\"closingText\":\"Danke für Ihren Auftrag.\\nWir hoffen, Sie auch weiterhin als Kunden begrüßen zu dürfen.\",\"confirmationText\":\"Betrag erhalten. \\\/ Lieferung erhalten.\"}",
+    "attributeSnapshotJson": "{\"categories\":[{\"id\":1,\"name\":\"Holzart\",\"valueType\":\"SINGLE_SELECT\",\"unit\":\"\",\"sortOrder\":0},{\"id\":2,\"name\":\"Trocknungsgrad\",\"valueType\":\"SINGLE_SELECT\",\"unit\":\"\",\"sortOrder\":1},{\"id\":3,\"name\":\"Lieferart\",\"valueType\":\"SINGLE_SELECT\",\"unit\":\"\",\"sortOrder\":2}],\"options\":[{\"id\":1,\"categoryId\":1,\"label\":\"Buche\",\"sortOrder\":0},{\"id\":2,\"categoryId\":1,\"label\":\"Eiche\",\"sortOrder\":1},{\"id\":3,\"categoryId\":1,\"label\":\"Birke\",\"sortOrder\":2},{\"id\":4,\"categoryId\":1,\"label\":\"Esche\",\"sortOrder\":3},{\"id\":5,\"categoryId\":1,\"label\":\"Fichte\\\/Kiefer\",\"sortOrder\":4},{\"id\":6,\"categoryId\":2,\"label\":\"ofenfertig (trocken)\",\"sortOrder\":0},{\"id\":7,\"categoryId\":2,\"label\":\"lagernd (anhin)\",\"sortOrder\":1},{\"id\":8,\"categoryId\":2,\"label\":\"frisch (grün)\",\"sortOrder\":2},{\"id\":9,\"categoryId\":3,\"label\":\"Abholung\",\"sortOrder\":0},{\"id\":10,\"categoryId\":3,\"label\":\"Lieferung\",\"sortOrder\":1}]}"
+   },
+   {
+    "id": "5",
+    "invoiceNumber": "2026-005",
+    "customerId": "7",
+    "templateId": "2",
+    "invoiceDate": "20762",
+    "performanceDate": null,
+    "paymentTermsDays": "14",
+    "status": "CANCELLED",
+    "kleinunternehmerAtIssue": "1",
+    "discountPercent": "0",
+    "taxRelevant": "1",
+    "deliveryAddressEnabled": "0",
+    "deliveryName": "",
+    "deliveryStreet": "",
+    "deliveryHouseNumber": "",
+    "deliveryPostalCode": "",
+    "deliveryCity": "",
+    "notes": "",
+    "isImported": "0",
+    "importedGrossTotal": null,
+    "attachmentPath": null,
+    "paymentType": "TRANSFER",
+    "installmentCount": "1",
+    "installmentInterval": "MONTHLY",
+    "paymentTerms": "DAYS",
+    "firstDueDate": null,
+    "invoiceYear": "2026",
+    "invoiceSeq": "5",
+    "numberSeries": "",
+    "customerNumber": "10101",
+    "cancelsInvoiceId": null,
+    "customerSnapshotJson": "{\"name\":\"TEST Anna Holz ä€ß\",\"street\":\"Testweg\",\"houseNumber\":\"3a\",\"postalCode\":\"01067\",\"city\":\"Testdorf\",\"country\":\"Deutschland\",\"email\":\"test@example.org\",\"phone\":\"+49 100 0000001\",\"vatId\":\"\",\"taxStatus\":\"DOMESTIC_PRIVATE\",\"buyerReference\":\"\"}",
+    "issuerSnapshotJson": "{\"businessName\":\"TEST Brennholz Muster\",\"ownerName\":\"TEST Max\",\"street\":\"Waldweg\",\"houseNumber\":\"1\",\"postalCode\":\"29999\",\"city\":\"Musterdorf\",\"country\":\"Deutschland\",\"email\":\"info@brennholz-mustermann.example\",\"phone\":\"0123 4567890\",\"phoneLabel\":\"Tel.\\\/WhatsApp\",\"headerExtraLine\":\"\",\"taxNumber\":\"12\\\/345\\\/67890\",\"vatId\":\"\",\"iban\":\"DE02 1203 0000 0000 2020 51\",\"bic\":\"BYLADEM1001\",\"bankName\":\"Musterbank\",\"accountHolder\":\"\",\"introText\":\"Für geliefertes Holz berechne ich Ihnen wie folgt:\",\"closingText\":\"Danke für Ihren Auftrag.\\nWir hoffen, Sie auch weiterhin als Kunden begrüßen zu dürfen.\",\"confirmationText\":\"Betrag erhalten. \\\/ Lieferung erhalten.\"}",
+    "attributeSnapshotJson": "{\"categories\":[{\"id\":1,\"name\":\"Holzart\",\"valueType\":\"SINGLE_SELECT\",\"unit\":\"\",\"sortOrder\":0},{\"id\":2,\"name\":\"Trocknungsgrad\",\"valueType\":\"SINGLE_SELECT\",\"unit\":\"\",\"sortOrder\":1},{\"id\":3,\"name\":\"Lieferart\",\"valueType\":\"SINGLE_SELECT\",\"unit\":\"\",\"sortOrder\":2}],\"options\":[{\"id\":1,\"categoryId\":1,\"label\":\"Buche\",\"sortOrder\":0},{\"id\":2,\"categoryId\":1,\"label\":\"Eiche\",\"sortOrder\":1},{\"id\":3,\"categoryId\":1,\"label\":\"Birke\",\"sortOrder\":2},{\"id\":4,\"categoryId\":1,\"label\":\"Esche\",\"sortOrder\":3},{\"id\":5,\"categoryId\":1,\"label\":\"Fichte\\\/Kiefer\",\"sortOrder\":4},{\"id\":6,\"categoryId\":2,\"label\":\"ofenfertig (trocken)\",\"sortOrder\":0},{\"id\":7,\"categoryId\":2,\"label\":\"lagernd (anhin)\",\"sortOrder\":1},{\"id\":8,\"categoryId\":2,\"label\":\"frisch (grün)\",\"sortOrder\":2},{\"id\":9,\"categoryId\":3,\"label\":\"Abholung\",\"sortOrder\":0},{\"id\":10,\"categoryId\":3,\"label\":\"Lieferung\",\"sortOrder\":1}]}"
+   },
+   {
+    "id": "6",
+    "invoiceNumber": "2026-006",
+    "customerId": "7",
+    "templateId": "2",
+    "invoiceDate": "20763",
+    "performanceDate": "20762",
+    "paymentTermsDays": "14",
+    "status": "CANCELLED",
+    "kleinunternehmerAtIssue": "1",
+    "discountPercent": "0",
+    "taxRelevant": "1",
+    "deliveryAddressEnabled": "0",
+    "deliveryName": "",
+    "deliveryStreet": "",
+    "deliveryHouseNumber": "",
+    "deliveryPostalCode": "",
+    "deliveryCity": "",
+    "notes": "",
+    "isImported": "0",
+    "importedGrossTotal": null,
+    "attachmentPath": null,
+    "paymentType": "TRANSFER",
+    "installmentCount": "1",
+    "installmentInterval": "MONTHLY",
+    "paymentTerms": "DAYS",
+    "firstDueDate": "20763",
+    "invoiceYear": "2026",
+    "invoiceSeq": "6",
+    "numberSeries": "",
+    "customerNumber": "10101",
+    "cancelsInvoiceId": "5",
+    "customerSnapshotJson": "{\"name\":\"TEST Anna Holz ä€ß\",\"street\":\"Testweg\",\"houseNumber\":\"3a\",\"postalCode\":\"01067\",\"city\":\"Testdorf\",\"country\":\"Deutschland\",\"email\":\"test@example.org\",\"phone\":\"+49 100 0000001\",\"vatId\":\"\",\"taxStatus\":\"DOMESTIC_PRIVATE\",\"buyerReference\":\"\"}",
+    "issuerSnapshotJson": "{\"businessName\":\"TEST Brennholz Muster\",\"ownerName\":\"TEST Max\",\"street\":\"Waldweg\",\"houseNumber\":\"1\",\"postalCode\":\"29999\",\"city\":\"Musterdorf\",\"country\":\"Deutschland\",\"email\":\"info@brennholz-mustermann.example\",\"phone\":\"0123 4567890\",\"phoneLabel\":\"Tel.\\\/WhatsApp\",\"headerExtraLine\":\"\",\"taxNumber\":\"12\\\/345\\\/67890\",\"vatId\":\"\",\"iban\":\"DE02 1203 0000 0000 2020 51\",\"bic\":\"BYLADEM1001\",\"bankName\":\"Musterbank\",\"accountHolder\":\"\",\"introText\":\"Für geliefertes Holz berechne ich Ihnen wie folgt:\",\"closingText\":\"Danke für Ihren Auftrag.\\nWir hoffen, Sie auch weiterhin als Kunden begrüßen zu dürfen.\",\"confirmationText\":\"Betrag erhalten. \\\/ Lieferung erhalten.\"}",
+    "attributeSnapshotJson": "{\"categories\":[{\"id\":1,\"name\":\"Holzart\",\"valueType\":\"SINGLE_SELECT\",\"unit\":\"\",\"sortOrder\":0},{\"id\":2,\"name\":\"Trocknungsgrad\",\"valueType\":\"SINGLE_SELECT\",\"unit\":\"\",\"sortOrder\":1},{\"id\":3,\"name\":\"Lieferart\",\"valueType\":\"SINGLE_SELECT\",\"unit\":\"\",\"sortOrder\":2}],\"options\":[{\"id\":1,\"categoryId\":1,\"label\":\"Buche\",\"sortOrder\":0},{\"id\":2,\"categoryId\":1,\"label\":\"Eiche\",\"sortOrder\":1},{\"id\":3,\"categoryId\":1,\"label\":\"Birke\",\"sortOrder\":2},{\"id\":4,\"categoryId\":1,\"label\":\"Esche\",\"sortOrder\":3},{\"id\":5,\"categoryId\":1,\"label\":\"Fichte\\\/Kiefer\",\"sortOrder\":4},{\"id\":6,\"categoryId\":2,\"label\":\"ofenfertig (trocken)\",\"sortOrder\":0},{\"id\":7,\"categoryId\":2,\"label\":\"lagernd (anhin)\",\"sortOrder\":1},{\"id\":8,\"categoryId\":2,\"label\":\"frisch (grün)\",\"sortOrder\":2},{\"id\":9,\"categoryId\":3,\"label\":\"Abholung\",\"sortOrder\":0},{\"id\":10,\"categoryId\":3,\"label\":\"Lieferung\",\"sortOrder\":1}]}"
+   },
+   {
+    "id": "7",
+    "invoiceNumber": "2026-007",
+    "customerId": "7",
+    "templateId": "2",
+    "invoiceDate": "20769",
+    "performanceDate": null,
+    "paymentTermsDays": "14",
+    "status": "FINALIZED",
+    "kleinunternehmerAtIssue": "1",
+    "discountPercent": "0",
+    "taxRelevant": "1",
+    "deliveryAddressEnabled": "0",
+    "deliveryName": "",
+    "deliveryStreet": "",
+    "deliveryHouseNumber": "",
+    "deliveryPostalCode": "",
+    "deliveryCity": "",
+    "notes": "",
+    "isImported": "0",
+    "importedGrossTotal": null,
+    "attachmentPath": null,
+    "paymentType": "CASH",
+    "installmentCount": "1",
+    "installmentInterval": "MONTHLY",
+    "paymentTerms": "CASH_ON_DELIVERY",
+    "firstDueDate": "20769",
+    "invoiceYear": "2026",
+    "invoiceSeq": "7",
+    "numberSeries": "",
+    "customerNumber": "10101",
+    "cancelsInvoiceId": null,
+    "customerSnapshotJson": "{\"name\":\"TEST Anna Holz ä€ß\",\"street\":\"Testweg\",\"houseNumber\":\"3a\",\"postalCode\":\"01067\",\"city\":\"Testdorf\",\"country\":\"Deutschland\",\"email\":\"test@example.org\",\"phone\":\"+49 100 0000001\",\"vatId\":\"\",\"taxStatus\":\"DOMESTIC_PRIVATE\",\"buyerReference\":\"\"}",
+    "issuerSnapshotJson": "{\"businessName\":\"TEST Brennholz Muster\",\"ownerName\":\"TEST Max\",\"street\":\"Waldweg\",\"houseNumber\":\"1\",\"postalCode\":\"29999\",\"city\":\"Musterdorf\",\"country\":\"Deutschland\",\"email\":\"info@brennholz-mustermann.example\",\"phone\":\"0123 4567890\",\"phoneLabel\":\"Tel.\\\/WhatsApp\",\"headerExtraLine\":\"\",\"taxNumber\":\"12\\\/345\\\/67890\",\"vatId\":\"\",\"iban\":\"DE02 1203 0000 0000 2020 51\",\"bic\":\"BYLADEM1001\",\"bankName\":\"Musterbank\",\"accountHolder\":\"\",\"introText\":\"Für geliefertes Holz berechne ich Ihnen wie folgt:\",\"closingText\":\"Danke für Ihren Auftrag.\\nWir hoffen, Sie auch weiterhin als Kunden begrüßen zu dürfen.\",\"confirmationText\":\"Betrag erhalten. \\\/ Lieferung erhalten.\"}",
+    "attributeSnapshotJson": "{\"categories\":[{\"id\":1,\"name\":\"Holzart\",\"valueType\":\"SINGLE_SELECT\",\"unit\":\"\",\"sortOrder\":0},{\"id\":2,\"name\":\"Trocknungsgrad\",\"valueType\":\"SINGLE_SELECT\",\"unit\":\"\",\"sortOrder\":1},{\"id\":3,\"name\":\"Lieferart\",\"valueType\":\"SINGLE_SELECT\",\"unit\":\"\",\"sortOrder\":2}],\"options\":[{\"id\":1,\"categoryId\":1,\"label\":\"Buche\",\"sortOrder\":0},{\"id\":2,\"categoryId\":1,\"label\":\"Eiche\",\"sortOrder\":1},{\"id\":3,\"categoryId\":1,\"label\":\"Birke\",\"sortOrder\":2},{\"id\":4,\"categoryId\":1,\"label\":\"Esche\",\"sortOrder\":3},{\"id\":5,\"categoryId\":1,\"label\":\"Fichte\\\/Kiefer\",\"sortOrder\":4},{\"id\":6,\"categoryId\":2,\"label\":\"ofenfertig (trocken)\",\"sortOrder\":0},{\"id\":7,\"categoryId\":2,\"label\":\"lagernd (anhin)\",\"sortOrder\":1},{\"id\":8,\"categoryId\":2,\"label\":\"frisch (grün)\",\"sortOrder\":2},{\"id\":9,\"categoryId\":3,\"label\":\"Abholung\",\"sortOrder\":0},{\"id\":10,\"categoryId\":3,\"label\":\"Lieferung\",\"sortOrder\":1}]}"
+   },
+   {
+    "id": "8",
+    "invoiceNumber": "2026-008",
+    "customerId": "8",
+    "templateId": "2",
+    "invoiceDate": "20773",
+    "performanceDate": null,
+    "paymentTermsDays": "14",
+    "status": "FINALIZED",
+    "kleinunternehmerAtIssue": "1",
+    "discountPercent": "0",
+    "taxRelevant": "1",
+    "deliveryAddressEnabled": "0",
+    "deliveryName": "",
+    "deliveryStreet": "",
+    "deliveryHouseNumber": "",
+    "deliveryPostalCode": "",
+    "deliveryCity": "",
+    "notes": "",
+    "isImported": "0",
+    "importedGrossTotal": null,
+    "attachmentPath": null,
+    "paymentType": "TRANSFER",
+    "installmentCount": "3",
+    "installmentInterval": "MONTHLY",
+    "paymentTerms": "DAYS",
+    "firstDueDate": "20740",
+    "invoiceYear": "2026",
+    "invoiceSeq": "8",
+    "numberSeries": "",
+    "customerNumber": "10102",
+    "cancelsInvoiceId": null,
+    "customerSnapshotJson": "{\"name\":\"TEST Firma Ofenbau GmbH\",\"street\":\"Teststraße\",\"houseNumber\":\"9\",\"postalCode\":\"29999\",\"city\":\"Musterdorf\",\"country\":\"Deutschland\",\"email\":\"\",\"phone\":\"\",\"vatId\":\"\",\"taxStatus\":\"DOMESTIC_BUSINESS\",\"buyerReference\":\"\"}",
+    "issuerSnapshotJson": "{\"businessName\":\"TEST Brennholz Muster\",\"ownerName\":\"TEST Max\",\"street\":\"Waldweg\",\"houseNumber\":\"1\",\"postalCode\":\"29999\",\"city\":\"Musterdorf\",\"country\":\"Deutschland\",\"email\":\"info@brennholz-mustermann.example\",\"phone\":\"0123 4567890\",\"phoneLabel\":\"Tel.\\\/WhatsApp\",\"headerExtraLine\":\"\",\"taxNumber\":\"12\\\/345\\\/67890\",\"vatId\":\"\",\"iban\":\"DE02 1203 0000 0000 2020 51\",\"bic\":\"BYLADEM1001\",\"bankName\":\"Musterbank\",\"accountHolder\":\"\",\"introText\":\"Für geliefertes Holz berechne ich Ihnen wie folgt:\",\"closingText\":\"Danke für Ihren Auftrag.\\nWir hoffen, Sie auch weiterhin als Kunden begrüßen zu dürfen.\",\"confirmationText\":\"Betrag erhalten. \\\/ Lieferung erhalten.\"}",
+    "attributeSnapshotJson": "{\"categories\":[{\"id\":1,\"name\":\"Holzart\",\"valueType\":\"SINGLE_SELECT\",\"unit\":\"\",\"sortOrder\":0},{\"id\":2,\"name\":\"Trocknungsgrad\",\"valueType\":\"SINGLE_SELECT\",\"unit\":\"\",\"sortOrder\":1},{\"id\":3,\"name\":\"Lieferart\",\"valueType\":\"SINGLE_SELECT\",\"unit\":\"\",\"sortOrder\":2}],\"options\":[{\"id\":1,\"categoryId\":1,\"label\":\"Buche\",\"sortOrder\":0},{\"id\":2,\"categoryId\":1,\"label\":\"Eiche\",\"sortOrder\":1},{\"id\":3,\"categoryId\":1,\"label\":\"Birke\",\"sortOrder\":2},{\"id\":4,\"categoryId\":1,\"label\":\"Esche\",\"sortOrder\":3},{\"id\":5,\"categoryId\":1,\"label\":\"Fichte\\\/Kiefer\",\"sortOrder\":4},{\"id\":6,\"categoryId\":2,\"label\":\"ofenfertig (trocken)\",\"sortOrder\":0},{\"id\":7,\"categoryId\":2,\"label\":\"lagernd (anhin)\",\"sortOrder\":1},{\"id\":8,\"categoryId\":2,\"label\":\"frisch (grün)\",\"sortOrder\":2},{\"id\":9,\"categoryId\":3,\"label\":\"Abholung\",\"sortOrder\":0},{\"id\":10,\"categoryId\":3,\"label\":\"Lieferung\",\"sortOrder\":1}]}"
+   },
+   {
+    "id": "9",
+    "invoiceNumber": "2026-009",
+    "customerId": "7",
+    "templateId": "2",
+    "invoiceDate": "20777",
+    "performanceDate": null,
+    "paymentTermsDays": "14",
+    "status": "FINALIZED",
+    "kleinunternehmerAtIssue": "1",
+    "discountPercent": "10",
+    "taxRelevant": "1",
+    "deliveryAddressEnabled": "1",
+    "deliveryName": "TEST Hütte",
+    "deliveryStreet": "Waldrand",
+    "deliveryHouseNumber": "2",
+    "deliveryPostalCode": "29998",
+    "deliveryCity": "Beispielstadt",
+    "notes": "TEST Notiz ä€",
+    "isImported": "0",
+    "importedGrossTotal": null,
+    "attachmentPath": null,
+    "paymentType": "TRANSFER",
+    "installmentCount": "1",
+    "installmentInterval": "MONTHLY",
+    "paymentTerms": "DAYS",
+    "firstDueDate": null,
+    "invoiceYear": "2026",
+    "invoiceSeq": "9",
+    "numberSeries": "",
+    "customerNumber": "10101",
+    "cancelsInvoiceId": null,
+    "customerSnapshotJson": "{\"name\":\"TEST Anna Holz ä€ß\",\"street\":\"Testweg\",\"houseNumber\":\"3a\",\"postalCode\":\"01067\",\"city\":\"Testdorf\",\"country\":\"Deutschland\",\"email\":\"test@example.org\",\"phone\":\"+49 100 0000001\",\"vatId\":\"\",\"taxStatus\":\"DOMESTIC_PRIVATE\",\"buyerReference\":\"\"}",
+    "issuerSnapshotJson": "{\"businessName\":\"TEST Brennholz Muster\",\"ownerName\":\"TEST Max\",\"street\":\"Waldweg\",\"houseNumber\":\"1\",\"postalCode\":\"29999\",\"city\":\"Musterdorf\",\"country\":\"Deutschland\",\"email\":\"info@brennholz-mustermann.example\",\"phone\":\"0123 4567890\",\"phoneLabel\":\"Tel.\\\/WhatsApp\",\"headerExtraLine\":\"\",\"taxNumber\":\"12\\\/345\\\/67890\",\"vatId\":\"\",\"iban\":\"DE02 1203 0000 0000 2020 51\",\"bic\":\"BYLADEM1001\",\"bankName\":\"Musterbank\",\"accountHolder\":\"\",\"introText\":\"Für geliefertes Holz berechne ich Ihnen wie folgt:\",\"closingText\":\"Danke für Ihren Auftrag.\\nWir hoffen, Sie auch weiterhin als Kunden begrüßen zu dürfen.\",\"confirmationText\":\"Betrag erhalten. \\\/ Lieferung erhalten.\"}",
+    "attributeSnapshotJson": "{\"categories\":[{\"id\":1,\"name\":\"Holzart\",\"valueType\":\"SINGLE_SELECT\",\"unit\":\"\",\"sortOrder\":0},{\"id\":2,\"name\":\"Trocknungsgrad\",\"valueType\":\"SINGLE_SELECT\",\"unit\":\"\",\"sortOrder\":1},{\"id\":3,\"name\":\"Lieferart\",\"valueType\":\"SINGLE_SELECT\",\"unit\":\"\",\"sortOrder\":2}],\"options\":[{\"id\":1,\"categoryId\":1,\"label\":\"Buche\",\"sortOrder\":0},{\"id\":2,\"categoryId\":1,\"label\":\"Eiche\",\"sortOrder\":1},{\"id\":3,\"categoryId\":1,\"label\":\"Birke\",\"sortOrder\":2},{\"id\":4,\"categoryId\":1,\"label\":\"Esche\",\"sortOrder\":3},{\"id\":5,\"categoryId\":1,\"label\":\"Fichte\\\/Kiefer\",\"sortOrder\":4},{\"id\":6,\"categoryId\":2,\"label\":\"ofenfertig (trocken)\",\"sortOrder\":0},{\"id\":7,\"categoryId\":2,\"label\":\"lagernd (anhin)\",\"sortOrder\":1},{\"id\":8,\"categoryId\":2,\"label\":\"frisch (grün)\",\"sortOrder\":2},{\"id\":9,\"categoryId\":3,\"label\":\"Abholung\",\"sortOrder\":0},{\"id\":10,\"categoryId\":3,\"label\":\"Lieferung\",\"sortOrder\":1}]}"
+   },
+   {
+    "id": "10",
+    "invoiceNumber": "2026-010",
+    "customerId": "8",
+    "templateId": "2",
+    "invoiceDate": "20782",
+    "performanceDate": null,
+    "paymentTermsDays": "14",
+    "status": "FINALIZED",
+    "kleinunternehmerAtIssue": "0",
+    "discountPercent": "0",
+    "taxRelevant": "1",
+    "deliveryAddressEnabled": "0",
+    "deliveryName": "",
+    "deliveryStreet": "",
+    "deliveryHouseNumber": "",
+    "deliveryPostalCode": "",
+    "deliveryCity": "",
+    "notes": "",
+    "isImported": "0",
+    "importedGrossTotal": null,
+    "attachmentPath": null,
+    "paymentType": "TRANSFER",
+    "installmentCount": "1",
+    "installmentInterval": "MONTHLY",
+    "paymentTerms": "DAYS",
+    "firstDueDate": null,
+    "invoiceYear": "2026",
+    "invoiceSeq": "10",
+    "numberSeries": "",
+    "customerNumber": "10102",
+    "cancelsInvoiceId": null,
+    "customerSnapshotJson": "{\"name\":\"TEST Firma Ofenbau GmbH\",\"street\":\"Teststraße\",\"houseNumber\":\"9\",\"postalCode\":\"29999\",\"city\":\"Musterdorf\",\"country\":\"Deutschland\",\"email\":\"\",\"phone\":\"\",\"vatId\":\"\",\"taxStatus\":\"DOMESTIC_BUSINESS\",\"buyerReference\":\"\"}",
+    "issuerSnapshotJson": "{\"businessName\":\"TEST Brennholz Muster\",\"ownerName\":\"TEST Max\",\"street\":\"Waldweg\",\"houseNumber\":\"1\",\"postalCode\":\"29999\",\"city\":\"Musterdorf\",\"country\":\"Deutschland\",\"email\":\"info@brennholz-mustermann.example\",\"phone\":\"0123 4567890\",\"phoneLabel\":\"Tel.\\\/WhatsApp\",\"headerExtraLine\":\"\",\"taxNumber\":\"12\\\/345\\\/67890\",\"vatId\":\"\",\"iban\":\"DE02 1203 0000 0000 2020 51\",\"bic\":\"BYLADEM1001\",\"bankName\":\"Musterbank\",\"accountHolder\":\"\",\"introText\":\"Für geliefertes Holz berechne ich Ihnen wie folgt:\",\"closingText\":\"Danke für Ihren Auftrag.\\nWir hoffen, Sie auch weiterhin als Kunden begrüßen zu dürfen.\",\"confirmationText\":\"Betrag erhalten. \\\/ Lieferung erhalten.\"}",
+    "attributeSnapshotJson": "{\"categories\":[{\"id\":1,\"name\":\"Holzart\",\"valueType\":\"SINGLE_SELECT\",\"unit\":\"\",\"sortOrder\":0},{\"id\":2,\"name\":\"Trocknungsgrad\",\"valueType\":\"SINGLE_SELECT\",\"unit\":\"\",\"sortOrder\":1},{\"id\":3,\"name\":\"Lieferart\",\"valueType\":\"SINGLE_SELECT\",\"unit\":\"\",\"sortOrder\":2}],\"options\":[{\"id\":1,\"categoryId\":1,\"label\":\"Buche\",\"sortOrder\":0},{\"id\":2,\"categoryId\":1,\"label\":\"Eiche\",\"sortOrder\":1},{\"id\":3,\"categoryId\":1,\"label\":\"Birke\",\"sortOrder\":2},{\"id\":4,\"categoryId\":1,\"label\":\"Esche\",\"sortOrder\":3},{\"id\":5,\"categoryId\":1,\"label\":\"Fichte\\\/Kiefer\",\"sortOrder\":4},{\"id\":6,\"categoryId\":2,\"label\":\"ofenfertig (trocken)\",\"sortOrder\":0},{\"id\":7,\"categoryId\":2,\"label\":\"lagernd (anhin)\",\"sortOrder\":1},{\"id\":8,\"categoryId\":2,\"label\":\"frisch (grün)\",\"sortOrder\":2},{\"id\":9,\"categoryId\":3,\"label\":\"Abholung\",\"sortOrder\":0},{\"id\":10,\"categoryId\":3,\"label\":\"Lieferung\",\"sortOrder\":1}]}"
+   },
+   {
+    "id": "11",
+    "invoiceNumber": null,
+    "customerId": "7",
+    "templateId": "2",
+    "invoiceDate": "20820",
+    "performanceDate": null,
+    "paymentTermsDays": "14",
+    "status": "DRAFT",
+    "kleinunternehmerAtIssue": "1",
+    "discountPercent": "0",
+    "taxRelevant": "1",
+    "deliveryAddressEnabled": "0",
+    "deliveryName": "",
+    "deliveryStreet": "",
+    "deliveryHouseNumber": "",
+    "deliveryPostalCode": "",
+    "deliveryCity": "",
+    "notes": "",
+    "isImported": "0",
+    "importedGrossTotal": null,
+    "attachmentPath": null,
+    "paymentType": "TRANSFER",
+    "installmentCount": "1",
+    "installmentInterval": "MONTHLY",
+    "paymentTerms": "DAYS",
+    "firstDueDate": null,
+    "invoiceYear": null,
+    "invoiceSeq": null,
+    "numberSeries": "",
+    "customerNumber": null,
+    "cancelsInvoiceId": null,
+    "customerSnapshotJson": null,
+    "issuerSnapshotJson": null,
+    "attributeSnapshotJson": null
+   },
+   {
+    "id": "12",
+    "invoiceNumber": null,
+    "customerId": "7",
+    "templateId": "2",
+    "invoiceDate": "20807",
+    "performanceDate": "20807",
+    "paymentTermsDays": "14",
+    "status": "DRAFT",
+    "kleinunternehmerAtIssue": "1",
+    "discountPercent": "10",
+    "taxRelevant": "1",
+    "deliveryAddressEnabled": "1",
+    "deliveryName": "TEST Hütte",
+    "deliveryStreet": "Waldrand",
+    "deliveryHouseNumber": "2",
+    "deliveryPostalCode": "29998",
+    "deliveryCity": "Beispielstadt",
+    "notes": "TEST Notiz ä€",
+    "isImported": "0",
+    "importedGrossTotal": null,
+    "attachmentPath": null,
+    "paymentType": "TRANSFER",
+    "installmentCount": "1",
+    "installmentInterval": "MONTHLY",
+    "paymentTerms": "DAYS",
+    "firstDueDate": "20821",
+    "invoiceYear": null,
+    "invoiceSeq": null,
+    "numberSeries": "",
+    "customerNumber": null,
+    "cancelsInvoiceId": null,
+    "customerSnapshotJson": "{\"name\":\"TEST Anna Holz ä€ß\",\"street\":\"Testweg\",\"houseNumber\":\"3a\",\"postalCode\":\"01067\",\"city\":\"Testdorf\",\"country\":\"Deutschland\",\"email\":\"test@example.org\",\"phone\":\"+49 100 0000001\",\"vatId\":\"\",\"taxStatus\":\"DOMESTIC_PRIVATE\",\"buyerReference\":\"\"}",
+    "issuerSnapshotJson": "{\"businessName\":\"TEST Brennholz Muster\",\"ownerName\":\"TEST Max\",\"street\":\"Waldweg\",\"houseNumber\":\"1\",\"postalCode\":\"29999\",\"city\":\"Musterdorf\",\"country\":\"Deutschland\",\"email\":\"info@brennholz-mustermann.example\",\"phone\":\"0123 4567890\",\"phoneLabel\":\"Tel.\\\/WhatsApp\",\"headerExtraLine\":\"\",\"taxNumber\":\"12\\\/345\\\/67890\",\"vatId\":\"\",\"iban\":\"DE02 1203 0000 0000 2020 51\",\"bic\":\"BYLADEM1001\",\"bankName\":\"Musterbank\",\"accountHolder\":\"\",\"introText\":\"Für geliefertes Holz berechne ich Ihnen wie folgt:\",\"closingText\":\"Danke für Ihren Auftrag.\\nWir hoffen, Sie auch weiterhin als Kunden begrüßen zu dürfen.\",\"confirmationText\":\"Betrag erhalten. \\\/ Lieferung erhalten.\"}",
+    "attributeSnapshotJson": "{\"categories\":[{\"id\":1,\"name\":\"Holzart\",\"valueType\":\"SINGLE_SELECT\",\"unit\":\"\",\"sortOrder\":0},{\"id\":2,\"name\":\"Trocknungsgrad\",\"valueType\":\"SINGLE_SELECT\",\"unit\":\"\",\"sortOrder\":1},{\"id\":3,\"name\":\"Lieferart\",\"valueType\":\"SINGLE_SELECT\",\"unit\":\"\",\"sortOrder\":2}],\"options\":[{\"id\":1,\"categoryId\":1,\"label\":\"Buche\",\"sortOrder\":0},{\"id\":2,\"categoryId\":1,\"label\":\"Eiche\",\"sortOrder\":1},{\"id\":3,\"categoryId\":1,\"label\":\"Birke\",\"sortOrder\":2},{\"id\":4,\"categoryId\":1,\"label\":\"Esche\",\"sortOrder\":3},{\"id\":5,\"categoryId\":1,\"label\":\"Fichte\\\/Kiefer\",\"sortOrder\":4},{\"id\":6,\"categoryId\":2,\"label\":\"ofenfertig (trocken)\",\"sortOrder\":0},{\"id\":7,\"categoryId\":2,\"label\":\"lagernd (anhin)\",\"sortOrder\":1},{\"id\":8,\"categoryId\":2,\"label\":\"frisch (grün)\",\"sortOrder\":2},{\"id\":9,\"categoryId\":3,\"label\":\"Abholung\",\"sortOrder\":0},{\"id\":10,\"categoryId\":3,\"label\":\"Lieferung\",\"sortOrder\":1}]}"
+   },
+   {
+    "id": "13",
+    "invoiceNumber": "Alt TEST-2025-017",
+    "customerId": "7",
+    "templateId": "2",
+    "invoiceDate": "20425",
+    "performanceDate": "20425",
+    "paymentTermsDays": "14",
+    "status": "FINALIZED",
+    "kleinunternehmerAtIssue": "1",
+    "discountPercent": "0",
+    "taxRelevant": "1",
+    "deliveryAddressEnabled": "0",
+    "deliveryName": "",
+    "deliveryStreet": "",
+    "deliveryHouseNumber": "",
+    "deliveryPostalCode": "",
+    "deliveryCity": "",
+    "notes": "",
+    "isImported": "1",
+    "importedGrossTotal": "240",
+    "attachmentPath": "\/tmp\/robolectric-OldBuildGenerator_write7582577613320388374\/de.chc.rechnung-dataDir\/files\/imported\/TEST-scan.jpg",
+    "paymentType": "TRANSFER",
+    "installmentCount": "1",
+    "installmentInterval": "MONTHLY",
+    "paymentTerms": "DAYS",
+    "firstDueDate": null,
+    "invoiceYear": null,
+    "invoiceSeq": null,
+    "numberSeries": "",
+    "customerNumber": null,
+    "cancelsInvoiceId": null,
+    "customerSnapshotJson": null,
+    "issuerSnapshotJson": null,
+    "attributeSnapshotJson": null
+   },
+   {
+    "id": "14",
+    "invoiceNumber": "Alt TEST-2025-018",
+    "customerId": "8",
+    "templateId": "2",
+    "invoiceDate": "20426",
+    "performanceDate": "20426",
+    "paymentTermsDays": "14",
+    "status": "FINALIZED",
+    "kleinunternehmerAtIssue": "1",
+    "discountPercent": "0",
+    "taxRelevant": "1",
+    "deliveryAddressEnabled": "0",
+    "deliveryName": "",
+    "deliveryStreet": "",
+    "deliveryHouseNumber": "",
+    "deliveryPostalCode": "",
+    "deliveryCity": "",
+    "notes": "",
+    "isImported": "1",
+    "importedGrossTotal": "99.95",
+    "attachmentPath": null,
+    "paymentType": "TRANSFER",
+    "installmentCount": "1",
+    "installmentInterval": "MONTHLY",
+    "paymentTerms": "DAYS",
+    "firstDueDate": null,
+    "invoiceYear": null,
+    "invoiceSeq": null,
+    "numberSeries": "",
+    "customerNumber": null,
+    "cancelsInvoiceId": null,
+    "customerSnapshotJson": null,
+    "issuerSnapshotJson": null,
+    "attributeSnapshotJson": null
+   },
+   {
+    "id": "15",
+    "invoiceNumber": null,
+    "customerId": "8",
+    "templateId": "2",
+    "invoiceDate": "20820",
+    "performanceDate": null,
+    "paymentTermsDays": "14",
+    "status": "DRAFT",
+    "kleinunternehmerAtIssue": "1",
+    "discountPercent": "0",
+    "taxRelevant": "1",
+    "deliveryAddressEnabled": "0",
+    "deliveryName": "",
+    "deliveryStreet": "",
+    "deliveryHouseNumber": "",
+    "deliveryPostalCode": "",
+    "deliveryCity": "",
+    "notes": "",
+    "isImported": "0",
+    "importedGrossTotal": null,
+    "attachmentPath": null,
+    "paymentType": "TRANSFER",
+    "installmentCount": "1",
+    "installmentInterval": "MONTHLY",
+    "paymentTerms": "DAYS",
+    "firstDueDate": null,
+    "invoiceYear": null,
+    "invoiceSeq": null,
+    "numberSeries": "",
+    "customerNumber": null,
+    "cancelsInvoiceId": null,
+    "customerSnapshotJson": null,
+    "issuerSnapshotJson": null,
+    "attributeSnapshotJson": null
+   }
+  ],
+  "invoice_line_items": [
+   {
+    "id": "1",
+    "invoiceId": "1",
+    "position": "0",
+    "description": "Buche · ofenfertig (trocken) · Abholung",
+    "quantity": "3",
+    "unit": "Ster",
+    "unitPriceNet": "110",
+    "taxRateType": "REDUCED",
+    "attributeValuesJson": "{\"1\":{\"type\":\"option\",\"optionId\":1},\"2\":{\"type\":\"option\",\"optionId\":6},\"3\":{\"type\":\"option\",\"optionId\":9}}",
+    "sourceProductId": "1"
+   },
+   {
+    "id": "2",
+    "invoiceId": "2",
+    "position": "0",
+    "description": "Buche · ofenfertig (trocken) · Abholung",
+    "quantity": "2.5",
+    "unit": "Ster",
+    "unitPriceNet": "110",
+    "taxRateType": "REDUCED",
+    "attributeValuesJson": "{\"1\":{\"type\":\"option\",\"optionId\":1},\"2\":{\"type\":\"option\",\"optionId\":6},\"3\":{\"type\":\"option\",\"optionId\":9}}",
+    "sourceProductId": "1"
+   },
+   {
+    "id": "3",
+    "invoiceId": "3",
+    "position": "0",
+    "description": "Buche · ofenfertig (trocken) · Abholung",
+    "quantity": "1.75",
+    "unit": "Ster",
+    "unitPriceNet": "110",
+    "taxRateType": "REDUCED",
+    "attributeValuesJson": "{\"1\":{\"type\":\"option\",\"optionId\":1},\"2\":{\"type\":\"option\",\"optionId\":6},\"3\":{\"type\":\"option\",\"optionId\":9}}",
+    "sourceProductId": "1"
+   },
+   {
+    "id": "4",
+    "invoiceId": "4",
+    "position": "0",
+    "description": "Buche · ofenfertig (trocken) · Abholung",
+    "quantity": "1",
+    "unit": "Ster",
+    "unitPriceNet": "110",
+    "taxRateType": "REDUCED",
+    "attributeValuesJson": "{\"1\":{\"type\":\"option\",\"optionId\":1},\"2\":{\"type\":\"option\",\"optionId\":6},\"3\":{\"type\":\"option\",\"optionId\":9}}",
+    "sourceProductId": "1"
+   },
+   {
+    "id": "5",
+    "invoiceId": "5",
+    "position": "0",
+    "description": "Buche · ofenfertig (trocken) · Abholung",
+    "quantity": "2",
+    "unit": "Ster",
+    "unitPriceNet": "110",
+    "taxRateType": "REDUCED",
+    "attributeValuesJson": "{\"1\":{\"type\":\"option\",\"optionId\":1},\"2\":{\"type\":\"option\",\"optionId\":6},\"3\":{\"type\":\"option\",\"optionId\":9}}",
+    "sourceProductId": "1"
+   },
+   {
+    "id": "6",
+    "invoiceId": "6",
+    "position": "0",
+    "description": "Buche · ofenfertig (trocken) · Abholung",
+    "quantity": "-2",
+    "unit": "Ster",
+    "unitPriceNet": "110",
+    "taxRateType": "REDUCED",
+    "attributeValuesJson": "{\"1\":{\"type\":\"option\",\"optionId\":1},\"2\":{\"type\":\"option\",\"optionId\":6},\"3\":{\"type\":\"option\",\"optionId\":9}}",
+    "sourceProductId": "1"
+   },
+   {
+    "id": "7",
+    "invoiceId": "7",
+    "position": "0",
+    "description": "Buche · ofenfertig (trocken) · Abholung",
+    "quantity": "1.25",
+    "unit": "Ster",
+    "unitPriceNet": "110",
+    "taxRateType": "REDUCED",
+    "attributeValuesJson": "{\"1\":{\"type\":\"option\",\"optionId\":1},\"2\":{\"type\":\"option\",\"optionId\":6},\"3\":{\"type\":\"option\",\"optionId\":9}}",
+    "sourceProductId": "1"
+   },
+   {
+    "id": "8",
+    "invoiceId": "8",
+    "position": "0",
+    "description": "Buche · ofenfertig (trocken) · Abholung",
+    "quantity": "7",
+    "unit": "Ster",
+    "unitPriceNet": "110",
+    "taxRateType": "REDUCED",
+    "attributeValuesJson": "{\"1\":{\"type\":\"option\",\"optionId\":1},\"2\":{\"type\":\"option\",\"optionId\":6},\"3\":{\"type\":\"option\",\"optionId\":9}}",
+    "sourceProductId": "1"
+   },
+   {
+    "id": "9",
+    "invoiceId": "9",
+    "position": "0",
+    "description": "Buche · ofenfertig (trocken) · Abholung",
+    "quantity": "3.3",
+    "unit": "Ster",
+    "unitPriceNet": "110",
+    "taxRateType": "REDUCED",
+    "attributeValuesJson": "{\"1\":{\"type\":\"option\",\"optionId\":1},\"2\":{\"type\":\"option\",\"optionId\":6},\"3\":{\"type\":\"option\",\"optionId\":9}}",
+    "sourceProductId": "1"
+   },
+   {
+    "id": "10",
+    "invoiceId": "10",
+    "position": "0",
+    "description": "Buche · ofenfertig (trocken) · Abholung",
+    "quantity": "4.5",
+    "unit": "Ster",
+    "unitPriceNet": "110",
+    "taxRateType": "REDUCED",
+    "attributeValuesJson": "{\"1\":{\"type\":\"option\",\"optionId\":1},\"2\":{\"type\":\"option\",\"optionId\":6},\"3\":{\"type\":\"option\",\"optionId\":9}}",
+    "sourceProductId": "1"
+   },
+   {
+    "id": "11",
+    "invoiceId": "11",
+    "position": "0",
+    "description": "Buche · ofenfertig (trocken) · Abholung",
+    "quantity": "2",
+    "unit": "Ster",
+    "unitPriceNet": "110",
+    "taxRateType": "REDUCED",
+    "attributeValuesJson": "{\"1\":{\"type\":\"option\",\"optionId\":1},\"2\":{\"type\":\"option\",\"optionId\":6},\"3\":{\"type\":\"option\",\"optionId\":9}}",
+    "sourceProductId": "1"
+   },
+   {
+    "id": "12",
+    "invoiceId": "12",
+    "position": "0",
+    "description": "Buche · ofenfertig (trocken) · Abholung",
+    "quantity": "3.3",
+    "unit": "Ster",
+    "unitPriceNet": "110",
+    "taxRateType": "REDUCED",
+    "attributeValuesJson": "{\"1\":{\"type\":\"option\",\"optionId\":1},\"2\":{\"type\":\"option\",\"optionId\":6},\"3\":{\"type\":\"option\",\"optionId\":9}}",
+    "sourceProductId": "1"
+   },
+   {
+    "id": "13",
+    "invoiceId": "15",
+    "position": "0",
+    "description": "TEST Buche ofenfertig",
+    "quantity": "5",
+    "unit": "Ster",
+    "unitPriceNet": "109.9",
+    "taxRateType": "REDUCED",
+    "attributeValuesJson": "{}",
+    "sourceProductId": null
+   }
+  ],
+  "attribute_categories": [
+   {
+    "id": "1",
+    "name": "Holzart",
+    "valueType": "SINGLE_SELECT",
+    "unit": "",
+    "sortOrder": "0"
+   },
+   {
+    "id": "2",
+    "name": "Trocknungsgrad",
+    "valueType": "SINGLE_SELECT",
+    "unit": "",
+    "sortOrder": "1"
+   },
+   {
+    "id": "3",
+    "name": "Lieferart",
+    "valueType": "SINGLE_SELECT",
+    "unit": "",
+    "sortOrder": "2"
+   },
+   {
+    "id": "4",
+    "name": "Stücklänge",
+    "valueType": "NUMBER",
+    "unit": "cm",
+    "sortOrder": "3"
+   }
+  ],
+  "attribute_options": [
+   {
+    "id": "1",
+    "categoryId": "1",
+    "label": "Buche",
+    "sortOrder": "0"
+   },
+   {
+    "id": "2",
+    "categoryId": "1",
+    "label": "Eiche",
+    "sortOrder": "1"
+   },
+   {
+    "id": "3",
+    "categoryId": "1",
+    "label": "Birke",
+    "sortOrder": "2"
+   },
+   {
+    "id": "4",
+    "categoryId": "1",
+    "label": "Esche",
+    "sortOrder": "3"
+   },
+   {
+    "id": "5",
+    "categoryId": "1",
+    "label": "Fichte\/Kiefer",
+    "sortOrder": "4"
+   },
+   {
+    "id": "6",
+    "categoryId": "2",
+    "label": "ofenfertig (trocken)",
+    "sortOrder": "0"
+   },
+   {
+    "id": "7",
+    "categoryId": "2",
+    "label": "lagernd (anhin)",
+    "sortOrder": "1"
+   },
+   {
+    "id": "8",
+    "categoryId": "2",
+    "label": "frisch (grün)",
+    "sortOrder": "2"
+   },
+   {
+    "id": "9",
+    "categoryId": "3",
+    "label": "Abholung",
+    "sortOrder": "0"
+   },
+   {
+    "id": "10",
+    "categoryId": "3",
+    "label": "Lieferung",
+    "sortOrder": "1"
+   }
+  ],
+  "payments": [
+   {
+    "id": "1",
+    "invoiceId": "2",
+    "amount": "100",
+    "date": "20754",
+    "note": "TEST Teilzahlung 1"
+   },
+   {
+    "id": "2",
+    "invoiceId": "2",
+    "amount": "33.33",
+    "date": "20787",
+    "note": "TEST Teilzahlung 2"
+   },
+   {
+    "id": "3",
+    "invoiceId": "3",
+    "amount": "192.5",
+    "date": "20766",
+    "note": "TEST voll bezahlt"
+   },
+   {
+    "id": "4",
+    "invoiceId": "4",
+    "amount": "115",
+    "date": "20767",
+    "note": "TEST zu viel"
+   },
+   {
+    "id": "5",
+    "invoiceId": "7",
+    "amount": "137.5",
+    "date": "20769",
+    "note": "bar bei Lieferung"
+   },
+   {
+    "id": "6",
+    "invoiceId": "8",
+    "amount": "150",
+    "date": "20788",
+    "note": "TEST 1. Rate"
+   },
+   {
+    "id": "7",
+    "invoiceId": "10",
+    "amount": "200",
+    "date": "20789",
+    "note": "TEST Anzahlung"
+   },
+   {
+    "id": "8",
+    "invoiceId": "14",
+    "amount": "40",
+    "date": "20433",
+    "note": "aus Import"
+   }
+  ],
+  "orders": [
+   {
+    "id": "1",
+    "customerId": "7",
+    "orderDate": "20760",
+    "notes": "TEST Auftrag",
+    "deliveryAddressEnabled": "0",
+    "deliveryName": "",
+    "deliveryStreet": "",
+    "deliveryHouseNumber": "",
+    "deliveryPostalCode": "",
+    "deliveryCity": "",
+    "bestaetigtAt": null,
+    "unterwegsAt": null,
+    "geliefertAt": null,
+    "cancelledAt": null,
+    "invoiceId": null,
+    "deliveryNoteNumber": "LS-2026-001",
+    "deliveryNoteYear": "2026",
+    "deliveryNoteSeq": "1",
+    "deliveryNoteSeries": ""
+   },
+   {
+    "id": "2",
+    "customerId": "8",
+    "orderDate": "20802",
+    "notes": "TEST Auftrag",
+    "deliveryAddressEnabled": "0",
+    "deliveryName": "",
+    "deliveryStreet": "",
+    "deliveryHouseNumber": "",
+    "deliveryPostalCode": "",
+    "deliveryCity": "",
+    "bestaetigtAt": null,
+    "unterwegsAt": null,
+    "geliefertAt": null,
+    "cancelledAt": null,
+    "invoiceId": null,
+    "deliveryNoteNumber": null,
+    "deliveryNoteYear": null,
+    "deliveryNoteSeq": null,
+    "deliveryNoteSeries": ""
+   }
+  ],
+  "order_line_items": [
+   {
+    "id": "1",
+    "orderId": "1",
+    "position": "0",
+    "description": "TEST Eiche ofenfertig",
+    "quantity": "2",
+    "unit": "Ster",
+    "unitPriceNet": "105",
+    "taxRateType": "REDUCED",
+    "attributeValuesJson": "{}",
+    "sourceProductId": null
+   },
+   {
+    "id": "2",
+    "orderId": "2",
+    "position": "0",
+    "description": "TEST Eiche ofenfertig",
+    "quantity": "2",
+    "unit": "Ster",
+    "unitPriceNet": "105",
+    "taxRateType": "REDUCED",
+    "attributeValuesJson": "{}",
+    "sourceProductId": null
+   }
+  ],
+  "offers": [
+   {
+    "id": "1",
+    "customerId": "7",
+    "offerDate": "20759",
+    "validUntil": "20789",
+    "introText": "TEST Angebot 2.0",
+    "closingText": "Dieses Angebot ist unverbindlich und bis zum angegebenen Datum gültig.\nÜber Ihren Auftrag würde ich mich freuen.",
+    "notes": "",
+    "deliveryAddressEnabled": "0",
+    "deliveryName": "",
+    "deliveryStreet": "",
+    "deliveryHouseNumber": "",
+    "deliveryPostalCode": "",
+    "deliveryCity": "",
+    "offerNumber": "AN-2026-001",
+    "offerYear": "2026",
+    "offerSeq": "1",
+    "numberSeries": "",
+    "acceptedAt": null,
+    "rejectedAt": null,
+    "invoiceId": null,
+    "kleinunternehmerAtIssue": "1"
+   },
+   {
+    "id": "2",
+    "customerId": "8",
+    "offerDate": "20760",
+    "validUntil": "20790",
+    "introText": "TEST Angebot 5.0",
+    "closingText": "Dieses Angebot ist unverbindlich und bis zum angegebenen Datum gültig.\nÜber Ihren Auftrag würde ich mich freuen.",
+    "notes": "",
+    "deliveryAddressEnabled": "0",
+    "deliveryName": "",
+    "deliveryStreet": "",
+    "deliveryHouseNumber": "",
+    "deliveryPostalCode": "",
+    "deliveryCity": "",
+    "offerNumber": "AN-2026-002",
+    "offerYear": "2026",
+    "offerSeq": "2",
+    "numberSeries": "",
+    "acceptedAt": "20765",
+    "rejectedAt": null,
+    "invoiceId": "15",
+    "kleinunternehmerAtIssue": "1"
+   },
+   {
+    "id": "3",
+    "customerId": "7",
+    "offerDate": "20761",
+    "validUntil": "20791",
+    "introText": "TEST Angebot 1.0",
+    "closingText": "Dieses Angebot ist unverbindlich und bis zum angegebenen Datum gültig.\nÜber Ihren Auftrag würde ich mich freuen.",
+    "notes": "",
+    "deliveryAddressEnabled": "0",
+    "deliveryName": "",
+    "deliveryStreet": "",
+    "deliveryHouseNumber": "",
+    "deliveryPostalCode": "",
+    "deliveryCity": "",
+    "offerNumber": "AN-2026-003",
+    "offerYear": "2026",
+    "offerSeq": "3",
+    "numberSeries": "",
+    "acceptedAt": null,
+    "rejectedAt": "20769",
+    "invoiceId": null,
+    "kleinunternehmerAtIssue": "1"
+   },
+   {
+    "id": "4",
+    "customerId": "8",
+    "offerDate": "20788",
+    "validUntil": "20818",
+    "introText": "TEST Angebot 9.0",
+    "closingText": "Dieses Angebot ist unverbindlich und bis zum angegebenen Datum gültig.\nÜber Ihren Auftrag würde ich mich freuen.",
+    "notes": "",
+    "deliveryAddressEnabled": "0",
+    "deliveryName": "",
+    "deliveryStreet": "",
+    "deliveryHouseNumber": "",
+    "deliveryPostalCode": "",
+    "deliveryCity": "",
+    "offerNumber": null,
+    "offerYear": null,
+    "offerSeq": null,
+    "numberSeries": "",
+    "acceptedAt": null,
+    "rejectedAt": null,
+    "invoiceId": null,
+    "kleinunternehmerAtIssue": null
+   }
+  ],
+  "offer_line_items": [
+   {
+    "id": "1",
+    "offerId": "1",
+    "position": "0",
+    "description": "TEST Buche ofenfertig",
+    "quantity": "2",
+    "unit": "Ster",
+    "unitPriceNet": "109.9",
+    "taxRateType": "REDUCED",
+    "attributeValuesJson": "{}",
+    "sourceProductId": null
+   },
+   {
+    "id": "2",
+    "offerId": "2",
+    "position": "0",
+    "description": "TEST Buche ofenfertig",
+    "quantity": "5",
+    "unit": "Ster",
+    "unitPriceNet": "109.9",
+    "taxRateType": "REDUCED",
+    "attributeValuesJson": "{}",
+    "sourceProductId": null
+   },
+   {
+    "id": "3",
+    "offerId": "3",
+    "position": "0",
+    "description": "TEST Buche ofenfertig",
+    "quantity": "1",
+    "unit": "Ster",
+    "unitPriceNet": "109.9",
+    "taxRateType": "REDUCED",
+    "attributeValuesJson": "{}",
+    "sourceProductId": null
+   },
+   {
+    "id": "4",
+    "offerId": "4",
+    "position": "0",
+    "description": "TEST Buche ofenfertig",
+    "quantity": "9",
+    "unit": "Ster",
+    "unitPriceNet": "109.9",
+    "taxRateType": "REDUCED",
+    "attributeValuesJson": "{}",
+    "sourceProductId": null
+   }
+  ],
+  "units": [
+   {
+    "id": "1",
+    "label": "Stück",
+    "type": "COUNT",
+    "isCustom": "0",
+    "sortOrder": "0"
+   },
+   {
+    "id": "2",
+    "label": "Sack",
+    "type": "COUNT",
+    "isCustom": "0",
+    "sortOrder": "1"
+   },
+   {
+    "id": "3",
+    "label": "Palette",
+    "type": "COUNT",
+    "isCustom": "0",
+    "sortOrder": "2"
+   },
+   {
+    "id": "4",
+    "label": "Stunde",
+    "type": "TIME",
+    "isCustom": "0",
+    "sortOrder": "0"
+   },
+   {
+    "id": "5",
+    "label": "Tag",
+    "type": "TIME",
+    "isCustom": "0",
+    "sortOrder": "1"
+   },
+   {
+    "id": "6",
+    "label": "m",
+    "type": "LENGTH",
+    "isCustom": "0",
+    "sortOrder": "0"
+   },
+   {
+    "id": "7",
+    "label": "km",
+    "type": "LENGTH",
+    "isCustom": "0",
+    "sortOrder": "1"
+   },
+   {
+    "id": "8",
+    "label": "m²",
+    "type": "AREA",
+    "isCustom": "0",
+    "sortOrder": "0"
+   },
+   {
+    "id": "9",
+    "label": "m³",
+    "type": "VOLUME",
+    "isCustom": "0",
+    "sortOrder": "0"
+   },
+   {
+    "id": "10",
+    "label": "Ster",
+    "type": "VOLUME",
+    "isCustom": "0",
+    "sortOrder": "1"
+   },
+   {
+    "id": "11",
+    "label": "Raummeter",
+    "type": "VOLUME",
+    "isCustom": "0",
+    "sortOrder": "2"
+   },
+   {
+    "id": "12",
+    "label": "Schüttraummeter",
+    "type": "VOLUME",
+    "isCustom": "0",
+    "sortOrder": "3"
+   },
+   {
+    "id": "13",
+    "label": "l",
+    "type": "VOLUME",
+    "isCustom": "0",
+    "sortOrder": "4"
+   },
+   {
+    "id": "14",
+    "label": "kg",
+    "type": "WEIGHT",
+    "isCustom": "0",
+    "sortOrder": "0"
+   },
+   {
+    "id": "15",
+    "label": "t",
+    "type": "WEIGHT",
+    "isCustom": "0",
+    "sortOrder": "1"
+   },
+   {
+    "id": "16",
+    "label": "pauschal",
+    "type": "FLAT",
+    "isCustom": "0",
+    "sortOrder": "0"
+   }
+  ],
+  "price_matrix_groups": [
+   {
+    "id": "1",
+    "name": "Brennholz",
+    "unitId": "10",
+    "defaultTaxRate": "REDUCED",
+    "axis0CategoryId": "1",
+    "axis1CategoryId": "2",
+    "axis2CategoryId": "3",
+    "sortOrder": "0"
+   }
+  ],
+  "reminders": [
+   {
+    "id": "1",
+    "invoiceId": "1",
+    "level": "1",
+    "date": "20758",
+    "deadline": "20765",
+    "fee": "0",
+    "openAmount": "330"
+   },
+   {
+    "id": "2",
+    "invoiceId": "1",
+    "level": "2",
+    "date": "20777",
+    "deadline": "20784",
+    "fee": "5",
+    "openAmount": "330"
+   },
+   {
+    "id": "3",
+    "invoiceId": "2",
+    "level": "1",
+    "date": "20797",
+    "deadline": "20807",
+    "fee": "2.5",
+    "openAmount": "141.67"
+   }
+  ],
+  "received_invoices": [
+   {
+    "id": "1",
+    "storedName": "1798886539426_TEST-RE-4711.xml",
+    "originalName": "TEST-Eingangsrechnung.xml",
+    "receivedAt": "1798886539426",
+    "sellerName": "TEST Sägewerk Beispiel GmbH",
+    "number": "TEST-RE-4711",
+    "issueDate": "20777",
+    "dueDate": "20791",
+    "grandTotal": "416.5",
+    "currency": "EUR",
+    "syntax": "UBL",
+    "sourceKind": "XML",
+    "isCreditNote": "0",
+    "paid": "0"
+   }
+  ],
+  "expenses": [
+   {
+    "id": "1",
+    "date": "20764",
+    "supplier": "TEST Tankstelle",
+    "receiptNumber": "",
+    "gross": "80.5",
+    "taxRate": "STANDARD",
+    "category": "FUEL",
+    "paidWith": "CASH",
+    "note": "TEST Notiz",
+    "fileName": "beleg_1_test.jpg",
+    "inputTaxDeductible": "0",
+    "createdAt": "1798886539409"
+   },
+   {
+    "id": "2",
+    "date": "20801",
+    "supplier": "TEST Baumarkt",
+    "receiptNumber": "",
+    "gross": "49.99",
+    "taxRate": "STANDARD",
+    "category": "TOOLS",
+    "paidWith": "BANK",
+    "note": "",
+    "fileName": "beleg_2_test.jpg",
+    "inputTaxDeductible": "0",
+    "createdAt": "1798886539409"
+   }
+  ],
+  "bank_statements": [
+   {
+    "id": "1",
+    "year": "2026",
+    "month": "11",
+    "accountLabel": "Geschäftskonto",
+    "fileName": "kontoauszug_2026-11_test.pdf",
+    "addedAt": "1798886539423"
+   }
+  ]
+ },
+ "dbVersion": 24,
+ "settings": {
+  "accountHolder": {
+   "t": "s",
+   "v": ""
+  },
+  "bankName": {
+   "t": "s",
+   "v": "Musterbank"
+  },
+  "bic": {
+   "t": "s",
+   "v": "BYLADEM1001"
+  },
+  "businessName": {
+   "t": "s",
+   "v": "TEST Brennholz Muster"
+  },
+  "city": {
+   "t": "s",
+   "v": "Musterdorf"
+  },
+  "closingText": {
+   "t": "s",
+   "v": "Danke für Ihren Auftrag.\nWir hoffen, Sie auch weiterhin als Kunden begrüßen zu dürfen."
+  },
+  "confirmationText": {
+   "t": "s",
+   "v": "Betrag erhalten. \/ Lieferung erhalten."
+  },
+  "country": {
+   "t": "s",
+   "v": "Deutschland"
+  },
+  "datev_accountLength": {
+   "t": "s",
+   "v": "4"
+  },
+  "datev_bank": {
+   "t": "s",
+   "v": "1200"
+  },
+  "datev_beraterNr": {
+   "t": "s",
+   "v": "11111"
+  },
+  "datev_cash": {
+   "t": "s",
+   "v": "1000"
+  },
+  "datev_expenseAccounts": {
+   "t": "s",
+   "v": ""
+  },
+  "datev_fallbackDebtor": {
+   "t": "s",
+   "v": "10000"
+  },
+  "datev_fiscalYearStartMonth": {
+   "t": "s",
+   "v": "1"
+  },
+  "datev_mandantNr": {
+   "t": "s",
+   "v": "22222"
+  },
+  "datev_payments": {
+   "t": "s",
+   "v": "NONE"
+  },
+  "datev_privateAccount": {
+   "t": "s",
+   "v": "1890"
+  },
+  "datev_revenue19": {
+   "t": "s",
+   "v": "8400"
+  },
+  "datev_revenue7": {
+   "t": "s",
+   "v": "8300"
+  },
+  "datev_revenueKu": {
+   "t": "s",
+   "v": "8195"
+  },
+  "datev_revenueRc": {
+   "t": "s",
+   "v": "8337"
+  },
+  "datev_revenueTaxFree": {
+   "t": "s",
+   "v": "8100"
+  },
+  "datev_skr": {
+   "t": "s",
+   "v": "SKR03"
+  },
+  "defaultPaymentTerms": {
+   "t": "s",
+   "v": "DAYS"
+  },
+  "defaultPaymentTermsDays": {
+   "t": "i",
+   "v": 14
+  },
+  "eInvoice": {
+   "t": "b",
+   "v": true
+  },
+  "email": {
+   "t": "s",
+   "v": "info@brennholz-mustermann.example"
+  },
+  "formTemplatesSeeded": {
+   "t": "b",
+   "v": true
+  },
+  "headerExtraLine": {
+   "t": "s",
+   "v": ""
+  },
+  "houseNumber": {
+   "t": "s",
+   "v": "1"
+  },
+  "iban": {
+   "t": "s",
+   "v": "DE02 1203 0000 0000 2020 51"
+  },
+  "introText": {
+   "t": "s",
+   "v": "Für geliefertes Holz berechne ich Ihnen wie folgt:"
+  },
+  "invoiceNumberDigits": {
+   "t": "i",
+   "v": 4
+  },
+  "invoiceNumberPrefix": {
+   "t": "s",
+   "v": ""
+  },
+  "isKleinunternehmer": {
+   "t": "b",
+   "v": true
+  },
+  "landingPage": {
+   "t": "s",
+   "v": "HOME"
+  },
+  "legalBusinessUserConfirmed": {
+   "t": "b",
+   "v": true
+  },
+  "legalConsentAt": {
+   "t": "s",
+   "v": "2027-01-02T10:42"
+  },
+  "legalConsentVersion": {
+   "t": "i",
+   "v": 2
+  },
+  "lieferzonen_v1": {
+   "t": "b",
+   "v": true
+  },
+  "nextInvoiceSequence": {
+   "t": "i",
+   "v": 11
+  },
+  "noHouseNumber": {
+   "t": "b",
+   "v": false
+  },
+  "numberSequenceYear": {
+   "t": "i",
+   "v": 2026
+  },
+  "numberSeriesCode": {
+   "t": "s",
+   "v": ""
+  },
+  "offerClosingText": {
+   "t": "s",
+   "v": "Dieses Angebot ist unverbindlich und bis zum angegebenen Datum gültig.\nÜber Ihren Auftrag würde ich mich freuen."
+  },
+  "offerIntroText": {
+   "t": "s",
+   "v": "Vielen Dank für Ihre Anfrage. Gerne biete ich Ihnen an:"
+  },
+  "offerValidityDays": {
+   "t": "i",
+   "v": 30
+  },
+  "overlayNoYearSeeded": {
+   "t": "b",
+   "v": true
+  },
+  "ownerName": {
+   "t": "s",
+   "v": "TEST Max"
+  },
+  "phone": {
+   "t": "s",
+   "v": "0123 4567890"
+  },
+  "phoneLabel": {
+   "t": "s",
+   "v": "Tel.\/WhatsApp"
+  },
+  "postalCode": {
+   "t": "s",
+   "v": "29999"
+  },
+  "presetCustomersLoaded_v1": {
+   "t": "b",
+   "v": true
+  },
+  "pricesIncludeVat": {
+   "t": "b",
+   "v": true
+  },
+  "showLimitProjection": {
+   "t": "b",
+   "v": false
+  },
+  "street": {
+   "t": "s",
+   "v": "Waldweg"
+  },
+  "taxNumber": {
+   "t": "s",
+   "v": "12\/345\/67890"
+  },
+  "templateNames061": {
+   "t": "b",
+   "v": true
+  },
+  "vatId": {
+   "t": "s",
+   "v": ""
+  }
+ },
+ "invoices": [
+  {
+   "id": 1,
+   "number": "2026-001",
+   "status": "FINALIZED",
+   "gross": "330.00",
+   "due": "330.00"
+  },
+  {
+   "id": 2,
+   "number": "2026-002",
+   "status": "FINALIZED",
+   "gross": "275.00",
+   "due": "141.67"
+  },
+  {
+   "id": 3,
+   "number": "2026-003",
+   "status": "FINALIZED",
+   "gross": "192.50",
+   "due": "0.00"
+  },
+  {
+   "id": 4,
+   "number": "2026-004",
+   "status": "FINALIZED",
+   "gross": "110.00",
+   "due": "0.00"
+  },
+  {
+   "id": 5,
+   "number": "2026-005",
+   "status": "CANCELLED",
+   "gross": "220.00",
+   "due": "220.00"
+  },
+  {
+   "id": 6,
+   "number": "2026-006",
+   "status": "CANCELLED",
+   "gross": "-220.00",
+   "due": "0.00"
+  },
+  {
+   "id": 7,
+   "number": "2026-007",
+   "status": "FINALIZED",
+   "gross": "137.50",
+   "due": "0.00"
+  },
+  {
+   "id": 8,
+   "number": "2026-008",
+   "status": "FINALIZED",
+   "gross": "770.00",
+   "due": "620.00"
+  },
+  {
+   "id": 9,
+   "number": "2026-009",
+   "status": "FINALIZED",
+   "gross": "326.70",
+   "due": "326.70"
+  },
+  {
+   "id": 10,
+   "number": "2026-010",
+   "status": "FINALIZED",
+   "gross": "529.65",
+   "due": "329.65"
+  },
+  {
+   "id": 11,
+   "number": null,
+   "status": "DRAFT",
+   "gross": "220.00",
+   "due": "220.00"
+  },
+  {
+   "id": 12,
+   "number": null,
+   "status": "DRAFT",
+   "gross": "326.70",
+   "due": "326.70"
+  },
+  {
+   "id": 13,
+   "number": "Alt TEST-2025-017",
+   "status": "FINALIZED",
+   "gross": "240.00",
+   "due": "240.00"
+  },
+  {
+   "id": 14,
+   "number": "Alt TEST-2025-018",
+   "status": "FINALIZED",
+   "gross": "99.95",
+   "due": "59.95"
+  },
+  {
+   "id": 15,
+   "number": null,
+   "status": "DRAFT",
+   "gross": "549.50",
+   "due": "549.50"
+  }
+ ],
+ "files": {
+  "vordruck\/TEST-vordruck.jpg": "56b597d030da529c3d87cbf5bbdef96614c2db5b8da216bbbc8b26571c2eb55c",
+  "imported\/TEST-scan.jpg": "8fdc95d06e8cce9186f365cb6f8d75610180284c327a50c6c095231e837d3f01",
+  "protokoll\/export-protokoll.txt": "10375239cd9dbafc64c4193536ff96c7c07fa9712df3745644d5d4a76c9d7cac",
+  "belege\/beleg_1_test.jpg": "0e12825341a28c618ff1e72bd3f0d49b1d85a93c96daa4939db61e05b650ee61",
+  "belege\/kontoauszug_2026-11_test.pdf": "a93484a38241403ff1a2c5fc61059b8ad53689c0985cb456a3cf7e1f1f046cbd",
+  "belege\/beleg_2_test.jpg": "c094fddb46a7131fcfb2c0c3c040761e2e3b47779bec9fb4c8bd73522eb5dbe2",
+  "received\/1798886539426_TEST-RE-4711.xml": "2d8bf843c0ff731007b2d0c4492c059496cf6ec6c6caad6145d0e393cb6ade99"
+ },
+ "prints": {
+  "invoice 1": "TEST Brennholz Muster Waldweg 1 29999 Musterdorf E-Mail: info@brennholz-mustermann.example Tel.\/WhatsApp: 0123 4567890 Kunde: TEST Anna Holz ä€ß Testweg 3a 01067 Testdorf Rechnung Datum: 05.10.2026 Rechnungsnr.: 2026-001 Kundennr.: 10101 Für geliefertes Holz berechne ich Ihnen wie folgt: Menge Sorte Einzelpreis Gesamtpreis 3 Ster Buche · ofenfertig (trocken) · Abholung 110,00 € 330,00 € Gesamtsumme: 330,00 € Rechnungsbetrag: 330,00 € Gemäß § 19 Abs. 1 UStG wird keine Umsatzsteuer berechnet. Steuernummer: 12\/345\/67890 Rechnungsdatum entspricht dem Leistungsdatum. Zahlbar per Überweisung bis zum 19.10.2026 ohne Abzug. Danke für Ihren Auftrag. Wir hoffen, Sie auch weiterhin als Kunden begrüßen zu dürfen. Mit freundlichen Grüßen TEST Brennholz Muster Musterbank TEST Max IBAN: DE02 1203 0000 0000 2020 51 BIC: BYLADEM1001 Betrag erhalten. \/ Lieferung erhalten.",
+  "reminder 1": "TEST Brennholz Muster TEST Max Waldweg 1 29999 Musterdorf Tel.\/WhatsApp 0123 4567890 info@brennholz-mustermann.example TEST Brennholz Muster · Waldweg 1 · 29999 Musterdorf TEST Anna Holz ä€ß Testweg 3a 01067 Testdorf 01.11.2026 Zahlungserinnerung Sehr geehrte Damen und Herren, sicher ist es Ihrer Aufmerksamkeit entgangen: Für unsere Rechnung Nr. 2026-001 vom 05.10.2026 ist bis heute keine vollständige Zahlung eingegangen. Bitte überweisen Sie den offenen Betrag bis zum 08.11.2026. Sollten Sie die Zahlung inzwischen veranlasst haben, betrachten Sie dieses Schreiben bitte als gegenstandslos. Offener Betrag aus Rechnung 2026-001 330,00 € Zu zahlen bis 08.11.2026 330,00 € Bankverbindung: TEST Brennholz Muster · Musterbank · IBAN DE02 1203 0000 0000 2020 51 · BIC BYLADEM1001 Verwendungszweck: Rechnung 2026-001 Mit freundlichen Grüßen TEST Max Steuernummer 12\/345\/67890",
+  "reminder 2": "TEST Brennholz Muster TEST Max Waldweg 1 29999 Musterdorf Tel.\/WhatsApp 0123 4567890 info@brennholz-mustermann.example TEST Brennholz Muster · Waldweg 1 · 29999 Musterdorf TEST Anna Holz ä€ß Testweg 3a 01067 Testdorf 20.11.2026 1. Mahnung Sehr geehrte Damen und Herren, leider konnten wir trotz unserer Zahlungserinnerung vom 01.11.2026 noch keinen vollständigen Zahlungseingang für die Rechnung Nr. 2026-001 vom 05.10.2026 feststellen. Bitte überweisen Sie den offenen Betrag bis spätestens 27.11.2026. Sollten Sie die Zahlung inzwischen veranlasst haben, betrachten Sie dieses Schreiben bitte als gegenstandslos. Offener Betrag aus Rechnung 2026-001 330,00 € Mahngebühr 5,00 € Zu zahlen bis 27.11.2026 335,00 € Bankverbindung: TEST Brennholz Muster · Musterbank · IBAN DE02 1203 0000 0000 2020 51 · BIC BYLADEM1001 Verwendungszweck: Rechnung 2026-001 Mit freundlichen Grüßen TEST Max Steuernummer 12\/345\/67890",
+  "invoice 2": "TEST Brennholz Muster Waldweg 1 29999 Musterdorf E-Mail: info@brennholz-mustermann.example Tel.\/WhatsApp: 0123 4567890 Kunde: TEST Firma Ofenbau GmbH Teststraße 9 29999 Musterdorf Rechnung Datum: 20.10.2026 Rechnungsnr.: 2026-002 Kundennr.: 10102 Für geliefertes Holz berechne ich Ihnen wie folgt: Menge Sorte Einzelpreis Gesamtpreis 2,5 Ster Buche · ofenfertig (trocken) · Abholung 110,00 € 275,00 € Gesamtsumme: 275,00 € Rechnungsbetrag: 275,00 € Gemäß § 19 Abs. 1 UStG wird keine Umsatzsteuer berechnet. Steuernummer: 12\/345\/67890 Rechnungsdatum entspricht dem Leistungsdatum. Zahlbar per Überweisung bis zum 03.11.2026 ohne Abzug. Danke für Ihren Auftrag. Wir hoffen, Sie auch weiterhin als Kunden begrüßen zu dürfen. Mit freundlichen Grüßen TEST Brennholz Muster Musterbank TEST Max IBAN: DE02 1203 0000 0000 2020 51 BIC: BYLADEM1001 Betrag erhalten. \/ Lieferung erhalten.",
+  "reminder 3": "TEST Brennholz Muster TEST Max Waldweg 1 29999 Musterdorf Tel.\/WhatsApp 0123 4567890 info@brennholz-mustermann.example TEST Brennholz Muster · Waldweg 1 · 29999 Musterdorf TEST Firma Ofenbau GmbH Teststraße 9 29999 Musterdorf 10.12.2026 Zahlungserinnerung Sehr geehrte Damen und Herren, sicher ist es Ihrer Aufmerksamkeit entgangen: Für unsere Rechnung Nr. 2026-002 vom 20.10.2026 ist bis heute keine vollständige Zahlung eingegangen. Bitte überweisen Sie den offenen Betrag bis zum 20.12.2026. Sollten Sie die Zahlung inzwischen veranlasst haben, betrachten Sie dieses Schreiben bitte als gegenstandslos. Offener Betrag aus Rechnung 2026-002 141,67 € Mahngebühr 2,50 € Zu zahlen bis 20.12.2026 144,17 € Bankverbindung: TEST Brennholz Muster · Musterbank · IBAN DE02 1203 0000 0000 2020 51 · BIC BYLADEM1001 Verwendungszweck: Rechnung 2026-002 Mit freundlichen Grüßen TEST Max Steuernummer 12\/345\/67890",
+  "invoice 3": "TEST Brennholz Muster Waldweg 1 29999 Musterdorf E-Mail: info@brennholz-mustermann.example Tel.\/WhatsApp: 0123 4567890 Kunde: TEST Anna Holz ä€ß Testweg 3a 01067 Testdorf Rechnung Datum: 02.11.2026 Rechnungsnr.: 2026-003 Kundennr.: 10101 Für geliefertes Holz berechne ich Ihnen wie folgt: Menge Sorte Einzelpreis Gesamtpreis 1,75 Ster Buche · ofenfertig (trocken) · Abholung 110,00 € 192,50 € Gesamtsumme: 192,50 € Rechnungsbetrag: 192,50 € Gemäß § 19 Abs. 1 UStG wird keine Umsatzsteuer berechnet. Steuernummer: 12\/345\/67890 Rechnungsdatum entspricht dem Leistungsdatum. Zahlbar per Überweisung bis zum 16.11.2026 ohne Abzug. Danke für Ihren Auftrag. Wir hoffen, Sie auch weiterhin als Kunden begrüßen zu dürfen. Mit freundlichen Grüßen TEST Brennholz Muster Musterbank TEST Max IBAN: DE02 1203 0000 0000 2020 51 BIC: BYLADEM1001 Betrag erhalten. \/ Lieferung erhalten.",
+  "invoice 4": "TEST Brennholz Muster Waldweg 1 29999 Musterdorf E-Mail: info@brennholz-mustermann.example Tel.\/WhatsApp: 0123 4567890 Kunde: TEST Firma Ofenbau GmbH Teststraße 9 29999 Musterdorf Rechnung Datum: 03.11.2026 Rechnungsnr.: 2026-004 Kundennr.: 10102 Für geliefertes Holz berechne ich Ihnen wie folgt: Menge Sorte Einzelpreis Gesamtpreis 1 Ster Buche · ofenfertig (trocken) · Abholung 110,00 € 110,00 € Gesamtsumme: 110,00 € Rechnungsbetrag: 110,00 € Gemäß § 19 Abs. 1 UStG wird keine Umsatzsteuer berechnet. Steuernummer: 12\/345\/67890 Rechnungsdatum entspricht dem Leistungsdatum. Zahlbar per Überweisung bis zum 17.11.2026 ohne Abzug. Danke für Ihren Auftrag. Wir hoffen, Sie auch weiterhin als Kunden begrüßen zu dürfen. Mit freundlichen Grüßen TEST Brennholz Muster Musterbank TEST Max IBAN: DE02 1203 0000 0000 2020 51 BIC: BYLADEM1001 Betrag erhalten. \/ Lieferung erhalten.",
+  "invoice 5": "TEST Brennholz Muster Waldweg 1 29999 Musterdorf E-Mail: info@brennholz-mustermann.example Tel.\/WhatsApp: 0123 4567890 Kunde: TEST Anna Holz ä€ß Testweg 3a 01067 Testdorf Rechnung Datum: 05.11.2026 Rechnungsnr.: 2026-005 Kundennr.: 10101 Für geliefertes Holz berechne ich Ihnen wie folgt: Menge Sorte Einzelpreis Gesamtpreis 2 Ster Buche · ofenfertig (trocken) · Abholung 110,00 € 220,00 € Gesamtsumme: 220,00 € Rechnungsbetrag: 220,00 € Gemäß § 19 Abs. 1 UStG wird keine Umsatzsteuer berechnet. Steuernummer: 12\/345\/67890 Rechnungsdatum entspricht dem Leistungsdatum. Zahlbar per Überweisung bis zum 19.11.2026 ohne Abzug. Danke für Ihren Auftrag. Wir hoffen, Sie auch weiterhin als Kunden begrüßen zu dürfen. Mit freundlichen Grüßen TEST Brennholz Muster Musterbank TEST Max IBAN: DE02 1203 0000 0000 2020 51 BIC: BYLADEM1001 Betrag erhalten. \/ Lieferung erhalten.",
+  "invoice 6": "TEST Brennholz Muster Waldweg 1 29999 Musterdorf E-Mail: info@brennholz-mustermann.example Tel.\/WhatsApp: 0123 4567890 Kunde: TEST Anna Holz ä€ß Testweg 3a 01067 Testdorf Stornorechnung Datum: 06.11.2026 Rechnungsnr.: 2026-006 Kundennr.: 10101 Storno zur Rechnung Nr. 2026-005 vom 05.11.2026. Menge Sorte Einzelpreis Gesamtpreis -2 Ster Buche · ofenfertig (trocken) · Abholung 110,00 € -220,00 € Gesamtsumme: -220,00 € Stornobetrag: -220,00 € Gemäß § 19 Abs. 1 UStG wird keine Umsatzsteuer berechnet. Steuernummer: 12\/345\/67890 Leistungsdatum: 05.11.2026 Bereits gezahlte Beträge werden erstattet oder verrechnet. Mit freundlichen Grüßen TEST Brennholz Muster Musterbank TEST Max IBAN: DE02 1203 0000 0000 2020 51 BIC: BYLADEM1001",
+  "invoice 7": "TEST Brennholz Muster Waldweg 1 29999 Musterdorf E-Mail: info@brennholz-mustermann.example Tel.\/WhatsApp: 0123 4567890 Kunde: TEST Anna Holz ä€ß Testweg 3a 01067 Testdorf Rechnung Datum: 12.11.2026 Rechnungsnr.: 2026-007 Kundennr.: 10101 Für geliefertes Holz berechne ich Ihnen wie folgt: Menge Sorte Einzelpreis Gesamtpreis 1,25 Ster Buche · ofenfertig (trocken) · Abholung 110,00 € 137,50 € Gesamtsumme: 137,50 € Rechnungsbetrag: 137,50 € Gemäß § 19 Abs. 1 UStG wird keine Umsatzsteuer berechnet. Steuernummer: 12\/345\/67890 Rechnungsdatum entspricht dem Leistungsdatum. Betrag bar erhalten. Danke für Ihren Auftrag. Wir hoffen, Sie auch weiterhin als Kunden begrüßen zu dürfen. Mit freundlichen Grüßen TEST Brennholz Muster Musterbank TEST Max IBAN: DE02 1203 0000 0000 2020 51 BIC: BYLADEM1001 Betrag erhalten. \/ Lieferung erhalten.",
+  "invoice 8": "TEST Brennholz Muster Waldweg 1 29999 Musterdorf E-Mail: info@brennholz-mustermann.example Tel.\/WhatsApp: 0123 4567890 Kunde: TEST Firma Ofenbau GmbH Teststraße 9 29999 Musterdorf Rechnung Datum: 16.11.2026 Rechnungsnr.: 2026-008 Kundennr.: 10102 Für geliefertes Holz berechne ich Ihnen wie folgt: Menge Sorte Einzelpreis Gesamtpreis 7 Ster Buche · ofenfertig (trocken) · Abholung 110,00 € 770,00 € Gesamtsumme: 770,00 € Rechnungsbetrag: 770,00 € Gemäß § 19 Abs. 1 UStG wird keine Umsatzsteuer berechnet. Steuernummer: 12\/345\/67890 Rechnungsdatum entspricht dem Leistungsdatum. Zahlbar in 3 monatlichen Raten (Überweisung): 1. Rate: 256,66 € fällig am 14.10.2026 2. Rate: 256,66 € fällig am 14.11.2026 3. Rate: 256,68 € fällig am 14.12.2026 Danke für Ihren Auftrag. Wir hoffen, Sie auch weiterhin als Kunden begrüßen zu dürfen. Mit freundlichen Grüßen TEST Brennholz Muster Musterbank TEST Max IBAN: DE02 1203 0000 0000 2020 51 BIC: BYLADEM1001 Betrag erhalten. \/ Lieferung erhalten.",
+  "invoice 9": "TEST Brennholz Muster Waldweg 1 29999 Musterdorf E-Mail: info@brennholz-mustermann.example Tel.\/WhatsApp: 0123 4567890 Kunde: TEST Anna Holz ä€ß Testweg 3a 01067 Testdorf Lieferadresse: TEST Hütte Waldrand 2 29998 Beispielstadt Rechnung Datum: 20.11.2026 Rechnungsnr.: 2026-009 Kundennr.: 10101 Für geliefertes Holz berechne ich Ihnen wie folgt: Menge Sorte Einzelpreis Gesamtpreis 3,3 Ster Buche · ofenfertig (trocken) · Abholung 110,00 € 363,00 € Gesamtsumme: 363,00 € Rabatt (10 %): -36,30 € Rechnungsbetrag: 326,70 € Gemäß § 19 Abs. 1 UStG wird keine Umsatzsteuer berechnet. Steuernummer: 12\/345\/67890 Rechnungsdatum entspricht dem Leistungsdatum. Zahlbar per Überweisung bis zum 04.12.2026 ohne Abzug. Danke für Ihren Auftrag. Wir hoffen, Sie auch weiterhin als Kunden begrüßen zu dürfen. Mit freundlichen Grüßen TEST Brennholz Muster Musterbank TEST Max IBAN: DE02 1203 0000 0000 2020 51 BIC: BYLADEM1001 Betrag erhalten. \/ Lieferung erhalten.",
+  "invoice 10": "TEST Brennholz Muster Waldweg 1 29999 Musterdorf E-Mail: info@brennholz-mustermann.example Tel.\/WhatsApp: 0123 4567890 Kunde: TEST Firma Ofenbau GmbH Teststraße 9 29999 Musterdorf Rechnung Datum: 25.11.2026 Rechnungsnr.: 2026-010 Kundennr.: 10102 Für geliefertes Holz berechne ich Ihnen wie folgt: Menge Sorte Einzelpreis Gesamtpreis 4,5 Ster Buche · ofenfertig (trocken) · Abholung 110,00 € 495,00 € Gesamtsumme: 495,00 € zzgl. 7 % USt.: 34,65 € Rechnungsbetrag: 529,65 € Steuernummer: 12\/345\/67890 Rechnungsdatum entspricht dem Leistungsdatum. Zahlbar per Überweisung bis zum 09.12.2026 ohne Abzug. Danke für Ihren Auftrag. Wir hoffen, Sie auch weiterhin als Kunden begrüßen zu dürfen. Mit freundlichen Grüßen TEST Brennholz Muster Musterbank TEST Max IBAN: DE02 1203 0000 0000 2020 51 BIC: BYLADEM1001 Betrag erhalten. \/ Lieferung erhalten."
+ },
+ "next": {
+  "invoice2026": "2026-011",
+  "invoice2027": "2027-001",
+  "customer": "10103",
+  "offer2026": "AN-2026-004",
+  "deliveryNote2026": "LS-2026-002",
+  "offer2027": "AN-2027-001",
+  "deliveryNote2027": "LS-2027-001",
+  "storno2026": "2026-011",
+  "firstInvoice2027": "2027-001"
+ }
+}

@@ -1,0 +1,8 @@
+files/belege/beleg_1_test.jpg
+files/belege/beleg_2_test.jpg
+files/belege/kontoauszug_2026-11_test.pdf
+files/datastore/business_settings.preferences_pb
+files/imported/TEST-scan.jpg
+files/protokoll/export-protokoll.txt
+files/received/1798886553631_TEST-RE-4711.xml
+files/vordruck/TEST-vordruck.jpg
