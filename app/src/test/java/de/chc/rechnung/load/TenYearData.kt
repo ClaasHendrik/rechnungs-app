@@ -41,6 +41,8 @@ object TenYearData {
         val invoices: Int = 5000, val openShare: Double = 0.05, val orders: Int = 3000, val offers: Int = 1500,
         val projects: Int = 600, val timeEntries: Int = 10_000, val receipts: Int = 3000, val bankLines: Int = 20_000,
         val receivedInvoices: Int = 1000, val purchaseOrders: Int = 800, val appointments: Int = 5000,
+        /** Over how long the documents are spread, and from when. */
+        val days: Int = 3650, val start: LocalDate = LocalDate.of(2017, 1, 2),
     )
 
     private val FIRST = listOf("Maximilian", "Christiane", "Wolfgang", "Annemarie", "Sebastian", "Katharina", "Friedrich", "Johanna")
@@ -50,13 +52,11 @@ object TenYearData {
     private val GOODS = listOf("Brennholz Buche 33 cm, ofenfertig getrocknet", "Brennholz Eiche 25 cm, gespalten",
         "Anzündholz im Netz, 8 kg", "Holzbriketts Hartholz, Paket 10 kg", "Anfahrt und Lieferung frei Haus", "Stapeln vor Ort")
 
-    private val start: LocalDate = LocalDate.of(2017, 1, 2)
-    private const val DAYS = 3650
-
     suspend fun fill(app: RechnungApp, s: Scale = Scale(), seed: Int = 7) {
         val r = Random(seed)
         val db = app.database
-        fun day(i: Int, of: Int) = start.plusDays(i.toLong() * DAYS / of)
+        val start = s.start
+        fun day(i: Int, of: Int) = start.plusDays(i.toLong() * s.days / of)
         fun <T> List<T>.any() = this[r.nextInt(size)]
         fun price() = (r.nextInt(500, 25_000)) / 100.0
 
