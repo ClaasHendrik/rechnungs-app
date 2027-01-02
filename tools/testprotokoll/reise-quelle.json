@@ -51,6 +51,70 @@
    "section": "Kapitel 1 – Der erste Start",
    "title": "Stand am Ende von Kapitel 1",
    "html": "<p><b>App:</b> Kontor</p><p><b>1.</b> Unten „Rechnungen“, dann oben in der Liste den Eintrag „Rechnungen“.</p><p><em>Erwartet:</em> „Noch keine Rechnung angelegt.“</p><p><b>Ihre Zahlen:</b> 2 Kunden · 0 Rechnungen · offen 0,00 € · Buche luftgetrocknet 90,00 € je Ster · Eiche kammergetrocknet 110,00 € je Ster · Anzündholz 6,00 € je Sack · Lieferung bis 25 km 25,00 €.</p>"
+  },
+  {
+   "id": "reise-2-1",
+   "nr": "R 2.1",
+   "chapter": 2,
+   "section": "Kapitel 2 – Mirko zahlt sofort",
+   "title": "Die erste Rechnung: 3 Ster Buche für Mirko",
+   "html": "<p><b>App:</b> Kontor</p><p>Nur TEST-Daten.</p><p><b>1.</b> Unten „Start“, dann „Neue Rechnung“.</p><p><b>2.</b> Tippen Sie auf „Kunde auswählen“ und wählen Sie „TEST Mirko“.</p><p><b>3.</b> „Aus Katalog“: „Buche · luftgetrocknet“. „Menge“: <i>3</i>.</p><p><b>4.</b> Noch einmal „Aus Katalog“: „Lieferung bis 25 km“.</p><p><em>Erwartet:</em> „Gesamt: 295,00 €“. Bei „Zahlungsziel“ steht „Bar bei Lieferung“.</p>"
+  },
+  {
+   "id": "reise-2-2",
+   "nr": "R 2.2",
+   "chapter": 2,
+   "section": "Kapitel 2 – Mirko zahlt sofort",
+   "title": "Rechnung abschließen – bar bezahlt",
+   "html": "<p><b>App:</b> Kontor</p><p>Nur TEST-Daten.</p><p><b>1.</b> Tippen Sie auf „Rechnung abschließen (Nummer vergeben)“.</p><p><b>2.</b> Lesen Sie die Frage „Rechnung abschließen?“ und tippen Sie auf „Abschließen“.</p><p><em>Erwartet:</em> Die Nummer der Rechnung endet auf -001. Sie sehen „Bezahlt: 295,00 €“ und „Vollständig bezahlt“. Die Zahlung hat Kontor selbst eingetragen.</p>"
+  },
+  {
+   "id": "reise-2-3",
+   "nr": "R 2.3",
+   "chapter": 2,
+   "section": "Kapitel 2 – Mirko zahlt sofort",
+   "title": "Stand am Ende von Kapitel 2",
+   "html": "<p><b>App:</b> Kontor</p><p><b>1.</b> Unten „Kunden“.</p><p><em>Erwartet:</em> „2 Kunden · offen gesamt 0,00 €“</p><p><b>Ihre Zahlen:</b> 1 Rechnung · Umsatz 295,00 € · bezahlt 295,00 € · offen 0,00 €.</p>"
+  },
+  {
+   "id": "reise-3-1",
+   "nr": "R 3.1",
+   "chapter": 3,
+   "section": "Kapitel 3 – Janko zahlt in Raten",
+   "title": "Rechnung für Janko: 6 Ster Eiche",
+   "html": "<p><b>App:</b> Kontor</p><p>Nur TEST-Daten.</p><p><b>1.</b> Unten „Start“, dann „Neue Rechnung“.</p><p><b>2.</b> „Kunde auswählen“: diesmal „TEST Janko“. Achtung, Mirko wohnt unter derselben Adresse.</p><p><b>3.</b> „Aus Katalog“: „Eiche · kammergetrocknet“. „Menge“: <i>6</i>.</p><p><b>4.</b> Noch einmal „Aus Katalog“: „Lieferung bis 25 km“.</p><p><em>Erwartet:</em> „Gesamt: 685,00 €“</p>"
+  },
+  {
+   "id": "reise-3-2",
+   "nr": "R 3.2",
+   "chapter": 3,
+   "section": "Kapitel 3 – Janko zahlt in Raten",
+   "title": "Zwei Raten vereinbaren und abschließen",
+   "html": "<p><b>App:</b> Kontor</p><p>Nur TEST-Daten.</p><p><b>1.</b> Bei „Zahlungsziel“ wählen Sie „In X Tagen“.</p><p><b>2.</b> Bei „Anzahl Raten“ wählen Sie „2 Raten“. Darunter sehen Sie beide Raten mit je „342,50 €“.</p><p><b>3.</b> Tippen Sie auf „Rechnung abschließen (Nummer vergeben)“, dann auf „Abschließen“.</p><p><em>Erwartet:</em> Die Nummer endet auf -002. Sie sehen „Offen: 685,00 €“ und zweimal „noch 342,50 € · offen“.</p>"
+  },
+  {
+   "id": "reise-3-3",
+   "nr": "R 3.3",
+   "chapter": 3,
+   "section": "Kapitel 3 – Janko zahlt in Raten",
+   "title": "Janko zahlt nur einen Teil",
+   "html": "<p><b>App:</b> Kontor</p><p>Nur TEST-Daten.</p><p><b>1.</b> Auf der Rechnung: „+ Zahlung erfassen“.</p><p><b>2.</b> „Betrag (€)“: Überschreiben Sie den Vorschlag mit <i>200</i>. Tippen Sie auf „Speichern“.</p><p><em>Erwartet:</em> „Bezahlt: 200,00 €“ und „Offen: 485,00 €“. Bei der ersten Rate steht „noch 142,50 € von 342,50 €“.</p>"
+  },
+  {
+   "id": "reise-3-4",
+   "nr": "R 3.4",
+   "chapter": 3,
+   "section": "Kapitel 3 – Janko zahlt in Raten",
+   "title": "Wer schuldet was?",
+   "html": "<p><b>App:</b> Kontor</p><p>Nur TEST-Daten.</p><p><b>1.</b> Unten „Kunden“. Nur bei TEST Janko steht „Offen: 485,00 €“.</p><p><b>2.</b> Unten „Geld“, dann „Offene Posten“.</p><p><em>Erwartet:</em> Unter „Noch nicht fällig“ steht „TEST Janko“ mit „485,00 €“. TEST Mirko fehlt hier, er hat bezahlt.</p>"
+  },
+  {
+   "id": "reise-3-5",
+   "nr": "R 3.5",
+   "chapter": 3,
+   "section": "Kapitel 3 – Janko zahlt in Raten",
+   "title": "Stand am Ende von Kapitel 3",
+   "html": "<p><b>App:</b> Kontor</p><p><b>1.</b> Unten „Mehr“, dann „Firmendaten &amp; Steuer“. Suchen Sie „Kleinunternehmer-Grenze“.</p><p><em>Erwartet:</em> Beim Umsatz dieses Jahres steht „bisher: 980 €“. Ändern und speichern Sie hier nichts.</p><p><b>Ihre Zahlen:</b> 2 Rechnungen · Umsatz 980,00 € · bezahlt 495,00 € · offen 485,00 €.</p>"
   }
  ]
 }

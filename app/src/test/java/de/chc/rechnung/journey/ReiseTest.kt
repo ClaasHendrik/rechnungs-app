@@ -21,6 +21,8 @@ class ReiseTest {
     @Test
     fun theJourneyMatchesTheWrittenChapters() {
         chapter1()
+        chapter2()
+        chapter3()
     }
 
     private fun chapter1() {
@@ -69,7 +71,7 @@ class ReiseTest {
         j.tap("Mehr")
         j.tap("Artikel & Leistungen")
         j.type("Preis", "90", index = 6) // Buche, luftgetrocknet
-        j.type("Preis", "110", index = 11) // Eiche, kammergetrocknet (the 90 field no longer matches)
+        j.type("Preis", "110", index = 12) // Eiche, kammergetrocknet (the filled 90 field no longer matches)
         price("Anzündholz", "6")
         price("Lieferung bis 25 km", "25")
         j.see("6,00 € netto / Sack")
@@ -81,6 +83,78 @@ class ReiseTest {
         j.tap("Rechnungen schreiben", substring = true)
         j.see("Noch keine Rechnung angelegt.")
         j.proveChapter(1)
+    }
+
+    private fun chapter2() {
+        // R 2.1
+        j.tap("Start")
+        writeInvoice("TEST Mirko", "Buche · luftgetrocknet", "3")
+        j.see("Gesamt: 295,00 €")
+        j.see("Bar bei Lieferung")
+        // R 2.2
+        finishInvoice()
+        j.see("-001")
+        j.see("Bezahlt: 295,00 €")
+        j.see("Vollständig bezahlt")
+        // R 2.3
+        j.tap("Kunden")
+        j.see("2 Kunden · offen gesamt 0,00 €")
+        j.proveChapter(2)
+    }
+
+    private fun chapter3() {
+        // R 3.1
+        j.tap("Start")
+        writeInvoice("TEST Janko", "Eiche · kammergetrocknet", "6")
+        j.see("Gesamt: 685,00 €")
+        // R 3.2
+        j.tap("Zahlungsziel", substring = true)
+        j.tap("In X Tagen")
+        j.tap("Anzahl Raten", substring = true)
+        j.tap("2 Raten")
+        j.see("342,50 €")
+        finishInvoice()
+        j.see("-002")
+        j.see("Offen: 685,00 €")
+        j.see("noch 342,50 € · offen")
+        // R 3.3
+        j.tap("+ Zahlung erfassen")
+        j.type("Betrag (€)", "200")
+        j.tap("Speichern")
+        j.see("Bezahlt: 200,00 €")
+        j.see("Offen: 485,00 €")
+        j.see("noch 142,50 € von 342,50 €")
+        // R 3.4
+        j.tap("Kunden")
+        j.see("Offen: 485,00 €")
+        j.tap("Geld")
+        j.tap("Offene Posten", substring = true)
+        j.see("Noch nicht fällig")
+        j.see("485,00 €")
+        // R 3.5
+        j.tap("Mehr")
+        j.tap("Firmendaten & Steuer")
+        j.see("bisher: 980 €")
+        j.proveChapter(3)
+    }
+
+    /** One firewood line and the delivery, both from the catalog. */
+    private fun writeInvoice(customer: String, wood: String, quantity: String) {
+        j.tap("Neue Rechnung")
+        j.tap("Kunde auswählen")
+        j.tap(customer, substring = true)
+        j.tap("Aus Katalog")
+        j.tap(wood, substring = true)
+        j.type("Menge", quantity)
+        j.tap("Aus Katalog")
+        j.tap("Lieferung bis 25 km", substring = true)
+    }
+
+    private fun finishInvoice() {
+        j.tap("Rechnung abschließen (Nummer vergeben)")
+        j.see("Rechnung abschließen?")
+        j.tap("Abschließen")
+        j.see("Zahlungen")
     }
 
     private fun newCustomer(name: String) {

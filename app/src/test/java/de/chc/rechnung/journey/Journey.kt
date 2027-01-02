@@ -32,7 +32,9 @@ class Journey(private val rule: ComposeTestRule) {
     }
 
     fun see(text: String) = await(text, SemanticsMatcher("shows $text") { node ->
-        node.config.getOrNull(SemanticsProperties.Text).orEmpty().any { text in plain(it.text) }
+        val shown = node.config.getOrNull(SemanticsProperties.Text).orEmpty() +
+            listOfNotNull(node.config.getOrNull(SemanticsProperties.EditableText))
+        shown.any { text in plain(it.text) }
     })
 
     /** Money is written with a no-break space; testers and this test read it as a space. */
