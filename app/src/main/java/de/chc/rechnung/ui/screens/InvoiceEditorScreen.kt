@@ -12,6 +12,10 @@ import de.chc.rechnung.ui.components.DatePickerField
 import de.chc.rechnung.ui.components.actionButton
 import de.chc.rechnung.ui.components.halfWidth
 import de.chc.rechnung.ui.components.retain
+import de.chc.rechnung.ui.components.valuesOf
+import de.chc.rechnung.domain.FormEdit
+import de.chc.rechnung.domain.InvoiceParts
+import de.chc.rechnung.domain.InvoiceRecord
 import de.chc.rechnung.ui.components.TopAppBar
 import de.chc.rechnung.ui.components.AlertDialog
 import de.chc.rechnung.ui.components.Button
@@ -232,52 +236,101 @@ fun InvoiceEditorScreen(invoiceId: Long, onDone: () -> Unit, onPreview: (Long) -
         .collectAsState(initial = emptyMap())
     val businessSettings by app.settingsRepository.settingsFlow.collectAsState(initial = BusinessSettings())
 
+    // 773: only what differs from what the form started with is saved (see FormChanges.kt).
+    val changes = de.chc.rechnung.ui.components.rememberFormChanges("InvoiceEditorScreen.InvoiceEditorScreen")
+    fun values(i: Invoice, items: List<InvoiceLineItem>): Map<String, String> = InvoiceParts.all(false).valuesOf(InvoiceRecord(i, items))
+
+    fun apply(invoice: Invoice, items: List<InvoiceLineItem>, st: BusinessSettings) {
+        status = invoice.status
+        invoiceNumber = invoice.invoiceNumber
+        customerId = invoice.customerId
+        templateId = invoice.templateId
+        invoiceDate = invoice.invoiceDate
+        performanceDate = invoice.performanceDate ?: invoice.invoiceDate
+        supplyOpen = invoice.performanceDate == null
+        performanceEndDate = invoice.performanceEndDate
+        recurringId = invoice.recurringId
+        fixedDueDate = invoice.fixedDueDate
+        endPrices = items.any { it.grossPricing }
+        firstDueDate = invoice.firstDue()
+        firstDueTouched = true
+        paymentType = invoice.paymentType
+        paymentTerms = invoice.paymentTerms
+        installmentCount = invoice.installmentCount
+        installmentInterval = invoice.installmentInterval
+        discountPercent = invoice.discountPercent
+        taxRelevant = invoice.taxRelevant
+        taxRelevantTouched = true
+        deliveryAddressEnabled = invoice.deliveryAddressEnabled
+        deliveryName = invoice.deliveryName
+        deliveryStreet = invoice.deliveryStreet
+        deliveryHouseNumber = invoice.deliveryHouseNumber
+        deliveryPostalCode = invoice.deliveryPostalCode
+        deliveryCity = invoice.deliveryCity
+        deliveryPostalConfirmed = invoice.deliveryPostalConfirmed
+        notes = invoice.notes
+        introText = invoice.introText
+        kleinunternehmerAtIssue = invoice.kleinunternehmerAtIssue
+        invoiceKind = invoice.invoiceKind
+        advanceGroupId = invoice.advanceGroupId
+        advanceLabel = invoice.advanceLabel
+        partialNo = invoice.partialNo
+        deductionsCombined = invoice.deductionsCombined
+        deductions.clear()
+        deductions.addAll(items.filter { it.deductsInvoiceId != null })
+        lines.clear()
+        lines.addAll(items.filter { it.deductsInvoiceId == null }.map { it.toEditable().let { l -> if (st.pricesIncludeVat) l.asGrossEntry(st.isKleinunternehmer) else l } })
+    }
+
+    /** What the form holds, as it is stored; null without customer or layout. */
+    fun asDraft(smallBusiness: Boolean = businessSettings.isKleinunternehmer): Pair<Invoice, List<InvoiceLineItem>>? {
+        val cust = customerId ?: return null
+        val templ = templateId ?: return null
+        val endPriced = endPrices && !smallBusiness && invoiceKind == de.chc.rechnung.data.InvoiceKind.NORMAL
+        val invoice = Invoice(
+            id = savedId, customerId = cust, templateId = templ, invoiceDate = invoiceDate,
+            performanceDate = performanceDate,
+            performanceEndDate = performanceEndDate?.takeIf { it.isAfter(performanceDate) },
+            recurringId = recurringId,
+            // Kept in step with the explicit due date for anything that still reads the day count.
+            paymentTermsDays = java.time.temporal.ChronoUnit.DAYS.between(invoiceDate, firstDueDate).toInt().coerceAtLeast(0),
+            status = InvoiceStatus.DRAFT,
+            paymentType = paymentType, paymentTerms = paymentTerms,
+            installmentCount = if (paymentTerms == de.chc.rechnung.data.PaymentTerms.DAYS) installmentCount else 1,
+            installmentInterval = installmentInterval,
+            firstDueDate = if (paymentTerms == de.chc.rechnung.data.PaymentTerms.DAYS) firstDueDate else invoiceDate,
+            kleinunternehmerAtIssue = smallBusiness, discountPercent = discountPercent,
+            taxRelevant = taxRelevant,
+            deliveryAddressEnabled = deliveryAddressEnabled,
+            deliveryName = deliveryName, deliveryStreet = deliveryStreet, deliveryHouseNumber = deliveryHouseNumber,
+            deliveryPostalCode = deliveryPostalCode, deliveryCity = deliveryCity,
+            deliveryPostalConfirmed = de.chc.rechnung.ui.components.PostalCheck.toStore("Deutschland", deliveryPostalCode, deliveryCity, deliveryPostalConfirmed),
+            notes = notes,
+            introText = introText?.takeIf { it.isNotBlank() },
+            invoiceKind = invoiceKind,
+            advanceGroupId = advanceGroupId,
+            advanceLabel = advanceLabel.trim(),
+            deductionsCombined = deductionsCombined,
+            fixedDueDate = fixedDueDate
+        )
+        val items = lines.mapIndexed { i, l -> l.toLineItem(0, i).copy(grossPricing = endPriced) } +
+            (if (invoiceKind == de.chc.rechnung.data.InvoiceKind.FINAL) deductions.mapIndexed { i, d -> d.copy(id = 0, invoiceId = 0, position = lines.size + i) } else emptyList())
+        return invoice to items
+    }
+
+    fun show(invoice: Invoice, items: List<InvoiceLineItem>, st: BusinessSettings) {
+        apply(invoice, items, st)
+        val stored = values(invoice, items)
+        val shown = asDraft(st.isKleinunternehmer)?.let { (i, l) -> values(i, l) }.orEmpty()
+        // Amounts are stored as the user reads them: positions the form shows differently (rounded, other tax setting) count as entered.
+        changes.begin(stored, shown.filter { (key, value) -> key != InvoiceParts.LINES || stored[key] == value })
+    }
+
     val draftLoaded = retain(id = "InvoiceEditorScreen.InvoiceEditorScreen.draftLoaded") { booleanArrayOf(false) }
     LaunchedEffect(invoiceId) {
         if (draftLoaded[0]) return@LaunchedEffect // 721: kept draft – do not reload over it
         if (invoiceId != 0L) {
-            app.invoiceRepository.getInvoiceWithLineItems(invoiceId)?.let { (invoice, items) ->
-                status = invoice.status
-                invoiceNumber = invoice.invoiceNumber
-                customerId = invoice.customerId
-                templateId = invoice.templateId
-                invoiceDate = invoice.invoiceDate
-                performanceDate = invoice.performanceDate ?: invoice.invoiceDate
-                supplyOpen = invoice.performanceDate == null
-                performanceEndDate = invoice.performanceEndDate
-                recurringId = invoice.recurringId
-                fixedDueDate = invoice.fixedDueDate
-                endPrices = items.any { it.grossPricing }
-                firstDueDate = invoice.firstDue()
-                firstDueTouched = true
-                paymentType = invoice.paymentType
-                paymentTerms = invoice.paymentTerms
-                installmentCount = invoice.installmentCount
-                installmentInterval = invoice.installmentInterval
-                discountPercent = invoice.discountPercent
-                taxRelevant = invoice.taxRelevant
-                taxRelevantTouched = true
-                deliveryAddressEnabled = invoice.deliveryAddressEnabled
-                deliveryName = invoice.deliveryName
-                deliveryStreet = invoice.deliveryStreet
-                deliveryHouseNumber = invoice.deliveryHouseNumber
-                deliveryPostalCode = invoice.deliveryPostalCode
-                deliveryCity = invoice.deliveryCity
-                deliveryPostalConfirmed = invoice.deliveryPostalConfirmed
-                notes = invoice.notes
-                introText = invoice.introText
-                kleinunternehmerAtIssue = invoice.kleinunternehmerAtIssue
-                invoiceKind = invoice.invoiceKind
-                advanceGroupId = invoice.advanceGroupId
-                advanceLabel = invoice.advanceLabel
-                partialNo = invoice.partialNo
-                deductionsCombined = invoice.deductionsCombined
-                deductions.clear()
-                deductions.addAll(items.filter { it.deductsInvoiceId != null })
-                lines.clear()
-                val st = app.settingsRepository.settingsFlow.first()
-                lines.addAll(items.filter { it.deductsInvoiceId == null }.map { it.toEditable().let { l -> if (st.pricesIncludeVat) l.asGrossEntry(st.isKleinunternehmer) else l } })
-            }
+            app.invoiceRepository.getInvoiceWithLineItems(invoiceId)?.let { (invoice, items) -> show(invoice, items, app.settingsRepository.settingsFlow.first()) }
         } else {
             val settings = app.settingsRepository.settingsFlow.first()
             defaultTermsDays = settings.defaultPaymentTermsDays
@@ -321,45 +374,20 @@ fun InvoiceEditorScreen(invoiceId: Long, onDone: () -> Unit, onPreview: (Long) -
             else toastOnMain(context, "Das hat nicht geklappt. Bitte versuchen Sie es noch einmal.")
         })
 
-    /** What the form holds, as it is stored; null without customer or layout. */
-    fun asDraft(): Pair<Invoice, List<InvoiceLineItem>>? {
-        val cust = customerId ?: return null
-        val templ = templateId ?: return null
-        val invoice = Invoice(
-            id = savedId, customerId = cust, templateId = templ, invoiceDate = invoiceDate,
-            performanceDate = performanceDate,
-            performanceEndDate = performanceEndDate?.takeIf { it.isAfter(performanceDate) },
-            recurringId = recurringId,
-            // Kept in step with the explicit due date for anything that still reads the day count.
-            paymentTermsDays = java.time.temporal.ChronoUnit.DAYS.between(invoiceDate, firstDueDate).toInt().coerceAtLeast(0),
-            status = InvoiceStatus.DRAFT,
-            paymentType = paymentType, paymentTerms = paymentTerms,
-            installmentCount = if (paymentTerms == de.chc.rechnung.data.PaymentTerms.DAYS) installmentCount else 1,
-            installmentInterval = installmentInterval,
-            firstDueDate = if (paymentTerms == de.chc.rechnung.data.PaymentTerms.DAYS) firstDueDate else invoiceDate,
-            kleinunternehmerAtIssue = businessSettings.isKleinunternehmer, discountPercent = discountPercent,
-            taxRelevant = taxRelevant,
-            deliveryAddressEnabled = deliveryAddressEnabled,
-            deliveryName = deliveryName, deliveryStreet = deliveryStreet, deliveryHouseNumber = deliveryHouseNumber,
-            deliveryPostalCode = deliveryPostalCode, deliveryCity = deliveryCity,
-            deliveryPostalConfirmed = de.chc.rechnung.ui.components.PostalCheck.toStore("Deutschland", deliveryPostalCode, deliveryCity, deliveryPostalConfirmed),
-            notes = notes,
-            introText = introText?.takeIf { it.isNotBlank() },
-            invoiceKind = invoiceKind,
-            advanceGroupId = advanceGroupId,
-            advanceLabel = advanceLabel.trim(),
-            deductionsCombined = deductionsCombined,
-            fixedDueDate = fixedDueDate
-        )
-        val items = lines.mapIndexed { i, l -> l.toLineItem(0, i).copy(grossPricing = grossPricingNow) } +
-            (if (invoiceKind == de.chc.rechnung.data.InvoiceKind.FINAL) deductions.mapIndexed { i, d -> d.copy(id = 0, invoiceId = 0, position = lines.size + i) } else emptyList())
-        return invoice to items
-    }
-
+    // The last save brought something from elsewhere that the user has not seen yet.
+    var unseen by remember { mutableStateOf(false) }
     suspend fun persistDraft(): Long? {
         val (invoice, items) = asDraft() ?: return null
         if (absurdNumber()) return null
-        return app.invoiceRepository.saveDraft(invoice, items, issue.key).also { savedId = it; supplyOpen = false; discardUnfinished() }
+        val id = app.invoiceRepository.saveDraft(invoice, items, issue.key, FormEdit(changes.start, changes.answers, businessSettings.isKleinunternehmer))
+        savedId = id; supplyOpen = false; discardUnfinished()
+        unseen = false
+        app.invoiceRepository.getInvoiceWithLineItems(id)?.takeIf { it.invoice.status == InvoiceStatus.DRAFT }?.let { r ->
+            val storedItems = r.lineItems.sortedBy { it.position }
+            val was = values(invoice, items)
+            unseen = changes.saved(was, values(r.invoice, storedItems), asDraft()?.let { (i, l) -> values(i, l) } == was) { show(r.invoice, storedItems, businessSettings) }
+        }
+        return id
     }
 
     /** The issued invoice may be shown instead of the form, and the user is told. False when input would be lost: then the window says so and the page stays. */
@@ -380,15 +408,19 @@ fun InvoiceEditorScreen(invoiceId: Long, onDone: () -> Unit, onPreview: (Long) -
     }
 
     /** [persistDraft] for everything but „Abschließen“; null when nothing was saved, or the invoice is issued and opens now. */
+    lateinit var saveAfterAnswer: () -> Unit
     suspend fun saveChanges(): Long? {
         if (openedAsIssued(savedId)) return null
         val id = try { persistDraft() } catch (e: kotlinx.coroutines.CancellationException) { throw e } catch (e: Exception) {
             if (e is de.chc.rechnung.domain.InvoiceRepository.NotChanged) messageGone = e.message
+            else if (e is de.chc.rechnung.ui.components.NeedsAnswer) changes.ask(e) { saveAfterAnswer() }
             else if (!openedAsIssued(savedId)) toastOnMain(context, "Das hat nicht geklappt. Bitte versuchen Sie es noch einmal.")
             return null
         } ?: return null
         return id.takeIf { !openedAsIssued(it) }
     }
+    // Only this save, also after „Abschließen“: the user sees the result before anything final.
+    saveAfterAnswer = { scope.launch { if (saveChanges() != null) toastOnMain(context, "Änderungen gespeichert") } }
 
     // 744: a new invoice needs no save – its input is kept automatically; a stored one („Zum Prüfen“) saves changes.
     de.chc.rechnung.ui.input.OnShortcut(de.chc.rechnung.ui.input.Shortcut.SAVE, enabled = loaded && isEditable && savedId != 0L) {
@@ -675,6 +707,7 @@ fun InvoiceEditorScreen(invoiceId: Long, onDone: () -> Unit, onPreview: (Long) -
         }
     }
 
+    changes.Question()
     messageGone?.let { de.chc.rechnung.ui.components.NotSavedDialog(it) { messageGone = null } }
 
     if (showDeleteDialog) {
@@ -771,8 +804,14 @@ fun InvoiceEditorScreen(invoiceId: Long, onDone: () -> Unit, onPreview: (Long) -
                             if (problem != null) { numberError = problem; return@finalizeRun null }
                             app.database.customerDao().upsert(customer.copy(customerNumber = numberText.trim()))
                         }
-                        val id = persistDraft()
+                        val id = try { persistDraft() } catch (e: de.chc.rechnung.ui.components.NeedsAnswer) {
+                            showFinalizeDialog = false; changes.ask(e) { saveAfterAnswer() }; return@finalizeRun null
+                        }
                         if (id != null && app.invoiceRepository.isIssued(id)) return@finalizeRun id.takeIf { showsAsIssued(it) }
+                        // 773: never with content the user has not seen.
+                        if (id != null && unseen) {
+                            showFinalizeDialog = false; toastOnMain(context, de.chc.rechnung.ui.components.FormChanges.LOOK_FIRST, long = true); return@finalizeRun null
+                        }
                         // 747 (module session, Claas 17.12.): free version – the draft stays saved; only finalising waits.
                         if (id != null && customer != null && !de.chc.rechnung.domain.Kostenlos.rechnungMoeglich(app, customer.id)) {
                             showFinalizeDialog = false; freeLimitInfo = true; return@finalizeRun null

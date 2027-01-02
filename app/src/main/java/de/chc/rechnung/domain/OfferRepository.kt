@@ -151,7 +151,7 @@ class OfferRepository(
         val record = if (stored == null || edit == null || input.id == 0L) OfferRecord(offer, lineItems) else {
             val names = listOf(offer.customerId, stored.customerId).distinct().mapNotNull { db.customerDao().getById(it) }.associate { it.id to it.name }
             val now = OfferRecord(stored, db.offerDao().getWithLineItems(stored.id)?.lineItems.orEmpty().sortedBy { it.position })
-            val merged = OfferParts.all(edit.kleinunternehmer, names).merge(edit.start, OfferRecord(offer, lineItems), now, edit.answers)
+            val merged = OfferParts.all(edit.kleinunternehmer, names, lineDetails(db)).merge(edit.start, OfferRecord(offer, lineItems), now, edit.answers)
             if (merged.clashes.isNotEmpty()) throw NeedsAnswer(merged.clashes)
             merged.record
         }
