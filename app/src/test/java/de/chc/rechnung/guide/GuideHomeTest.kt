@@ -30,6 +30,8 @@ class GuideHomeTest : GuideHarness() {
         waitForText("Rechnungen zum Prüfen (noch ohne Nummer)", substring = true)
         Thread.sleep(300); compose.waitForIdle()
         shot("HOME_01_start")
+        // In the first days of a year there is no projection yet (KleinunternehmerLimit.projection).
+        if (LocalDate.now().dayOfYear < 14) { compose.onAllNodes(androidx.compose.ui.test.hasText("Hochrechnung bis Jahresende anzeigen")).let { org.junit.Assert.assertEquals(0, it.fetchSemanticsNodes().size) }; return }
         scrollTo(text("Hochrechnung bis Jahresende anzeigen"))
         tap(text("Hochrechnung bis Jahresende anzeigen"))
         compose.onAllNodes(androidx.compose.ui.test.isToggleable())[0].let { tap(it) }
