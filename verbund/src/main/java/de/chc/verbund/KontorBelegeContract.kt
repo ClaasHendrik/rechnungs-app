@@ -39,6 +39,13 @@ object KontorBelegeContract {
      * with another photo is another save) → id. The file goes first with [ADD_FILE]. An older Kontor answers [UNKNOWN_CALL].
      */
     const val EXPENSE_SAVE = "expense.save"
+    /**
+     * 773, with [EXPENSE_SAVE]: the receipt as the app has just read it {row, lines}. If Kontor holds another version by then, nothing is
+     * stored and the answer carries [CHANGED]; the app reads and compares again. An older Kontor ignores it.
+     */
+    const val SEEN = "seen"
+    const val CHANGED = "changed"
+    const val NOT_SAVED = "Das hat gerade nicht geklappt. Bitte versuchen Sie es noch einmal."
     const val EXPENSE_DELETE = "expense.delete"          // id
     const val EXPENSE_MARK_EXPORTED = "expense.markExported" // ids, at
     const val CORRECTIONS = "expense.corrections"        // expenseId → [ExpenseCorrection]

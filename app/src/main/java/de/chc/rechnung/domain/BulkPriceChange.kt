@@ -70,6 +70,21 @@ object BulkPriceChange {
      * 730: a recurring invoice with lines linked to a changed product. [ownPrice] = at least one such line does not
      * carry the old catalogue price (a contract price) – such plans start unticked.
      */
+    /**
+     * 773 (A5): how many of the [products] have a price that was typed in their form but never saved. The change does not touch that
+     * input; the user should know it is there, as he may still save it. Without the form's start (kept by 772) the stored price counts.
+     */
+    suspend fun typedButNotSaved(app: RechnungApp, products: List<Product>): Int = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+        val kept = de.chc.rechnung.ui.components.Unfinished
+        val byId = products.associateBy { it.id }
+        kept.list(app, "product").mapNotNull { slot ->
+            val p = byId[slot.recordId] ?: return@mapNotNull null
+            val typed = Amounts.parse(kept.entered(slot, "priceText") as? String ?: return@mapNotNull null) ?: return@mapNotNull null
+            val before = ((kept.entered(slot, "startInForm") as? Map<*, *>)?.get("price") as? String)?.substringBefore(' ')?.toDoubleOrNull() ?: p.defaultUnitPriceNet
+            p.id.takeIf { kotlin.math.abs(typed - before) >= 0.0001 }
+        }.distinct().size
+    }
+
     data class PlanImpact(
         val plan: de.chc.rechnung.data.RecurringInvoice,
         val lines: List<Pair<de.chc.rechnung.data.RecurringInvoiceLine, Double>>,

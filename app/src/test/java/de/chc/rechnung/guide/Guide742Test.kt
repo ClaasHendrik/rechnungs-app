@@ -94,7 +94,7 @@ abstract class Guide742Base : GuideHarness() {
             assertEquals(1, db.priceMatrixGroupDao().getAll().size)
             val after = db.productDao().getAll().associate { it.id to it.defaultUnitPriceNet }
             before.forEach { (id, price) -> assertEquals("own price kept", price, after[id]!!, 0.0) }
-            assertEquals(de.chc.rechnung.data.PaymentTerms.CASH_ON_DELIVERY, app.settingsRepository.settingsFlow.first().defaultPaymentTerms)
+            assertEquals(de.chc.rechnung.data.PaymentTerms.CASH_DUE, app.settingsRepository.settingsFlow.first().defaultPaymentTerms)
         }
     }
 }

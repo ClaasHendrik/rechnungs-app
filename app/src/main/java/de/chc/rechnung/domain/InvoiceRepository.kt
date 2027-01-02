@@ -1,6 +1,8 @@
 package de.chc.rechnung.domain
 
 import androidx.room.withTransaction
+import de.chc.rechnung.ui.components.NeedsAnswer
+import de.chc.rechnung.ui.components.merge
 import de.chc.rechnung.data.AppDatabase
 import de.chc.rechnung.data.BusinessSettingsRepository
 import de.chc.rechnung.data.Invoice
@@ -89,13 +91,29 @@ class InvoiceRepository(
     suspend fun saveDraft(invoice: Invoice, lineItems: List<InvoiceLineItem>): Long = saveDraft(invoice, lineItems, null)
 
     /**
+     * 773: a new draft made from an order, offer or project gets „Standard-Zahlungsziel neuer Rechnungen“, as one typed in the form does;
+     * before, it always said 14 days. „Bar erhalten“ becomes „Bar bei Lieferung“ here: the app never says by itself that money was received.
+     */
+    suspend fun saveNewDraft(invoice: Invoice, lineItems: List<InvoiceLineItem>): Long {
+        val settings = settingsRepo.settingsFlow.first()
+        val terms = settings.defaultPaymentTerms.let { if (it.isCash) de.chc.rechnung.data.PaymentTerms.CASH_DUE else it }
+        return saveDraft(invoice.copy(
+            paymentTerms = terms, paymentTermsDays = settings.defaultPaymentTermsDays,
+            paymentType = if (terms.isCash) de.chc.rechnung.data.PaymentType.CASH else invoice.paymentType,
+            firstDueDate = if (terms == de.chc.rechnung.data.PaymentTerms.DAYS) null else invoice.invoiceDate
+        ), lineItems)
+    }
+
+    /**
      * [formKey] belongs to the opened form ([de.chc.rechnung.ui.components.OneSave]): what is saved from the same form again is the same
      * invoice, never a second one. If that invoice is issued already, nothing is written and its id comes back.
+     * [edit] (773): from a form; only what the user has changed is written. Changed here and elsewhere: [NeedsAnswer], nothing is written.
      */
-    suspend fun saveDraft(input: Invoice, lineItems: List<InvoiceLineItem>, formKey: String?): Long {
+    suspend fun saveDraft(input: Invoice, lineItems: List<InvoiceLineItem>, formKey: String?, edit: FormEdit? = null): Long {
         require(input.status == InvoiceStatus.DRAFT) { "saveDraft can only be used while status == DRAFT" }
         // However the draft was made (offer, order, project, copy, recurring): it starts with today's tax setting.
-        val asShown = TaxCalculator.asShown(input, settingsRepo.settingsFlow.first().isKleinunternehmer)
+        val smallBusiness = settingsRepo.settingsFlow.first().isKleinunternehmer
+        val asShown = TaxCalculator.asShown(input, smallBusiness)
         return db.withTransaction {
             val same = formKey?.let { fromForm(it) }?.takeIf { input.id == 0L || it.id == input.id }
             if (same != null && same.status != InvoiceStatus.DRAFT) return@withTransaction same.id
@@ -106,15 +124,32 @@ class InvoiceRepository(
             val stored = if (invoice.id == 0L) null else db.invoiceDao().getById(invoice.id) ?: throw DeletedMeanwhile()
             check(stored == null || stored.status == InvoiceStatus.DRAFT) { "Invoice ${invoice.id} is no longer a draft and cannot be overwritten" }
             // Level B: the internal note is changed only through setInternalNote, never by a (possibly stale) editor copy.
-            val returned = db.invoiceDao().upsert(if (stored != null) invoice.copy(internalNote = stored.internalNote) else invoice.copy(internalNote = ""))
+            val record = if (stored == null || edit == null || input.id == 0L) InvoiceRecord(invoice, lineItems) else merged(stored, InvoiceRecord(invoice, lineItems), edit, smallBusiness)
+            val returned = db.invoiceDao().upsert(record.invoice.copy(internalNote = stored?.internalNote ?: ""))
             // Room's @Upsert returns -1 when it *updated* an existing row (only an insert
             // returns the new row id). For an existing draft the id is the one we already have.
             val id = if (invoice.id != 0L) invoice.id else returned
             db.invoiceLineItemDao().deleteForInvoice(id)
-            db.invoiceLineItemDao().upsertAll(lineItems.mapIndexed { index, item -> item.copy(invoiceId = id, position = index) })
+            db.invoiceLineItemDao().upsertAll(record.lines.mapIndexed { index, item -> item.copy(invoiceId = id, position = index) })
             FormKeys.remember(db, formKey, "invoice", id)
             id
         }
+    }
+
+    /** 773: the stored draft with what the user has changed in the form. */
+    private suspend fun merged(stored: Invoice, entered: InvoiceRecord, edit: FormEdit, smallBusiness: Boolean): InvoiceRecord {
+        val now = InvoiceRecord(stored, db.invoiceLineItemDao().getForInvoice(stored.id).sortedBy { it.position })
+        val customers = listOf(entered.invoice.customerId, stored.customerId).distinct().mapNotNull { db.customerDao().getById(it) }.associate { it.id to it.name }
+        val templates = listOf(entered.invoice.templateId, stored.templateId).distinct().mapNotNull { db.invoiceTemplateDao().getById(it) }.associate { it.id to it.name }
+        val parts = InvoiceParts.all(edit.kleinunternehmer, customers, templates, lineDetails(db))
+        val merged = parts.merge(edit.start, entered, now, edit.answers)
+        if (merged.clashes.isNotEmpty()) throw NeedsAnswer(merged.clashes)
+        val invoice = TaxCalculator.asShown(merged.record.invoice, smallBusiness)
+        // No date of supply was stored, and the form shows the same day anyway: what the user saw is stored now, or „Abschließen“ would set the day of
+        // finishing. Compared with the draft as stored: the merged one can already have another invoice date, and the day shown hangs on that.
+        val supply = parts.first { it.key == "supply" }
+        val seen = invoice.performanceDate == null && supply.value(now) == supply.value(entered)
+        return merged.record.copy(invoice = if (seen) invoice.copy(performanceDate = entered.invoice.performanceDate, performanceEndDate = entered.invoice.performanceEndDate) else invoice)
     }
 
     suspend fun isIssued(id: Long): Boolean = db.invoiceDao().getById(id)?.let { it.status != InvoiceStatus.DRAFT } ?: false
@@ -159,6 +194,15 @@ class InvoiceRepository(
                 NumberFormats.next(fmt, db.invoiceDao().maxSeqForYear(year, series), db.invoiceDao().maxSeqAll(series), floor), series) { db.invoiceDao().countWithNumber(it) > 0 }
             // A due date chosen in the draft keeps its distance to the invoice date.
             val shift = java.time.temporal.ChronoUnit.DAYS.between(current.invoiceDate, today)
+            // Sofort / nach Erhalt / bar: due on the invoice date itself.
+            val due = when {
+                // 773: paid in cash at the delivery; written some days before, it is not overdue until then.
+                current.paymentTerms == de.chc.rechnung.data.PaymentTerms.CASH_DUE -> maxOf(today, current.performanceEndDate ?: current.performanceDate ?: today)
+                current.paymentTerms != de.chc.rechnung.data.PaymentTerms.DAYS -> today
+                // 734 (C13): a due date from a recurring plan's due-day rule is a calendar date, not a distance.
+                current.fixedDueDate -> current.firstDueDate
+                else -> current.firstDueDate?.plusDays(shift)
+            }
             val result = current.copy(
                 invoiceNumber = number,
                 invoiceYear = year,
@@ -169,13 +213,9 @@ class InvoiceRepository(
                 // 727 (review M9): the date of supply is always stored explicitly on an issued invoice, never left to a
                 // print-time fallback. The editor always sends one (shown again in the finalize dialog).
                 performanceDate = current.performanceDate ?: today,
-                // Sofort / nach Erhalt / bar: due on the invoice date itself.
-                firstDueDate = when {
-                    current.paymentTerms != de.chc.rechnung.data.PaymentTerms.DAYS -> today
-                    // 734 (C13): a due date from a recurring plan's due-day rule is a calendar date, not a distance.
-                    current.fixedDueDate -> current.firstDueDate
-                    else -> current.firstDueDate?.plusDays(shift)
-                },
+                firstDueDate = due,
+                // „{Tage}“ is printed from this: always the real distance to the due date (a recurring plan may have a fixed due day).
+                paymentTermsDays = current.copy(invoiceDate = today, firstDueDate = due).termDays(),
                 status = InvoiceStatus.FINALIZED,
                 kleinunternehmerAtIssue = settings.isKleinunternehmer,
                 // 732: a partial invoice gets its number within the job; the first one starts the job.
@@ -194,7 +234,7 @@ class InvoiceRepository(
                 )
             )
             db.invoiceDao().upsert(result)
-            // 0.7.1: "Bar bei Lieferung" means the money is already in hand - record it right away.
+            // 0.7.1: "Bar erhalten" means the money is already in hand - record it right away.
             if (result.paymentTerms == de.chc.rechnung.data.PaymentTerms.CASH_ON_DELIVERY && !result.isImported) {
                 val lines = db.invoiceLineItemDao().getForInvoice(invoiceId)
                 val gross = TaxCalculator.totalsFor(result, lines).grossTotal
@@ -321,6 +361,25 @@ class InvoiceRepository(
     }
 
     /**
+     * 773: „Bar erhalten“ on an open invoice with [de.chc.rechnung.data.PaymentTerms.CASH_DUE]: stores exactly what is open now and
+     * returns it; null when there is nothing to store (paid meanwhile, tapped twice, cancelled, not issued).
+     */
+    suspend fun cashReceived(invoiceId: Long, today: LocalDate = LocalDate.now()): java.math.BigDecimal? {
+        val open = db.withTransaction {
+            val invoice = db.invoiceDao().getById(invoiceId)
+                ?.takeIf { it.status == InvoiceStatus.FINALIZED && !it.isImported && !it.isStornoInvoice && it.paymentTerms == de.chc.rechnung.data.PaymentTerms.CASH_DUE }
+                ?: return@withTransaction null
+            val gross = TaxCalculator.totalsFor(invoice, db.invoiceLineItemDao().getForInvoice(invoiceId)).grossTotal
+            val due = PaymentEvaluator.evaluateInvoice(invoice, gross, db.paymentDao().getForInvoice(invoiceId).map { it.amount }, today).amountDue
+            if (due.signum() <= 0) return@withTransaction null
+            db.paymentDao().upsert(Payment(invoiceId = invoiceId, amount = due.toDouble(), date = today, note = "bar erhalten"))
+            due
+        }
+        if (open != null) log("Zahlung erfasst", "${numberOf(invoiceId)} · ${money(open.toDouble())} € · $today · bar erhalten")
+        return open
+    }
+
+    /**
      * 727 (review H2): a payment is never deleted. It is reversed by a counter-entry with the negative amount, dated
      * [today], pointing at the original ([Payment.reversesPaymentId]) and carrying the [reason]. Both stay visible and in
      * every export; together they add up to zero.
@@ -366,7 +425,8 @@ class InvoiceRepository(
             invoiceDate = newDate,
             performanceDate = newDate,
             // Same payment term as the original, counted from the new date.
-            firstDueDate = newDate.plusDays(source.invoice.paymentTermsDays.toLong()),
+            firstDueDate = newDate.plusDays(source.invoice.termDays().toLong()),
+            paymentTermsDays = source.invoice.termDays(),
             isImported = false, importedGrossTotal = null, attachmentPath = null,
             numberSeries = "", customerNumber = null, cancelsInvoiceId = null,
             customerSnapshotJson = null, issuerSnapshotJson = null, attributeSnapshotJson = null,

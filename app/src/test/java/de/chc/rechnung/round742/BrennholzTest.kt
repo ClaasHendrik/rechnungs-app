@@ -79,7 +79,7 @@ class BrennholzRulesTest {
 
     @Test fun paymentFollowsTheAnswer() {
         val (bar, _, _) = PaketInstaller.planSettings(bh, answers(PaketKatalog.KU to "ja"), BusinessSettings())
-        assertEquals(PaymentTerms.CASH_ON_DELIVERY, bar.defaultPaymentTerms)
+        assertEquals(PaymentTerms.CASH_DUE, bar.defaultPaymentTerms)
         val (ueb, _, _) = PaketInstaller.planSettings(bh, answers(PaketKatalog.KU to "ja", "zahlung" to "ueberweisung"), BusinessSettings())
         assertEquals(PaymentTerms.DAYS, ueb.defaultPaymentTerms)
         assertEquals(14, ueb.defaultPaymentTermsDays)
@@ -139,14 +139,14 @@ class BrennholzInstallTest {
         assertEquals(TaxRateType.STANDARD, db.productDao().getAll().single { it.name == "Sägen vor Ort" }.defaultTaxRate)
         // The rate was chosen here, so the old F14 card does not ask again.
         assertTrue(app.settingsRepository.isMarked(FirewoodVat.FLAG))
-        assertEquals(PaymentTerms.CASH_ON_DELIVERY, app.settingsRepository.settingsFlow.first().defaultPaymentTerms)
+        assertEquals(PaymentTerms.CASH_DUE, app.settingsRepository.settingsFlow.first().defaultPaymentTerms)
 
         // P1-TC1 as the practice invoice (draft, no number): 2 × 90 + 25 + 6 = 211,00 net, all at the chosen 7 %.
         assertEquals(PaketInstaller.Uebung(3, 1, 1), PaketInstaller.loadPractice(app, PaketKatalog.BRENNHOLZ, a))
         val maria = db.customerDao().getAll().single { it.name == "TEST Maria Beispiel" }
         val inv = db.invoiceDao().getAllForCustomer(maria.id).single()
         assertNull(inv.invoiceNumber)
-        assertEquals(PaymentTerms.CASH_ON_DELIVERY, inv.paymentTerms)
+        assertEquals(PaymentTerms.CASH_DUE, inv.paymentTerms)
         val lines = db.invoiceLineItemDao().getForInvoice(inv.id)
         assertEquals(211.0, lines.sumOf { it.quantity * it.unitPriceNet }, 0.001)
         assertTrue(lines.all { it.taxRateType == TaxRateType.REDUCED })
