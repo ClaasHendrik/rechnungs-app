@@ -176,6 +176,17 @@ class DeletedMeanwhileTest {
         r.delete(o.order.copy(id = form)); assertTrue("deleted: a new one is a new one", r.save(o.order.copy(id = 0), o.lineItems) > form)
     }
 
+    /** 773: Kontor closed here, as the hours had no project to belong to. */
+    @Test fun hoursForADeletedProject() {
+        val p = project(); val before = entries().size
+        form("timeentry", 0L, { true }) { TimeEntryEditorScreen(0L, p.id, { done++ }, {}) }
+        until { there("Nur Dauer") }; tap("Nur Dauer"); type("Dauer", "2"); type("Stundensatz netto *", "50"); type("Was wurde gemacht? (optional)", "TEST neu")
+        assertFalse(zeiten(Z.PROJECT_DELETE) { put("id", p.id) }.has("error"))
+        tap("Speichern")
+        until { there("Dieses Projekt wurde inzwischen gelöscht. Bitte wählen Sie ein anderes Projekt. Ihre Eingaben stehen noch hier.") }
+        assertEquals(0, done); assertTrue(there("TEST neu")); assertEquals(before, entries().size)
+    }
+
     /** What the apps up to 771 send: they learn it from Kontor's answer. */
     @Test fun callsOfAnOlderApp() {
         val r = receipt(); belege(B.EXPENSE_DELETE) { put("id", r.id) }

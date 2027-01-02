@@ -926,6 +926,7 @@ object InvoicePdfRenderer {
         de.chc.rechnung.data.PaymentTerms.DAYS -> null
         de.chc.rechnung.data.PaymentTerms.IMMEDIATE -> "Zahlbar sofort ohne Abzug."
         de.chc.rechnung.data.PaymentTerms.ON_RECEIPT -> "Zahlbar nach Erhalt der Rechnung ohne Abzug."
+        de.chc.rechnung.data.PaymentTerms.CASH_DUE -> "Zahlbar bar bei Lieferung."
         de.chc.rechnung.data.PaymentTerms.CASH_ON_DELIVERY -> "Betrag bar erhalten."
     }
 

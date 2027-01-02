@@ -83,7 +83,7 @@ class InvoiceFromOrderCreator(private val invoiceRepository: InvoiceRepository) 
                 sourceProductId = it.sourceProductId
             )
         }
-        return invoiceRepository.saveDraft(invoice, invoiceLines)
+        return invoiceRepository.saveNewDraft(invoice, invoiceLines)
     }
 }
 

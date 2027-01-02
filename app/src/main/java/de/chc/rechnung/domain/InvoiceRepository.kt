@@ -91,6 +91,20 @@ class InvoiceRepository(
     suspend fun saveDraft(invoice: Invoice, lineItems: List<InvoiceLineItem>): Long = saveDraft(invoice, lineItems, null)
 
     /**
+     * 773: a new draft made from an order, offer or project gets „Standard-Zahlungsziel neuer Rechnungen“, as one typed in the form does;
+     * before, it always said 14 days. „Bar erhalten“ becomes „Bar bei Lieferung“ here: the app never says by itself that money was received.
+     */
+    suspend fun saveNewDraft(invoice: Invoice, lineItems: List<InvoiceLineItem>): Long {
+        val settings = settingsRepo.settingsFlow.first()
+        val terms = settings.defaultPaymentTerms.let { if (it.isCash) de.chc.rechnung.data.PaymentTerms.CASH_DUE else it }
+        return saveDraft(invoice.copy(
+            paymentTerms = terms, paymentTermsDays = settings.defaultPaymentTermsDays,
+            paymentType = if (terms.isCash) de.chc.rechnung.data.PaymentType.CASH else invoice.paymentType,
+            firstDueDate = if (terms == de.chc.rechnung.data.PaymentTerms.DAYS) null else invoice.invoiceDate
+        ), lineItems)
+    }
+
+    /**
      * [formKey] belongs to the opened form ([de.chc.rechnung.ui.components.OneSave]): what is saved from the same form again is the same
      * invoice, never a second one. If that invoice is issued already, nothing is written and its id comes back.
      * [edit] (773): from a form; only what the user has changed is written. Changed here and elsewhere: [NeedsAnswer], nothing is written.
@@ -182,6 +196,8 @@ class InvoiceRepository(
             val shift = java.time.temporal.ChronoUnit.DAYS.between(current.invoiceDate, today)
             // Sofort / nach Erhalt / bar: due on the invoice date itself.
             val due = when {
+                // 773: paid in cash at the delivery; written some days before, it is not overdue until then.
+                current.paymentTerms == de.chc.rechnung.data.PaymentTerms.CASH_DUE -> maxOf(today, current.performanceEndDate ?: current.performanceDate ?: today)
                 current.paymentTerms != de.chc.rechnung.data.PaymentTerms.DAYS -> today
                 // 734 (C13): a due date from a recurring plan's due-day rule is a calendar date, not a distance.
                 current.fixedDueDate -> current.firstDueDate
@@ -218,7 +234,7 @@ class InvoiceRepository(
                 )
             )
             db.invoiceDao().upsert(result)
-            // 0.7.1: "Bar bei Lieferung" means the money is already in hand - record it right away.
+            // 0.7.1: "Bar erhalten" means the money is already in hand - record it right away.
             if (result.paymentTerms == de.chc.rechnung.data.PaymentTerms.CASH_ON_DELIVERY && !result.isImported) {
                 val lines = db.invoiceLineItemDao().getForInvoice(invoiceId)
                 val gross = TaxCalculator.totalsFor(result, lines).grossTotal
@@ -342,6 +358,25 @@ class InvoiceRepository(
             true
         }
         if (stored) log("Zahlung erfasst", "${numberOf(invoiceId)} · ${money(amount)} € · $date" + if (note.isNotBlank()) " · $note" else "")
+    }
+
+    /**
+     * 773: „Bar erhalten“ on an open invoice with [de.chc.rechnung.data.PaymentTerms.CASH_DUE]: stores exactly what is open now and
+     * returns it; null when there is nothing to store (paid meanwhile, tapped twice, cancelled, not issued).
+     */
+    suspend fun cashReceived(invoiceId: Long, today: LocalDate = LocalDate.now()): java.math.BigDecimal? {
+        val open = db.withTransaction {
+            val invoice = db.invoiceDao().getById(invoiceId)
+                ?.takeIf { it.status == InvoiceStatus.FINALIZED && !it.isImported && !it.isStornoInvoice && it.paymentTerms == de.chc.rechnung.data.PaymentTerms.CASH_DUE }
+                ?: return@withTransaction null
+            val gross = TaxCalculator.totalsFor(invoice, db.invoiceLineItemDao().getForInvoice(invoiceId)).grossTotal
+            val due = PaymentEvaluator.evaluateInvoice(invoice, gross, db.paymentDao().getForInvoice(invoiceId).map { it.amount }, today).amountDue
+            if (due.signum() <= 0) return@withTransaction null
+            db.paymentDao().upsert(Payment(invoiceId = invoiceId, amount = due.toDouble(), date = today, note = "bar erhalten"))
+            due
+        }
+        if (open != null) log("Zahlung erfasst", "${numberOf(invoiceId)} · ${money(open.toDouble())} € · $today · bar erhalten")
+        return open
     }
 
     /**

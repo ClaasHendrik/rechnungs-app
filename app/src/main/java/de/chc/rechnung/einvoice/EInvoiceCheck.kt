@@ -20,7 +20,7 @@ object EInvoiceCheck {
         if (b.taxNumber.isBlank() && b.vatId.isBlank()) out += "Steuernummer oder USt-IdNr. fehlt (Mehr → Firmendaten & Steuer)."
         if (b.postalCode.isBlank() || b.city.isBlank()) out += "Ihre Anschrift ist unvollständig (Mehr → Firmendaten & Steuer)."
         if (c.postalCode.isBlank() || c.city.isBlank()) out += "Die Anschrift des Kunden ist unvollständig."
-        val transfer = data.paymentTerms != PaymentTerms.CASH_ON_DELIVERY && data.paymentType == PaymentType.TRANSFER
+        val transfer = !data.paymentTerms.isCash && data.paymentType == PaymentType.TRANSFER
         if (transfer && b.iban.isBlank()) out += "IBAN fehlt – ohne sie kann die Software des Kunden die Überweisung nicht vorbereiten."
         if (!data.kleinunternehmer && data.lineItems.any { it.taxRateType == TaxRateType.REVERSE_CHARGE }) {
             if (b.vatId.isBlank()) out += "Für Reverse Charge (§ 13b) ist Ihre USt-IdNr. nötig."

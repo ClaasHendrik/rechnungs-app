@@ -200,7 +200,7 @@ object DatevExport {
     }
 
     private fun isCash(b: TaxAdvisorExport.InvoiceBundle) =
-        b.invoice.paymentType == PaymentType.CASH || b.invoice.paymentTerms == PaymentTerms.CASH_ON_DELIVERY
+        b.invoice.paymentType == PaymentType.CASH || b.invoice.paymentTerms.isCash
 
     private fun accountOrNull(s: String) = s.trim().takeIf { it.isNotEmpty() && it.all(Char::isDigit) && it.length <= 9 }?.toLongOrNull()?.takeIf { it > 0 }
 
