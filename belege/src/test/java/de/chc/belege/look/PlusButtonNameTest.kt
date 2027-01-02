@@ -32,11 +32,11 @@ class PlusButtonNameTest {
         KontorStatus.probe = { de.chc.verbund.KontorConnection.State.CONNECTED }
         runBlocking {
             val dao = app.database.expenseDao()
-            dao.upsert(Expense(date = LocalDate.of(2026, 12, 2), supplier = "TEST Tankstelle", gross = 50.0))
-            dao.upsert(Expense(date = LocalDate.of(2026, 12, 3), supplier = "TEST Forstbetriebsgemeinschaft Oberlausitz-Niederschlesien GbR", gross = 12480.55))
-            dao.upsert(Expense(date = LocalDate.of(2026, 12, 9), supplier = "TEST Forstbedarf", gross = 118.9))
-            val statement = app.database.bankStatementDao().upsert(BankStatement(year = 2026, month = 12, fileName = "TEST-auszug.pdf"))
-            app.database.bankLineDao().insert(BankLine(bookingDate = LocalDate.of(2026, 12, 4), amount = -118.9,
+            dao.upsert(Expense(date = LocalDate.of(year, 12, 2), supplier = "TEST Tankstelle", gross = 50.0))
+            dao.upsert(Expense(date = LocalDate.of(year, 12, 3), supplier = "TEST Forstbetriebsgemeinschaft Oberlausitz-Niederschlesien GbR", gross = 12480.55))
+            dao.upsert(Expense(date = LocalDate.of(year, 12, 9), supplier = "TEST Forstbedarf", gross = 118.9))
+            val statement = app.database.bankStatementDao().upsert(BankStatement(year = year, month = 12, fileName = "TEST-auszug.pdf"))
+            app.database.bankLineDao().insert(BankLine(bookingDate = LocalDate.of(year, 12, 4), amount = -118.9,
                 counterparty = "TEST Forstbedarf", reference = "TEST Rechnung 4711", dedupeKey = "TEST-1", source = "CSV"))
             check(statement >= 0)
         }
@@ -47,6 +47,8 @@ class PlusButtonNameTest {
     }
     @After fun reset() { KontorStatus.probe = KontorStatus::check }
 
+    /** The list opens with the current year. */
+    private val year get() = LocalDate.now().year
     private fun waitForText(t: String) = compose.waitUntil(30_000) {
         compose.onAllNodesWithText(t, substring = true, useUnmergedTree = true).fetchSemanticsNodes().isNotEmpty()
     }
@@ -55,10 +57,10 @@ class PlusButtonNameTest {
         compose.onAllNodes(hasClickAction() and hasAnyDescendant(hasText(text)), useUnmergedTree = true).onLast().performClick()
         compose.waitForIdle()
     }
-    private fun list() = waitForText("Ausgaben 2026")
+    private fun list() = waitForText("Ausgaben $year")
 
     private fun named(label: String) = compose.onAllNodes(hasContentDescription(label) and hasClickAction()).fetchSemanticsNodes().size
 
     @Test fun receipts() { list(); assertEquals(1, named("Beleg erfassen")) }
-    @Test fun statements() { list(); tap("Kontoauszüge ("); waitForText("12/2026"); assertEquals(1, named("Kontoauszug hinzufügen")) }
+    @Test fun statements() { list(); tap("Kontoauszüge ("); waitForText("12/$year"); assertEquals(1, named("Kontoauszug hinzufügen")) }
 }

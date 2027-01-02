@@ -334,7 +334,9 @@ fun BankLinesReview(onClose: () -> Unit, notice: String? = null, imported: BankI
                                 OutlinedButton(onClick = { choose = line }) { Text(if (match != null) "Andere" else "Rechnung wählen") }
                                 TextButton(onClick = {
                                     scope.launch {
-                                        BankImport.ignore(app, line)
+                                        // Kontor may not answer: the payment stays in the list, and the app stays open.
+                                        try { BankImport.ignore(app, line) } catch (c: kotlinx.coroutines.CancellationException) { throw c }
+                                        catch (e: Exception) { bookError = de.chc.rechnung.ui.components.ownReason(e) ?: "Nicht ignoriert. Bitte versuchen Sie es noch einmal."; return@launch }
                                         snackbar.showUndo("Zahlung ignoriert", onFailed = { bookError = "Rückgängig machen hat nicht geklappt." }) { BankImport.restore(app, line) }
                                     }
                                 }) { Text("Ignorieren") }
