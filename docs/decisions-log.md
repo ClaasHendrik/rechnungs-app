@@ -3616,3 +3616,20 @@ Not covered: installing over the old app on a real device, restoring an old back
 - `FormChanges.saved`: a value merely shown differently from how it is stored no longer counts as something new (it could have blocked finishing for good). Applies to orders and offers too.
 - The question about positions now also names Merkmale, tax rate and discount (gap noted on 31.12. closed).
 - Tests: `InvoiceSavesOnlyChangesTest`, `OfferSavesOnlyChangesTest.moreDecimalsThanShownDoNotStop`.
+
+## 02.01.2027 – 773: receipts, projects and hours save only what the user has changed; repairs after the second check
+
+- **Receipts, projects, time entries** now work like orders, offers and invoices: three values per part (loaded, entered,
+  stored now); only a part changed here **and** elsewhere is asked. Parts: `ExpenseParts`, `ProjectParts`, `EntryParts`.
+- **Receipts:** amount, tax rate, category and split are one part. An exported receipt still needs a reason, and the
+  reason counts only for the changes that were shown. Photo saved, answer lost: not asked, no second file.
+- **Hours:** a time shortened elsewhere is never overwritten, not even by an answer (`TimeChanged` stays).
+  „Projekt abschließen“ writes only the closing date.
+- **Separate apps:** they send what they have read (`SEEN`); Kontor refuses an outdated save with `CHANGED`, the app
+  compares again (up to three tries, then an error message). Older apps send nothing and work as before.
+- **Repairs (second check):** a saved record is no longer offered as unfinished; a value the form shows differently than
+  stored is no change; answers to several questions in a row are kept and count only for both values seen; customer and
+  delivery address (and offer date and valid until) are asked together; one save at a time for customers and articles.
+- **Open:** the question window shows only the first two lines of each version; the repair is being prepared.
+- **Tests:** `ThreeFormsSaveOnlyChangesTest`, `FormChangesAfterSaveTest`, `ReceiptChangedMeanwhileTest`, more cases in
+  `SeenEntryKontorTest` and `BetweenLookAndSaveTest`. Three look tests of Belege no longer depend on the year 2026.

@@ -39,9 +39,11 @@ import androidx.compose.ui.unit.dp
  * @param value its content as plain text, to compare and to keep on disk. Not the class itself: that could not be read after an
  *   update that changes it.
  * @param show what the user reads when asked.
+ * @param group parts that must fit each other (customer and delivery address): one changed here and another one elsewhere is a question,
+ *   too, or an order for one customer would go to the address of the other.
  * @param take [T] with this part from the second one.
  */
-class FormPart<T>(val key: String, val label: String, val value: (T) -> String, val show: (T) -> String, val take: (into: T, from: T) -> T)
+class FormPart<T>(val key: String, val label: String, val value: (T) -> String, val show: (T) -> String, val group: String? = null, val take: (into: T, from: T) -> T)
 
 fun <T> List<FormPart<T>>.valuesOf(record: T): HashMap<String, String> = associateTo(HashMap()) { it.key to it.value(record) }
 
@@ -66,10 +68,10 @@ class FormEntry(val start: FormStart, val answers: Map<String, ClashAnswer> = em
 class NeedsAnswer(val clashes: List<Clash>) : Exception()
 
 /** The same thing was changed here and elsewhere. [stored] and [entered] are texts for the user. */
-data class Clash(val key: String, val label: String, val stored: String, val entered: String, val storedValue: String)
+data class Clash(val key: String, val label: String, val stored: String, val entered: String, val storedValue: String, val enteredValue: String? = null)
 
-/** An answer counts only for the stored value the user has seen; if that changes again, the question comes again. */
-class ClashAnswer(val storedValue: String, val takeEntered: Boolean)
+/** An answer counts only for the two values the user has seen; if one of them changes again, the question comes again. */
+class ClashAnswer(val storedValue: String, val takeEntered: Boolean, val enteredValue: String? = null)
 
 /** [record] is complete only if [clashes] is empty; otherwise it must not be written. */
 class Merged<T>(val record: T, val clashes: List<Clash>)
@@ -78,15 +80,19 @@ class Merged<T>(val record: T, val clashes: List<Clash>)
 fun <T> List<FormPart<T>>.merge(start: FormStart, entered: T, stored: T, answers: Map<String, ClashAnswer> = emptyMap()): Merged<T> {
     var record = stored
     val clashes = mutableListOf<Clash>()
-    for (part in this) {
-        val mine = part.value(entered)
+    fun touched(part: FormPart<T>) = start.inForm?.get(part.key)?.let { it != part.value(entered) } ?: true
+    fun changedElsewhere(part: FormPart<T>) = start.stored?.get(part.key) != part.value(stored)
+    val differing = filter { it.value(entered) != it.value(stored) }
+    val mixed = differing.groupBy { it.group }.filter { (group, parts) -> group != null && parts.any(::touched) && parts.any(::changedElsewhere) }.keys
+    for (part in differing) {
+        val ask = part.group in mixed && (touched(part) || changedElsewhere(part))
+        if (!touched(part) && !ask) continue
         val now = part.value(stored)
-        val touched = start.inForm?.get(part.key)?.let { it != mine } ?: true
-        if (!touched || mine == now) continue
-        val answer = answers[part.key]?.takeIf { it.storedValue == now }
+        val mine = part.value(entered)
+        val answer = answers[part.key]?.takeIf { it.storedValue == now && (it.enteredValue == null || it.enteredValue == mine) }
         when {
-            start.stored?.get(part.key) == now -> record = part.take(record, entered)
-            answer == null -> clashes += Clash(part.key, part.label, part.show(stored), part.show(entered), now)
+            !ask && !changedElsewhere(part) -> record = part.take(record, entered)
+            answer == null -> clashes += Clash(part.key, part.label, part.show(stored), part.show(entered), now, mine)
             answer.takeEntered -> record = part.take(record, entered)
         }
     }
@@ -122,7 +128,7 @@ fun ChangedMeanwhileDialog(clashes: List<Clash>, onBack: () -> Unit, onAnswered:
         },
         confirmButton = {
             Button(
-                onClick = { onAnswered(clashes.associate { it.key to ClashAnswer(it.storedValue, chosen.getValue(it.key)) }) },
+                onClick = { onAnswered(clashes.associate { it.key to ClashAnswer(it.storedValue, chosen.getValue(it.key), it.enteredValue) }) },
                 enabled = clashes.all { it.key in chosen }
             ) { Text("Speichern") }
         },
